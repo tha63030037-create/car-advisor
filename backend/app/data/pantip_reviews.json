@@ -1,6 +1,6 @@
 {
  "source": "Pantip public tag pages (titles and links only)",
- "fetched": "2026-11-28",
+ "fetched": "2026-11-30",
  "cars": {
   "1": {
    "name": "Toyota Yaris Ativ",
@@ -1743,7 +1743,7 @@
      "title": "คันไหนที่นั่งเบาะหลังนั่งสบายสุดครับ yaris cross, xforce กับ kick",
      "when": "28 ต.ค. 2568",
      "date": "2025-10-28",
-     "comments": 12,
+     "comments": 13,
      "tags": [
       "SUV",
       "Toyota Yaris Cross",
@@ -1947,7 +1947,7 @@
      "title": "XForce กับ Corolla Cross รถคันแรก ข้อเสนอแบบนี้เลือกคันไหนดีครับ",
      "when": "18 ต.ค. 2568",
      "date": "2025-10-18",
-     "comments": 18,
+     "comments": 19,
      "tags": [
       "Toyota",
       "รถยนต์",
@@ -3258,7 +3258,7 @@
      "title": "ขอถามหน่อยครับ...รถ PPV รุ่นล่าง คุณจะเลือกซื้อยี่ห้ออะไร?",
      "when": "26 พ.ย.",
      "date": "2026-11-26",
-     "comments": 13,
+     "comments": 14,
      "tags": [
       "รถยนต์",
       "Mitsubishi Pajero Sport",
@@ -6781,6 +6781,17 @@
    "exact_tag": true,
    "threads": [
     {
+     "id": "44297369",
+     "title": "เรื่องรถ",
+     "when": null,
+     "date": null,
+     "comments": 6,
+     "tags": [
+      "รถยนต์",
+      "Honda Accord"
+     ]
+    },
+    {
      "id": "44291502",
      "title": "ซื้อรถมือสอง",
      "when": "21 พ.ย.",
@@ -6964,7 +6975,7 @@
      "title": "มีใครรู้จักบริษัท Honda Redex บ้างไหม?",
      "when": "21 ม.ค. 2568",
      "date": "2025-01-21",
-     "comments": 4,
+     "comments": 5,
      "tags": [
       "Honda (รถยนต์)",
       "Electric Unicycle",
@@ -7142,20 +7153,6 @@
      "date": "2024-06-23",
      "comments": 0,
      "tags": [
-      "Honda Accord"
-     ]
-    },
-    {
-     "id": "42777304",
-     "title": "Camry vs Accord มือสอง 5ปี(2019) ทำไมcamryถูกกว่าเป็นแสนครับ",
-     "when": "13 มิ.ย. 2567",
-     "date": "2024-06-13",
-     "comments": 11,
-     "tags": [
-      "รถยนต์",
-      "Honda (รถยนต์)",
-      "Toyota",
-      "Toyota Camry",
       "Honda Accord"
      ]
     }
@@ -8445,6 +8442,20 @@
    "exact_tag": true,
    "threads": [
     {
+     "id": "44297205",
+     "title": "เปลี่ยนคลัชยกชุด อัลเมร่า 2015 จบๆราคาเท่าไรมีที่ไหนแนะนำมั้ยครับ",
+     "when": "29 พ.ย.",
+     "date": "2026-11-29",
+     "comments": 2,
+     "tags": [
+      "Nissan March",
+      "Nissan Almera",
+      "ซ่อมบำรุงรถยนต์",
+      "Nissan",
+      "อู่ซ่อมรถ"
+     ]
+    },
+    {
      "id": "44295597",
      "title": "นิสสัน Almera มีเซ็นเซอร์จุดไหนบ้างที่ถอดออกมฉีดล้างขี้โคลนน้ำมันเครี่ืองได้บ้าง",
      "when": "26 พ.ย.",
@@ -8813,18 +8824,6 @@
       "ดูแลรักษารถยนต์",
       "Nissan Almera",
       "อู่ซ่อมรถ"
-     ]
-    },
-    {
-     "id": "43069081",
-     "title": "รถคันแรกอยากใช้งานนานๆไม่คิดขายต่อเน้นไว้ใช้งาน",
-     "when": "6 พ.ย. 2567",
-     "date": "2024-11-06",
-     "comments": 14,
-     "tags": [
-      "รถยนต์",
-      "Honda City",
-      "Nissan Almera"
      ]
     }
    ]
@@ -9350,7 +9349,7 @@
      "title": "ขอถามหน่อยครับ...รถ PPV รุ่นล่าง คุณจะเลือกซื้อยี่ห้ออะไร?",
      "when": "26 พ.ย.",
      "date": "2026-11-26",
-     "comments": 13,
+     "comments": 14,
      "tags": [
       "รถยนต์",
       "Mitsubishi Pajero Sport",
@@ -10070,7 +10069,7 @@
      "title": "ขอถามหน่อยครับ...รถ PPV รุ่นล่าง คุณจะเลือกซื้อยี่ห้ออะไร?",
      "when": "26 พ.ย.",
      "date": "2026-11-26",
-     "comments": 13,
+     "comments": 14,
      "tags": [
       "รถยนต์",
       "Mitsubishi Pajero Sport",
@@ -14078,7 +14077,7 @@
      "title": "ขอถามหน่อยครับ...รถ PPV รุ่นล่าง คุณจะเลือกซื้อยี่ห้ออะไร?",
      "when": "26 พ.ย.",
      "date": "2026-11-26",
-     "comments": 13,
+     "comments": 14,
      "tags": [
       "รถยนต์",
       "Mitsubishi Pajero Sport",
