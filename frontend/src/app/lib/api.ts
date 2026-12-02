@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 /* ------------------------------------------------------------------ types */
-export type Key = "budget" | "lifestyle" | "running_cost" | "safety" | "design" | "powertrain";
+export type Key = "budget" | "lifestyle" | "design" | "powertrain";
 export type Zone = 3 | 2 | 1;
 
 export interface Photo { file: string; credit?: string | null }
@@ -105,8 +105,6 @@ export interface CarDetail extends CarSummary {
 export const CARDS: { key: Key; label: string; short: string; icon: string; hint: string }[] = [
   { key: "budget", label: "งบประมาณ", short: "งบ", icon: "💰", hint: "ราคาอยู่ในงบแค่ไหน" },
   { key: "lifestyle", label: "การใช้งาน", short: "การใช้งาน", icon: "🧳", hint: "ตัวรถเหมาะกับการใช้งานจริงแค่ไหน" },
-  { key: "running_cost", label: "ค่าใช้จ่ายระยะยาว", short: "ค่าใช้จ่าย", icon: "⛽", hint: "ค่าน้ำมันหรือค่าไฟ และค่าซ่อมบำรุง" },
-  { key: "safety", label: "ความปลอดภัย", short: "ปลอดภัย", icon: "🛡️", hint: "ผลทดสอบชน ถุงลม ระบบช่วยขับ" },
   { key: "design", label: "รูปทรงดีไซน์", short: "ดีไซน์", icon: "✨", hint: "ตรงทรงที่ชอบ" },
   { key: "powertrain", label: "ขุมพลัง", short: "ขุมพลัง", icon: "🔌", hint: "น้ำมัน ดีเซล ไฮบริด หรือไฟฟ้า ตามที่อยากได้" },
 ];
@@ -114,8 +112,6 @@ export const CARDS: { key: Key; label: string; short: string; icon: string; hint
 export const CRIT_COLOR: Record<Key, string> = {
   budget: "#D8930F",
   lifestyle: "#0F9D74",
-  running_cost: "#2A7FD4",
-  safety: "#6D4AD6",
   design: "#D9467A",
   powertrain: "#5B6B7F",
 };

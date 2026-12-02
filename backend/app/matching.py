@@ -30,8 +30,6 @@ class Priorities(BaseModel):
     """Card zone points per criterion: 3 = most important, 2 = important, 1 = less."""
     budget: int = 2
     lifestyle: int = 2
-    running_cost: int = 2
-    safety: int = 2
     design: int = 2
     powertrain: int = 2
 
@@ -466,7 +464,6 @@ def recommend(c, cars=None):
     passed, removed_by = apply_filters(cars, c)
 
     costs = {car["id"]: annual_cost(car, c.km_per_year) for car in passed}
-    lo, hi = cost_scale(c.km_per_year)
 
     # every card counts once the user has given input for it, even when it does not separate the cars
     body_pref = c.body_preferred
@@ -475,17 +472,10 @@ def recommend(c, cars=None):
     for car in passed:
         s_budget = score_budget(car["price"], c.budget, c.budget_stretch)
         s_life, life_detail = score_lifestyle(car, c.lifestyles)
-        cost = costs[car["id"]]
-        if cost is None:
-            s_cost = None
-        else:
-            sh = cfg.AFTERSALES_SHARE
-            s_cost = (1 - sh) * _scale(cost["total"], hi, lo) + sh * aftersales_score(car)
+        cost = costs[car["id"]]  # shown on the card only; the running-cost card was removed 2 Dec 2026
         scores = {
             "budget": s_budget,
             "lifestyle": s_life,
-            "running_cost": s_cost,
-            "safety": score_safety(car),
             "design": score_design(car, body_pref, c.brand_preferred),
             "powertrain": score_powertrain(car, c.fuel_preferred),
         }

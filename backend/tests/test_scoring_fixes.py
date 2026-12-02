@@ -5,7 +5,7 @@ from app.matching import CARS_V2, Criteria, recommend, score_safety
 BY_NAME = {c["name"]: c for c in CARS_V2}
 
 
-UI_DEFAULT = dict(budget=3, lifestyle=3, running_cost=2, safety=2, design=1)  # card zones the page starts with
+UI_DEFAULT = dict(budget=3, lifestyle=3, design=1, powertrain=2)  # card zones the page starts with
 
 
 def run(**kw):
@@ -40,22 +40,23 @@ def test_work_cargo_puts_pickups_first():
     assert all(BY_NAME[x["name"]].get("has_cargo_bed") for x in top3)
 
 
-def test_running_cost_score_does_not_depend_on_other_filters():
-    a = {x["id"]: x["criteria"]["running_cost"] for x in run()["results"]}
-    b = {x["id"]: x["criteria"]["running_cost"] for x in run(brand_only=["Toyota"])["results"]}
-    assert b and all(a[i] == v for i, v in b.items())
+def test_running_cost_and_safety_are_not_scored():
+    # cards removed 2 Dec 2026: yearly cost and crash results stay on the result as information only
+    row = run()["results"][0]
+    assert "running_cost" not in row["criteria"] and "safety" not in row["criteria"]
+    assert "annual_cost" in row and "crash_stars" in row
 
 
 def test_card_order_changes_the_ranking():
     def top5(pr):
         return [x["id"] for x in run(priorities=pr, top_n=5)["results"]]
-    life = top5(dict(budget=1, lifestyle=3, running_cost=1, safety=1, design=1))
-    cost = top5(dict(budget=1, lifestyle=1, running_cost=3, safety=1, design=1))
-    assert life != cost
+    life = top5(dict(budget=1, lifestyle=3, design=1, powertrain=1))
+    cheap = top5(dict(budget=3, lifestyle=1, design=1, powertrain=1))
+    assert life != cheap
 
 
 def test_scores_are_spread_out_not_all_ninety_plus():
-    rows = run()["results"]
+    rows = run(fuel_preferred=["hybrid"], body_preferred=["suv"])["results"]  # the form requires both
     assert sum(r["score"] >= 90 for r in rows) <= 5
     assert len({r["score"] for r in rows[:10]}) >= 8
 
@@ -213,11 +214,11 @@ def test_usage_lifestyles_and_legacy_mapping():
     assert car["_features"]["ev_range"] == 1.0
 
 
-def test_six_cards_and_chat_asks_fuel():
+def test_four_cards_and_chat_asks_fuel():
     from app.matching import recommend, Criteria
     from app.chat import rules_extract, QUESTIONS, REQUIRED
     r = recommend(Criteria(budget=1000000, lifestyles=["city"], body_preferred=["suv"], fuel_preferred=["hybrid"], top_n=3))
-    assert set(r["results"][0]["criteria"]) == {"budget", "lifestyle", "running_cost", "safety", "design", "powertrain"}
+    assert set(r["results"][0]["criteria"]) == {"budget", "lifestyle", "design", "powertrain"}
     assert "fuel" in REQUIRED and "fuel" in QUESTIONS
     assert rules_extract("อยากได้ไฮบริด", {})["fuel_preferred"] == ["hybrid"]
     assert rules_extract("ไม่สนใจแบบรถ", {})["fuel_preferred"] == ["any"]

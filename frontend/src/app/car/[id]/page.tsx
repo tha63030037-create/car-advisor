@@ -171,7 +171,7 @@ export default function CarPage({ params }: { params: { id: string } }) {
               </div>
               <div className="bar" aria-hidden><span style={{ width: `${Math.round(car.aftersales.score * 100)}%` }} /></div>
               <p className="muted small">
-                ยิ่งมีรถแบรนด์นี้บนถนนมาก ยิ่งหาศูนย์บริการ อะไหล่ และคนซื้อต่อได้ง่าย คิดเป็น 25% ของการ์ดค่าใช้จ่ายระยะยาว ·
+                ยิ่งมีรถแบรนด์นี้บนถนนมาก ยิ่งหาศูนย์บริการ อะไหล่ และคนซื้อต่อได้ง่าย (แสดงเป็นข้อมูล ไม่นำมาคิดคะแนน) ·
                 ที่มา: {car.aftersales.source}
               </p>
             </div>

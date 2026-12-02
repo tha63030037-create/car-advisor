@@ -44,7 +44,7 @@ export default function Advisor() {
   const { cars } = useCatalogue();
   const BRANDS = useMemo(() => Array.from(new Set((cars || []).map((c) => c.brand))).sort((x, y) => x.localeCompare(y)), [cars]);
   const [zones, setZones] = useState<Record<Key, Zone>>({
-    budget: 3, lifestyle: 3, running_cost: 2, safety: 2, design: 1, powertrain: 2,
+    budget: 3, lifestyle: 3, design: 1, powertrain: 2,
   });
   const [picked, setPicked] = useState<Key | null>(null);
   const [budgetK, setBudgetK] = useState(800);
@@ -284,7 +284,7 @@ export default function Advisor() {
         <h1>หาคันที่ใช่</h1>
         <p>{mode === "chat"
           ? "ตอบคำถามของที่ปรึกษาสักครู่ พอได้ข้อมูลครบ ระบบจะจัดอันดับรถที่เหมาะกับคุณที่สุด"
-          : "เรียงการ์ด 6 ใบตามความสำคัญ ตั้งงบและการใช้งาน แล้วกดดูรถที่เหมาะกับคุณ หลังจากนั้นอันดับจะเปลี่ยนตามทุกครั้งที่คุณขยับ"}</p>
+          : "เรียงการ์ด 4 ใบตามความสำคัญ ตั้งงบและการใช้งาน แล้วกดดูรถที่เหมาะกับคุณ หลังจากนั้นอันดับจะเปลี่ยนตามทุกครั้งที่คุณขยับ"}</p>
       </header>
 
       <div className="layout">

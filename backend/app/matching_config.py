@@ -6,12 +6,12 @@ explained to the committee and changed without touching the engine.
 
 # 4.2 Card zones -> points
 ZONE_POINTS = {"most": 3, "important": 2, "less": 1}
-CRITERIA = ["budget", "lifestyle", "running_cost", "safety", "design", "powertrain"]
+# running_cost and safety cards removed (Thanaree, 2 Dec 2026): yearly cost and crash results are still shown
+# on each car, but no longer scored.
+CRITERIA = ["budget", "lifestyle", "design", "powertrain"]
 CRITERIA_TH = {
     "budget": "งบประมาณ",
     "lifestyle": "การใช้งาน",
-    "running_cost": "ค่าใช้จ่ายระยะยาว",
-    "safety": "ความปลอดภัยและเทคโนโลยี",
     "design": "รูปทรงและดีไซน์",
     "powertrain": "ขุมพลัง",
 }

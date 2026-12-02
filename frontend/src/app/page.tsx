@@ -10,30 +10,30 @@ import { baht, BODY_TH, CARDS, CRIT_COLOR, Key, postJSON, RecommendResponse, Res
 const PERSONAS: { key: string; label: string; brief: string; criteria: Record<string, unknown> }[] = [
   {
     key: "family", label: "ครอบครัวมีลูกเล็ก", brief: "งบ 1.3 ล้าน · มีลูกเล็ก พาผู้ใหญ่ไปด้วย · เน้นปลอดภัย",
-    criteria: { budget: 1300000, lifestyles: ["kids", "people"], body_preferred: ["suv"], seats_min: 5, priorities: { budget: 2, lifestyle: 3, running_cost: 2, safety: 3, design: 1, powertrain: 2 }, fuel_preferred: ["hybrid", "ev"] },
+    criteria: { budget: 1300000, lifestyles: ["kids", "people"], body_preferred: ["suv"], seats_min: 5, priorities: { budget: 2, lifestyle: 3, design: 1, powertrain: 2 }, fuel_preferred: ["hybrid", "ev"] },
   },
   {
     key: "city", label: "ขับในเมือง งบจำกัด", brief: "งบ 7 แสน · ขับไปทำงานทุกวัน · อยากประหยัด",
-    criteria: { budget: 700000, lifestyles: ["city"], body_preferred: ["hatchback", "sedan"], priorities: { budget: 3, lifestyle: 2, running_cost: 3, safety: 2, design: 1, powertrain: 1 }, fuel_preferred: ["any"] },
+    criteria: { budget: 700000, lifestyles: ["city"], body_preferred: ["hatchback", "sedan"], priorities: { budget: 3, lifestyle: 2, design: 1, powertrain: 1 }, fuel_preferred: ["any"] },
   },
   {
     key: "trip", label: "สายเที่ยว แคมปิ้ง", brief: "งบ 1.6 ล้าน · ขับต่างจังหวัดบ่อย · ขนของเยอะ",
-    criteria: { budget: 1600000, lifestyles: ["offroad", "long_trips", "bulky"], body_preferred: ["suv", "ppv"], priorities: { budget: 2, lifestyle: 3, running_cost: 1, safety: 2, design: 2, powertrain: 1 }, fuel_preferred: ["diesel", "hybrid"] },
+    criteria: { budget: 1600000, lifestyles: ["offroad", "long_trips", "bulky"], body_preferred: ["suv", "ppv"], priorities: { budget: 2, lifestyle: 3, design: 2, powertrain: 1 }, fuel_preferred: ["diesel", "hybrid"] },
   },
   {
     key: "sedan", label: "ซีดานไฟฟ้า หน้าตาดี", brief: "งบ 1.5 ล้าน · รถไฟฟ้าเท่านั้น · ดีไซน์สำคัญที่สุด",
-    criteria: { budget: 1500000, lifestyles: ["city", "long_trips"], fuel_only: ["ev"], body_preferred: ["sedan"], priorities: { budget: 2, lifestyle: 2, running_cost: 2, safety: 2, design: 3, powertrain: 3 }, fuel_preferred: ["ev"] },
+    criteria: { budget: 1500000, lifestyles: ["city", "long_trips"], fuel_only: ["ev"], body_preferred: ["sedan"], priorities: { budget: 2, lifestyle: 2, design: 3, powertrain: 3 }, fuel_preferred: ["ev"] },
   },
   {
     key: "work", label: "ใช้ทำงาน ขนของ", brief: "งบ 1 ล้าน · บรรทุกของ วิ่งไกล · คุ้มค่าที่สุด",
-    criteria: { budget: 1000000, lifestyles: ["cargo", "long_trips"], body_preferred: ["pickup"], priorities: { budget: 3, lifestyle: 3, running_cost: 2, safety: 1, design: 1, powertrain: 1 }, fuel_preferred: ["diesel"] },
+    criteria: { budget: 1000000, lifestyles: ["cargo", "long_trips"], body_preferred: ["pickup"], priorities: { budget: 3, lifestyle: 3, design: 1, powertrain: 1 }, fuel_preferred: ["diesel"] },
   },
 ];
 
 // a representative real photo per body type for the browse tiles
 const BODY_PICK: Record<string, number> = { suv: 71, sedan: 130, hatchback: 82, ppv: 12, mpv: 21, pickup: 54, coupe: 105 };
 
-const KEYS: Key[] = ["budget", "lifestyle", "running_cost", "safety", "design"];
+const KEYS: Key[] = ["budget", "lifestyle", "design", "powertrain"];
 
 function ScoreBar({ r }: { r: Result }) {
   const total = KEYS.reduce((s, k) => s + (r.contribution[k] || 0), 0) || 1;

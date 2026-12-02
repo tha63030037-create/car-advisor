@@ -72,19 +72,19 @@ def test_income_means_finance_and_moves_to_stretch(monkeypatch):
 
 
 def test_ranking_is_read_by_order():
-    pr = parse_ranking("ปลอดภัย > งบ > ค่าใช้จ่าย > การใช้งาน > ดีไซน์ > ขุมพลัง")
-    assert pr == {"safety": 3, "budget": 3, "running_cost": 2, "lifestyle": 2, "design": 1, "powertrain": 1}
+    pr = parse_ranking("ขุมพลัง > งบ > การใช้งาน > ดีไซน์")
+    assert pr == {"powertrain": 3, "budget": 3, "lifestyle": 2, "design": 1}
     assert parse_ranking("งบสำคัญสุด") is None
     for q in chat.QUESTIONS["priorities"][1]:  # every ranking button parses to a full ranking
-        assert sorted(parse_ranking(q).values()) == [1, 1, 2, 2, 3, 3]
+        assert sorted(parse_ranking(q).values()) == [1, 2, 3, 3]
 
 
 def test_done_after_ranking(monkeypatch):
     crit = dict(MONEY, lifestyles=["city"], body_preferred=["suv"], fuel_preferred=["any"])
     asked = MONEY_ASKED + ["usage", "design", "fuel", "brand", "priorities"]
     r = _turn(monkeypatch, {"ack": "ขอบคุณค่ะ", "criteria": {}}, crit, asked,
-              said="ปลอดภัย > งบ > ค่าใช้จ่าย > การใช้งาน > ดีไซน์ > ขุมพลัง")
-    assert r.criteria["priorities"]["safety"] == 3 and r.done is True and r.next_topic is None
+              said="ขุมพลัง > งบ > การใช้งาน > ดีไซน์")
+    assert r.criteria["priorities"]["powertrain"] == 3 and r.done is True and r.next_topic is None
 
 
 def test_model_may_word_the_right_topic_its_own_way(monkeypatch):
