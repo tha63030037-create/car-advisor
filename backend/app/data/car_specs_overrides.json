@@ -387,9 +387,9 @@
     "asean_ncap_stars": 4
   },
   "48": {
-    "price_thb_entry": 839000,
-    "source": "Price 839,000 — new-generation Kicks e-POWER (Motor Show 2026): checkraka.com/car/nissan (Kicks e-POWER 2026: V 839,000)",
-    "collected_on": "2026-11-25"
+    "price_thb_entry": 789900,
+    "source": "Price 789,900 — Kicks e-POWER V: 9carthai.com/nissan-price/ (updated 1 Jun 2026) (checked 2 Dec 2026) · Earlier: Price 839,000 — new-generation Kicks e-POWER (Motor Show 2026): checkraka.com/car/nissan (Kicks e-POWER 2026: V 839,000)",
+    "collected_on": "2026-12-02"
   },
   "49": {
     "price_thb_entry": 792000,
@@ -412,9 +412,9 @@
     "collected_on": "2026-11-25"
   },
   "54": {
-    "price_thb_entry": 940000,
-    "source": "Price 940,000: 9carthai.com/isuzu-price/ (5 Nov 2026)",
-    "collected_on": "2026-11-25"
+    "price_thb_entry": 1064000,
+    "source": "Price 1,064,000: 9carthai.com/isuzu-price/ (5 Nov 2026; V-Cross 4-door from 2.2 Bi-Turbo (Z) AT 1,064,000 — 940,000 is the 2-door) (checked 2 Dec 2026) · Earlier: Price 940,000: 9carthai.com/isuzu-price/ (5 Nov 2026)",
+    "collected_on": "2026-12-02"
   },
   "55": {
     "price_thb_entry": 1197000,
@@ -483,9 +483,9 @@
     "collected_on": "2026-11-25"
   },
   "102": {
-    "price_thb_entry": 3390000,
-    "source": "Price 3,390,000 — XC60 Ultra T8 PHEV: 9carthai.com/volvo-price/ (updated 4 Jun 2026)",
-    "collected_on": "2026-11-25"
+    "price_thb_entry": 3590000,
+    "source": "Price 3,590,000 — XC60 PHEV MY2025: car250.com/price/ราคา-volvo (XC60 MY2025 3,590,000, 28 Nov 2025; ES90 2,990,000, 22 Oct 2025) (checked 2 Dec 2026) · Earlier: Price 3,390,000 — XC60 Ultra T8 PHEV: 9carthai.com/volvo-price/ (updated 4 Jun 2026)",
+    "collected_on": "2026-12-02"
   },
   "92": {
     "price_thb_entry": 1099000,
@@ -594,9 +594,9 @@
     ]
   },
   "128": {
-    "price_thb_entry": 767000,
-    "source": "New model added 25 Nov 2026. Price 767,000 — successor to Hilux Revo: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). Not yet verified: horsepower, airbags, consumption, warranty",
-    "collected_on": "2026-11-25",
+    "price_thb_entry": 895000,
+    "source": "Price 895,000 — cheapest 4-door Travo is Double Cab Prerunner 2.8 Smart MT (767,000 is the Standard Cab, 2-3 seats): car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026) (checked 2 Dec 2026) · Earlier: New model added 25 Nov 2026. Price 767,000 — successor to Hilux Revo: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "collected_on": "2026-12-02",
     "estimated": [
       "economy"
     ]
@@ -1100,5 +1100,207 @@
   "125": {
     "source": "Specs checked 26 Nov 2026 — Length 4,233 (Volvo EX30)",
     "collected_on": "2026-11-26"
+  },
+  "13": {
+    "price_thb_entry": 1643000,
+    "source": "Price 1,643,000 — 2.4 Legender is the entry Legender: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026) (checked 2 Dec 2026)",
+    "collected_on": "2026-12-02"
+  },
+  "15": {
+    "price_thb_entry": 744000,
+    "source": "Price 744,000 — sold as Hilux Revo Double Cab Z Edition; entry 2.4 Entry 4x2: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026) (checked 2 Dec 2026)",
+    "collected_on": "2026-12-02"
+  },
+  "124": {
+    "price_thb_entry": 1599000,
+    "source": "Price 1,599,000 — Santa Fe Exclusive: 9carthai.com/hyundai-price/ (updated 16 Sep 2026) (checked 2 Dec 2026)",
+    "collected_on": "2026-12-02"
+  },
+  "75": {
+    "price_thb_entry": 579900,
+    "source": "Price 579,900: car250.com/price/new-mg (MG IM6 1,340,000-1,740,000, 23 Apr 2026); car250.com/mg-price-2026-01.html (MG5 1.5L 579,900) (checked 2 Dec 2026)",
+    "collected_on": "2026-12-02"
+  },
+  "16": {
+    "discontinued": true,
+    "source": "Hilux Revo Rocco is no longer on Toyota's list (29 Aug 2026); Hilux Travo replaced it (checked 2 Dec 2026)",
+    "collected_on": "2026-12-02"
+  },
+  "58": {
+    "discontinued": true,
+    "source": "Pajero Sport is no longer on Mitsubishi's list (19 Oct 2026); replaced by the all-new Pajero (checked 2 Dec 2026)",
+    "collected_on": "2026-12-02"
+  },
+  "64": {
+    "discontinued": true,
+    "source": "Ertiga is no longer on Suzuki's list (7 Jul 2026); last stock sold out (checked 2 Dec 2026)",
+    "collected_on": "2026-12-02"
+  },
+  "107": {
+    "discontinued": true,
+    "source": "duplicate: Mazda Thailand lists the MX-5 as RF only (see id 45) (checked 2 Dec 2026)",
+    "collected_on": "2026-12-02"
+  },
+  "184": {
+    "price_thb_entry": 4419000,
+    "collected_on": "2026-12-02",
+    "source": "New model added 2 Dec 2026. Price 4,419,000 — 2.5 HEV: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "185": {
+    "price_thb_entry": 1994000,
+    "collected_on": "2026-12-02",
+    "source": "New model added 2 Dec 2026. Price 1,994,000 — Premium 2.8 AT, 11 seats: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "186": {
+    "price_thb_entry": 5349000,
+    "collected_on": "2026-12-02",
+    "source": "New model added 2 Dec 2026. Price 5,349,000: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "187": {
+    "price_thb_entry": 1491000,
+    "collected_on": "2026-12-02",
+    "source": "New model added 2 Dec 2026. Price 1,491,000 — Double Cab 4TREX, dual motor: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "188": {
+    "price_thb_entry": 1780000,
+    "collected_on": "2026-12-02",
+    "source": "New model added 2 Dec 2026. Price 1,780,000 — SPADA, 2.0 hybrid, CBU Japan: car250.com/honda-step-wgn-ehev-spada-th-2026.html (Step WGN e:HEV SPADA on sale in Thailand 1,780,000, 6 Feb 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "189": {
+    "price_thb_entry": 1899000,
+    "collected_on": "2026-12-02",
+    "source": "New model added 2 Dec 2026. Price 1,899,000: 9carthai.com/hyundai-price/ (updated 16 Sep 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "190": {
+    "price_thb_entry": 1999000,
+    "collected_on": "2026-12-02",
+    "source": "New model added 2 Dec 2026. Price 1,999,000 — Premium AWD, 3 rows 6 seats: 9carthai.com/tesla-price/ (updated 30 Mar 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "191": {
+    "price_thb_entry": 1340000,
+    "collected_on": "2026-12-02",
+    "source": "New model added 2 Dec 2026. Price 1,340,000: car250.com/price/new-mg (MG IM6 1,340,000-1,740,000, 23 Apr 2026); car250.com/mg-price-2026-01.html (MG5 1.5L 579,900). Not yet verified: horsepower, airbags, consumption, warranty",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "192": {
+    "price_thb_entry": 2990000,
+    "collected_on": "2026-12-02",
+    "source": "New model added 2 Dec 2026. Price 2,990,000 — 92 kWh: car250.com/price/ราคา-volvo (XC60 MY2025 3,590,000, 28 Nov 2025; ES90 2,990,000, 22 Oct 2025). Not yet verified: horsepower, airbags, consumption, warranty",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "193": {
+    "price_thb_entry": 1499000,
+    "collected_on": "2026-12-02",
+    "source": "New model added 2 Dec 2026. Price 1,499,000 — all-new 2026, GLS 2WD: 9carthai.com/mitsubishi-price/ (19 Oct 2026) and car250.com/price/new-mitsubishi (all-new Pajero 1.49-1.99 million, diesel 204 hp, 19 Oct 2026); Pajero Sport is no longer on the list. Not yet verified: airbags, consumption, warranty",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "194": {
+    "price_thb_entry": 509000,
+    "collected_on": "2026-12-02",
+    "source": "New model added 2 Dec 2026. Price 509,000 — ACTIVE AT: 9carthai.com/mitsubishi-price/ (19 Oct 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "195": {
+    "price_thb_entry": 1699000,
+    "collected_on": "2026-12-02",
+    "source": "New model added 2 Dec 2026. Price 1,699,000 — e-4ORCE 4WD, CBU Japan: 9carthai.com/nissan-price/ (updated 1 Jun 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "196": {
+    "price_thb_entry": 649900,
+    "collected_on": "2026-12-02",
+    "source": "New model added 2 Dec 2026. Price 649,900: car250.com/price (NEVO Q05 589,900-649,900 after a Motor Expo cut of 60,000 on 1 Dec 2026 — regular 649,900). Not yet verified: horsepower, airbags, consumption, warranty",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "197": {
+    "price_thb_entry": 1659000,
+    "collected_on": "2026-12-02",
+    "source": "New model added 2 Dec 2026. Price 1,659,000: car250.com/price/ราคา-avatr (AVATR 07 EV 1,659,000-1,859,000, Mar 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "198": {
+    "price_thb_entry": 839000,
+    "collected_on": "2026-12-02",
+    "source": "New model added 2 Dec 2026. Price 839,000 — Comfort, 7 seats, 69.2 kWh: car250.com/new-wuling-starlight-darion-mpv-2026-01.html (Starlight Darion EV new price 839,000-899,000 after a 40,000 increase). Not yet verified: consumption",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "199": {
+    "price_thb_entry": 698000,
+    "collected_on": "2026-12-02",
+    "source": "New model added 2 Dec 2026. Price 698,000 — Life, RWD, 56.2 kWh: autolifethailand.tv/official-price-leapmotor-b10-ev-bev-jan-2026 (LeapMotor B10 official 698,000-798,000, unchanged for 2026); paultan.org/2025/10/13 (218 PS RWD). Not yet verified: consumption",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "200": {
+    "price_thb_entry": 769900,
+    "collected_on": "2026-12-02",
+    "source": "New model added 2 Dec 2026. Price 769,900 — Comfort: zigwheels.co.th/new-cars/lepas/l6/specifications (Comfort SRP 769,900, 215 hp); paultan.org/2026/07/27/2026-lepas-l6-ev-launched-in-thailand (7 airbags). Not yet verified: airbags, consumption, warranty",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "201": {
+    "price_thb_entry": 846000,
+    "collected_on": "2026-12-02",
+    "source": "New model added 2 Dec 2026. Price 846,000 — 13.6 kWh/100 km, 442 km NEDC: 9carthai.com/new-aion-es-price/ (AION ES 846,000; dual front airbags; 13.6 kWh/100 km; 19 Feb 2026). Not yet verified: horsepower, warranty"
+  },
+  "202": {
+    "price_thb_entry": 899000,
+    "collected_on": "2026-12-02",
+    "source": "New model added 2 Dec 2026. Price 899,000 — Dynamic, plug-in hybrid 18.3 kWh: autospinn.com/2025/05/jaecoo-7-thailand-official-price-and-spec-142914 (JAECOO 7 SHS Dynamic 899,000, Max 999,000; system 347 hp). Not yet verified: airbags, consumption, warranty",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "203": {
+    "price_thb_entry": 899000,
+    "collected_on": "2026-12-02",
+    "source": "New model added 2 Dec 2026. Price 899,000 — Long Range 2WD PRO; 799,000 shown as a promotional discount: car250.com/jaecoo-6-ev-2026-th.html (J6 EV Long Range 2WD PRO 899,000, promo 799,000; 184 hp; 6 airbags; 18.4 kWh/100 km; warranty 8 yr/200,000 km; 5 Apr 2026). Not yet verified: "
+  },
+  "204": {
+    "price_thb_entry": 699900,
+    "collected_on": "2026-12-02",
+    "source": "New model added 2 Dec 2026. Price 699,900 — plug-in hybrid, 18.4 kWh: car250.com/price/ราคา-geely (STARRAY EM-R PRO 699,900 / MAX 799,900). Not yet verified: horsepower, airbags, consumption, warranty",
+    "estimated": [
+      "economy"
+    ]
   }
 }
