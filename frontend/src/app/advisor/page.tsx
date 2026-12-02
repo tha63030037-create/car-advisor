@@ -260,8 +260,11 @@ export default function Advisor() {
     level: inst(budgetK * 1000) / income <= 0.3 ? "ok" : inst(budgetK * 1000) / income <= 0.5 ? "tight" : "over",
   } : null;
   const reveal = () => { setRevealed(true); setTimeout(() => scrollTo(resultsTop.current), 350); };
-  const TOPIC_TH: Record<string, string> = { budget: "1. งบประมาณ", income: "1. รายได้ (หรือซื้อเงินสด)", stretch: "1. เกินงบได้แค่ไหน", usage: "2. ใช้รถทำอะไร", design: "3. ทรงรถที่ชอบ", fuel: "4. ขุมพลังที่อยากได้", brand: "5. ยี่ห้อ", priorities: "เรียงลำดับเรื่องที่สำคัญ" };
-  const answered = chatDone ? Object.keys(TOPIC_TH) : asked.slice(0, -1);
+  const TOPIC_TH: Record<string, string> = { money: "1. การเงิน: งบ เกินงบได้แค่ไหน รายได้", usage: "2. ใช้รถทำอะไร", design: "3. ทรงรถที่ชอบ", fuel: "4. ขุมพลังที่อยากได้", brand: "5. ยี่ห้อ", priorities: "เรียงลำดับเรื่องที่สำคัญ" };
+  // budget, income and stretch are asked as one finance question
+  const topicOf = (k: string) => (["budget", "income", "stretch"].includes(k) ? "money" : k);
+  const nowTopic = chatDone ? "" : topicOf(asked[asked.length - 1] || "");
+  const answered = chatDone ? Object.keys(TOPIC_TH) : asked.slice(0, -1).map(topicOf).filter((k) => k !== nowTopic);
 
   const toggle = (arr: string[], v: string, set: (x: string[]) => void) =>
     set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
@@ -485,7 +488,7 @@ export default function Advisor() {
                   <p className="muted">ที่ปรึกษาจะถาม 5 ข้อตามลำดับ แล้วให้เรียงเรื่องที่สำคัญ ตอบครบแล้วระบบจะจัดอันดับจากรถ 175 รุ่นให้ทันที</p>
                   <ul className="todo">
                     {Object.entries(TOPIC_TH).map(([k, v]) => (
-                      <li key={k} className={answered.includes(k) ? "ok" : asked[asked.length - 1] === k ? "now" : ""}>
+                      <li key={k} className={answered.includes(k) ? "ok" : nowTopic === k ? "now" : ""}>
                         <span aria-hidden>{answered.includes(k) ? "✓" : ""}</span>{v}
                       </li>
                     ))}

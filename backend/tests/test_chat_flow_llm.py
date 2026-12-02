@@ -30,11 +30,36 @@ def test_sequence_order():
     assert seen == ["budget", "income", "stretch", "usage", "design", "fuel", "brand", "priorities"]
 
 
-def test_first_question_is_budget(monkeypatch):
+def _no_keys(monkeypatch):
     for k in ("ANTHROPIC_API_KEY", "GEMINI_API_KEY", "GROQ_API_KEY"):
         monkeypatch.delenv(k, raising=False)
+
+
+def test_first_question_is_the_combined_money_question(monkeypatch):
+    _no_keys(monkeypatch)
     r = chat.chat_turn(ChatRequest(messages=[], criteria={}, asked=[]))
-    assert r.next_topic == "budget" and r.reply.startswith(chat.GREETING + "\n\nข้อ 1/5 งบ · ")
+    assert r.reply.startswith(chat.GREETING + "\n\nข้อ 1/5 การเงิน · ")
+    assert r.asked == ["budget", "income", "stretch"] and r.quick_replies == chat.QUESTIONS["money"][1]
+
+
+def test_one_money_answer_fills_all_three_and_moves_on(monkeypatch):
+    _no_keys(monkeypatch)
+    for said, want in (("งบ 8 แสน เกินได้นิดหน่อย รายได้ 4 หมื่น", (800000, 0.1, 40000, "finance")),
+                       ("งบ 1.5 ล้าน ห้ามเกิน ซื้อเงินสด", (1500000, 0.0, None, "cash"))):
+        r = chat.chat_turn(ChatRequest(messages=[ChatMessage(role="user", content=said)], criteria={}, asked=list(MONEY_ASKED)))
+        c = r.criteria
+        assert (c.get("budget"), c.get("budget_stretch"), c.get("monthly_income"), c.get("payment")) == want, said
+        assert r.next_topic == "usage" and "ข้อ 2/5" in r.reply
+    for q in chat.QUESTIONS["money"][1]:  # every button is a full answer
+        r = chat.chat_turn(ChatRequest(messages=[ChatMessage(role="user", content=q)], criteria={}, asked=list(MONEY_ASKED)))
+        assert r.next_topic == "usage", q
+
+
+def test_missing_budget_is_followed_up_alone(monkeypatch):
+    _no_keys(monkeypatch)
+    r = chat.chat_turn(ChatRequest(messages=[ChatMessage(role="user", content="ซื้อเงินสด เกินได้นิดหน่อย")], criteria={},
+                                   asked=list(MONEY_ASKED)))
+    assert r.next_topic == "budget" and "ข้อ 1/5 งบ · " + chat.QUESTIONS["budget"][0] in r.reply
 
 
 def test_empty_lists_do_not_wipe_earlier_answers(monkeypatch):

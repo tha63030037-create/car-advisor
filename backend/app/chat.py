@@ -76,7 +76,8 @@ class ChatResponse(BaseModel):
 # Conversation order (spec 5.5). budget is the only hard requirement to show results.
 TOPICS = ["budget", "income", "stretch", "usage", "design", "fuel", "brand", "priorities"]
 # what the user sees: 5 numbered questions (money is one, in three short parts) and a final ranking step
-STEP = {"budget": "ข้อ 1/5 งบ", "income": "ข้อ 1/5 รายได้", "stretch": "ข้อ 1/5 เกินงบ", "usage": "ข้อ 2/5",
+MONEY = ["budget", "income", "stretch"]  # asked together as one finance question, then only what is missing
+STEP = {"money": "ข้อ 1/5 การเงิน", "budget": "ข้อ 1/5 งบ", "income": "ข้อ 1/5 รายได้", "stretch": "ข้อ 1/5 เกินงบ", "usage": "ข้อ 2/5",
         "design": "ข้อ 3/5", "fuel": "ข้อ 4/5", "brand": "ข้อ 5/5", "priorities": "ขั้นสุดท้าย"}
 # every one of the 5 cards must count, so these are asked again once if the answer did not stick,
 # and fall back to a stated, explained default after that (see fill_required)
@@ -85,6 +86,10 @@ BODY_FOR_LIFESTYLE = {"city": ["hatchback", "suv"], "kids": ["suv", "hatchback"]
                       "people": ["mpv", "ppv"], "bulky": ["suv"], "long_trips": ["sedan", "suv"], "cargo": ["pickup"]}
 BODY_TH_CHAT = {"sedan": "เก๋ง", "hatchback": "แฮทช์แบ็ก", "suv": "SUV", "ppv": "PPV", "mpv": "รถตู้/MPV", "pickup": "กระบะ", "coupe": "คูเป้"}
 QUESTIONS = {
+    "money": ("เริ่มจากเรื่องเงินก่อนนะครับ งบสำหรับราคารถประมาณเท่าไหร่ ถ้าเจอคันที่คุ้มกว่าเกินงบได้แค่ไหน และรายได้ต่อเดือนประมาณเท่าไรครับ "
+              "(ถ้าซื้อเงินสดบอกได้เลย) พิมพ์รวมกันมาทีเดียวได้ครับ เช่น \"งบ 8 แสน เกินได้นิดหน่อย รายได้ 4 หมื่น\"",
+              ["งบ 6 แสน ห้ามเกิน รายได้ 3 หมื่น", "งบ 8 แสน เกินได้นิดหน่อย รายได้ 4 หมื่น",
+               "งบ 1 ล้าน เกินได้ถ้าคุ้ม รายได้ 6 หมื่น", "งบ 1.5 ล้าน ห้ามเกิน ซื้อเงินสด"]),
     "payment": ("ตั้งใจจะซื้อเงินสดหรือผ่อนครับ", ["ซื้อเงินสด", "ผ่อน"]),
     "income": ("รายได้ต่อเดือนประมาณเท่าไรครับ (รวมคนที่ช่วยผ่อนด้วยก็ได้) จะได้บอกค่างวดที่ผ่อนไหว ถ้าซื้อเงินสดกดปุ่มซื้อเงินสดได้เลยครับ",
                ["รายได้ 3 หมื่น", "รายได้ 5 หมื่น", "รายได้ 1 แสน", "ซื้อเงินสด"]),
@@ -407,6 +412,15 @@ def next_topic(c, asked):
     return None
 
 
+def present(nt, asked):
+    """The three money topics are asked as one question the first time; after that only the
+    missing part is asked on its own (in practice the budget, the one field results need)."""
+    asked = list(asked)
+    if nt in MONEY and not any(t in asked for t in MONEY):
+        return "money", asked + MONEY
+    return nt, asked + [nt]
+
+
 def numbered(t, text=None):
     """The canned question with its place in the sequence, e.g. "ข้อ 2/5 · ใช้รถทำอะไร..."."""
     q = text or QUESTIONS[t][0]
@@ -512,8 +526,8 @@ def rules_turn(req):
     asked = mark_no_preference(last_user, req.asked)
     nt = next_topic(c, asked)
     if nt:
-        q, quick = numbered(nt), QUESTIONS[nt][1]
-        asked.append(nt)
+        shown, asked = present(nt, asked)
+        q, quick = numbered(shown), QUESTIONS[shown][1]
         got = summarize(c)
         reply = (("รับทราบครับ ตอนนี้รูมเข้าใจว่า " + got + "\n\n") if got and last_user else "") + q
     else:
@@ -763,9 +777,9 @@ def chat_turn(req):
                 # the order is fixed by the server; the model may word the question to fit what the user
                 # said, but only when it asks the topic we are on, otherwise the canned one is used.
                 # buttons always come from QUESTIONS so every step can be answered with one tap
-                asked.append(nt)
-                question = numbered(nt, question if topic == nt and question else None)
-                quick = QUESTIONS[nt][1]
+                shown, asked = present(nt, asked)
+                question = numbered(shown, question if topic == shown and question else None)
+                quick = QUESTIONS[shown][1]
             reply = (ack + "\n\n" + question).strip() if nt else (ack or question)
         except Exception as e:
             print("[chat] LLM failed, using rules:", repr(e)[:400])
