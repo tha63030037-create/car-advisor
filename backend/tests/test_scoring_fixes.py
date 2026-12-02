@@ -133,14 +133,14 @@ def test_bigger_down_payment_lowers_installment():
     assert b["affordability"]["budget_installment"] < a["affordability"]["budget_installment"]
 
 
-def test_chat_asks_cash_or_finance_and_income_only_when_financing():
+def test_chat_order_money_first_and_cash_skips_income():
     from app.chat import next_topic, rules_extract
-    c = {"lifestyles": ["city"], "seats_min": 1}
-    assert next_topic(c, ["usage", "lifestyle"]) == "payment"
-    assert next_topic(dict(c, payment="cash"), ["usage", "lifestyle", "payment"]) == "budget"
-    assert next_topic(dict(c, payment="finance"), ["usage", "lifestyle", "payment"]) == "income"
+    assert next_topic({}, []) == "budget"
+    assert next_topic({"budget": 800000}, ["budget"]) == "income"
+    assert next_topic({"budget": 800000, "payment": "cash"}, ["budget"]) == "stretch"
     assert rules_extract("ซื้อเงินสด", {})["payment"] == "cash"
-    assert rules_extract("ผ่อนค่ะ เงินเดือน 4 หมื่น", {})["payment"] == "finance"
+    c = rules_extract("รายได้ 4 หมื่น", {})
+    assert c["monthly_income"] == 40000 and c["payment"] == "finance"
 
 
 def test_spoken_thai_money_and_rules_override_llm():

@@ -266,8 +266,8 @@ export default function Advisor() {
     level: inst(budgetK * 1000) / income <= 0.3 ? "ok" : inst(budgetK * 1000) / income <= 0.5 ? "tight" : "over",
   } : null;
   const reveal = () => { setRevealed(true); setTimeout(() => scrollTo(resultsTop.current), 350); };
-  const TOPIC_TH: Record<string, string> = { usage: "การใช้งาน", lifestyle: "ใครนั่ง ขนอะไร", payment: "ซื้อเงินสดหรือผ่อน", income: "รายได้ (ถ้าผ่อน)", budget: "งบประมาณ", stretch: "งบยืดได้แค่ไหน", brand: "แบรนด์", fuel: "ขุมพลังที่อยากได้", design: "ทรงรถที่ชอบ", priorities: "เรื่องที่สำคัญ" };
-  const answered = chatDone ? Object.keys({ usage: 1, lifestyle: 1, payment: 1, income: 1, budget: 1, stretch: 1, fuel: 1, brand: 1, design: 1, priorities: 1 }) : asked.slice(0, -1);
+  const TOPIC_TH: Record<string, string> = { budget: "1. งบประมาณ", income: "1. รายได้ (หรือซื้อเงินสด)", stretch: "1. เกินงบได้แค่ไหน", usage: "2. ใช้รถทำอะไร", design: "3. ทรงรถที่ชอบ", fuel: "4. ขุมพลังที่อยากได้", brand: "5. ยี่ห้อ", priorities: "เรียงลำดับเรื่องที่สำคัญ" };
+  const answered = chatDone ? Object.keys(TOPIC_TH) : asked.slice(0, -1);
 
   const toggle = (arr: string[], v: string, set: (x: string[]) => void) =>
     set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
@@ -488,7 +488,7 @@ export default function Advisor() {
               <h2>รถที่เหมาะกับคุณจะขึ้นตรงนี้</h2>
               {mode === "chat" ? (
                 <>
-                  <p className="muted">ที่ปรึกษาจะถามประมาณ 9–10 เรื่อง ตอบครบแล้วระบบจะจัดอันดับจากรถ 175 รุ่นให้ทันที</p>
+                  <p className="muted">ที่ปรึกษาจะถาม 5 ข้อตามลำดับ แล้วให้เรียงเรื่องที่สำคัญ ตอบครบแล้วระบบจะจัดอันดับจากรถ 175 รุ่นให้ทันที</p>
                   <ul className="todo">
                     {Object.entries(TOPIC_TH).map(([k, v]) => (
                       <li key={k} className={answered.includes(k) ? "ok" : asked[asked.length - 1] === k ? "now" : ""}>

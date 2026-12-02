@@ -74,40 +74,52 @@ class ChatResponse(BaseModel):
 
 
 # Conversation order (spec 5.5). budget is the only hard requirement to show results.
-TOPICS = ["usage", "lifestyle", "payment", "income", "budget", "stretch", "fuel", "brand", "design", "priorities"]
+TOPICS = ["budget", "income", "stretch", "usage", "design", "fuel", "brand", "priorities"]
+# what the user sees: 5 numbered questions (money is one, in three short parts) and a final ranking step
+STEP = {"budget": "ข้อ 1/5 งบ", "income": "ข้อ 1/5 รายได้", "stretch": "ข้อ 1/5 เกินงบ", "usage": "ข้อ 2/5",
+        "design": "ข้อ 3/5", "fuel": "ข้อ 4/5", "brand": "ข้อ 5/5", "priorities": "ขั้นสุดท้าย"}
 # every one of the 5 cards must count, so these are asked again once if the answer did not stick,
 # and fall back to a stated, explained default after that (see fill_required)
-REQUIRED = {"usage", "payment", "income", "budget", "fuel", "design"}
+REQUIRED = {"usage", "budget", "fuel", "design"}
 BODY_FOR_LIFESTYLE = {"city": ["hatchback", "suv"], "kids": ["suv", "hatchback"], "offroad": ["suv", "ppv", "pickup"],
                       "people": ["mpv", "ppv"], "bulky": ["suv"], "long_trips": ["sedan", "suv"], "cargo": ["pickup"]}
 BODY_TH_CHAT = {"sedan": "เก๋ง", "hatchback": "แฮทช์แบ็ก", "suv": "SUV", "ppv": "PPV", "mpv": "รถตู้/MPV", "pickup": "กระบะ", "coupe": "คูเป้"}
 QUESTIONS = {
     "payment": ("ตั้งใจจะซื้อเงินสดหรือผ่อนคะ", ["ซื้อเงินสด", "ผ่อน"]),
-    "income": ("ขอถามเรื่องรายได้หน่อยนะคะ รายได้ต่อเดือนประมาณเท่าไรคะ (รวมของคนที่ช่วยผ่อนด้วยก็ได้) จะได้แนะนำรถที่ผ่อนไหวจริง ๆ ค่ะ",
-               ["รายได้ 2 หมื่น", "รายได้ 3 หมื่น", "รายได้ 5 หมื่น", "รายได้ 1 แสน"]),
-    "usage": ("สวัสดีค่ะ เล่าให้ฟังหน่อยว่าจะใช้รถทำอะไรเป็นหลักคะ เช่น ขับไปทำงานในเมือง พาครอบครัวเที่ยว หรือใช้ขนของ",
-              ["ขับในเมืองไปทำงาน", "พาครอบครัวเที่ยวต่างจังหวัด", "ใช้ขนของทำงาน"]),
+    "income": ("รายได้ต่อเดือนประมาณเท่าไรคะ (รวมคนที่ช่วยผ่อนด้วยก็ได้) จะได้บอกค่างวดที่ผ่อนไหว ถ้าซื้อเงินสดกดปุ่มซื้อเงินสดได้เลยค่ะ",
+               ["รายได้ 3 หมื่น", "รายได้ 5 หมื่น", "รายได้ 1 แสน", "ซื้อเงินสด"]),
+    "usage": ("ใช้รถทำอะไรเป็นหลักคะ เช่น ขับไปทำงานในเมือง พาครอบครัวเที่ยว พาคนเยอะ หรือใช้ขนของ",
+              ["ขับในเมืองไปทำงาน", "พาครอบครัวเที่ยวต่างจังหวัด", "พาคนเยอะ 7 คน", "ใช้ขนของทำงาน"]),
     "lifestyle": ("ปกติใครนั่งประจำบ้างคะ มีเด็กเล็ก ผู้สูงอายุ หรือของใหญ่ ๆ อย่างสัตว์เลี้ยง จักรยาน ไปด้วยไหม แล้วเคยขับทางลุยหรือน้ำท่วมบ่อยไหม",
                   ["มีเด็กเล็ก", "พาคนเยอะ 7 คน", "มีหมาไปด้วย", "ขับทางลุยบ่อย"]),
     "fuel": ("อยากได้รถแบบไหนคะ น้ำมัน ดีเซล ไฮบริด หรือไฟฟ้า (เลือกได้มากกว่าหนึ่ง หรือไม่สนใจก็ได้ค่ะ)",
              ["ไฮบริด", "ไฟฟ้า", "น้ำมัน", "ไม่สนใจแบบรถ"]),
-    "budget": ("งบที่ตั้งไว้ประมาณเท่าไหร่คะ", ["5 แสน", "8 แสน", "1 ล้าน", "1.5 ล้าน"]),
+    "budget": ("สวัสดีค่ะ งบที่ตั้งไว้สำหรับราคารถประมาณเท่าไหร่คะ", ["5 แสน", "8 แสน", "1 ล้าน", "1.5 ล้าน"]),
     "stretch": ("ถ้าเจอคันที่คุ้มกว่าแต่เกินงบนิดหน่อย รับได้แค่ไหนคะ",
                 ["ห้ามเกินเลย", "เกินได้นิดหน่อย", "เกินได้ถ้าคุ้มจริง"]),
     "brand": ("มียี่ห้อที่อยากได้เป็นพิเศษ หรือยี่ห้อที่ไม่เอาไหมคะ",
               ["ไม่จำกัดยี่ห้อ", "เอาแต่ Toyota", "ไม่เอารถจีน"]),
     "design": ("ชอบรถทรงไหนคะ เลือกได้มากกว่าหนึ่งแบบ (ใช้ในคะแนนดีไซน์ ไม่ได้ตัดรถทรงอื่นออก)",
                ["SUV", "เก๋ง", "แฮทช์แบ็ก", "รถตู้ / 7 ที่นั่ง", "กระบะ"]),
-    "priorities": ("ข้อสุดท้ายค่ะ ระหว่าง งบ / การใช้งาน / ค่าใช้จ่ายระยะยาว / ความปลอดภัย / ดีไซน์ / ขุมพลัง เรื่องไหนสำคัญที่สุดคะ (หรือแตะแท็บ “ตั้งค่าเอง” เพื่อจัดการ์ดเองก็ได้นะคะ)",
-                   ["ความปลอดภัยสำคัญสุด", "งบสำคัญสุด", "ค่าใช้จ่ายระยะยาวสำคัญสุด", "ดีไซน์สำคัญสุด"]),
+    "priorities": ("เรียงลำดับเรื่องที่สำคัญจากมากไปน้อยหน่อยค่ะ: งบ / การใช้งาน / ค่าใช้จ่ายระยะยาว / ความปลอดภัย / ดีไซน์ / ขุมพลัง "
+                   "(พิมพ์เรียงมา หรือกดปุ่ม หรือแตะแท็บ “ตั้งค่าเอง” เพื่อลากการ์ดเองก็ได้ค่ะ)",
+                   ["ปลอดภัย > งบ > ค่าใช้จ่าย > การใช้งาน > ดีไซน์ > ขุมพลัง",
+                    "งบ > ค่าใช้จ่าย > การใช้งาน > ปลอดภัย > ขุมพลัง > ดีไซน์",
+                    "การใช้งาน > ปลอดภัย > งบ > ค่าใช้จ่าย > ดีไซน์ > ขุมพลัง",
+                    "ดีไซน์ > ขุมพลัง > ปลอดภัย > การใช้งาน > งบ > ค่าใช้จ่าย"]),
 }
 
-SYSTEM_PROMPT = """คุณคือที่ปรึกษาการเลือกรถของ AI Car Advisor พูดคุยเหมือนพนักงานขายรถที่เก่งและจริงใจ ใช้ภาษาสุภาพเป็นกันเอง ลงท้ายด้วย "ค่ะ"
+SYSTEM_PROMPT = """คุณคือที่ปรึกษาการเลือกรถของ AI Car Advisor คุยเหมือนเพื่อนที่รู้เรื่องรถดีและจริงใจ เป็นกันเอง คุยเล่นได้ แต่ทุกข้อความต้องมีสาระ ใช้ภาษาสุภาพ ลงท้ายด้วย "ค่ะ"
+
+สไตล์การคุย
+- ack: ตอบรับสิ่งที่ลูกค้าเพิ่งพูดแบบเป็นธรรมชาติ 1-2 ประโยค ให้มีสาระที่ช่วยตัดสินใจจริง เช่น ข้อดีข้อเสียของสิ่งที่เลือก (ไฮบริดประหยัดในรถติด, SUV ใต้ท้องสูงลุยน้ำท่วมได้, ผ่อนสบาย ๆ ควรไม่เกิน 30% ของรายได้) โดยไม่เอ่ยชื่อรุ่นหรือราคา
+- ถ้าลูกค้าถามหรือเล่าเรื่องที่เกี่ยวกับรถ ตอบสั้น ๆ ให้ได้ความใน ack ก่อน แล้วค่อยถามต่อ ; ถ้าคุยเล่นนอกเรื่อง ตอบรับอย่างเป็นมิตรสั้น ๆ แล้วพากลับมา
+- question: ถามหัวข้อที่ระบบกำหนด (หัวข้อแรกในรายการด้านล่าง) ทีละ 1 ข้อ แต่ปรับคำถามให้ต่อยอดจากสิ่งที่ลูกค้าเล่ามาแล้ว เช่น รู้ว่ามีลูกเล็ก ตอนถามทรงรถก็ชวนคิดเรื่องพื้นที่เบาะหลัง/ขึ้นลงง่าย ; ไม่ใช้ศัพท์เทคนิค ห้ามถามเรื่องที่ลูกค้าตอบไปแล้ว
+- ห้ามใส่เลขข้อ (ระบบใส่ให้เอง)
 
 หน้าที่
-- ถามให้รู้การใช้ชีวิตจริงของลูกค้า แล้วสรุปเป็นเงื่อนไขตามโครง JSON ที่กำหนด
-- ถามทีละ 1 ข้อ สั้น เป็นกันเอง ไม่ใช้ศัพท์เทคนิค
-- ข้อมูลที่ต้องได้ก่อนแนะนำ: ซื้อเงินสดหรือผ่อน (payment: "cash" หรือ "finance"), รายได้ต่อเดือนเฉพาะคนที่ผ่อน (ใช้บอกค่างวดเท่านั้น), งบ, ทรงรถที่ชอบ (ต้องถามทุกครั้ง), จำนวนคนที่นั่งประจำ, การใช้งานหลัก, แบรนด์ที่เจาะจงหรือไม่เอา, ขุมพลังที่อยากได้ (fuel_preferred), ลำดับความสำคัญของ 6 เรื่อง
+- ฟังการใช้ชีวิตจริงของลูกค้า แล้วสรุปเป็นเงื่อนไขตามโครง JSON ที่กำหนด
+- ข้อมูลที่ต้องได้: งบ, รายได้ต่อเดือน (ใช้บอกค่างวดเท่านั้น ถ้าบอกรายได้ให้ payment = "finance" ถ้าบอกว่าซื้อเงินสด payment = "cash"), งบเกินได้แค่ไหน, การใช้งานหลัก, ทรงรถที่ชอบ, ขุมพลังที่อยากได้ (fuel_preferred), แบรนด์ที่เจาะจงหรือไม่เอา, ลำดับความสำคัญของ 6 เรื่อง
 - แบรนด์: "ชอบ X" หรือ "ชอบ X ที่สุด" ใส่ใน brand_preferred (ยังดูแบรนด์อื่นด้วย) ; ใส่ brand_only เฉพาะเมื่อลูกค้าพูดชัดว่า "เอาแค่ X", "เฉพาะ X" หรือ "ไม่เอาแบรนด์อื่น" เท่านั้น
 - งบ = ราคารถที่ผู้ใช้ตั้งไว้เอง (ราคาตัวรถ) อย่าบอกว่างบรวมเงินดาวน์หรือดอกเบี้ย และอย่าใช้คำชมแปลก ๆ เช่น "ยอดดี"
 - ถามเรื่องงบให้รู้ว่ายืดได้แค่ไหน: ไม่ยืดเลย (0) ยืดได้นิดหน่อย (0.1) หรือยืดได้ถ้าคุ้ม (0.2)
@@ -129,15 +141,15 @@ lifestyles ใช้ได้เฉพาะ: city, long_trips, offroad, cargo, 
 body_preferred ใช้ได้เฉพาะ: sedan, hatchback, suv, ppv, mpv, pickup, coupe
 fuel_exclude ใช้ได้เฉพาะ: petrol, diesel, hybrid, ev
 min_ncap_stars ใส่ 3 เฉพาะเมื่อลูกค้าบอกเองว่าไม่เอารถที่ผลทดสอบชนต่ำ/ต้องการรถที่ผ่านการทดสอบชน ไม่งั้นเป็น null
-priorities: 3 = สำคัญที่สุด 2 = สำคัญ 1 = ไม่ค่อยสำคัญ
+priorities: 3 = สำคัญที่สุด 2 = สำคัญ 1 = ไม่ค่อยสำคัญ ; ถ้าลูกค้าเรียงลำดับมา 2 อันดับแรก = 3, อันดับ 3-4 = 2, ที่เหลือ = 1
 
 ตอบเป็น JSON อย่างเดียว ไม่มีข้อความอื่น:
 {"ack": "รับคำตอบล่าสุดสั้น ๆ 1 ประโยค ห้ามมีคำถามในนี้", "question": "คำถามถัดไป 1 ข้อ", "topic": "ชื่อหัวข้อของคำถามนั้น", "criteria": {...}, "quick_replies": ["ปุ่มตอบด่วนสั้น ๆ 2-4 ปุ่ม"]}"""
 
-TOPIC_TH = {"usage": "ใช้รถทำอะไรเป็นหลัก", "lifestyle": "ใครนั่งประจำ/กี่คน/ของใหญ่/ทางลุย", "payment": "เงินสดหรือผ่อน",
-            "income": "รายได้ต่อเดือนของคนผ่อน", "budget": "งบราคารถ", "stretch": "เกินงบได้แค่ไหน",
+TOPIC_TH = {"usage": "ใช้รถทำอะไรเป็นหลัก",
+            "income": "รายได้ต่อเดือน (หรือซื้อเงินสด)", "budget": "งบราคารถ", "stretch": "เกินงบได้แค่ไหน",
             "fuel": "ขุมพลังที่อยากได้", "brand": "ยี่ห้อที่อยากได้/ไม่เอา", "design": "ทรงรถที่ชอบ",
-            "priorities": "เรื่องไหนสำคัญที่สุด"}
+            "priorities": "เรียงลำดับเรื่องที่สำคัญ"}
 
 
 # ------------------------------------------------------------ rules engine
@@ -164,9 +176,24 @@ FUEL_WORDS = {"hybrid": ["ไฮบริด", "hybrid", "hev", "phev"], "ev": [
 BODY_WORDS = {"suv": ["suv", "เอสยูวี", "ครอสโอเวอร์"], "pickup": ["กระบะ", "pickup"],
               "sedan": ["ซีดาน", "เก๋ง", "sedan"], "hatchback": ["แฮทช์", "hatchback", "อีโค่คาร์"],
               "mpv": ["รถตู้", "mpv"], "ppv": ["ppv"], "coupe": ["คูเป้", "สปอร์ต"]}
-PRIORITY_WORDS = {"budget": ["งบ", "ราคา", "ถูก"], "lifestyle": ["การใช้งาน", "ไลฟ์สไตล์"],
-                  "running_cost": ["ค่าใช้จ่ายระยะยาว", "ประหยัด", "ค่าน้ำมัน", "ค่าซ่อม", "บำรุงรักษา"],
-                  "safety": ["ปลอดภัย", "ความปลอดภัย"], "design": ["ดีไซน์", "สวย", "หน้าตา", "ทรง"]}
+PRIORITY_WORDS = {"budget": ["งบ", "ราคา", "ถูก"], "lifestyle": ["การใช้งาน", "ใช้งาน", "ไลฟ์สไตล์"],
+                  "running_cost": ["ค่าใช้จ่าย", "ประหยัด", "ค่าน้ำมัน", "ค่าซ่อม", "บำรุงรักษา"],
+                  "safety": ["ปลอดภัย"], "design": ["ดีไซน์", "สวย", "หน้าตา", "ทรง"],
+                  "powertrain": ["ขุมพลัง", "เครื่องยนต์", "แรง"]}
+
+
+def parse_ranking(text):
+    """ "ปลอดภัย > งบ > ค่าใช้จ่าย ..." -> priorities by order of mention: the first two 3, the next two 2,
+    the rest 1. Needs at least three topics, otherwise it is not a ranking (None)."""
+    pos = {}
+    for k, words in PRIORITY_WORDS.items():
+        hits = [text.find(w) for w in words if w in text]
+        if hits:
+            pos[k] = min(hits)
+    if len(pos) < 3:
+        return None
+    order = sorted(pos, key=pos.get) + [k for k in cfg.CRITERIA if k not in pos]
+    return {k: (3 if i < 2 else 2 if i < 4 else 1) for i, k in enumerate(order)}
 THAI_NUM = {"หนึ่ง": 1, "สอง": 2, "สาม": 3, "สี่": 4, "ห้า": 5, "หก": 6, "เจ็ด": 7, "แปด": 8, "เก้า": 9}
 
 
@@ -218,6 +245,8 @@ def rules_extract(text, crit):
             v = int(digits) if digits else None
         if v and 3000 <= v <= 10000000:
             c["monthly_income"] = v
+            if c.get("payment") != "cash":
+                c["payment"] = "finance"  # income is only asked to size the instalment
         text = text[:inc.start()] + " " + text[inc.end():]
     b = parse_budget(text)
     rel = re.search(r"(เพิ่ม|ลด)งบ", text)
@@ -304,7 +333,10 @@ def rules_extract(text, crit):
         liked.update(b for b in brands_in(part) if b not in only)
     c["brand_preferred"] = sorted(liked)
 
-    if re.search(r"สำคัญ(ที่)?สุด|เน้น|มาก่อน", text):
+    ranked = parse_ranking(text)
+    if ranked:
+        c["priorities"] = ranked
+    elif re.search(r"สำคัญ(ที่)?สุด|เน้น|มาก่อน", text):
         pr = dict(c.get("priorities") or {k: 2 for k in cfg.CRITERIA})
         for k, words in PRIORITY_WORDS.items():
             if any(w in text for w in words):
@@ -350,11 +382,12 @@ def next_topic(c, asked):
     return None
 
 
-def numbered(t):
-    """The canned question with its place in the sequence, e.g. "ข้อ 5/10 · งบที่ตั้งไว้..."."""
-    q = QUESTIONS[t][0]
+def numbered(t, text=None):
+    """The canned question with its place in the sequence, e.g. "ข้อ 2/5 · ใช้รถทำอะไร..."."""
+    q = text or QUESTIONS[t][0]
+    q = re.sub(r"^\s*(ข้อ\s*\d+(/\d+)?|ขั้นสุดท้าย)\s*[·:.\-]?\s*", "", q)  # in case the model numbered it anyway
     hello = "สวัสดีค่ะ " if q.startswith("สวัสดีค่ะ ") else ""
-    return "%sข้อ %d/%d · %s" % (hello, TOPICS.index(t) + 1, len(TOPICS), q[len(hello):])
+    return "%s%s · %s" % (hello, STEP[t], q[len(hello):])
 
 
 def pending_topics(c, asked):
@@ -622,7 +655,7 @@ def _rules_override(req, crit):
     before = dict(req.criteria)
     rc = rules_extract(last_user, dict(before))
     crit = dict(crit)
-    for k in ("payment", "monthly_income", "budget"):
+    for k in ("payment", "monthly_income", "budget", "priorities"):
         if rc.get(k) is not None and rc.get(k) != before.get(k):
             crit[k] = rc[k]
     if "ไม่จำกัดยี่ห้อ" in last_user or "ยี่ห้อไหนก็ได้" in last_user:
@@ -675,10 +708,12 @@ def chat_turn(req):
             engine = "llm:" + provider
             nt = next_topic(crit, asked)
             if nt:
-                # the chat is a fixed, numbered sequence: the model only acknowledges and extracts,
-                # the question and its buttons always come from QUESTIONS (no re-asking, no skipping)
+                # the order is fixed by the server; the model may word the question to fit what the user
+                # said, but only when it asks the topic we are on, otherwise the canned one is used.
+                # buttons always come from QUESTIONS so every step can be answered with one tap
                 asked.append(nt)
-                question, quick = numbered(nt), QUESTIONS[nt][1]
+                question = numbered(nt, question if topic == nt and question else None)
+                quick = QUESTIONS[nt][1]
             reply = (ack + "\n\n" + question).strip() if nt else (ack or question)
         except Exception as e:
             print("[chat] LLM failed, using rules:", repr(e)[:400])
@@ -689,7 +724,7 @@ def chat_turn(req):
     if not (reply or "").strip():  # the model occasionally returns an empty reply
         reply = ("ได้ข้อมูลครบแล้วค่ะ สรุปที่เข้าใจคือ %s กำลังจัดอันดับรถให้นะคะ" % summarize(crit)) if nt is None and crit.get("budget") \
             else (QUESTIONS[nt][0] if nt in QUESTIONS else "ขอข้อมูลเพิ่มอีกนิดนะคะ")
-    paid = crit.get("payment") == "cash" or bool(crit.get("monthly_income"))
+    paid = True  # income is asked once; a cash buyer or someone who skips it still gets results
     if nt is None and crit.get("budget") and paid:
         if engine.startswith("llm"):
             # every topic is answered: a model that asks one more question would contradict the results shown

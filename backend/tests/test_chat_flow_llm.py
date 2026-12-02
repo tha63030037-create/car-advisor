@@ -1,10 +1,14 @@
 # -*- coding: utf-8 -*-
-"""The model writes the wording, the server decides what to ask next: a model that re-asks an
-answered topic, skips the budget, or sends [] for fields it did not hear must not break the flow."""
+"""The chat is a fixed sequence: money (budget, income, stretch) > usage > body > fuel > brand > ranking.
+The model only acknowledges and extracts; it cannot re-ask, skip or reorder, and the [] it sends
+for fields it did not hear must not erase earlier answers."""
 import json, os, sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from app import chat
-from app.chat import ChatRequest, ChatMessage
+from app.chat import ChatRequest, ChatMessage, parse_ranking
+
+MONEY = {"budget": 800000, "payment": "cash", "budget_stretch": 0.1}
+MONEY_ASKED = ["budget", "income", "stretch"]
 
 
 def _turn(monkeypatch, model_json, criteria, asked, said="ok"):
@@ -14,52 +18,78 @@ def _turn(monkeypatch, model_json, criteria, asked, said="ok"):
     return chat.chat_turn(req)
 
 
+def test_sequence_order():
+    c, asked, seen = {}, [], []
+    fill = {"budget": ("budget", 800000), "income": ("payment", "cash"), "stretch": ("budget_stretch", 0.1),
+            "usage": ("lifestyles", ["city"]), "design": ("body_preferred", ["suv"]), "fuel": ("fuel_preferred", ["any"]),
+            "brand": None, "priorities": ("priorities", {k: 2 for k in chat.cfg.CRITERIA})}
+    while (t := chat.next_topic(c, asked)) is not None:
+        seen.append(t); asked.append(t)
+        if fill[t]:
+            c[fill[t][0]] = fill[t][1]
+    assert seen == ["budget", "income", "stretch", "usage", "design", "fuel", "brand", "priorities"]
+
+
+def test_first_question_is_budget(monkeypatch):
+    for k in ("ANTHROPIC_API_KEY", "GEMINI_API_KEY", "GROQ_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    r = chat.chat_turn(ChatRequest(messages=[], criteria={}, asked=[]))
+    assert r.next_topic == "budget" and r.reply.startswith("สวัสดีค่ะ ข้อ 1/5 งบ · ")
+
+
 def test_empty_lists_do_not_wipe_earlier_answers(monkeypatch):
-    crit = {"lifestyles": ["city"], "seats_min": 4, "brand_exclude": ["BYD"]}
-    r = _turn(monkeypatch, {"ack": "รับทราบค่ะ", "question": "ซื้อเงินสดหรือผ่อนคะ", "topic": "payment",
-                            "criteria": {"lifestyles": [], "brand_exclude": [], "body_preferred": []}},
-              crit, ["usage", "lifestyle"])
+    crit = dict(MONEY, lifestyles=["city"], brand_exclude=["BYD"])
+    r = _turn(monkeypatch, {"ack": "รับทราบค่ะ", "criteria": {"lifestyles": [], "brand_exclude": [], "body_preferred": []}},
+              crit, MONEY_ASKED + ["usage"])
     assert r.criteria["lifestyles"] == ["city"] and r.criteria["brand_exclude"] == ["BYD"]
-    assert r.next_topic == "payment" and "ซื้อเงินสดหรือผ่อน" in r.reply
+    assert r.next_topic == "design"
 
 
-def test_model_reasking_answered_topic_is_replaced(monkeypatch):
-    crit = {"lifestyles": ["city"], "seats_min": 2}
-    r = _turn(monkeypatch, {"ack": "รับทราบค่ะ", "question": "ใช้รถทำอะไรเป็นหลักคะ", "topic": "usage",
-                            "criteria": {}}, crit, ["usage", "lifestyle"])
-    assert r.next_topic == "payment"
-    assert "ใช้รถทำอะไร" not in r.reply and chat.QUESTIONS["payment"][0] in r.reply
-    assert r.quick_replies == chat.QUESTIONS["payment"][1]
+def test_model_question_is_replaced_by_the_sequence(monkeypatch):
+    r = _turn(monkeypatch, {"ack": "รับทราบค่ะ", "question": "ใช้รถทำอะไรเป็นหลักคะ", "topic": "usage", "criteria": {}},
+              dict(MONEY, lifestyles=["city"]), MONEY_ASKED + ["usage"])
+    assert r.next_topic == "design" and "ใช้รถทำอะไร" not in r.reply
+    assert "ข้อ 3/5 · " + chat.QUESTIONS["design"][0] in r.reply and r.quick_replies == chat.QUESTIONS["design"][1]
 
 
 def test_model_cannot_skip_budget(monkeypatch):
-    crit = {"lifestyles": ["city"], "seats_min": 2, "payment": "cash"}
-    r = _turn(monkeypatch, {"ack": "ได้ค่ะ", "question": "ชอบรถทรงไหนคะ", "topic": "design", "criteria": {}},
-              crit, ["usage", "lifestyle", "payment"])
-    assert r.next_topic == "budget" and chat.QUESTIONS["budget"][0] in r.reply
-    assert r.asked[-1] == "budget"
+    r = _turn(monkeypatch, {"ack": "ได้ค่ะ", "question": "ชอบรถทรงไหนคะ", "topic": "design", "criteria": {}}, {}, ["budget"])
+    assert r.next_topic == "budget" and chat.QUESTIONS["budget"][0][len("สวัสดีค่ะ "):] in r.reply
 
 
 def test_budget_is_asked_again_at_the_end_until_given(monkeypatch):
-    crit = {"lifestyles": ["city"], "seats_min": 2, "payment": "cash", "budget_stretch": 0.1,
-            "fuel_preferred": ["any"], "body_preferred": ["suv"],
-            "priorities": {k: 2 for k in chat.cfg.CRITERIA}}
-    asked = ["usage", "lifestyle", "payment", "budget", "budget", "stretch", "fuel", "brand", "design", "priorities"]
-    r = _turn(monkeypatch, {"ack": "ขอบคุณค่ะ", "question": "", "topic": None, "criteria": {}}, crit, asked)
-    assert r.next_topic == "budget" and r.done is False and chat.QUESTIONS["budget"][0] in r.reply
+    crit = {"payment": "cash", "budget_stretch": 0.1, "lifestyles": ["city"], "fuel_preferred": ["any"],
+            "body_preferred": ["suv"], "priorities": {k: 2 for k in chat.cfg.CRITERIA}}
+    asked = ["budget", "budget", "income", "stretch", "usage", "design", "fuel", "brand", "priorities"]
+    r = _turn(monkeypatch, {"ack": "ขอบคุณค่ะ", "criteria": {}}, crit, asked)
+    assert r.next_topic == "budget" and r.done is False
 
 
-def test_answer_in_same_message_moves_on(monkeypatch):
-    crit = {"lifestyles": ["city"], "seats_min": 2, "payment": "cash"}
-    r = _turn(monkeypatch, {"ack": "งบ 8 แสนนะคะ", "question": "ถ้าเจอคันที่คุ้มกว่าแต่เกินงบนิดหน่อย รับได้แค่ไหนคะ",
-                            "topic": "stretch", "criteria": {"budget": 800000}},
-              crit, ["usage", "lifestyle", "payment", "budget"], said="งบ 8 แสน")
-    assert r.criteria["budget"] == 800000 and r.next_topic == "stretch"
-    assert r.reply.startswith("งบ 8 แสนนะคะ") and "ข้อ 6/10 · " + chat.QUESTIONS["stretch"][0] in r.reply
+def test_income_means_finance_and_moves_to_stretch(monkeypatch):
+    r = _turn(monkeypatch, {"ack": "รับทราบค่ะ", "criteria": {}}, {"budget": 800000}, ["budget", "income"], said="รายได้ 5 หมื่น")
+    assert r.criteria["monthly_income"] == 50000 and r.criteria["payment"] == "finance"
+    assert r.next_topic == "stretch"
 
 
-def test_questions_always_follow_the_fixed_sequence(monkeypatch):
-    r = _turn(monkeypatch, {"ack": "รับทราบค่ะ", "question": "อยากได้รถสีอะไรคะ", "topic": "payment", "criteria": {}},
-              {"lifestyles": ["city"], "seats_min": 2}, ["usage", "lifestyle"])
-    assert "สีอะไร" not in r.reply and "ข้อ 3/10 · " + chat.QUESTIONS["payment"][0] in r.reply
-    assert r.quick_replies == chat.QUESTIONS["payment"][1]
+def test_ranking_is_read_by_order():
+    pr = parse_ranking("ปลอดภัย > งบ > ค่าใช้จ่าย > การใช้งาน > ดีไซน์ > ขุมพลัง")
+    assert pr == {"safety": 3, "budget": 3, "running_cost": 2, "lifestyle": 2, "design": 1, "powertrain": 1}
+    assert parse_ranking("งบสำคัญสุด") is None
+    for q in chat.QUESTIONS["priorities"][1]:  # every ranking button parses to a full ranking
+        assert sorted(parse_ranking(q).values()) == [1, 1, 2, 2, 3, 3]
+
+
+def test_done_after_ranking(monkeypatch):
+    crit = dict(MONEY, lifestyles=["city"], body_preferred=["suv"], fuel_preferred=["any"])
+    asked = MONEY_ASKED + ["usage", "design", "fuel", "brand", "priorities"]
+    r = _turn(monkeypatch, {"ack": "ขอบคุณค่ะ", "criteria": {}}, crit, asked,
+              said="ปลอดภัย > งบ > ค่าใช้จ่าย > การใช้งาน > ดีไซน์ > ขุมพลัง")
+    assert r.criteria["priorities"]["safety"] == 3 and r.done is True and r.next_topic is None
+
+
+def test_model_may_word_the_right_topic_its_own_way(monkeypatch):
+    q = "มีน้องเล็กด้วย ชอบทรงไหนคะ SUV ขึ้นลงง่าย หรือเก๋งนั่งสบาย"
+    r = _turn(monkeypatch, {"ack": "มีลูกเล็กต้องเน้นพื้นที่หลังค่ะ", "question": "ข้อ 3/5 · " + q, "topic": "design", "criteria": {}},
+              dict(MONEY, lifestyles=["kids"]), MONEY_ASKED + ["usage"])
+    assert r.reply == "มีลูกเล็กต้องเน้นพื้นที่หลังค่ะ\n\nข้อ 3/5 · " + q
+    assert r.quick_replies == chat.QUESTIONS["design"][1]
