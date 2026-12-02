@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { CarPhoto, CompareButton, PhotoCredit, useCatalogue } from "../components/Site";
 import { baht, CARDS, CRIT_COLOR, FUEL_TH, Key, postJSON, RecommendResponse as Resp, saveLastCriteria, Zone } from "../lib/api";
+import { recommendationReason } from "../lib/recommendationReason";
 
 const ZONES: { z: Zone; label: string }[] = [
   { z: 3, label: "สำคัญที่สุด" },
@@ -307,7 +308,11 @@ export default function Advisor() {
                     {data.results.slice(0, 10).map((r) => (
                       <button key={r.id} className="pick" onClick={() => { setOpen(r.id); scrollTo(resultsTop.current); }}>
                         <span className="pr">{r.rank}</span>
-                        <span className="pn">{r.name}<small>{baht(r.price)} บาท{r.over_budget ? ` · ${r.over_budget.label}` : ""}{r.safety_warning ? ` · ⚠️ ${r.safety_warning}` : ""}</small></span>
+                        <span className="pn">
+                          {r.name}
+                          <small>{baht(r.price)} บาท{r.over_budget ? ` · ${r.over_budget.label}` : ""}{r.safety_warning ? ` · ⚠️ ${r.safety_warning}` : ""}</small>
+                          <span className="pick-reason">{recommendationReason(r)}</span>
+                        </span>
                         <span className="ps">{Math.round(r.score)}%</span>
                       </button>
                     ))}
@@ -585,6 +590,7 @@ export default function Advisor() {
                 <div className="info">
                   <Link href={`/car/${r.id}`} className="name">{r.name}</Link>
                   <div className="meta">{baht(r.price)} บาท · {FUEL_TH[r.fuelType] || r.fuelType} · {r.seats} ที่นั่ง</div>
+                  <p className="result-reason"><strong>ทำไมรูมเลือกคันนี้</strong> {recommendationReason(r)}</p>
                   {r.monthly && (
                     <div className={`mo ${r.monthly.level}`}>ผ่อนราว {baht(r.monthly.installment)} บาท/เดือน ({r.monthly.pct_of_income}% ของรายได้) · {r.monthly.label}</div>
                   )}
@@ -600,7 +606,6 @@ export default function Advisor() {
                       <div key={c.key} style={{ width: `${r.contribution[c.key]}%`, background: CRIT_COLOR[c.key] }} />
                     ) : null))}
                   </div>
-                  <div className="why">เด่นเรื่อง: {r.top_criteria.map((t) => t.label).join(" · ")}</div>
                   <div className="acts">
                     <button className="link" onClick={() => setOpen(open === r.id ? null : r.id)} aria-expanded={open === r.id}>{open === r.id ? "ซ่อนที่มาคะแนน" : "ดูที่มาคะแนน"}</button>
                     <Link href={`/car/${r.id}`} className="link">รายละเอียดรถ</Link>
@@ -710,7 +715,8 @@ export default function Advisor() {
         .flags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
         .stack { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--line-soft); margin: 10px 0 4px; gap: 1px; }
         .stack div { transition: width .3s; }
-        .why { font-size: 13px; color: var(--muted); }
+        .result-reason { background: var(--accent-wash); color: var(--accent-ink); border-radius: 8px; padding: 7px 9px; margin: 7px 0; font-size: 13px; }
+        .result-reason strong { display: block; }
         .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 10px; font-size: 14px; }
         .detail { font-size: 13.5px; color: var(--ink-2); background: #F7F9FB; border: 1px solid var(--line-soft); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
         .detail table { width: 100%; border-collapse: collapse; }
@@ -775,6 +781,7 @@ export default function Advisor() {
         .pr { font-weight: 700; color: var(--accent); }
         .pn { font-size: 14.5px; font-weight: 600; display: flex; flex-direction: column; }
         .pn small { font-weight: 400; font-size: 12.5px; color: var(--muted); }
+        .pick-reason { font-weight: 500; font-size: 12.5px; color: var(--accent-ink); }
         .ps { font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
         .explain { max-width: 100%; background: var(--surface) !important; }
         .see-all { align-self: flex-start; background: none; border: 0; color: var(--accent); font: inherit; font-weight: 600; font-size: 14px; padding: 6px 0; cursor: pointer; min-height: 36px; }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./ui.css";
+import "./home.css";
 import { CompareTray, SiteFooter, SiteHeader } from "./components/Site";
 
 export const metadata: Metadata = {

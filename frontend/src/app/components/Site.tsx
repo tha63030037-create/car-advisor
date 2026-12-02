@@ -23,12 +23,12 @@ export function SiteHeader() {
           <span className="sh-mark" aria-hidden>AI</span>
           Car Advisor
         </Link>
-        <nav className={`sh-nav ${open ? "open" : ""}`} aria-label="เมนูหลัก">
+        <nav id="site-navigation" className={`sh-nav ${open ? "open" : ""}`} aria-label="เมนูหลัก">
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className={path.startsWith(n.href) ? "on" : ""}>{n.label}</Link>
+            <Link key={n.href} href={n.href} aria-current={path === n.href ? "page" : undefined} className={path.startsWith(n.href) ? "on" : ""}>{n.label}</Link>
           ))}
         </nav>
-        <button className="sh-menu" aria-label="เปิดเมนู" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "✕" : "☰"}</button>
+        <button type="button" className="sh-menu" aria-label={open ? "ปิดเมนู" : "เปิดเมนู"} aria-controls="site-navigation" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "✕" : "☰"}</button>
       </div>
     </header>
   );
@@ -39,7 +39,7 @@ export function SiteFooter() {
     <footer className="sf">
       <div className="wrap sf-in">
         <p>
-          AI Car Advisor เป็นงานค้นคว้าอิสระ หลักสูตร MADT สถาบันบัณฑิตพัฒนบริหารศาสตร์ (NIDA) ราคาเป็นราคาขายปกติอย่างเป็นทางการ ณ พฤศจิกายน 2569
+          AI Car Advisor เป็นงานค้นคว้าอิสระ หลักสูตร MADT สถาบันบัณฑิตพัฒนบริหารศาสตร์ (NIDA) ข้อมูลราคาขายปกติอัปเดตล่าสุดเดือนธันวาคม 2569
           รูปรถส่วนใหญ่เป็นภาพถ่ายจริงจาก Wikimedia Commons ดัดแปลงโดยตัดพื้นหลัง ชื่อผู้ถ่ายและสัญญาอนุญาตอยู่ใต้รูปแต่ละคัน
         </p>
         <p>
