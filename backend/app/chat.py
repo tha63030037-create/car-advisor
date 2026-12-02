@@ -115,7 +115,8 @@ SYSTEM_PROMPT = """คุณคือที่ปรึกษาการเล�
 - ack: ตอบรับสิ่งที่ลูกค้าเพิ่งพูดแบบเป็นธรรมชาติ 1-2 ประโยค ให้มีสาระที่ช่วยตัดสินใจจริง เช่น ข้อดีข้อเสียของสิ่งที่เลือก (ไฮบริดประหยัดในรถติด, SUV ใต้ท้องสูงลุยน้ำท่วมได้, ผ่อนสบาย ๆ ควรไม่เกิน 30% ของรายได้) โดยไม่เอ่ยชื่อรุ่นหรือราคา
 - ถ้าลูกค้าถามหรือเล่าเรื่องที่เกี่ยวกับรถ ตอบสั้น ๆ ให้ได้ความใน ack ก่อน แล้วค่อยถามต่อ ; ถ้าคุยเล่นนอกเรื่อง ตอบรับอย่างเป็นมิตรสั้น ๆ แล้วพากลับมา
 - question: ถามหัวข้อที่ระบบกำหนด (หัวข้อแรกในรายการด้านล่าง) ทีละ 1 ข้อ แต่ปรับคำถามให้ต่อยอดจากสิ่งที่ลูกค้าเล่ามาแล้ว เช่น รู้ว่ามีลูกเล็ก ตอนถามทรงรถก็ชวนคิดเรื่องพื้นที่เบาะหลัง/ขึ้นลงง่าย ; ไม่ใช้ศัพท์เทคนิค ห้ามถามเรื่องที่ลูกค้าตอบไปแล้ว
-- ห้ามใส่เลขข้อ (ระบบใส่ให้เอง)
+- ห้ามใส่เลขข้อ (ระบบใส่ให้เอง) และเรียกทรงรถเป็นภาษาไทย (เก๋ง, แฮทช์แบ็ก, SUV, กระบะ, รถตู้) ไม่ใช่ sedan/hatchback
+- ถ้าลูกค้าตอบว่า "อะไรก็ได้" หรือไม่สนใจ ถือว่าตอบแล้ว ไม่ต้องถามข้อนั้นซ้ำ
 
 หน้าที่
 - ฟังการใช้ชีวิตจริงของลูกค้า แล้วสรุปเป็นเงื่อนไขตามโครง JSON ที่กำหนด
@@ -390,6 +391,20 @@ def numbered(t, text=None):
     return "%s%s · %s" % (hello, STEP[t], q[len(hello):])
 
 
+NO_PREFERENCE = re.compile(r"อะไรก็ได้|ไหนก็ได้|ยังไงก็ได้|แล้วแต่|ไม่สน|ไม่เลือก|ไม่ระบุ|ไม่จำกัด|ได้หมด|ได้ทุก|ข้าม|ไม่มี(ที่|แบบ|ยี่ห้อ)?(ชอบ|เจาะจง|ไหน)?\s*(ค่ะ|ครับ|คะ|จ้า)?\s*$",
+                           re.I)
+
+
+def mark_no_preference(last_user, asked):
+    """ "อะไรก็ได้" to the question just asked is an answer: count that topic as done (asked twice)
+    so it is not asked again. The budget is the exception, results need a number."""
+    asked = list(asked)
+    if asked and last_user and asked[-1] != "budget" and NO_PREFERENCE.search(last_user.strip()):
+        t = asked[-1]
+        asked += [t] * max(0, 2 - asked.count(t))
+    return asked
+
+
 def pending_topics(c, asked):
     """Topics still to ask, in order, as the model should see them."""
     out, a = [], list(asked)
@@ -417,7 +432,7 @@ def fill_required(c):
             for ls in cfg.LEGACY_LIFESTYLES.get(ls0, [ls0]):
                 bodies += [b for b in BODY_FOR_LIFESTYLE.get(ls, []) if b not in bodies]
         c["body_preferred"] = bodies or ["suv"]
-        notes.append("ยังไม่ได้บอกทรงที่ชอบ ขอใช้ทรงที่เหมาะกับการใช้งานของคุณคือ %s ในคะแนนดีไซน์ไปก่อน เปลี่ยนได้ตลอดค่ะ"
+        notes.append("ไม่ได้ระบุทรงที่ชอบ ขอใช้ทรงที่เหมาะกับการใช้งานของคุณคือ %s ในคะแนนดีไซน์ไปก่อน เปลี่ยนได้ตลอดค่ะ"
                      % ", ".join(BODY_TH_CHAT.get(b, b) for b in c["body_preferred"]))
     return c, notes
 
@@ -463,7 +478,7 @@ def rules_turn(req):
     last_user = next((m.content for m in reversed(req.messages) if m.role == "user"), "")
     if last_user:
         c = rules_extract(last_user, c)
-    asked = list(req.asked)
+    asked = mark_no_preference(last_user, req.asked)
     nt = next_topic(c, asked)
     if nt:
         q, quick = numbered(nt), QUESTIONS[nt][1]
@@ -700,10 +715,11 @@ def guard_brand_only(req, crit):
 def chat_turn(req):
     provider, api_key = pick_provider()
     engine = "rules"
-    asked = list(req.asked)
+    last_user = next((m.content for m in reversed(req.messages) if m.role == "user"), "")
+    asked = mark_no_preference(last_user, req.asked)
     if provider:
         try:
-            crit, ack, question, topic, quick = llm_turn(req, provider, api_key)
+            crit, ack, question, topic, quick = llm_turn(req.model_copy(update={"asked": asked}), provider, api_key)
             crit = guard_brand_only(req, crit)
             engine = "llm:" + provider
             nt = next_topic(crit, asked)

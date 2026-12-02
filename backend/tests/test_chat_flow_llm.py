@@ -93,3 +93,20 @@ def test_model_may_word_the_right_topic_its_own_way(monkeypatch):
               dict(MONEY, lifestyles=["kids"]), MONEY_ASKED + ["usage"])
     assert r.reply == "มีลูกเล็กต้องเน้นพื้นที่หลังค่ะ\n\nข้อ 3/5 · " + q
     assert r.quick_replies == chat.QUESTIONS["design"][1]
+
+
+def test_anything_counts_as_an_answer(monkeypatch):
+    base = dict(MONEY, lifestyles=["city"])
+    for said in ("อะไรก็ได้", "ทรงไหนก็ได้ค่ะ", "ไม่สนใจ", "แล้วแต่เลย"):
+        r = _turn(monkeypatch, {"ack": "รับทราบค่ะ", "criteria": {}}, base, MONEY_ASKED + ["usage", "design"], said=said)
+        assert r.next_topic == "fuel", said
+    for k in ("ANTHROPIC_API_KEY", "GEMINI_API_KEY", "GROQ_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    r = chat.chat_turn(ChatRequest(messages=[ChatMessage(role="user", content="อะไรก็ได้")], criteria=base,
+                                   asked=MONEY_ASKED + ["usage", "design"]))
+    assert r.next_topic == "fuel"
+
+
+def test_anything_does_not_skip_budget(monkeypatch):
+    r = _turn(monkeypatch, {"ack": "ได้ค่ะ", "criteria": {}}, {}, ["budget"], said="อะไรก็ได้")
+    assert r.next_topic == "budget"
