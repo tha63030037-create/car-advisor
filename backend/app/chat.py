@@ -131,7 +131,13 @@ fuel_exclude ใช้ได้เฉพาะ: petrol, diesel, hybrid, ev
 min_ncap_stars ใส่ 3 เฉพาะเมื่อลูกค้าบอกเองว่าไม่เอารถที่ผลทดสอบชนต่ำ/ต้องการรถที่ผ่านการทดสอบชน ไม่งั้นเป็น null
 priorities: 3 = สำคัญที่สุด 2 = สำคัญ 1 = ไม่ค่อยสำคัญ
 
-ตอบเป็น JSON อย่างเดียว ไม่มีข้อความอื่น: {"reply": "ข้อความถึงลูกค้า", "criteria": {...}, "quick_replies": ["ปุ่มตอบด่วนสั้น ๆ 2-4 ปุ่ม"]}"""
+ตอบเป็น JSON อย่างเดียว ไม่มีข้อความอื่น:
+{"ack": "รับคำตอบล่าสุดสั้น ๆ 1 ประโยค ห้ามมีคำถามในนี้", "question": "คำถามถัดไป 1 ข้อ", "topic": "ชื่อหัวข้อของคำถามนั้น", "criteria": {...}, "quick_replies": ["ปุ่มตอบด่วนสั้น ๆ 2-4 ปุ่ม"]}"""
+
+TOPIC_TH = {"usage": "ใช้รถทำอะไรเป็นหลัก", "lifestyle": "ใครนั่งประจำ/กี่คน/ของใหญ่/ทางลุย", "payment": "เงินสดหรือผ่อน",
+            "income": "รายได้ต่อเดือนของคนผ่อน", "budget": "งบราคารถ", "stretch": "เกินงบได้แค่ไหน",
+            "fuel": "ขุมพลังที่อยากได้", "brand": "ยี่ห้อที่อยากได้/ไม่เอา", "design": "ทรงรถที่ชอบ",
+            "priorities": "เรื่องไหนสำคัญที่สุด"}
 
 
 # ------------------------------------------------------------ rules engine
@@ -338,7 +344,21 @@ def next_topic(c, asked):
         n = asked.count(t)
         if n == 0 or (t in REQUIRED and n < 2):
             return t
+    # without a budget there are no results: keep asking for it once everything else is done
+    if not _answered("budget", c):
+        return "budget"
     return None
+
+
+def pending_topics(c, asked):
+    """Topics still to ask, in order, as the model should see them."""
+    out, a = [], list(asked)
+    while True:
+        t = next_topic(c, a)
+        if t is None or t in out:
+            return out
+        out.append(t)
+        a += [t, t]
 
 
 def fill_required(c):
@@ -442,11 +462,15 @@ def _clean_criteria(raw):
         if isinstance(v, list):
             if k == "lifestyles":  # an older family lifestyle maps onto the usage list
                 v = [y for x in v for y in cfg.LEGACY_LIFESTYLES.get(x, [x])]
-            out[k] = list(dict.fromkeys(x for x in v if x in allowed))
+            v = list(dict.fromkeys(x for x in v if x in allowed))
+            if v:  # the model sends [] for "not mentioned this turn": never let that erase an earlier answer
+                out[k] = v
     for k in ("brand_only", "brand_exclude", "brand_preferred"):
         v = raw.get(k) or []
         if isinstance(v, list):
-            out[k] = [x for x in v if isinstance(x, str) and x in BRANDS]
+            v = [x for x in v if isinstance(x, str) and x in BRANDS]
+            if v:
+                out[k] = v
     fo = raw.get("fuel_only")
     if isinstance(fo, list) and fo and all(x in ("petrol", "diesel", "hybrid", "ev") for x in fo):
         out["fuel_only"] = fo
@@ -551,11 +575,17 @@ def _call_one(provider, api_key, system, history, json_mode=False):
 
 
 def llm_turn(req, provider, api_key):
+    """Returns (criteria, ack, question, topic, quick_replies)."""
     history = [{"role": m.role, "content": m.content} for m in req.messages[-MAX_HISTORY:]]
     if not history or history[0]["role"] != "user":
         history.insert(0, {"role": "user", "content": "สวัสดีค่ะ"})
     # temperature 0 everywhere (spec 5.6: same message -> same criteria)
+    pend = pending_topics(req.criteria, req.asked)
     system = SYSTEM_PROMPT + "\n\nเงื่อนไขที่เก็บได้แล้ว (อัปเดตต่อจากนี้): " + json.dumps(req.criteria, ensure_ascii=False)
+    system += ("\n\nหัวข้อที่ยังต้องถาม เรียงตามลำดับ (topic: เรื่อง): " +
+               "; ".join("%s: %s" % (t, TOPIC_TH[t]) for t in pend) +
+               "\nถ้าข้อความล่าสุดของลูกค้าตอบหัวข้อแรกแล้ว ให้ถามหัวข้อถัดไปในรายการ ห้ามถามเรื่องที่ลูกค้าตอบไปแล้ว "
+               "และห้ามข้ามหัวข้อ budget" if pend else "\n\nถามครบทุกหัวข้อแล้ว ไม่ต้องถามเพิ่ม ใส่ question เป็น \"\" และ topic เป็น null")
     last_err = None
     for _ in range(2):  # one retry on malformed output (spec 5.6)
         text = _call_llm(provider, api_key, system, history, json_mode=True)
@@ -564,12 +594,15 @@ def llm_turn(req, provider, api_key):
             crit = dict(req.criteria)
             crit.update(_clean_criteria(data.get("criteria", {})))
             crit = _rules_override(req, crit)
-            reply = re.sub(r"[^\u0000-\u024F\u0E00-\u0E7F\u2000-\u206F\u0E3F]", "",
-                           str(data.get("reply", ""))).strip()[:1500]
+            clean = lambda x: re.sub(r"[^\u0000-\u024F\u0E00-\u0E7F\u2000-\u206F\u0E3F]", "", str(x or "")).strip()[:1500]
+            ack, question = clean(data.get("ack")), clean(data.get("question"))
+            if not ack and not question:
+                question = clean(data.get("reply"))  # older single-text format
             quick = [str(q)[:40] for q in (data.get("quick_replies") or [])][:4]
-            if not reply:
+            if not (ack or question):
                 raise ValueError("empty reply")
-            return crit, reply, quick
+            topic = data.get("topic") if data.get("topic") in TOPICS else None
+            return crit, ack, question, topic, quick
         except (ValueError, json.JSONDecodeError) as e:
             last_err = e
     raise RuntimeError("LLM returned invalid JSON twice: %s" % last_err)
@@ -585,6 +618,8 @@ def _rules_override(req, crit):
     for k in ("payment", "monthly_income", "budget"):
         if rc.get(k) is not None and rc.get(k) != before.get(k):
             crit[k] = rc[k]
+    if "ไม่จำกัดยี่ห้อ" in last_user or "ยี่ห้อไหนก็ได้" in last_user:
+        crit["brand_only"] = []
     extra = set(rc.get("brand_exclude") or []) - set(before.get("brand_exclude") or [])
     if extra:
         crit["brand_exclude"] = sorted(set(crit.get("brand_exclude") or []) | extra)
@@ -628,12 +663,17 @@ def chat_turn(req):
     asked = list(req.asked)
     if provider:
         try:
-            crit, reply, quick = llm_turn(req, provider, api_key)
+            crit, ack, question, topic, quick = llm_turn(req, provider, api_key)
             crit = guard_brand_only(req, crit)
             engine = "llm:" + provider
             nt = next_topic(crit, asked)
             if nt:
                 asked.append(nt)
+                if topic != nt or not question:
+                    # the model asked about something already answered, or skipped ahead (often past
+                    # the budget): ask the topic the conversation is actually on
+                    question, quick = QUESTIONS[nt]
+            reply = (ack + "\n\n" + question).strip() if nt else (ack or question)
         except Exception as e:
             print("[chat] LLM failed, using rules:", repr(e)[:400])
             crit, reply, nt, asked, quick = rules_turn(req)
