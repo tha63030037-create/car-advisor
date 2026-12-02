@@ -10,14 +10,24 @@ type Row = {
   get: (c: CarDetail) => number | string | null | undefined | React.ReactNode;
   best?: "min" | "max";
   value?: (c: CarDetail) => number | null | undefined;
+  differenceKey?: (c: CarDetail) => string;
   est?: string;
 };
 
 const ROWS: { group: string; rows: Row[] }[] = [
   {
-    group: "ราคาและค่าใช้จ่าย",
+    group: "ราคา ขนาด และขุมพลัง",
     rows: [
       { label: "ราคาเริ่มต้น", get: (c) => `${baht(c.price)} บาท`, best: "min", value: (c) => c.price },
+      { label: "ขุมพลัง", get: (c) => FUEL_TH[c.fuelType] || c.fuelType },
+      { label: "ความยาวตัวรถ", get: (c) => c.length_mm ? `${baht(c.length_mm)} มม.` : null, est: "length_mm" },
+      { label: "ที่นั่ง", get: (c) => `${c.seats}`, best: "max", value: (c) => c.seats },
+      { label: "ประเภทตัวถัง", get: (c) => BODY_TH[c.bodyType] || c.bodyType },
+    ],
+  },
+  {
+    group: "ค่าใช้จ่ายและการรับประกัน",
+    rows: [
       { label: "ค่าใช้จ่ายต่อปี", get: (c) => (c.annual_cost ? `~${baht(c.annual_cost.total)} บาท` : null), best: "min", value: (c) => c.annual_cost?.total },
       { label: "ค่าบำรุงรักษา 5 ปี", get: (c) => (c.maintenance_5y_thb ? `${baht(c.maintenance_5y_thb)} บาท` : null), best: "min", value: (c) => c.maintenance_5y_thb, est: "maintenance_5y_thb" },
       { label: "อัตราสิ้นเปลือง", get: (c) => (c.economy ? `${c.economy} ${c.economy_unit === "km/kWh" ? "กม./kWh" : "กม./ลิตร"}` : c.consumption), est: "economy" },
@@ -28,9 +38,6 @@ const ROWS: { group: string; rows: Row[] }[] = [
   {
     group: "ตัวรถ",
     rows: [
-      { label: "ประเภท", get: (c) => BODY_TH[c.bodyType] || c.bodyType },
-      { label: "พลังงาน", get: (c) => FUEL_TH[c.fuelType] || c.fuelType },
-      { label: "ที่นั่ง", get: (c) => `${c.seats}`, best: "max", value: (c) => c.seats },
       { label: "กำลัง", get: (c) => `${c.horsepower} แรงม้า`, best: "max", value: (c) => c.horsepower },
       { label: "ความจุท้ายรถ", get: (c) => (c.has_cargo_bed ? "กระบะท้าย" : c.cargo_l ? `${c.cargo_l} ลิตร` : null), best: "max", value: (c) => (c.has_cargo_bed ? null : c.cargo_l), est: "cargo_l" },
       { label: "ความสูงใต้ท้อง", get: (c) => (c.ground_clearance_mm ? `${c.ground_clearance_mm} มม.` : null), best: "max", value: (c) => c.ground_clearance_mm, est: "ground_clearance_mm" },
@@ -40,7 +47,7 @@ const ROWS: { group: string; rows: Row[] }[] = [
   {
     group: "ความปลอดภัย",
     rows: [
-      { label: "ผลทดสอบชน", get: (c) => <><Stars n={c.crash_stars} program={c.crash_test?.program} />{c.crash_test && <span className="muted small"> {crashLabel(c.crash_test)}</span>}</>, best: "max", value: (c) => c.crash_stars },
+      { label: "ผลทดสอบชน", get: (c) => <><Stars n={c.crash_stars} program={c.crash_test?.program} />{c.crash_test && <span className="muted small"> {crashLabel(c.crash_test)}</span>}</>, best: "max", value: (c) => c.crash_stars, differenceKey: (c) => `${c.crash_stars ?? ""} ${crashLabel(c.crash_test)}` },
       { label: "ถุงลมนิรภัย", get: (c) => `${c.airbags} ใบ`, best: "max", value: (c) => c.airbags },
       ...Object.entries(ADAS_TH).map(([k, label]): Row => ({
         label,
@@ -53,10 +60,12 @@ const ROWS: { group: string; rows: Row[] }[] = [
 
 export default function Compare() {
   const cmp = useCompare();
-  const { cars: catalogue } = useCatalogue();
+  const { cars: catalogue, err: catalogueError } = useCatalogue();
   const [ids, setIds] = useState<number[] | null>(null);
   const [cars, setCars] = useState<Record<number, CarDetail>>({});
-  const [adding, setAdding] = useState("");
+  const [query, setQuery] = useState("");
+  const [differencesOnly, setDifferencesOnly] = useState(false);
+  const [failed, setFailed] = useState<Record<number, boolean>>({});
 
   // ?ids= wins on first load (shareable link); afterwards the shared compare list drives the page
   const [ready, setReady] = useState(false);
@@ -70,12 +79,26 @@ export default function Compare() {
 
   useEffect(() => {
     (ids || []).filter((id) => !cars[id]).forEach((id) =>
-      getJSON<CarDetail>(`/api/v2/cars/${id}`).then((c) => setCars((m) => ({ ...m, [id]: c }))).catch(() => undefined));
+      getJSON<CarDetail>(`/api/v2/cars/${id}`)
+        .then((c) => {
+          setCars((m) => ({ ...m, [id]: c }));
+          setFailed((m) => ({ ...m, [id]: false }));
+        })
+        .catch(() => setFailed((m) => ({ ...m, [id]: true }))));
     if (ids) window.history.replaceState(null, "", ids.length ? `/compare?ids=${ids.join(",")}` : "/compare");
   }, [ids]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const list = (ids || []).map((id) => cars[id]).filter(Boolean);
-  const options = useMemo(() => (catalogue || []).filter((c) => !(ids || []).includes(c.id)), [catalogue, ids]);
+  const options = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    return (catalogue || []).filter((c) => !(ids || []).includes(c.id) && c.name.toLowerCase().includes(term));
+  }, [catalogue, ids, query]);
+  const visibleGroups = differencesOnly && list.length > 1
+    ? ROWS.map((group) => ({
+      ...group,
+      rows: group.rows.filter((row) => new Set(list.map((car) => row.differenceKey ? row.differenceKey(car) : row.get(car) ?? null)).size > 1),
+    })).filter((group) => group.rows.length > 0)
+    : ROWS;
 
   const bestIdx = (r: Row) => {
     if (!r.best || !r.value || list.length < 2) return new Set<number>();
@@ -89,43 +112,60 @@ export default function Compare() {
   return (
     <div className="wrap page cmp">
       <h1 className="page-title">เทียบรถ</h1>
-      <p className="page-lede">เทียบได้สูงสุด {COMPARE_MAX} คัน ค่าที่ดีที่สุดในแต่ละแถวมีพื้นสีเขียว ช่องที่มีคำว่าประมาณคือข้อมูลที่ยังไม่ได้ยืนยันกับผู้ผลิต</p>
+      <p className="page-lede">ดูราคา ขนาด ขุมพลัง และค่าใช้จ่ายของรถได้สูงสุด {COMPARE_MAX} คันในตารางเดียว</p>
 
       {ids !== null && ids.length === 0 && (
         <div className="panel empty">
           <p className="h3">ยังไม่ได้เลือกรถมาเทียบ</p>
-          <p className="muted">กด &quot;เทียบ&quot; ที่รถในหน้าผลลัพธ์หรือหน้ารถทั้งหมด หรือเลือกรถจากรายการด้านล่างได้เลย</p>
+          <p className="muted">ค้นหารถด้านล่าง หรือเพิ่มรถจากหน้ารายละเอียดได้เลย</p>
         </div>
       )}
 
       {(ids || []).length < COMPARE_MAX && catalogue && (
-        <div className="add">
-          <label htmlFor="add" className="muted small">เพิ่มรถ</label>
-          <select id="add" value={adding} onChange={(e) => { const v = Number(e.target.value); if (v) cmp.toggle(v); setAdding(""); }}>
-            <option value="">เลือกรุ่น…</option>
+        <div className="add panel">
+          <label>ค้นหารถเพื่อเพิ่มเข้าเทียบ<input type="search" placeholder="เช่น Jaecoo หรือ Xpander" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
+          <label>เลือกรุ่นรถ<select value="" disabled={!options.length} onChange={(e) => {
+            const id = Number(e.target.value);
+            if (id) { cmp.toggle(id); setQuery(""); }
+          }}>
+            <option value="">{options.length ? "เลือกรุ่น…" : "ไม่พบรุ่นที่ค้นหา"}</option>
             {options.map((c) => <option key={c.id} value={c.id}>{c.name} · {baht(c.price)} บาท</option>)}
-          </select>
+          </select></label>
         </div>
       )}
+      {catalogueError && <p className="alert">{catalogueError}</p>}
+      {ids?.filter((id) => failed[id] && !cars[id]).map((id) => (
+        <div className="alert error-row" key={id}>
+          <span>โหลดข้อมูล {catalogue?.find((c) => c.id === id)?.name || `รถรหัส ${id}`} ไม่สำเร็จ</span>
+          <button type="button" className="btn btn-s btn-ghost" onClick={() => cmp.remove(id)}>นำรถคันนี้ออก</button>
+        </div>
+      ))}
 
-      {list.length > 1 && <p className="swipe muted small">เลื่อนตารางไปทางขวาเพื่อดูคันอื่น</p>}
+      {list.length > 1 && (
+        <div className="compare-tools">
+          <label><input type="checkbox" checked={differencesOnly} onChange={(e) => setDifferencesOnly(e.target.checked)} /> แสดงเฉพาะข้อมูลที่ต่างกัน</label>
+          <span className="muted small">ช่องสีฟ้าเน้นค่าที่ต่ำหรือสูงกว่า ตามหัวข้อ</span>
+        </div>
+      )}
+      {list.length > 2 && <p className="swipe muted small">เลื่อนตารางไปทางขวาเพื่อดูคันอื่น</p>}
       {list.length > 0 && (
-        <div className="scroller">
+        <div className="scroller" role="region" aria-label="ตารางเปรียบเทียบรถ" tabIndex={0}>
           <table className="ct" style={{ ["--n" as string]: list.length }}>
             <thead>
               <tr>
                 <th className="corner" />
                 {list.map((c) => (
-                  <th key={c.id} className="head">
+                  <th key={c.id} className="head" scope="col">
                     <Link href={`/car/${c.id}`}><CarPhoto photo={c.photo} alt={c.name} /></Link>
                     <PhotoCredit credit={c.photo.credit} />
                     <Link href={`/car/${c.id}`} className="cname">{c.name}</Link>
-                    <button className="link small" onClick={() => cmp.remove(c.id)}>เอาออก</button>
+                    <button type="button" className="link small" aria-label={`เอา ${c.name} ออก`} onClick={() => cmp.remove(c.id)}>เอาออก</button>
                   </th>
                 ))}
               </tr>
             </thead>
-            {ROWS.map((g) => (
+            {!visibleGroups.length && <tbody><tr><td colSpan={list.length + 1}>ข้อมูลที่แสดงตรงกันทุกหัวข้อ</td></tr></tbody>}
+            {visibleGroups.map((g) => (
               <tbody key={g.group}>
                 <tr className="grp"><th colSpan={list.length + 1}>{g.group}</th></tr>
                 {g.rows.map((r) => {
@@ -156,27 +196,32 @@ export default function Compare() {
         .empty { margin-bottom: 16px; }
         .empty p { margin: 0 0 4px; }
         .swipe { display: none; margin: 0 0 8px; }
-        @media (max-width: 700px) {
-          .swipe { display: block; }
-          .ct { min-width: calc(108px + var(--n) * 150px); font-size: 13.5px; }
-          .ct th, .ct td { padding: 9px 10px; }
-          .ct tbody th[scope="row"] { width: 108px; }
-          .cmp :global(.cname) { font-size: 14.5px; }
-        }
-        .add label { white-space: nowrap; }
-        .add { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
-        select { min-height: 42px; border-radius: 12px; border: 1px solid var(--line); padding: 0 10px; font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); max-width: 100%; }
+        .add { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+        .add label { display: grid; gap: 4px; min-width: 0; font-size: 14px; font-weight: 600; }
+        .add input, .add select { width: 100%; min-width: 0; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); padding: 0 10px; font: inherit; font-size: 16px; font-weight: 400; color: var(--ink); background: var(--surface); }
+        .error-row, .compare-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 10px; }
+        .compare-tools label { display: flex; align-items: center; min-height: 44px; gap: 6px; font-size: 14px; cursor: pointer; }
+        .compare-tools input { width: 18px; height: 18px; accent-color: var(--accent); }
         .scroller { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; }
         .ct { width: 100%; min-width: calc(150px + var(--n) * 220px); border-collapse: separate; border-spacing: 0; font-size: 14.5px; }
         .ct th, .ct td { padding: 11px 14px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line-soft); }
         .ct tbody th[scope="row"] { color: var(--muted); font-weight: 500; width: 150px; position: sticky; left: 0; background: var(--surface); z-index: 1; }
         .corner { position: sticky; left: 0; background: var(--surface); z-index: 2; }
-        .head { vertical-align: top; font-weight: 400; }
+        .ct .head { vertical-align: top; font-weight: 400; }
+        .head .link { min-height: 44px; }
         .head :global(.car-img) { border-radius: 12px; margin-bottom: 4px; }
         .cmp :global(.cname) { display: block; font-weight: 700; font-size: 16px; color: var(--ink); text-decoration: none; margin: 6px 0 2px; }
         .grp th { background: #F7F9FB; font-size: 13px; font-weight: 700; color: var(--ink-2); padding: 8px 14px; position: sticky; left: 0; }
         td.best { background: var(--accent-wash); font-weight: 600; color: var(--accent-ink); }
         .est-mark { font-size: 11px; font-weight: 600; color: #8A5D00; background: var(--signal-wash); border-radius: 6px; padding: 1px 6px; margin-left: 6px; }
+        @media (max-width: 700px) {
+          .swipe { display: block; }
+          .ct { min-width: calc(88px + var(--n) * 114px); table-layout: fixed; font-size: 13px; }
+          .ct th, .ct td { padding: 9px 7px; overflow-wrap: anywhere; }
+          .ct .corner, .ct tbody th[scope="row"] { width: 88px; }
+          .cmp :global(.cname) { font-size: 14px; }
+        }
+        @media (max-width: 475px) { .add { grid-template-columns: minmax(0, 1fr); } }
       `}</style>
     </div>
   );

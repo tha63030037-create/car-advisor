@@ -590,7 +590,7 @@ export default function Advisor() {
                 <div className="info">
                   <Link href={`/car/${r.id}`} className="name">{r.name}</Link>
                   <div className="meta">{baht(r.price)} บาท · {FUEL_TH[r.fuelType] || r.fuelType} · {r.seats} ที่นั่ง</div>
-                  <p className="result-reason"><strong>ทำไมรูมเลือกคันนี้</strong> {recommendationReason(r)}</p>
+                  <p className="result-reason"><strong>ทำไมรูมเลือกคันนี้ให้คุณ</strong> {recommendationReason(r)}</p>
                   {r.monthly && (
                     <div className={`mo ${r.monthly.level}`}>ผ่อนราว {baht(r.monthly.installment)} บาท/เดือน ({r.monthly.pct_of_income}% ของรายได้) · {r.monthly.label}</div>
                   )}

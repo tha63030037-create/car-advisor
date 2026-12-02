@@ -83,6 +83,7 @@ export interface CarDetail extends CarSummary {
   economy_unit: string | null;
   drivetrain: string | null;
   doors: number | null;
+  length_mm?: number | null;
   ground_clearance_mm: number | null;
   cargo_l: number | null;
   has_cargo_bed: boolean | null;

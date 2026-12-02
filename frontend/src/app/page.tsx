@@ -135,7 +135,7 @@ export default function Home() {
                   <span className="v-match num">เข้ากัน {Math.round(lead.score)}%</span>
                   {lead.over_budget && <span className="badge warn">{lead.over_budget.label}</span>}
                 </p>
-                <p className="home-result-reason"><strong>ทำไมรูมเลือกคันนี้</strong>{recommendationReason(lead)}</p>
+                <p className="home-result-reason"><strong>ทำไมรูมเลือกคันนี้ให้คุณ</strong>{recommendationReason(lead)}</p>
                 <ScoreBar r={lead} />
                 <ul className="legend">
                   {KEYS.map((k) => (

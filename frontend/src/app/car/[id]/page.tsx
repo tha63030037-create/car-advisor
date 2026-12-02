@@ -3,23 +3,31 @@
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { OwnerVoices, ShowroomPrep } from "../../components/CarExtras";
-import { CarPhoto, CompareButton, crashLabel, PhotoCredit, Stars } from "../../components/Site";
+import { CarGallery } from "../../components/CarGallery";
+import { CompareButton, crashLabel, Stars } from "../../components/Site";
 import {
   ADAS_TH, baht, BODY_TH, CarDetail, CARDS, CRIT_COLOR, FUEL_TH, getJSON, loadLastCriteria, parseCredit, postJSON,
   RecommendResponse, Result,
 } from "../../lib/api";
+import { recommendationReason } from "../../lib/recommendationReason";
 
 const EST_TH: Record<string, string> = {
   economy: "อัตราสิ้นเปลือง", adas: "ระบบช่วยขับ", cargo_l: "ความจุท้ายรถ", ground_clearance_mm: "ความสูงใต้ท้อง",
   maintenance_5y_thb: "ค่าบำรุงรักษา 5 ปี", drivetrain: "ระบบขับเคลื่อน", doors: "จำนวนประตู", isofix: "ISOFIX",
   rear_ac_vents: "แอร์ตอนหลัง", rear_seat_fold_flat: "เบาะหลังพับราบ", roof_rails: "ราวหลังคา", compact: "ขนาดตัวรถ",
   easy_entry: "ความสะดวกขึ้นลง", has_cargo_bed: "กระบะท้าย", year: "ปีรุ่น",
+  length_mm: "ความยาวตัวรถ",
 };
+
+const SECTIONS = [
+  ["overview", "ภาพรวม"], ["photos", "รูปรถ"], ["costs", "ค่าใช้จ่าย"],
+  ["specs", "สเปก"], ["safety", "ความปลอดภัย"], ["owners", "เสียงจากผู้ใช้"],
+] as const;
 
 const TH_MONTH = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
 function thDate(iso?: string | null) {
   const m = (iso || "").match(/^(\d{4})-(\d{2})/);
-  return m ? `${TH_MONTH[Number(m[2]) - 1]} ${Number(m[1]) + 543}` : "พ.ย. 2569";
+  return m && TH_MONTH[Number(m[2]) - 1] ? `${TH_MONTH[Number(m[2]) - 1]} ${Number(m[1]) + 543}` : "";
 }
 
 export default function CarPage({ params }: { params: { id: string } }) {
@@ -67,6 +75,9 @@ export default function CarPage({ params }: { params: { id: string } }) {
   const priceSrc = (car.source || "").split(" · ")[0].replace(/^Price [\d,]+:\s*/, "ราคา: ");
   const econ = car.economy ? `${car.economy} ${car.economy_unit === "km/kWh" ? "กม./kWh" : "กม./ลิตร"}` : car.consumption;
   const adas = Object.entries(car.adas || {});
+  const priceDate = thDate(car.collected_on);
+  const bodyLabel = BODY_TH[car.bodyType] || car.bodyType;
+  const fuelLabel = FUEL_TH[car.fuelType] || car.fuelType;
 
   return (
     <div className="wrap page cp">
@@ -74,34 +85,66 @@ export default function CarPage({ params }: { params: { id: string } }) {
         <Link href="/cars">รถทั้งหมด</Link> <span aria-hidden>/</span> <Link href={`/cars?brand=${encodeURIComponent(car.brand)}`}>{car.brand}</Link>
       </nav>
 
-      {/* ------------------------------------------------------------ top */}
-      <section className="top">
-        <div className="top-img">
-          <CarPhoto photo={car.photo} alt={car.name} priority />
-          <PhotoCredit credit={car.photo.credit} />
-        </div>
+      <header className="intro">
+        <p className="model-type">{bodyLabel} <span aria-hidden>·</span> {fuelLabel}</p>
+        <h1>{car.name}</h1>
+      </header>
+      <div className="top">
+        <CarGallery key={car.id} car={car} />
         <div className="top-info">
-          <h1>{car.name}</h1>
+          <p className="price-label">ราคาเริ่มต้น</p>
           <p className="price num">{baht(car.price)} <span>บาท</span></p>
-          <p className="muted small">ราคาขายปกติของรุ่นเริ่มต้น ณ {thDate(car.collected_on)}</p>
+          {priceDate && <p className="price-date small">ข้อมูลราคา ณ {priceDate}</p>}
           <div className="tags">
-            <span className="badge">{BODY_TH[car.bodyType] || car.bodyType}</span>
-            <span className="badge">{FUEL_TH[car.fuelType] || car.fuelType}</span>
             <span className="badge">{car.seats} ที่นั่ง</span>
             {car.drivetrain && <span className="badge">{car.drivetrain}</span>}
             {car.safety_warning && <span className="badge danger">{car.safety_warning}</span>}
           </div>
+          {fit?.r && (
+            <div className="price-fit">
+              <strong>เข้ากัน {Math.round(fit.r.score)}%</strong>
+              <span>ทำไมรูมเลือกคันนี้ให้คุณ</span>
+              <p>{recommendationReason(fit.r)}</p>
+            </div>
+          )}
+          <div className="top-acts">
+            <CompareButton id={car.id} />
+            <Link href={`/cars?body=${encodeURIComponent(car.bodyType)}`} className="btn btn-s btn-ghost">ดูรถประเภทเดียวกัน</Link>
+          </div>
+        </div>
+      </div>
+
+      <nav className="detail-nav" aria-label="หัวข้อรายละเอียดรถ">
+        {SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+        <a href="#prep">เตรียมไปโชว์รูม</a>
+      </nav>
+
+      <section className="block overview" id="overview" aria-labelledby="overview-heading">
+          <h2 className="h2" id="overview-heading">ข้อมูลสำคัญก่อนเลือก</h2>
           <dl className="keys">
             <div><dt>อัตราสิ้นเปลือง</dt><dd className="num">{econ} <E k="economy" /></dd></div>
             <div><dt>กำลัง</dt><dd className="num">{car.horsepower} แรงม้า</dd></div>
             <div><dt>ค่าใช้จ่ายต่อปี</dt><dd className="num">{car.annual_cost ? `~${baht(car.annual_cost.total)} บาท` : "ไม่มีข้อมูล"}</dd></div>
             <div><dt>ผลทดสอบชน{car.crash_test ? ` (${car.crash_test.program})` : ""}</dt><dd><Stars n={car.crash_stars} program={car.crash_test?.program} /></dd></div>
           </dl>
-          <div className="top-acts">
-            <CompareButton id={car.id} />
-            <Link href="/advisor" className="btn btn-s btn-ghost">กลับไปหน้าผลลัพธ์</Link>
+          <div className="overview-notes">
+            {car.features_has.length > 0 && (
+              <div className="panel">
+                <h3 className="h3">อุปกรณ์และจุดเด่น</h3>
+                <ul>{car.features_has.slice(0, 4).map((feature) => <li key={feature}>{feature}</li>)}</ul>
+              </div>
+            )}
+            {(car.features_missing.length > 0 || est.size > 0 || !car.crash_test) && (
+              <div className="panel">
+                <h3 className="h3">เรื่องที่ควรเช็กก่อนซื้อ</h3>
+                <ul>
+                  {car.features_missing.slice(0, 2).map((feature) => <li key={feature}>ไม่มี{feature}ตามข้อมูลที่มี</li>)}
+                  {!car.crash_test && <li>ยังไม่มีผลทดสอบชนสำหรับรุ่นนี้ในฐานข้อมูล</li>}
+                  {est.size > 0 && <li><a className="link" href="#sources">ดูรายการสเปกที่ควรยืนยันกับผู้จำหน่าย</a></li>}
+                </ul>
+              </div>
+            )}
           </div>
-        </div>
       </section>
 
       {/* ---------------------------------------------------- personal fit */}
@@ -152,7 +195,7 @@ export default function CarPage({ params }: { params: { id: string } }) {
 
       <div className="grid2 block">
         {/* -------------------------------------------------------- cost */}
-        <section className="panel">
+        <section className="panel" id="costs">
           <h2 className="h2">ค่าใช้จ่ายหลังซื้อ</h2>
           {car.annual_cost ? (
             <>
@@ -179,11 +222,11 @@ export default function CarPage({ params }: { params: { id: string } }) {
         </section>
 
         {/* ------------------------------------------------------ safety */}
-        <section className="panel">
+        <section className="panel" id="safety">
           <h2 className="h2">ความปลอดภัย</h2>
           <div className="cost-row"><span>ผลทดสอบชน {car.crash_test && <a href={car.crash_test.url} target="_blank" rel="noreferrer" className="small">{crashLabel(car.crash_test)}</a>}</span><span><Stars n={car.crash_stars} program={car.crash_test?.program} /></span></div>
           {car.crash_test?.note && <p className="muted small" style={{ margin: "4px 0 0" }}>{car.crash_test.note}</p>}
-          {!car.crash_test && <p className="muted small" style={{ margin: "4px 0 0" }}>ยังไม่พบผลจาก ASEAN NCAP, ANCAP หรือ Euro NCAP คะแนนส่วนนี้จึงคิดเป็นกลาง ๆ เท่า 3 ดาว</p>}
+          {!car.crash_test && <p className="muted small" style={{ margin: "4px 0 0" }}>ยังไม่พบผลทดสอบของรุ่นนี้จาก ASEAN NCAP, ANCAP หรือ Euro NCAP</p>}
           <div className="cost-row"><span>ถุงลมนิรภัย</span><b className="num">{car.airbags} ใบ</b></div>
           <ul className="checks">
             {adas.map(([k, v]) => (
@@ -209,12 +252,15 @@ export default function CarPage({ params }: { params: { id: string } }) {
         </section>
 
         {/* ------------------------------------------------------- specs */}
-        <section className="panel">
-          <h2 className="h2">สเปกที่ใช้คำนวณ</h2>
+        <section className="panel" id="specs">
+          <h2 className="h2">ตัวรถและสเปก</h2>
           <dl className="specs">
+            <div><dt>ความยาวตัวรถ</dt><dd className="num">{car.length_mm ? `${baht(car.length_mm)} มม.` : "ไม่มีข้อมูล"} <E k="length_mm" /></dd></div>
+            <div><dt>ที่นั่ง</dt><dd className="num">{car.seats} ที่นั่ง</dd></div>
             <div><dt>ความจุท้ายรถ</dt><dd className="num">{car.has_cargo_bed ? "กระบะท้าย" : car.cargo_l ? `${car.cargo_l} ลิตร` : "ไม่มีข้อมูล"} <E k="cargo_l" /></dd></div>
             <div><dt>ความสูงใต้ท้องรถ</dt><dd className="num">{car.ground_clearance_mm ? `${car.ground_clearance_mm} มม.` : "ไม่มีข้อมูล"} <E k="ground_clearance_mm" /></dd></div>
             <div><dt>ระบบขับเคลื่อน</dt><dd>{car.drivetrain || "ไม่มีข้อมูล"} <E k="drivetrain" /></dd></div>
+            <div><dt>เกียร์</dt><dd>{car.transmission === "auto" ? "อัตโนมัติ" : car.transmission === "manual" ? "ธรรมดา" : car.transmission || "ไม่มีข้อมูล"}</dd></div>
             <div><dt>รับประกัน</dt><dd className="num">{car.warrantyYears} ปี{car.warrantyKm && car.warrantyKm < 999999 ? ` / ${baht(car.warrantyKm)} กม.` : " ไม่จำกัดระยะทาง"}</dd></div>
           </dl>
           {car.features_has.length > 0 && <p className="small"><b>มี</b> {car.features_has.join(" · ")}</p>}
@@ -224,11 +270,11 @@ export default function CarPage({ params }: { params: { id: string } }) {
 
       <div className="block extras">
         <ShowroomPrep id={id} budget={lastBudget} />
-        <OwnerVoices id={id} name={car.name} />
+        <div id="owners"><OwnerVoices id={id} name={car.name} /></div>
       </div>
 
       {/* --------------------------------------------------------- sources */}
-      <section className="block src">
+      <section className="block src" id="sources">
         <h2 className="h2">ที่มาของข้อมูล</h2>
         <p className="small">{priceSrc}</p>
         {est.size > 0 && (
@@ -245,15 +291,35 @@ export default function CarPage({ params }: { params: { id: string } }) {
         .crumbs { color: var(--muted); margin-bottom: 14px; }
         .crumbs :global(a) { color: var(--ink-2); text-decoration: none; }
         .crumbs :global(a:hover) { text-decoration: underline; }
-        .top { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(20px, 3vw, 40px); align-items: start; }
-        @media (max-width: 900px) { .top { grid-template-columns: 1fr; } }
-        .top-img :global(.car-img) { border-radius: 24px; margin-bottom: 6px; }
-        h1 { font-size: clamp(28px, 3.6vw, 42px); line-height: 1.2; letter-spacing: -.6px; margin: 0 0 8px; }
-        .price { font-size: 30px; font-weight: 700; margin: 0; letter-spacing: -.4px; }
-        .price span { font-size: 16px; font-weight: 500; color: var(--muted); }
-        .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 18px; }
-        .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin: 0 0 18px; }
-        .keys div { background: var(--surface); padding: 12px 14px; }
+        .intro { margin: 0 0 18px; }
+        .model-type { margin: 0 0 5px; font-size: 14px; font-weight: 600; color: var(--accent-ink); }
+        .top { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: clamp(14px, 2vw, 24px); align-items: start; }
+        .top-info { padding: clamp(16px, 3vw, 28px); border-radius: 18px; background: linear-gradient(140deg, #10192c, #203756); color: #fff; }
+        h1 { font-size: clamp(30px, 4.4vw, 54px); line-height: 1.12; letter-spacing: -.6px; margin: 0; }
+        .price-label { margin: 0 0 3px; font-size: 14px; color: #c9d8f3; }
+        .price { font-size: clamp(30px, 3.8vw, 45px); line-height: 1.15; font-weight: 700; margin: 0; letter-spacing: -.4px; }
+        .price span { font-size: 16px; font-weight: 500; color: #c9d8f3; }
+        .price-date { margin: 6px 0 0; color: #c9d8f3; }
+        .price-fit { display: grid; gap: 1px; padding: 10px 0 14px; border-top: 1px solid #5d6f8a; font-size: 14px; }
+        .price-fit strong { font-size: 19px; color: #bfd3ff; }
+        .price-fit span { font-weight: 600; }
+        .price-fit p { margin: 0; color: #d3dff3; }
+        .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+        .top-acts :global(.btn) { min-height: 44px; }
+        .top-info :global(:focus-visible) { outline-color: #bfd3ff; }
+        .detail-nav { position: sticky; top: 68px; z-index: 5; overflow-x: auto; display: flex; border-block: 1px solid var(--line); background: var(--bg); margin-top: 16px; }
+        .detail-nav a { display: inline-flex; align-items: center; min-height: 49px; padding-inline: 12px; white-space: nowrap; text-decoration: none; color: var(--ink-2); font-weight: 600; font-size: 14px; }
+        .detail-nav a:hover { color: var(--accent); background: var(--accent-wash); }
+        .cp :global([id]) { scroll-margin-top: 128px; }
+        .keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
+        .keys div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+        .overview-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .overview-notes ul { margin: 0; padding-inline-start: 20px; }
+        @media (max-width: 760px) {
+          .top { grid-template-columns: minmax(0, 1fr); }
+          .keys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 480px) { .overview-notes { grid-template-columns: minmax(0, 1fr); } }
         dt { font-size: 13px; color: var(--muted); }
         dd { margin: 2px 0 0; font-weight: 600; }
         .top-acts { display: flex; flex-wrap: wrap; gap: 8px; }

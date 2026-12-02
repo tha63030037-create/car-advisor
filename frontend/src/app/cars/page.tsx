@@ -6,6 +6,7 @@ import { CarPhoto, CompareButton, Stars, useCatalogue } from "../components/Site
 import { baht, BODY_TH, FUEL_TH } from "../lib/api";
 
 type Sort = "price_asc" | "price_desc" | "name";
+const PRICE_LIMITS = [600000, 1000000, 1500000, 2500000];
 
 export default function Cars() {
   const { cars, err } = useCatalogue();
@@ -26,7 +27,7 @@ export default function Cars() {
   const list = useMemo(() => {
     const t = q.trim().toLowerCase();
     const out = (cars || []).filter((c) =>
-      (!t || c.name.toLowerCase().includes(t)) &&
+      (!t || t.split(/\s+/).every((term) => `${c.brand} ${c.name}`.toLowerCase().includes(term))) &&
       (!body || c.bodyType === body) &&
       (!fuel || c.fuelType === fuel) &&
       (!brand || c.brand === brand) &&
@@ -34,72 +35,70 @@ export default function Cars() {
     return out.sort((a, b) => sort === "name" ? a.name.localeCompare(b.name) : sort === "price_desc" ? b.price - a.price : a.price - b.price);
   }, [cars, q, body, fuel, brand, maxPrice, sort]);
 
-  const PRICES = [600000, 1000000, 1500000, 2500000];
   const reset = () => { setQ(""); setBody(null); setFuel(null); setBrand(null); setMaxPrice(null); };
+  const filtered = Boolean(q || body || fuel || brand || maxPrice);
 
   return (
     <div className="wrap page cars">
       <h1 className="page-title">รถทั้งหมด</h1>
       <p className="page-lede">รถ {cars ? cars.length : "–"} รุ่นที่ยังขายในไทย ราคาขายปกติของรุ่นเริ่มต้น กดที่รถเพื่อดูค่าใช้จ่ายต่อปี ความปลอดภัย และที่มาของข้อมูล</p>
 
-      <div className="filters panel">
-        <input className="search" type="search" placeholder="ค้นหารุ่น เช่น Civic, Atto 3" value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหารุ่นรถ" />
-        <div className="frow">
-          <span className="fl">ประเภท</span>
-          <div className="chips">
-            {Object.entries(BODY_TH).map(([k, v]) => (
-              <button key={k} className={`chip ${body === k ? "on" : ""}`} onClick={() => setBody(body === k ? null : k)}>{v}</button>
-            ))}
-          </div>
-        </div>
-        <div className="frow">
-          <span className="fl">พลังงาน</span>
-          <div className="chips">
-            {Object.entries(FUEL_TH).map(([k, v]) => (
-              <button key={k} className={`chip ${fuel === k ? "on" : ""}`} onClick={() => setFuel(fuel === k ? null : k)}>{v}</button>
-            ))}
-          </div>
-        </div>
-        <div className="frow">
-          <span className="fl">ราคาไม่เกิน</span>
-          <div className="chips">
-            {PRICES.map((p) => (
-              <button key={p} className={`chip ${maxPrice === p ? "on" : ""}`} onClick={() => setMaxPrice(maxPrice === p ? null : p)}>{p >= 1000000 ? `${p / 1000000} ล้าน` : `${p / 1000}k`}</button>
-            ))}
-          </div>
-        </div>
-        <div className="frow">
-          <label className="fl" htmlFor="brand">แบรนด์</label>
+      <div className="filters panel" role="search" aria-label="ค้นหาในรายการรถ">
+        <label className="field search-field">ค้นหารุ่นรถ
+          <input className="search" type="search" placeholder="เช่น Civic หรือ Atto 3" value={q} onChange={(e) => setQ(e.target.value)} />
+        </label>
+        <label className="field">ประเภทรถ
+          <select value={body || ""} onChange={(e) => setBody(e.target.value || null)}>
+            <option value="">ทุกประเภท</option>
+            {Object.entries(BODY_TH).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </label>
+        <label className="field">ขุมพลัง
+          <select value={fuel || ""} onChange={(e) => setFuel(e.target.value || null)}>
+            <option value="">ทุกขุมพลัง</option>
+            {Object.entries(FUEL_TH).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </label>
+        <label className="field">ราคาไม่เกิน
+          <select value={maxPrice || ""} onChange={(e) => setMaxPrice(Number(e.target.value) || null)}>
+            <option value="">ทุกช่วงราคา</option>
+            {PRICE_LIMITS.map((price) => <option key={price} value={price}>{baht(price)} บาท</option>)}
+          </select>
+        </label>
+        <label className="field">แบรนด์
           <select id="brand" value={brand || ""} onChange={(e) => setBrand(e.target.value || null)}>
             <option value="">ทุกแบรนด์</option>
             {brands.map((b) => <option key={b} value={b}>{b}</option>)}
           </select>
-          <label className="fl" htmlFor="sort" style={{ marginLeft: "auto" }}>เรียง</label>
+        </label>
+      </div>
+
+      {err && <p className="alert">{err}</p>}
+      <div className="results-head">
+        <p className="count" role="status">{cars ? `พบ ${list.length} รุ่น` : err ? "ไม่มีข้อมูลรถ" : "กำลังโหลด…"}</p>
+        {filtered && <button type="button" className="btn btn-s btn-ghost" onClick={reset}>ล้างตัวกรอง</button>}
+        <label className="sort">เรียงตาม
           <select id="sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
             <option value="price_asc">ราคาต่ำไปสูง</option>
             <option value="price_desc">ราคาสูงไปต่ำ</option>
             <option value="name">ชื่อ ก–ฮ / A–Z</option>
           </select>
-        </div>
+        </label>
       </div>
-
-      {err && <p className="alert">{err}</p>}
-      <p className="muted small count">{cars ? `พบ ${list.length} รุ่น` : "กำลังโหลด…"}</p>
 
       {cars && list.length === 0 && (
         <div className="empty panel">
           <p>ไม่มีรถที่ตรงกับตัวกรองนี้</p>
-          <button className="btn btn-s btn-ghost" onClick={reset}>ล้างตัวกรอง</button>
         </div>
       )}
 
       <div className="grid">
-        {!cars && Array.from({ length: 8 }).map((_, i) => <div key={i} className="skeleton" style={{ aspectRatio: "4 / 3.4" }} />)}
+        {!cars && !err && Array.from({ length: 8 }).map((_, i) => <div key={i} className="skeleton" style={{ aspectRatio: "4 / 3.4" }} />)}
         {list.map((c) => (
-          <Link key={c.id} href={`/car/${c.id}`} className="tile">
-            <CarPhoto photo={c.photo} alt={c.name} />
+          <article key={c.id} className="tile">
+            <Link href={`/car/${c.id}`} className="t-photo" aria-label={`ดูรายละเอียด ${c.name}`}><CarPhoto photo={c.photo} alt="" /></Link>
             <div className="t-body">
-              <div className="t-name">{c.name}</div>
+              <h2 className="t-name"><Link href={`/car/${c.id}`}>{c.name}</Link></h2>
               <div className="t-price num">{baht(c.price)} บาท</div>
               <div className="t-meta">
                 <span>{BODY_TH[c.bodyType] || c.bodyType}</span>
@@ -109,29 +108,39 @@ export default function Cars() {
               {c.crash_test && <div className="t-ncap small"><Stars n={c.crash_stars} program={c.crash_test.program} /> <span className="muted">{c.crash_test.program}</span></div>}
               <div className="t-act"><CompareButton id={c.id} compact /></div>
             </div>
-          </Link>
+          </article>
         ))}
       </div>
 
       <style jsx>{`
-        .filters { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
-        .search { min-height: 46px; border-radius: 13px; border: 1px solid var(--line); padding: 0 14px; font: inherit; font-size: 16px; color: var(--ink); background: var(--surface); }
+        .filters { display: grid; grid-template-columns: minmax(180px, 1.6fr) repeat(4, minmax(0, 1fr)); align-items: end; gap: 12px; margin-bottom: 16px; }
+        .field { display: grid; gap: 5px; min-width: 0; font-size: 14px; font-weight: 600; }
+        .search, select { width: 100%; min-width: 0; min-height: 46px; border-radius: 10px; border: 1px solid var(--line); padding: 0 10px; font: inherit; font-size: 16px; font-weight: 400; color: var(--ink); background: var(--surface); }
         .search:focus { outline: 2.5px solid var(--accent); border-color: transparent; }
-        .frow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-        .fl { font-size: 13.5px; color: var(--muted); min-width: 72px; }
-        select { min-height: 40px; border-radius: 11px; border: 1px solid var(--line); padding: 0 10px; font: inherit; font-size: 14.5px; color: var(--ink); background: var(--surface); }
-        .count { margin: 0 0 12px; }
+        .results-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 12px; }
+        .count { margin: 0; font-weight: 700; }
+        .sort { margin-left: auto; display: flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--ink-2); font-size: 14px; }
+        .sort select { width: auto; min-height: 44px; font-size: 14px; }
         .empty { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
         .empty p { margin: 0; }
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
         .cars :global(.tile) { display: flex; flex-direction: column; text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; transition: border-color .15s, box-shadow .15s; }
         .cars :global(.tile:hover) { border-color: #B8C2CD; box-shadow: var(--shadow); }
-        .cars :global(.tile .car-img) { border-radius: 0; }
+        .cars :global(.t-photo) { background: radial-gradient(ellipse at 52% 45%, #fff, #dce6f1); }
+        .cars :global(.tile .car-img) { border-radius: 0; object-fit: contain; mix-blend-mode: multiply; }
         .t-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-        .t-name { font-weight: 700; font-size: 16.5px; line-height: 1.35; }
+        .t-name { margin: 0; font-weight: 700; font-size: 18px; line-height: 1.35; }
+        .t-name :global(a) { color: inherit; text-decoration: none; }
+        .t-name :global(a:hover) { text-decoration: underline; }
         .t-price { font-weight: 600; color: var(--ink-2); }
         .t-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--muted); }
         .t-act { margin-top: auto; padding-top: 8px; }
+        .t-act :global(button) { min-height: 44px; }
+        @media (max-width: 840px) {
+          .filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+          .search-field { grid-column: 1 / -1; }
+        }
+        @media (max-width: 560px) { .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
       `}</style>
     </div>
   );
