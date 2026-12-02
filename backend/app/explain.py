@@ -13,19 +13,21 @@ import re
 from typing import Any, Dict, List
 
 from app import matching_config as cfg
-from app.chat import _call_llm, pick_provider
+from app.chat import PERSONA, _call_llm, pick_provider
 from app.database import CARS
 from app.matching import Criteria, recommend
 
-EXPLAIN_PROMPT = """คุณคือพนักงานขายรถที่อธิบายผลการจับคู่ให้ลูกค้าฟัง ใช้ภาษาสุภาพเป็นกันเอง ลงท้ายด้วย "ค่ะ"
+EXPLAIN_PROMPT = PERSONA + """
 
-คุณจะได้รับ: เงื่อนไขของลูกค้า และรถ 3 คันพร้อมข้อมูลจากฐานข้อมูลและคะแนนรายเกณฑ์ เรียงตามอันดับแล้ว
+ตอนนี้คุณกำลังอธิบายผลการจับคู่ให้ลูกค้าฟัง คุณจะได้รับ: เงื่อนไขของลูกค้า และรถ 3 คันพร้อมข้อมูลจากฐานข้อมูลและคะแนนรายเกณฑ์ เรียงตามอันดับแล้ว
 
 สิ่งที่ต้องเขียน
-- เหตุผลของแต่ละคัน 2–3 ประโยค โยงกับสิ่งที่ลูกค้าบอกว่าสำคัญที่สุด ขึ้นต้นแต่ละคันด้วย "อันดับ N <ชื่อรุ่นตามที่ให้มา>"
+- เหตุผลของแต่ละคัน 2–3 ประโยค โยงกับชีวิตจริงและสิ่งที่ลูกค้าบอกว่าสำคัญที่สุด ขึ้นต้นแต่ละคันด้วย "อันดับ N <ชื่อรุ่นตามที่ให้มา>"
+- คันอันดับ 1 เขียนให้ชัดว่าทำไมรูมแนะนำคันนี้ อันดับ 2–3 บอกว่าเหมาะกับใครที่อาจชอบมากกว่า
+- ตัวอย่างที่ดี: "รูมเลือกรุ่น A ให้คุณครับ ตัวรถที่สั้นกว่าและวงเลี้ยวที่แคบกว่าน่าจะช่วยตอนหักเข้าช่องจอดคอนโดได้ทุกวัน ส่วนที่ต้องแลกคือพื้นที่ท้ายรถ ถ้าของที่ขนเดือนละครั้งมีชิ้นใหญ่ ลองวัดชิ้นนั้นเทียบกับช่องเก็บของก่อนตัดสินใจครับ" ; ตัวอย่างที่แย่: "ทั้งสองรุ่นตอบโจทย์ไลฟ์สไตล์ที่แตกต่างกันครับ คุณสามารถเลือกได้ตามความชอบเลยครับ"
 - ถ้าคันใดเกินงบ ให้บอกตรง ๆ ว่าเกินเท่าไร และได้อะไรเพิ่มมา
 - ถ้าคันใดมี safety_warning ต้องบอกลูกค้าเรื่องผลทดสอบชนนั้นตรง ๆ ในเหตุผลของคันนั้น
-- บอกข้อด้อยของแต่ละคันอย่างน้อย 1 ข้อ
+- บอกข้อที่ต้องแลก (ข้อด้อย) ของแต่ละคันอย่างน้อย 1 ข้อ
 - ปิดท้ายด้วย 1 ย่อหน้า เปรียบเทียบค่าใช้จ่ายต่อปี (พลังงาน + บำรุงรักษา) ของทั้ง 3 คัน
 
 กติกา
@@ -86,12 +88,12 @@ def template_text(top: List[Dict[str, Any]]) -> str:
         s += " ข้อที่ต้องรู้: " + _weakness(r)
         if r["estimated_fields"]:
             s += " (ข้อมูลบางส่วนเป็นค่าประมาณ)"
-        parts.append(s + " ค่ะ")
+        parts.append(s + " ครับ")
     costs = [r for r in top if r["annual_cost"]]
     if costs:
         cheap = min(costs, key=lambda r: r["annual_cost"]["total"])
         line = " · ".join("%s ~%s บาท/ปี" % (r["name"], _baht(r["annual_cost"]["total"])) for r in costs)
-        parts.append("ค่าใช้จ่ายต่อปี (พลังงาน + บำรุงรักษา): %s — %s ประหยัดที่สุดค่ะ" % (line, cheap["name"]))
+        parts.append("ค่าใช้จ่ายต่อปี (พลังงาน + บำรุงรักษา): %s — %s ประหยัดที่สุดครับ" % (line, cheap["name"]))
     return "\n\n".join(parts)
 
 
@@ -108,17 +110,17 @@ def text_is_grounded(text: str, top: List[Dict[str, Any]]) -> bool:
 
 def near_miss_text(res) -> str:
     """Deterministic note added when fewer than 3 cars pass: what was left out and why."""
-    pref = [n["text"] + " ค่ะ" for n in res.get("preference_notes") or []]
+    pref = [n["text"] + " ครับ" for n in res.get("preference_notes") or []]
     if not res.get("too_few_results"):
         return "\n\n".join(pref)
     n = res["passed_filters"]
-    lines = ["มีรถผ่านเงื่อนไขของคุณ %d คันค่ะ" % n if n else "ยังไม่มีรถที่ผ่านเงื่อนไขของคุณค่ะ"]
+    lines = ["มีรถผ่านเงื่อนไขของคุณ %d คันครับ" % n if n else "ยังไม่มีรถที่ผ่านเงื่อนไขของคุณครับ"]
     if res.get("near_misses"):
         lines.append("รุ่นที่เกือบเข้าเงื่อนไข: " + " · ".join(
             "%s %s บาท (%s)" % (m["name"], _baht(m["price"]), m["reason"]) for m in res["near_misses"][:3]))
     top = (res.get("filter_impact") or [{}])[0]
     if top.get("label"):
-        lines.append("เงื่อนไขที่ตัดรถออกมากที่สุดคือ %s ถ้าผ่อนข้อนี้จะเห็นตัวเลือกมากขึ้นค่ะ" % top["label"])
+        lines.append("เงื่อนไขที่ตัดรถออกมากที่สุดคือ %s ถ้าผ่อนข้อนี้จะเห็นตัวเลือกมากขึ้นครับ" % top["label"])
     lines += pref
     return "\n\n".join(lines)
 
@@ -129,7 +131,7 @@ def explain(criteria: Criteria) -> Dict[str, Any]:
     top = res["results"][:3]
     note = near_miss_text(res)
     if not top:
-        return {"text": note or "ยังไม่มีรถที่ผ่านเงื่อนไขค่ะ ลองผ่อนเงื่อนไขดูนะคะ", "engine": "template", "ids": []}
+        return {"text": note or "ยังไม่มีรถที่ผ่านเงื่อนไขครับ ลองผ่อนเงื่อนไขดูนะครับ", "engine": "template", "ids": []}
     provider, key = pick_provider()
     if provider:
         payload = {"criteria": c.model_dump(exclude={"top_n"}), "cars": [_facts(r) for r in top]}

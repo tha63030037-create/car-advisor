@@ -177,7 +177,7 @@ export default function Advisor() {
       if (r.done) { setChatDone(true); setRevealed(true); }
       applyChatCriteria(r.criteria);
     } catch {
-      setChatMsgs([...msgs, { role: "assistant", content: "ขอโทษค่ะ ตอนนี้ที่ปรึกษาตอบไม่ได้ ลองพิมพ์ใหม่ หรือสลับไปแท็บ \"ตั้งค่าเอง\" ได้เลยค่ะ" }]);
+      setChatMsgs([...msgs, { role: "assistant", content: "ขอโทษครับ ตอนนี้ที่ปรึกษาตอบไม่ได้ ลองพิมพ์ใหม่ หรือสลับไปแท็บ \"ตั้งค่าเอง\" ได้เลยครับ" }]);
     } finally {
       setChatBusy(false);
     }
