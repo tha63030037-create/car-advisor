@@ -156,7 +156,7 @@ BRAND_REGISTRATIONS_2569 = {
     "MG": 28191, "Mitsubishi": 22538, "GWM": 16895, "GAC": 16515, "Hyptec": 16515, "Geely": 14795,
     "Ford": 13908, "Deepal": 12096, "Tesla": 9732, "Chery": 8526, "BMW": 7850, "Mazda": 7507,
     "Nissan": 6750, "Mercedes-Benz": 6041, "Zeekr": 5951, "Changan": 5672, "XPENG": 5443,
-    "Suzuki": 3978, "Hyundai": 2120, "Riddara": 1694, "MINI": 1559, "Volvo": 1503, "Porsche": 1276,
+    "Suzuki": 3978, "Wuling": 2754, "Hyundai": 2120, "Riddara": 1694, "MINI": 1559, "Volvo": 1503, "Porsche": 1276,
     "Kia": 1238, "AVATR": 1200, "Denza": 1049, "Lexus": 699, "Audi": 360, "Neta": 299, "Subaru": 223,
     "Peugeot": 72,
 }
