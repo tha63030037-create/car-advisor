@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 /* ------------------------------------------------------------------ types */
-export type Key = "budget" | "lifestyle" | "design" | "powertrain";
+export type Key = "budget" | "lifestyle" | "design" | "powertrain" | "brand";
 export type Zone = 3 | 2 | 1;
 
 export interface Photo { file: string; credit?: string | null }
@@ -107,6 +107,7 @@ export const CARDS: { key: Key; label: string; short: string; icon: string; hint
   { key: "lifestyle", label: "การใช้งาน", short: "การใช้งาน", icon: "🧳", hint: "ตัวรถเหมาะกับการใช้งานจริงแค่ไหน" },
   { key: "design", label: "รูปทรงดีไซน์", short: "ดีไซน์", icon: "✨", hint: "ตรงทรงที่ชอบ" },
   { key: "powertrain", label: "ขุมพลัง", short: "ขุมพลัง", icon: "🔌", hint: "น้ำมัน ดีเซล ไฮบริด หรือไฟฟ้า ตามที่อยากได้" },
+  { key: "brand", label: "แบรนด์รถ", short: "แบรนด์", icon: "🏷️", hint: "ตรงแบรนด์ที่ชอบ (ไม่เลือกก็ได้ ทุกคันได้เท่ากัน)" },
 ];
 
 export const CRIT_COLOR: Record<Key, string> = {
@@ -114,6 +115,7 @@ export const CRIT_COLOR: Record<Key, string> = {
   lifestyle: "#0F9D74",
   design: "#D9467A",
   powertrain: "#5B6B7F",
+  brand: "#2A7FD4",
 };
 
 export const FUEL_TH: Record<string, string> = { petrol: "เบนซิน", diesel: "ดีเซล", hybrid: "ไฮบริด", ev: "ไฟฟ้า" };

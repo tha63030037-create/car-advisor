@@ -44,7 +44,7 @@ export default function Advisor() {
   const { cars } = useCatalogue();
   const BRANDS = useMemo(() => Array.from(new Set((cars || []).map((c) => c.brand))).sort((x, y) => x.localeCompare(y)), [cars]);
   const [zones, setZones] = useState<Record<Key, Zone>>({
-    budget: 3, lifestyle: 3, design: 1, powertrain: 2,
+    budget: 3, lifestyle: 3, design: 1, powertrain: 2, brand: 1,
   });
   const [picked, setPicked] = useState<Key | null>(null);
   const [budgetK, setBudgetK] = useState(800);
@@ -155,7 +155,7 @@ export default function Advisor() {
     if (c.seats_min !== undefined) setSeatsMin(c.seats_min ?? null);
     if (Array.isArray(c.fuel_exclude)) setNoEv(c.fuel_exclude.includes("ev"));
     if (c.min_ncap_stars !== undefined) setNcapMin(!!c.min_ncap_stars);
-    if (c.priorities) { setZones({ powertrain: 2, ...c.priorities }); setZonesSet(true); }
+    if (c.priorities) { setZones({ powertrain: 2, brand: 1, ...c.priorities }); setZonesSet(true); }
   };
 
   const sendChat = async (text: string | null) => {
@@ -249,7 +249,7 @@ export default function Advisor() {
     !budgetSet && "กรอกงบซื้อรถ",
     lifestyles.length === 0 && "เลือกการใช้งานอย่างน้อย 1 ข้อ",
     fuelPref.length === 0 && "เลือกขุมพลังที่อยากได้ (หรือไม่สนใจ)",
-    bodies.length === 0 && brandPref.length === 0 && "เลือกทรงหรือแบรนด์ที่ชอบอย่างน้อย 1 อย่าง",
+    bodies.length === 0 && "เลือกทรงรถที่ชอบอย่างน้อย 1 แบบ",
   ].filter(Boolean) as string[];
   // same estimate as the backend: 25% down, 5 years, 3% flat — shown live under the budget box
   const inst = (price: number) => (price * (1 - down) * (1 + 0.03 * years)) / (12 * years);
@@ -281,7 +281,7 @@ export default function Advisor() {
         <h1>หาคันที่ใช่</h1>
         <p>{mode === "chat"
           ? "ตอบคำถามของที่ปรึกษาสักครู่ พอได้ข้อมูลครบ ระบบจะจัดอันดับรถที่เหมาะกับคุณที่สุด"
-          : "เรียงการ์ด 4 ใบตามความสำคัญ ตั้งงบและการใช้งาน แล้วกดดูรถที่เหมาะกับคุณ หลังจากนั้นอันดับจะเปลี่ยนตามทุกครั้งที่คุณขยับ"}</p>
+          : "เรียงการ์ด 5 ใบตามความสำคัญ ตั้งงบและการใช้งาน แล้วกดดูรถที่เหมาะกับคุณ หลังจากนั้นอันดับจะเปลี่ยนตามทุกครั้งที่คุณขยับ"}</p>
       </header>
 
       <div className="layout">
@@ -401,13 +401,13 @@ export default function Advisor() {
             ))}
           </div>
 
-          <h2>3. ทรงและแบรนด์ที่ชอบ <b className="req">จำเป็น</b> <small>(ใช้กับการ์ดดีไซน์ ไม่ตัดรถคันอื่น)</small></h2>
+          <h2>3. ทรงรถที่ชอบ <b className="req">จำเป็น</b> <small>(ใช้กับการ์ดดีไซน์ ไม่ตัดรถคันอื่น)</small></h2>
           <div className="chips">
             {BODIES.map((b) => (
               <button key={b.key} className={`chip ${bodies.includes(b.key) ? "on" : ""}`} onClick={() => toggle(bodies, b.key, setBodies)}>{b.label}</button>
             ))}
           </div>
-          <label className="sub">แบรนด์ที่ชอบ (ได้คะแนนดีไซน์เพิ่ม แต่ยังเห็นแบรนด์อื่น)</label>
+          <label className="sub">แบรนด์ที่ชอบ <small>(ไม่เลือกก็ได้ · ใช้กับการ์ดแบรนด์รถ ไม่ตัดแบรนด์อื่น ถ้าไม่เลือก ทุกคันได้คะแนนแบรนด์เท่ากัน)</small></label>
           <div className="chips small">
             {BRANDS.map((b) => (
               <button key={b} className={`chip ${brandPref.includes(b) ? "on" : ""}`} onClick={() => toggle(brandPref, b, setBrandPref)}>{b}</button>
@@ -503,7 +503,7 @@ export default function Advisor() {
                     <li className={budgetSet ? "ok" : ""}><span aria-hidden>{budgetSet ? "✓" : ""}</span>งบประมาณ</li>
                     <li className={lifestyles.length ? "ok" : ""}><span aria-hidden>{lifestyles.length ? "✓" : ""}</span>การใช้งาน</li>
                     <li className={fuelPref.length ? "ok" : ""}><span aria-hidden>{fuelPref.length ? "✓" : ""}</span>ขุมพลังที่อยากได้</li>
-                    <li className={bodies.length || brandPref.length ? "ok" : ""}><span aria-hidden>{bodies.length || brandPref.length ? "✓" : ""}</span>ทรงหรือแบรนด์ที่ชอบ</li>
+                    <li className={bodies.length ? "ok" : ""}><span aria-hidden>{bodies.length ? "✓" : ""}</span>ทรงรถที่ชอบ</li>
                   </ul>
                 </>
               )}

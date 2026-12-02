@@ -41,12 +41,12 @@ def test_budget_within_and_beyond_ceiling():
 
 # ---- 4.2 weights from card zones
 def test_weights_examples_from_spec():
-    general = weights_from_priorities(Priorities(budget=3, lifestyle=3, design=1, powertrain=2))
-    assert round(general["budget"] * 100) == 33   # 3 of 9 points (4 cards)
-    nobudget = weights_from_priorities(Priorities(budget=1, lifestyle=3, design=3, powertrain=2))
-    assert round(nobudget["budget"] * 100) == 11   # 1 of 9 points
-    equal = weights_from_priorities(Priorities(budget=2, lifestyle=2, design=2, powertrain=2))
-    assert all(abs(v - 1 / 4) < 1e-9 for v in equal.values())   # 4 cards
+    general = weights_from_priorities(Priorities(budget=3, lifestyle=3, design=1, powertrain=2, brand=1))
+    assert round(general["budget"] * 100) == 30   # 3 of 10 points (5 cards)
+    nobudget = weights_from_priorities(Priorities(budget=1, lifestyle=3, design=3, powertrain=2, brand=1))
+    assert round(nobudget["budget"] * 100) == 10   # 1 of 10 points
+    equal = weights_from_priorities(Priorities(budget=2, lifestyle=2, design=2, powertrain=2, brand=2))
+    assert all(abs(v - 1 / 5) < 1e-9 for v in equal.values())   # 5 cards
 
 
 def test_priority_points_validated():

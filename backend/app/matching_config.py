@@ -8,12 +8,14 @@ explained to the committee and changed without touching the engine.
 ZONE_POINTS = {"most": 3, "important": 2, "less": 1}
 # running_cost and safety cards removed (Thanaree, 2 Dec 2026): yearly cost and crash results are still shown
 # on each car, but no longer scored.
-CRITERIA = ["budget", "lifestyle", "design", "powertrain"]
+# brand card added (Thanaree, 2 Dec 2026): optional to answer but always scored.
+CRITERIA = ["budget", "lifestyle", "design", "powertrain", "brand"]
 CRITERIA_TH = {
     "budget": "งบประมาณ",
     "lifestyle": "การใช้งาน",
     "design": "รูปทรงและดีไซน์",
     "powertrain": "ขุมพลัง",
+    "brand": "แบรนด์รถ",
 }
 
 # 4.3 Stretchable budget
@@ -133,6 +135,9 @@ INCOME_MAX = 0.50        # above 50%: lenders rarely approve -> labelled 'เก
 # When a car has no data for a card, or the buyer gave no input for it, the card scores this middle
 # value for that car (same idea as an untested car counting as 3 of 5 stars).
 UNKNOWN_SCORE = 0.5
+# Brand card: a brand the buyer likes = 1, any other brand = 0. No brand picked = no preference, so
+# every car scores this (like "ไม่สนใจ" on the powertrain card); the card still keeps its weight.
+BRAND_NO_PREFERENCE = 1.0
 
 MIN_RESULTS = 3
 DEFAULT_TOP_N = 10

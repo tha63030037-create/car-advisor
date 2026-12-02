@@ -104,14 +104,14 @@ QUESTIONS = {
                 ["ห้ามเกินเลย", "เกินได้นิดหน่อย", "เกินได้ถ้าคุ้มจริง"]),
     "brand": ("มียี่ห้อที่อยากได้เป็นพิเศษ หรือยี่ห้อที่ไม่เอาไหมครับ",
               ["ไม่จำกัดยี่ห้อ", "เอาแต่ Toyota", "ไม่เอารถจีน"]),
-    "design": ("ชอบรถทรงไหนครับ เลือกได้มากกว่าหนึ่งแบบ (ใช้ในคะแนนดีไซน์ ไม่ได้ตัดรถทรงอื่นออก)",
+    "design": ("ชอบรถทรงไหนครับ เลือกได้มากกว่าหนึ่งแบบ (ใช้กับการ์ดดีไซน์ ไม่ได้ตัดรถทรงอื่นออก)",
                ["SUV", "เก๋ง", "แฮทช์แบ็ก", "รถตู้ / 7 ที่นั่ง", "กระบะ"]),
-    "priorities": ("เรียงลำดับเรื่องที่สำคัญจากมากไปน้อยหน่อยครับ: งบ / การใช้งาน / ดีไซน์ / ขุมพลัง "
+    "priorities": ("เรียงลำดับเรื่องที่สำคัญจากมากไปน้อยหน่อยครับ: งบ / การใช้งาน / ดีไซน์ / ขุมพลัง / แบรนด์ "
                    "(พิมพ์เรียงมา หรือกดปุ่ม หรือแตะแท็บ “ตั้งค่าเอง” เพื่อลากการ์ดเองก็ได้ครับ)",
-                   ["งบ > การใช้งาน > ขุมพลัง > ดีไซน์",
-                    "การใช้งาน > งบ > ดีไซน์ > ขุมพลัง",
-                    "ขุมพลัง > งบ > การใช้งาน > ดีไซน์",
-                    "ดีไซน์ > ขุมพลัง > การใช้งาน > งบ"]),
+                   ["งบ > การใช้งาน > ขุมพลัง > ดีไซน์ > แบรนด์",
+                    "การใช้งาน > งบ > แบรนด์ > ดีไซน์ > ขุมพลัง",
+                    "แบรนด์ > งบ > การใช้งาน > ขุมพลัง > ดีไซน์",
+                    "ดีไซน์ > แบรนด์ > ขุมพลัง > การใช้งาน > งบ"]),
 }
 
 # "น้องรูม": the advisor's persona, written by the project owner (2 Dec 2026). Shared by the chat
@@ -149,7 +149,7 @@ SYSTEM_PROMPT = PERSONA + """
 
 หน้าที่
 - ฟังการใช้ชีวิตจริงของลูกค้า แล้วสรุปเป็นเงื่อนไขตามโครง JSON ที่กำหนด
-- ข้อมูลที่ต้องได้: งบ, รายได้ต่อเดือน (ใช้บอกค่างวดเท่านั้น ถ้าบอกรายได้ให้ payment = "finance" ถ้าบอกว่าซื้อเงินสด payment = "cash"), งบเกินได้แค่ไหน, การใช้งานหลัก, ทรงรถที่ชอบ, ขุมพลังที่อยากได้ (fuel_preferred), แบรนด์ที่เจาะจงหรือไม่เอา, ลำดับความสำคัญของ 4 เรื่อง (งบ การใช้งาน ดีไซน์ ขุมพลัง)
+- ข้อมูลที่ต้องได้: งบ, รายได้ต่อเดือน (ใช้บอกค่างวดเท่านั้น ถ้าบอกรายได้ให้ payment = "finance" ถ้าบอกว่าซื้อเงินสด payment = "cash"), งบเกินได้แค่ไหน, การใช้งานหลัก, ทรงรถที่ชอบ, ขุมพลังที่อยากได้ (fuel_preferred), แบรนด์ที่เจาะจงหรือไม่เอา, ลำดับความสำคัญของ 5 เรื่อง (งบ การใช้งาน ดีไซน์ ขุมพลัง แบรนด์)
 - แบรนด์: "ชอบ X" หรือ "ชอบ X ที่สุด" ใส่ใน brand_preferred (ยังดูแบรนด์อื่นด้วย) ; ใส่ brand_only เฉพาะเมื่อลูกค้าพูดชัดว่า "เอาแค่ X", "เฉพาะ X" หรือ "ไม่เอาแบรนด์อื่น" เท่านั้น
 - งบ = ราคารถที่ผู้ใช้ตั้งไว้เอง (ราคาตัวรถ) อย่าบอกว่างบรวมเงินดาวน์หรือดอกเบี้ย และอย่าใช้คำชมแปลก ๆ เช่น "ยอดดี"
 - ถามเรื่องงบให้รู้ว่ายืดได้แค่ไหน: ไม่ยืดเลย (0) ยืดได้นิดหน่อย (0.1) หรือยืดได้ถ้าคุ้ม (0.2)
@@ -166,12 +166,12 @@ SYSTEM_PROMPT = PERSONA + """
 โครง criteria (ส่งกลับทุกช่อง ค่าที่ไม่รู้ให้เป็น null):
 {"payment": "cash"|"finance"|null, "monthly_income": int|null, "budget": int|null, "budget_stretch": 0|0.1|0.15|0.2|null, "brand_only": [str], "brand_exclude": [str], "brand_preferred": [str],
  "seats_min": int|null, "fuel_exclude": [str], "fuel_preferred": [str], "fuel_only": [str]|null, "min_ncap_stars": 3|null, "body_preferred": [str], "lifestyles": [str], "km_per_year": int|null,
- "priorities": {"budget":1-3,"lifestyle":1-3,"design":1-3,"powertrain":1-3}|null}
+ "priorities": {"budget":1-3,"lifestyle":1-3,"design":1-3,"powertrain":1-3,"brand":1-3}|null}
 lifestyles ใช้ได้เฉพาะ: city, long_trips, offroad, cargo, people, kids, bulky
 body_preferred ใช้ได้เฉพาะ: sedan, hatchback, suv, ppv, mpv, pickup, coupe
 fuel_exclude ใช้ได้เฉพาะ: petrol, diesel, hybrid, ev
 min_ncap_stars ใส่ 3 เฉพาะเมื่อลูกค้าบอกเองว่าไม่เอารถที่ผลทดสอบชนต่ำ/ต้องการรถที่ผ่านการทดสอบชน ไม่งั้นเป็น null
-priorities: 3 = สำคัญที่สุด 2 = สำคัญ 1 = ไม่ค่อยสำคัญ ; ถ้าลูกค้าเรียงลำดับมา 2 อันดับแรก = 3, อันดับ 3 = 2, อันดับ 4 = 1
+priorities: 3 = สำคัญที่สุด 2 = สำคัญ 1 = ไม่ค่อยสำคัญ ; ถ้าลูกค้าเรียงลำดับมา 2 อันดับแรก = 3, อันดับ 3-4 = 2, อันดับ 5 = 1
 
 ตอบเป็น JSON อย่างเดียว ไม่มีข้อความอื่น:
 {"ack": "รับคำตอบล่าสุดสั้น ๆ 1 ประโยค ห้ามมีคำถามในนี้", "question": "คำถามถัดไป 1 ข้อ", "topic": "ชื่อหัวข้อของคำถามนั้น", "criteria": {...}, "quick_replies": ["ปุ่มตอบด่วนสั้น ๆ 2-4 ปุ่ม"]}"""
@@ -208,12 +208,13 @@ BODY_WORDS = {"suv": ["suv", "เอสยูวี", "ครอสโอเว�
               "mpv": ["รถตู้", "mpv"], "ppv": ["ppv"], "coupe": ["คูเป้", "สปอร์ต"]}
 PRIORITY_WORDS = {"budget": ["งบ", "ราคา", "ถูก"], "lifestyle": ["การใช้งาน", "ใช้งาน", "ไลฟ์สไตล์"],
                   "design": ["ดีไซน์", "สวย", "หน้าตา", "ทรง"],
-                  "powertrain": ["ขุมพลัง", "เครื่องยนต์", "แรง"]}
+                  "powertrain": ["ขุมพลัง", "เครื่องยนต์", "แรง"],
+                  "brand": ["แบรนด์", "ยี่ห้อ"]}
 
 
 def parse_ranking(text):
-    """ "งบ > การใช้งาน > ดีไซน์ > ขุมพลัง" -> priorities by order of mention: the first two 3, the third 2,
-    the rest 1. Needs at least three topics, otherwise it is not a ranking (None)."""
+    """ "งบ > การใช้งาน > ดีไซน์ > ขุมพลัง > แบรนด์" -> priorities by order of mention: the first two 3,
+    the next two 2, the rest 1. Needs at least three topics, otherwise it is not a ranking (None)."""
     pos = {}
     for k, words in PRIORITY_WORDS.items():
         hits = [text.find(w) for w in words if w in text]
@@ -222,7 +223,7 @@ def parse_ranking(text):
     if len(pos) < 3:
         return None
     order = sorted(pos, key=pos.get) + [k for k in cfg.CRITERIA if k not in pos]
-    return {k: (3 if i < 2 else 2 if i < 3 else 1) for i, k in enumerate(order)}
+    return {k: (3 if i < 2 else 2 if i < 4 else 1) for i, k in enumerate(order)}
 THAI_NUM = {"หนึ่ง": 1, "สอง": 2, "สาม": 3, "สี่": 4, "ห้า": 5, "หก": 6, "เจ็ด": 7, "แปด": 8, "เก้า": 9}
 
 

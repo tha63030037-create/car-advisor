@@ -97,11 +97,11 @@ def test_income_means_finance_and_moves_to_stretch(monkeypatch):
 
 
 def test_ranking_is_read_by_order():
-    pr = parse_ranking("ขุมพลัง > งบ > การใช้งาน > ดีไซน์")
-    assert pr == {"powertrain": 3, "budget": 3, "lifestyle": 2, "design": 1}
+    pr = parse_ranking("ขุมพลัง > งบ > การใช้งาน > แบรนด์ > ดีไซน์")
+    assert pr == {"powertrain": 3, "budget": 3, "lifestyle": 2, "brand": 2, "design": 1}
     assert parse_ranking("งบสำคัญสุด") is None
     for q in chat.QUESTIONS["priorities"][1]:  # every ranking button parses to a full ranking
-        assert sorted(parse_ranking(q).values()) == [1, 2, 3, 3]
+        assert sorted(parse_ranking(q).values()) == [1, 2, 2, 3, 3]
 
 
 def test_done_after_ranking(monkeypatch):

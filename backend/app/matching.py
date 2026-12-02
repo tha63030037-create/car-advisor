@@ -32,6 +32,7 @@ class Priorities(BaseModel):
     lifestyle: int = 2
     design: int = 2
     powertrain: int = 2
+    brand: int = 1
 
     @field_validator("*")
     @classmethod
@@ -377,20 +378,24 @@ def safety_warning(car):
     return None
 
 
-def score_design(car, preferred, brands=None):
-    """Body type match and, when given, brand taste. None when the user stated neither (scored as the middle value)."""
-    parts = []
-    if preferred:
-        body = car["bodyType"]
-        if body in preferred:
-            parts.append(1.0)
-        elif any(body in cfg.BODY_SIMILAR.get(p, []) for p in preferred):
-            parts.append(0.5)
-        else:
-            parts.append(0.0)
-    if brands:
-        parts.append(1.0 if _norm_brand(car["brand"]) in {_norm_brand(b) for b in brands} else 0.0)
-    return sum(parts) / len(parts) if parts else None
+def score_design(car, preferred):
+    """Body type match: 1 for a chosen body type, 0.5 for a close one, else 0. None when no body type
+    was chosen (scored as the middle value; the card still counts)."""
+    if not preferred:
+        return None
+    body = car["bodyType"]
+    if body in preferred:
+        return 1.0
+    if any(body in cfg.BODY_SIMILAR.get(p, []) for p in preferred):
+        return 0.5
+    return 0.0
+
+
+def score_brand(car, brands):
+    """Brand card (2 Dec 2026): 1 for a brand the buyer likes, else 0; no brand picked = every car alike."""
+    if not brands:
+        return cfg.BRAND_NO_PREFERENCE
+    return 1.0 if _norm_brand(car["brand"]) in {_norm_brand(b) for b in brands} else 0.0
 
 
 def near_misses(cars, c, limit=4):
@@ -476,8 +481,9 @@ def recommend(c, cars=None):
         scores = {
             "budget": s_budget,
             "lifestyle": s_life,
-            "design": score_design(car, body_pref, c.brand_preferred),
+            "design": score_design(car, body_pref),
             "powertrain": score_powertrain(car, c.fuel_preferred),
+            "brand": score_brand(car, c.brand_preferred),
         }
         # every card always counts with its full weight; no data / no input = the middle score
         scores = {k: (cfg.UNKNOWN_SCORE if v is None else v) for k, v in scores.items()}

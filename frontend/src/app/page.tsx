@@ -33,7 +33,7 @@ const PERSONAS: { key: string; label: string; brief: string; criteria: Record<st
 // a representative real photo per body type for the browse tiles
 const BODY_PICK: Record<string, number> = { suv: 71, sedan: 130, hatchback: 82, ppv: 12, mpv: 21, pickup: 54, coupe: 105 };
 
-const KEYS: Key[] = ["budget", "lifestyle", "design", "powertrain"];
+const KEYS: Key[] = ["budget", "lifestyle", "design", "powertrain", "brand"];
 
 function ScoreBar({ r }: { r: Result }) {
   const total = KEYS.reduce((s, k) => s + (r.contribution[k] || 0), 0) || 1;

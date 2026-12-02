@@ -5,7 +5,7 @@ from app.matching import CARS_V2, Criteria, recommend, score_safety
 BY_NAME = {c["name"]: c for c in CARS_V2}
 
 
-UI_DEFAULT = dict(budget=3, lifestyle=3, design=1, powertrain=2)  # card zones the page starts with
+UI_DEFAULT = dict(budget=3, lifestyle=3, design=1, powertrain=2, brand=1)  # card zones the page starts with
 
 
 def run(**kw):
@@ -27,7 +27,7 @@ def test_every_card_always_counts():
     assert r["inactive_criteria"] == []
     assert sum(r["effective_weights_pct"].values()) in (99, 100, 101)
     for row in r["results"]:
-        assert set(row["contribution"]) == {"budget", "lifestyle", "design", "powertrain"}
+        assert set(row["contribution"]) == {"budget", "lifestyle", "design", "powertrain", "brand"}
         assert row["criteria"]["lifestyle"] == 0.5 and row["criteria"]["design"] == 0.5
         assert all(v is not None for v in row["criteria"].values())
 
@@ -59,7 +59,8 @@ def test_card_order_changes_the_ranking():
 
 def test_scores_are_spread_out_not_all_ninety_plus():
     rows = run(fuel_preferred=["hybrid"], body_preferred=["suv"])["results"]  # the form requires both
-    assert sum(r["score"] >= 90 for r in rows) <= 5
+    # no brand picked: the brand card gives every car the same full score, so the top sits a little higher
+    assert sum(r["score"] >= 90 for r in rows) <= 6
     assert len({r["score"] for r in rows[:10]}) >= 8
 
 
@@ -216,12 +217,22 @@ def test_usage_lifestyles_and_legacy_mapping():
     assert car["_features"]["ev_range"] == 1.0
 
 
-def test_four_cards_and_chat_asks_fuel():
+def test_five_cards_and_chat_asks_fuel():
     from app.matching import recommend, Criteria
     from app.chat import rules_extract, QUESTIONS, REQUIRED
     r = recommend(Criteria(budget=1000000, lifestyles=["city"], body_preferred=["suv"], fuel_preferred=["hybrid"], top_n=3))
-    assert set(r["results"][0]["criteria"]) == {"budget", "lifestyle", "design", "powertrain"}
+    assert set(r["results"][0]["criteria"]) == {"budget", "lifestyle", "design", "powertrain", "brand"}
     assert "fuel" in REQUIRED and "fuel" in QUESTIONS
     assert rules_extract("อยากได้ไฮบริด", {})["fuel_preferred"] == ["hybrid"]
     assert rules_extract("ไม่สนใจแบบรถ", {})["fuel_preferred"] == ["any"]
     assert "petrol" not in (rules_extract("อยากประหยัดค่าน้ำมัน", {}).get("fuel_preferred") or [])
+
+
+def test_brand_card_is_optional_but_always_counts():
+    no_brand = run(fuel_preferred=["any"], body_preferred=["suv"])
+    assert no_brand["effective_weights_pct"]["brand"] == 10
+    assert all(r["criteria"]["brand"] == 1.0 for r in no_brand["results"])
+    liked = run(fuel_preferred=["any"], body_preferred=["suv"], brand_preferred=["Subaru"])
+    for r in liked["results"]:
+        assert r["criteria"]["brand"] == (1.0 if r["brand"] == "Subaru" else 0.0)
+        assert r["criteria"]["design"] in (0.0, 0.5, 1.0)  # design is body type only now
