@@ -79,10 +79,14 @@
     "adas": {
       "aeb": true,
       "lane_assist": true,
-      "adaptive_cruise": true
+      "adaptive_cruise": true,
+      "camera_360": false
     },
-    "source": "Price: City Big Minorchange 2026 sedan e:HEV V regular 649,000 (launch price 619,000 ended 30 Sep 2026): 9carthai.com/?p=492078, headlightmag.com/official-price-honda-city-big-minorchange-2026 · Honda SENSING on all variants: honda.co.th/en/city",
-    "collected_on": "2026-11-24"
+    "source": "Price: City Big Minorchange 2026 sedan e:HEV V regular 649,000 (launch price 619,000 ended 30 Sep 2026): 9carthai.com/?p=492078, headlightmag.com/official-price-honda-city-big-minorchange-2026 · Honda SENSING on all variants: honda.co.th/en/city · Specs checked 2 Dec 2026 — City e:HEV V sedan: 4,553 mm, 135 mm, ISOFIX, 360 camera only from SV: autolifethailand.tv/photo-honda-city-minorchange-2026-sedan",
+    "collected_on": "2026-12-02",
+    "ground_clearance_mm": 135,
+    "drivetrain": "2WD",
+    "isofix": true
   },
   "35": {
     "price_thb_entry": 779000,
@@ -157,8 +161,20 @@
   },
   "118": {
     "price_thb_entry": 1189000,
-    "source": "Price: XPENG G6 Standard Range RWD 1,189,000 (Nov 2025): autospinn.com/2025/11/xpeng-g6-standard-range-2025-2026-146146",
-    "collected_on": "2026-11-24"
+    "source": "Price: XPENG G6 Standard Range RWD 1,189,000 (Nov 2025): autospinn.com/2025/11/xpeng-g6-standard-range-2025-2026-146146 · Specs checked 2 Dec 2026 — G6 Standard Range RWD: 4,753 mm, 571 L, AEB/LKA/ACC, 12 ultrasonic sensors, 360 camera, rear ISOFIX, rear vents, 60/40 (XPILOT standard on all trims): xpeng.co.th/wp-content/uploads/2024/03/XPeng_G6.pdf ; xpeng.com/th/g6 ; headlightmag.com/?p=273429",
+    "collected_on": "2026-12-02",
+    "drivetrain": "2WD",
+    "cargo_l": 571,
+    "isofix": true,
+    "rear_ac_vents": true,
+    "rear_seat_fold_flat": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": true
+    }
   },
   "22": {
     "price_thb_entry": 599000,
@@ -205,9 +221,21 @@
   },
   "3": {
     "price_thb_entry": 809000,
-    "source": "Price 809,000: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026) · ASEAN NCAP 5★ (TOYOTA YARIS CROSS): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026)",
-    "collected_on": "2026-11-25",
-    "asean_ncap_stars": 5
+    "source": "Price 809,000: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026) · ASEAN NCAP 5★ (TOYOTA YARIS CROSS): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026) · Specs checked 2 Dec 2026 — HEV Smart MY2026: PCS, LDA+LKC, All-Speed ACC added on Smart; 210 mm; FWD; PVM only on Premium Luxury/Nightshade: car250.com/?p=433098 · rear sensors, ISOFIX, rear vents, 60:40 on Smart: autospinn.com/2025/02/toyota-yaris-cross-official-price-and-spec-thailand-141233",
+    "collected_on": "2026-12-02",
+    "asean_ncap_stars": 5,
+    "ground_clearance_mm": 210,
+    "drivetrain": "2WD",
+    "isofix": true,
+    "rear_ac_vents": true,
+    "rear_seat_fold_flat": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": false
+    }
   },
   "4": {
     "price_thb_entry": 909000,
@@ -261,8 +289,13 @@
   },
   "9": {
     "price_thb_entry": 1149000,
-    "source": "Price 1,149,000: 9carthai.com/tesla-price/ (30 Mar 2026; detailed sections: Model 3 Standard RWD 1,149,000, Model Y RWD 1,719,000 — the page's summary list shows older figures)",
-    "collected_on": "2026-11-25"
+    "source": "Price 1,149,000: 9carthai.com/tesla-price/ (30 Mar 2026; detailed sections: Model 3 Standard RWD 1,149,000, Model Y RWD 1,719,000 — the page's summary list shows older figures) · Specs checked 2 Dec 2026 — Model 3 Standard RWD: rear motor, ACC with stop & go (basic Autopilot), manual rear vents: paultan.org/2026/01/09/2026-tesla-model-3-standard-launched-in-thailand-decontented-base-variant-534-km-range-rm149k ; thethaiger.com/guides/automotive/tesla-model-3-standard-launches-in-thailand-with-a-price-cut",
+    "collected_on": "2026-12-02",
+    "drivetrain": "2WD",
+    "rear_ac_vents": true,
+    "adas": {
+      "adaptive_cruise": true
+    }
   },
   "20": {
     "price_thb_entry": 1719000,
@@ -391,9 +424,15 @@
   },
   "56": {
     "price_thb_entry": 727000,
-    "source": "Price 727,000 — Double Cab 2.4 PRO: 9carthai.com/mitsubishi-price (19 Oct 2026) · ASEAN NCAP 5★ (MITSUBISHI TRITON (2023)): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026)",
-    "collected_on": "2026-11-25",
-    "asean_ncap_stars": 5
+    "source": "Price 727,000 — Double Cab 2.4 PRO: 9carthai.com/mitsubishi-price (19 Oct 2026) · ASEAN NCAP 5★ (MITSUBISHI TRITON (2023)): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026) · Specs checked 2 Dec 2026 — Triton Double Cab 2.4 PRO (727,000): 2WD 6MT, 5,320 mm, 179 mm, 2 airbags (driver+passenger), no rear vents, no multi-view camera: zigwheels.co.th/en/new-cars/mitsubishi/triton/double-cab-2-4-pro",
+    "collected_on": "2026-12-02",
+    "asean_ncap_stars": 5,
+    "ground_clearance_mm": 179,
+    "drivetrain": "2WD",
+    "rear_ac_vents": false,
+    "adas": {
+      "camera_360": false
+    }
   },
   "57": {
     "price_thb_entry": 1299000,
@@ -428,9 +467,15 @@
     "asean_ncap_stars": 5
   },
   "110": {
-    "price_thb_entry": 1399000,
-    "source": "Price 1,399,000: 9carthai.com/hyundai-price/ (16 Sep 2026)",
-    "collected_on": "2026-11-25"
+    "price_thb_entry": 1699000,
+    "source": "Price 1,399,000: 9carthai.com/hyundai-price/ (16 Sep 2026) · Specs checked 2 Dec 2026 — IONIQ 5 (2026 N Line, only trim sold): regular 1,699,000 (1,399,000 was a 400-unit launch price), RWD, 4,655 mm, 520 L, rear vents: en.thairath.co.th/news/auto/2942807 ; Smart Cruise Control Stop & Go: hyundai.com/th/en/find-a-car/the-new-2026-ioniq5-n-line",
+    "collected_on": "2026-12-02",
+    "drivetrain": "2WD",
+    "cargo_l": 520,
+    "rear_ac_vents": true,
+    "adas": {
+      "adaptive_cruise": true
+    }
   },
   "122": {
     "price_thb_entry": 1999000,
@@ -449,8 +494,20 @@
   },
   "97": {
     "price_thb_entry": 799900,
-    "source": "Price 799,900: 9carthai.com/aion-price/ (31 Mar 2026)",
-    "collected_on": "2026-11-25"
+    "source": "Price 799,900: 9carthai.com/aion-price/ (31 Mar 2026) · Specs checked 2 Dec 2026 — AION V Luxury: FWD, 4,605 mm, 427 L, AEB/LKA/ACC-S&G, sensors F4/R4, 360 camera, ISOFIX, rear vents, 60:40: autospinn.com/2025/05/aion-v-thailand-official-price-and-spec-143221 ; zigwheels.co.th/en/new-cars/aion/v/specifications (roof rails conflict between sources, left estimated)",
+    "collected_on": "2026-12-02",
+    "drivetrain": "2WD",
+    "cargo_l": 427,
+    "isofix": true,
+    "rear_ac_vents": true,
+    "rear_seat_fold_flat": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": true
+    }
   },
   "119": {
     "price_thb_entry": 1249000,
@@ -554,11 +611,22 @@
   },
   "130": {
     "price_thb_entry": 1169000,
-    "source": "New model added 25 Nov 2026. Price 1,169,000 — CBU China, 654 km NEDC: 9carthai.com/mazda-price/ (7 Oct 2026). Not yet verified: horsepower, airbags, consumption, warranty",
-    "collected_on": "2026-11-25",
+    "source": "New model added 25 Nov 2026. Price 1,169,000 — CBU China, 654 km NEDC: 9carthai.com/mazda-price/ (7 Oct 2026). Not yet verified: horsepower, airbags, consumption, warranty · Specs checked 2 Dec 2026 — Mazda 6e Premium: RWD, 4,921 mm, 336 L (+72 L front), 9 airbags, AEB/LAS/MRCC, F+R sensors, 360 camera, rear vents, 60:40: autospinn.com/2026/04/mazda6e-official-price-and-specification-thailand-148938 ; headlightmag.com/?p=334948 (ground clearance conflicts 114 vs 148 mm, left estimated)",
+    "collected_on": "2026-12-02",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "2WD",
+    "cargo_l": 336,
+    "rear_ac_vents": true,
+    "rear_seat_fold_flat": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": true
+    }
   },
   "131": {
     "price_thb_entry": 1259000,
@@ -608,11 +676,20 @@
   },
   "137": {
     "price_thb_entry": 1399000,
-    "source": "New model added 25 Nov 2026. Price 1,399,000: 9carthai.com/zeekr-price/ (4 May 2026). Not yet verified: horsepower, airbags, consumption, warranty",
-    "collected_on": "2026-11-25",
+    "source": "New model added 25 Nov 2026. Price 1,399,000: 9carthai.com/zeekr-price/ (4 May 2026). Not yet verified: horsepower, airbags, consumption, warranty · Specs checked 2 Dec 2026 — ZEEKR 7X Standard RWD: 4,787 mm, 172 mm (zigwheels says 173), 7 airbags, LKA, ACC, 360 camera, 60:40: headlightmag.com/?p=312652 ; autospinn.com/2026/07/zeekr-7x-official-price-and-specification-thailand-150783 ; rear vents: zigwheels.co.th/new-cars/zeekr/7x/specifications (boot 539 vs 616 L conflict, left estimated)",
+    "collected_on": "2026-12-02",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "2WD",
+    "ground_clearance_mm": 172,
+    "rear_ac_vents": true,
+    "rear_seat_fold_flat": true,
+    "adas": {
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "camera_360": true
+    }
   },
   "138": {
     "price_thb_entry": 429900,
@@ -647,13 +724,20 @@
   },
   "142": {
     "price_thb_entry": 799900,
-    "source": "New model added 25 Nov 2026. Price 799,900: car250.com price/ราคา-byd (Seal 6 Standard 799,900, 6 Jul 2026). · Specs: Standard 46.08 kWh / 410 km NEDC (x0.75), regular 799,900: car250.com/new-byd-seal-6-th-2026-10.html; ACC, AEB, lane keep: reverautomotive.com/en/model/seal6/tech-spec Not yet verified: horsepower, airbags, warranty",
-    "collected_on": "2026-11-25",
+    "source": "New model added 25 Nov 2026. Price 799,900: car250.com price/ราคา-byd (Seal 6 Standard 799,900, 6 Jul 2026). · Specs: Standard 46.08 kWh / 410 km NEDC (x0.75), regular 799,900: car250.com/new-byd-seal-6-th-2026-10.html; ACC, AEB, lane keep: reverautomotive.com/en/model/seal6/tech-spec Not yet verified: horsepower, airbags, warranty · Specs checked 2 Dec 2026 — CORRECTION: Seal 6 Standard (799,900) has NO AEB, lane keep or ACC (those start at Dynamic 899,900); rear sensors only, rear camera, ISOFIX, 60/40, RWD, 4,720 mm, 165 mm, 460 L (+65 L front): reverautomotive.com/en/model/seal6/tech-spec ; headlightmag.com/?p=348243",
+    "collected_on": "2026-12-02",
     "adas": {
-      "aeb": true,
-      "lane_assist": true,
-      "adaptive_cruise": true
-    }
+      "aeb": false,
+      "lane_assist": false,
+      "adaptive_cruise": false,
+      "parking_sensors": true,
+      "camera_360": false
+    },
+    "drivetrain": "2WD",
+    "ground_clearance_mm": 165,
+    "cargo_l": 460,
+    "isofix": true,
+    "rear_seat_fold_flat": true
   },
   "143": {
     "price_thb_entry": 1949900,
@@ -759,11 +843,15 @@
   },
   "155": {
     "price_thb_entry": 629000,
-    "source": "New model added 25 Nov 2026. Price 629,000 — launch price; 211 hp, 422 km: pptvhd36.com/automotive/news/271609 (OMODA C5 EV MAX+ launch price 629,000, Motor Show 2026); 9carthai.com EV price list (JAECOO 5 EV 549,000). Not yet verified: airbags, consumption, warranty",
-    "collected_on": "2026-11-25",
+    "source": "New model added 25 Nov 2026. Price 629,000 — launch price; 211 hp, 422 km: pptvhd36.com/automotive/news/271609 (OMODA C5 EV MAX+ launch price 629,000, Motor Show 2026); 9carthai.com EV price list (JAECOO 5 EV 549,000). Not yet verified: airbags, consumption, warranty · Specs checked 2 Dec 2026 — C5 EV Max+: 4,545 mm, 171 mm, rear vents, roof rail, folding rear seat; zigwheels lists 649,000 OTR (launch price 629,000 kept until confirmed): zigwheels.co.th/en/new-cars/omoda/c5-ev",
+    "collected_on": "2026-12-02",
     "estimated": [
       "economy"
-    ]
+    ],
+    "ground_clearance_mm": 171,
+    "rear_ac_vents": true,
+    "roof_rails": true,
+    "rear_seat_fold_flat": true
   },
   "156": {
     "price_thb_entry": 549000,
