@@ -23,6 +23,7 @@ from app.database import CARS
 DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "car_specs.json")
 CRASH_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "crash_tests.json")
 DIM_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "car_dimensions.json")
+ANGLES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "car_angles.json")
 
 
 # ------------------------------------------------------------------ models
@@ -121,6 +122,20 @@ def _load_cars():
         car["length_mm"] = lengths.get(str(car["id"]))
         if car["length_mm"] is not None and not verified_len.get(str(car["id"])):
             car["estimated"] = list(car.get("estimated", [])) + ["length_mm"]
+    if os.path.exists(ANGLES_PATH):
+        with open(ANGLES_PATH, encoding="utf-8") as f:
+            angles_map = json.load(f)
+        for car in merged:
+            ang = angles_map.get(str(car["id"]))
+            if ang and ang.get("angle1") and ang.get("angle2") and ang.get("angle3"):
+                photo = dict(car["photo"])
+                photo["file"] = ang["angle2"]
+                photo["angles"] = {
+                    "rear": ang["angle1"],
+                    "front34": ang["angle2"],
+                    "side": ang["angle3"],
+                }
+                car["photo"] = photo
     return merged
 
 

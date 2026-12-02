@@ -6,7 +6,12 @@ import { useEffect, useState } from "react";
 export type Key = "budget" | "lifestyle" | "design" | "powertrain" | "brand";
 export type Zone = 3 | 2 | 1;
 
-export interface Photo { file: string; credit?: string | null }
+export interface PhotoAngles {
+  rear: string;
+  front34: string;
+  side: string;
+}
+export interface Photo { file: string; credit?: string | null; angles?: PhotoAngles | null }
 
 export interface LifestyleDetail {
   lifestyle: string;
