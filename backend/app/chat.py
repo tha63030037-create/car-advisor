@@ -350,6 +350,13 @@ def next_topic(c, asked):
     return None
 
 
+def numbered(t):
+    """The canned question with its place in the sequence, e.g. "ข้อ 5/10 · งบที่ตั้งไว้..."."""
+    q = QUESTIONS[t][0]
+    hello = "สวัสดีค่ะ " if q.startswith("สวัสดีค่ะ ") else ""
+    return "%sข้อ %d/%d · %s" % (hello, TOPICS.index(t) + 1, len(TOPICS), q[len(hello):])
+
+
 def pending_topics(c, asked):
     """Topics still to ask, in order, as the model should see them."""
     out, a = [], list(asked)
@@ -426,7 +433,7 @@ def rules_turn(req):
     asked = list(req.asked)
     nt = next_topic(c, asked)
     if nt:
-        q, quick = QUESTIONS[nt]
+        q, quick = numbered(nt), QUESTIONS[nt][1]
         asked.append(nt)
         got = summarize(c)
         reply = (("รับทราบค่ะ ตอนนี้เข้าใจว่า " + got + "\n\n") if got and last_user else "") + q
@@ -668,11 +675,10 @@ def chat_turn(req):
             engine = "llm:" + provider
             nt = next_topic(crit, asked)
             if nt:
+                # the chat is a fixed, numbered sequence: the model only acknowledges and extracts,
+                # the question and its buttons always come from QUESTIONS (no re-asking, no skipping)
                 asked.append(nt)
-                if topic != nt or not question:
-                    # the model asked about something already answered, or skipped ahead (often past
-                    # the budget): ask the topic the conversation is actually on
-                    question, quick = QUESTIONS[nt]
+                question, quick = numbered(nt), QUESTIONS[nt][1]
             reply = (ack + "\n\n" + question).strip() if nt else (ack or question)
         except Exception as e:
             print("[chat] LLM failed, using rules:", repr(e)[:400])

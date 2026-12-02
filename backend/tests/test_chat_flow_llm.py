@@ -55,4 +55,11 @@ def test_answer_in_same_message_moves_on(monkeypatch):
                             "topic": "stretch", "criteria": {"budget": 800000}},
               crit, ["usage", "lifestyle", "payment", "budget"], said="งบ 8 แสน")
     assert r.criteria["budget"] == 800000 and r.next_topic == "stretch"
-    assert r.reply.startswith("งบ 8 แสนนะคะ") and "เกินงบนิดหน่อย" in r.reply
+    assert r.reply.startswith("งบ 8 แสนนะคะ") and "ข้อ 6/10 · " + chat.QUESTIONS["stretch"][0] in r.reply
+
+
+def test_questions_always_follow_the_fixed_sequence(monkeypatch):
+    r = _turn(monkeypatch, {"ack": "รับทราบค่ะ", "question": "อยากได้รถสีอะไรคะ", "topic": "payment", "criteria": {}},
+              {"lifestyles": ["city"], "seats_min": 2}, ["usage", "lifestyle"])
+    assert "สีอะไร" not in r.reply and "ข้อ 3/10 · " + chat.QUESTIONS["payment"][0] in r.reply
+    assert r.quick_replies == chat.QUESTIONS["payment"][1]
