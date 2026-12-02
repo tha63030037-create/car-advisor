@@ -106,8 +106,8 @@ QUESTIONS = {
               ["ไม่จำกัดยี่ห้อ", "เอาแต่ Toyota", "ไม่เอารถจีน"]),
     "design": ("ชอบรถทรงไหนครับ เลือกได้มากกว่าหนึ่งแบบ (ใช้กับการ์ดดีไซน์ ไม่ได้ตัดรถทรงอื่นออก)",
                ["SUV", "เก๋ง", "แฮทช์แบ็ก", "รถตู้ / 7 ที่นั่ง", "กระบะ"]),
-    "priorities": ("เรียงลำดับเรื่องที่สำคัญจากมากไปน้อยหน่อยครับ: งบ / การใช้งาน / ดีไซน์ / ขุมพลัง / แบรนด์ "
-                   "(พิมพ์เรียงมา หรือกดปุ่ม หรือแตะแท็บ “ตั้งค่าเอง” เพื่อลากการ์ดเองก็ได้ครับ)",
+    "priorities": ("ให้คะแนนความสำคัญของแต่ละเรื่องในการ์ดด้านล่างได้เลยครับ (3 = สำคัญที่สุด, 1 = ไม่ค่อยสำคัญ) แล้วกดยืนยัน "
+                   "หรือจะพิมพ์เรียงมา เช่น \"งบ > การใช้งาน > ขุมพลัง > ดีไซน์ > แบรนด์\" ก็ได้ครับ",
                    ["งบ > การใช้งาน > ขุมพลัง > ดีไซน์ > แบรนด์",
                     "การใช้งาน > งบ > แบรนด์ > ดีไซน์ > ขุมพลัง",
                     "แบรนด์ > งบ > การใช้งาน > ขุมพลัง > ดีไซน์",
@@ -210,6 +210,10 @@ PRIORITY_WORDS = {"budget": ["งบ", "ราคา", "ถูก"], "lifestyle"
                   "design": ["ดีไซน์", "สวย", "หน้าตา", "ทรง"],
                   "powertrain": ["ขุมพลัง", "เครื่องยนต์", "แรง"],
                   "brand": ["แบรนด์", "ยี่ห้อ"]}
+
+
+# the chat's card picker sends its scores in the criteria and a readable summary starting with this
+PRIORITIES_PICKED = "ให้คะแนนการ์ดแล้ว"
 
 
 def parse_ranking(text):
@@ -364,8 +368,11 @@ def rules_extract(text, crit):
         liked.update(b for b in brands_in(part) if b not in only)
     c["brand_preferred"] = sorted(liked)
 
-    ranked = parse_ranking(text)
-    if ranked:
+    picked = PRIORITIES_PICKED in text  # scores came from the card picker, already in the criteria
+    ranked = None if picked else parse_ranking(text)
+    if picked:
+        pass
+    elif ranked:
         c["priorities"] = ranked
     elif re.search(r"สำคัญ(ที่)?สุด|เน้น|มาก่อน", text):
         pr = dict(c.get("priorities") or {k: 2 for k in cfg.CRITERIA})
@@ -719,6 +726,8 @@ def _rules_override(req, crit):
     for k in ("payment", "monthly_income", "budget", "priorities"):
         if rc.get(k) is not None and rc.get(k) != before.get(k):
             crit[k] = rc[k]
+    if PRIORITIES_PICKED in last_user and before.get("priorities"):
+        crit["priorities"] = before["priorities"]  # the picker's scores win over anything the model read
     if "ไม่จำกัดยี่ห้อ" in last_user or "ยี่ห้อไหนก็ได้" in last_user:
         crit["brand_only"] = []
     # the model sometimes understands an answer but leaves the field empty ("ไปเที่ยวตะเวน" -> no

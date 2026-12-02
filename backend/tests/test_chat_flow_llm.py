@@ -162,3 +162,16 @@ def test_question_back_does_not_advance(monkeypatch):
 def test_suits_is_not_dog():
     assert "bulky" not in (chat.rules_extract("เอาที่เหมาะกับครอบครัว", {}).get("lifestyles") or [])
     assert "bulky" in chat.rules_extract("มีหมาไปด้วย", {})["lifestyles"]
+
+
+def test_card_picker_scores_are_kept(monkeypatch):
+    pr = {"budget": 3, "lifestyle": 3, "design": 3, "powertrain": 1, "brand": 1}
+    crit = dict(MONEY, lifestyles=["city"], body_preferred=["suv"], fuel_preferred=["any"], priorities=pr)
+    asked = MONEY_ASKED + ["usage", "design", "fuel", "brand", "priorities"]
+    said = "ให้คะแนนการ์ดแล้ว · สำคัญที่สุด: งบประมาณ, การใช้งาน, รูปทรงดีไซน์ · ไม่ค่อยสำคัญ: ขุมพลัง, แบรนด์"
+    r = _turn(monkeypatch, {"ack": "ขอบคุณครับ", "criteria": {"priorities": {"budget": 1, "lifestyle": 1, "design": 1, "powertrain": 3, "brand": 3}}},
+              crit, asked, said=said)
+    assert r.criteria["priorities"] == pr and r.done is True
+    _no_keys(monkeypatch)
+    r = chat.chat_turn(ChatRequest(messages=[ChatMessage(role="user", content=said)], criteria=crit, asked=asked))
+    assert r.criteria["priorities"] == pr and r.done is True

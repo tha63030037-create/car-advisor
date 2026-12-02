@@ -92,6 +92,8 @@ export default function Advisor() {
   const [chatMsgs, setChatMsgs] = useState<{ role: "user" | "assistant"; content: string }[]>([]);
   const [asked, setAsked] = useState<string[]>([]);
   const [quick, setQuick] = useState<string[]>([]);
+  // last chat step: score each card 1-3 in the chat instead of typing a ranking
+  const [pickScores, setPickScores] = useState<Record<Key, Zone> | null>(null);
   const [chatInput, setChatInput] = useState("");
   const [chatBusy, setChatBusy] = useState(false);
   const [chatEngine, setChatEngine] = useState<string>("");
@@ -158,7 +160,7 @@ export default function Advisor() {
     if (c.priorities) { setZones({ powertrain: 2, brand: 1, ...c.priorities }); setZonesSet(true); }
   };
 
-  const sendChat = async (text: string | null) => {
+  const sendChat = async (text: string | null, override: Record<string, unknown> = {}) => {
     const msgs = text ? [...chatMsgs, { role: "user" as const, content: text }] : chatMsgs;
     if (text) setChatMsgs(msgs);
     setChatInput("");
@@ -168,7 +170,7 @@ export default function Advisor() {
       // send what the controls show now, so manual edits and chat stay in sync
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       // defaults the visitor never chose are sent as null, so the advisor still asks about them
-      const sent = { ...criteria, payment, monthly_income: payment === "finance" ? income : null, budget: budgetSet ? criteria.budget : null, budget_stretch: stretchSet ? stretch : null, priorities: zonesSet ? zones : null };
+      const sent = { ...criteria, payment, monthly_income: payment === "finance" ? income : null, budget: budgetSet ? criteria.budget : null, budget_stretch: stretchSet ? stretch : null, priorities: zonesSet ? zones : null, ...override };
       const r: any = await postJSON("/api/chat", { messages: msgs, criteria: sent, asked });
       setChatMsgs([...msgs, { role: "assistant", content: r.reply }]);
       setAsked(r.asked);
@@ -316,7 +318,35 @@ export default function Advisor() {
                 )}
                 <div ref={chatEnd} />
               </div>
-              {quick.length > 0 && !chatBusy && (
+              {asked[asked.length - 1] === "priorities" && !chatDone && !chatBusy && (() => {
+                const sc = pickScores || zones;
+                const submit = () => {
+                  const groups = ZONES.map(({ z, label }) => [label, CARDS.filter((c) => sc[c.key] === z).map((c) => c.label)] as const)
+                    .filter(([, l]) => l.length).map(([label, l]) => `${label}: ${l.join(", ")}`);
+                  setZones(sc); setZonesSet(true); setPickScores(null);
+                  sendChat("ให้คะแนนการ์ดแล้ว · " + groups.join(" · "), { priorities: sc });
+                };
+                return (
+                  <div className="picker" aria-label="ให้คะแนนความสำคัญ">
+                    {CARDS.map((c) => (
+                      <div key={c.key} className="prow">
+                        <span className="pl"><span aria-hidden>{c.icon}</span> {c.label}</span>
+                        <span className="seg" role="radiogroup" aria-label={c.label}>
+                          {ZONES.map(({ z, label }) => (
+                            <button key={z} type="button" role="radio" aria-checked={sc[c.key] === z} title={label}
+                              className={sc[c.key] === z ? "on" : ""}
+                              style={sc[c.key] === z ? { background: CRIT_COLOR[c.key], borderColor: CRIT_COLOR[c.key] } : undefined}
+                              onClick={() => setPickScores({ ...sc, [c.key]: z })}>{z}</button>
+                          ))}
+                        </span>
+                      </div>
+                    ))}
+                    <p className="muted small" style={{ margin: "2px 0 0" }}>3 = สำคัญที่สุด · 2 = สำคัญ · 1 = ไม่ค่อยสำคัญ</p>
+                    <button type="button" className="confirm" onClick={submit}>ยืนยันคะแนนนี้</button>
+                  </div>
+                );
+              })()}
+              {quick.length > 0 && !chatBusy && asked[asked.length - 1] !== "priorities" && (
                 <div className="chips quick">
                   {quick.map((q) => <button key={q} className="chip" onClick={() => sendChat(q)}>{q}</button>)}
                 </div>
@@ -723,6 +753,13 @@ export default function Advisor() {
         .typing span:nth-child(2) { animation-delay: .2s; } .typing span:nth-child(3) { animation-delay: .4s; }
         @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
         .quick { margin-top: 0; }
+        .picker { display: grid; gap: 8px; margin: 4px 0 10px; padding: 12px; border: 1px solid var(--line, #e2e5ea); border-radius: 14px; }
+        .prow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .pl { font-size: 15px; }
+        .seg { display: inline-flex; gap: 6px; }
+        .seg button { width: 40px; height: 36px; border-radius: 10px; border: 1px solid var(--line, #d5d9e0); background: transparent; font-weight: 600; cursor: pointer; color: inherit; }
+        .seg button.on { color: #fff; }
+        .picker .confirm { margin-top: 4px; padding: 10px; border-radius: 12px; border: 0; background: var(--ink, #16213a); color: #fff; font-weight: 600; cursor: pointer; }
         .ask { display: flex; gap: 8px; }
         .ask input { flex: 1; min-width: 0; font-size: 16px; min-height: 46px; border-radius: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-family: inherit; padding: 0 14px; }
         .ask input:focus { outline: 2.5px solid var(--accent); outline-offset: 0; border-color: transparent; }
