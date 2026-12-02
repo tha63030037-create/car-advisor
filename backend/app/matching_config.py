@@ -129,6 +129,11 @@ FIN_FLAT_RATE = 0.03     # flat interest per year, assumed
 INCOME_COMFORT = 0.30    # installment <= 30% of income: comfortable
 INCOME_MAX = 0.50        # above 50%: lenders rarely approve -> labelled 'เกินกำลังผ่อน'
 
+# Every card always counts with its full weight (Thanaree, 2 Dec 2026): a card is never skipped.
+# When a car has no data for a card, or the buyer gave no input for it, the card scores this middle
+# value for that car (same idea as an untested car counting as 3 of 5 stars).
+UNKNOWN_SCORE = 0.5
+
 MIN_RESULTS = 3
 DEFAULT_TOP_N = 10
 

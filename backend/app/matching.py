@@ -338,7 +338,7 @@ def score_powertrain(car, preferred):
 
 def score_lifestyle(car, lifestyles):
     if not lifestyles:
-        return None, []  # not chosen: the criterion is left out, not handed out as free points
+        return None, []  # not chosen: scored as cfg.UNKNOWN_SCORE in recommend() (the card still counts)
     vals, detail = [], []
     for ls in lifestyles:
         f = car["lifestyle_fit"].get(ls)
@@ -378,7 +378,7 @@ def safety_warning(car):
 
 
 def score_design(car, preferred, brands=None):
-    """Body type match and, when given, brand taste. None when the user stated neither (left out)."""
+    """Body type match and, when given, brand taste. None when the user stated neither (scored as the middle value)."""
     parts = []
     if preferred:
         body = car["bodyType"]
@@ -479,10 +479,9 @@ def recommend(c, cars=None):
             "design": score_design(car, body_pref, c.brand_preferred),
             "powertrain": score_powertrain(car, c.fuel_preferred),
         }
-        # A criterion with unknown data is skipped for this car: re-normalise the remaining weights.
-        usable = {k: w for k, w in weights.items() if scores[k] is not None}
-        wsum = sum(usable.values()) or 1.0
-        contrib = {k: (usable[k] / wsum) * scores[k] for k in usable}
+        # every card always counts with its full weight; no data / no input = the middle score
+        scores = {k: (cfg.UNKNOWN_SCORE if v is None else v) for k, v in scores.items()}
+        contrib = {k: weights[k] * scores[k] for k in cfg.CRITERIA}
         total = 100 * sum(contrib.values())
 
         over = None
@@ -517,10 +516,6 @@ def recommend(c, cars=None):
             "estimated_fields": car.get("estimated", []),
         })
 
-    # criteria the user gave no input for (no lifestyle / no body type) are left out for every car
-    inactive = [k for k in cfg.CRITERIA if (k == "lifestyle" and not c.lifestyles) or (k == "design" and not body_pref and not c.brand_preferred)]
-    active_w = {k: w for k, w in weights.items() if k not in inactive}
-    aw = sum(active_w.values()) or 1.0
 
     rows.sort(key=lambda r: (-r["score"], r["price"]))
     for i, r in enumerate(rows, 1):
@@ -531,8 +526,8 @@ def recommend(c, cars=None):
         "engine": "v2",
         "weights": {k: round(v, 4) for k, v in weights.items()},
         "weights_pct": {k: round(100 * v) for k, v in weights.items()},
-        "inactive_criteria": inactive,
-        "effective_weights_pct": {k: (round(100 * active_w[k] / aw) if k in active_w else 0) for k in cfg.CRITERIA},
+        "inactive_criteria": [],  # kept for old clients: no card is ever left out
+        "effective_weights_pct": {k: round(100 * v) for k, v in weights.items()},
         "total_cars": len(cars),
         "passed_filters": len(rows),
         "results": rows[: c.top_n],

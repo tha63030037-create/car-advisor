@@ -127,7 +127,7 @@ export default function CarPage({ params }: { params: { id: string } }) {
                       <tr key={c.key}>
                         <td><i style={{ background: CRIT_COLOR[c.key] }} />{c.label}</td>
                         <td>
-                          {fit.inactive.includes(c.key) ? <span className="muted">ไม่ได้เลือก จึงไม่นับ</span> : v === null ? <span className="muted">ไม่มีข้อมูล</span> : (
+                          {v === null ? <span className="muted">ไม่มีข้อมูล</span> : (
                             <span className="bar"><span style={{ width: `${Math.round(v * 100)}%`, background: CRIT_COLOR[c.key] }} /></span>
                           )}
                         </td>

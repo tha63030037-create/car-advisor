@@ -21,13 +21,15 @@ def test_untested_cars_never_beat_a_well_equipped_five_star_car():
     assert min(untested) > 0  # unknown is a middle result, never 0
 
 
-def test_unchosen_criteria_are_left_out_not_given_free_points():
+def test_every_card_always_counts():
+    # Thanaree 2 Dec 2026: no card is ever left out; no input / no data = the middle score 0.5
     r = run(lifestyles=[], body_preferred=[])
-    assert set(r["inactive_criteria"]) == {"lifestyle", "design"}
-    assert r["effective_weights_pct"]["design"] == 0
+    assert r["inactive_criteria"] == []
+    assert sum(r["effective_weights_pct"].values()) in (99, 100, 101)
     for row in r["results"]:
-        assert row["criteria"]["lifestyle"] is None and row["criteria"]["design"] is None
-        assert "design" not in row["contribution"]
+        assert set(row["contribution"]) == {"budget", "lifestyle", "design", "powertrain"}
+        assert row["criteria"]["lifestyle"] == 0.5 and row["criteria"]["design"] == 0.5
+        assert all(v is not None for v in row["criteria"].values())
 
 
 def test_long_sedan_is_not_compact():
