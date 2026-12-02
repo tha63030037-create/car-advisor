@@ -193,7 +193,7 @@ export default function Advisor() {
 
   useEffect(() => { chatEnd.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [chatMsgs, chatBusy, explainText]);
 
-  // once the chat has covered every topic, the advisor explains the top 3 in the chat (spec 5.4)
+  // once the chat has covered every topic, the chat lists the top 10 and the advisor explains the top 3 (spec 5.4)
   // and re-explains whenever the user changes something afterwards
   useEffect(() => {
     if (!chatDone || !data || data.results.length === 0) return;
@@ -302,9 +302,9 @@ export default function Advisor() {
                 ))}
                 {chatBusy && <div className="bubble assistant typing"><span /><span /><span /></div>}
                 {chatDone && data && data.results.length > 0 && (
-                  <div className="picks" aria-label="รถ 3 อันดับแรก">
-                    <div className="picks-head">รถ 3 อันดับแรกสำหรับคุณ</div>
-                    {data.results.slice(0, 3).map((r) => (
+                  <div className="picks" aria-label="รถ 10 อันดับที่แนะนำ">
+                    <div className="picks-head">รถ {Math.min(10, data.results.length)} คันที่แนะนำสำหรับคุณ</div>
+                    {data.results.slice(0, 10).map((r) => (
                       <button key={r.id} className="pick" onClick={() => { setOpen(r.id); scrollTo(resultsTop.current); }}>
                         <span className="pr">{r.rank}</span>
                         <span className="pn">{r.name}<small>{baht(r.price)} บาท{r.over_budget ? ` · ${r.over_budget.label}` : ""}{r.safety_warning ? ` · ⚠️ ${r.safety_warning}` : ""}</small></span>
@@ -313,7 +313,7 @@ export default function Advisor() {
                     ))}
                     {explainBusy && !explainText && <div className="bubble assistant typing"><span /><span /><span /></div>}
                     {explainText && <div className="bubble assistant explain">{explainText}</div>}
-                    <button className="see-all" onClick={() => scrollTo(resultsTop.current)}>ดูที่มาคะแนนและอันดับ 4–10 ↓</button>
+                    <button className="see-all" onClick={() => scrollTo(resultsTop.current)}>ดูที่มาคะแนนของแต่ละคัน ↓</button>
                   </div>
                 )}
                 <div ref={chatEnd} />

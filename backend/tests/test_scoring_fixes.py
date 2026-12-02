@@ -236,3 +236,9 @@ def test_brand_card_is_optional_but_always_counts():
     for r in liked["results"]:
         assert r["criteria"]["brand"] == (1.0 if r["brand"] == "Subaru" else 0.0)
         assert r["criteria"]["design"] in (0.0, 0.5, 1.0)  # design is body type only now
+
+
+def test_ten_cars_are_recommended_by_default():
+    from app.matching import recommend, Criteria
+    r = recommend(Criteria(budget=1000000, lifestyles=["city"], body_preferred=["suv"], fuel_preferred=["any"]))
+    assert len(r["results"]) == 10
