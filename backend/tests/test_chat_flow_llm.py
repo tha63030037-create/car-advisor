@@ -110,3 +110,30 @@ def test_anything_counts_as_an_answer(monkeypatch):
 def test_anything_does_not_skip_budget(monkeypatch):
     r = _turn(monkeypatch, {"ack": "ได้ค่ะ", "criteria": {}}, {}, ["budget"], said="อะไรก็ได้")
     assert r.next_topic == "budget"
+
+
+def test_free_text_answer_moves_on_and_is_read_by_rules(monkeypatch):
+    # the live bug: the model understood "touring" but left lifestyles empty, so 2/5 was asked again
+    r = _turn(monkeypatch, {"ack": "เข้าใจว่าใช้เที่ยวเป็นหลักค่ะ", "criteria": {"lifestyles": []}}, dict(MONEY),
+              MONEY_ASKED + ["usage"], said="พี่ก็ขับรถไปเที่ยวตะเวนตาจะแตะของพี่นั่นแหละน้องนะ")
+    assert r.next_topic == "design" and "long_trips" in r.criteria["lifestyles"]
+
+
+def test_any_free_text_answer_advances_every_question(monkeypatch):
+    crit, asked, seen = {"budget": 800000}, ["budget", "income"], []
+    for _ in range(6):
+        r = _turn(monkeypatch, {"ack": "รับทราบค่ะ", "criteria": {}}, crit, asked, said="ก็แบบที่เหมาะกับพี่แหละ")
+        crit, asked = r.criteria, r.asked
+        seen.append(r.next_topic)
+    assert seen == ["stretch", "usage", "design", "fuel", "brand", "priorities"]
+
+
+def test_question_back_does_not_advance(monkeypatch):
+    r = _turn(monkeypatch, {"ack": "ไฮบริดประหยัดตอนรถติดค่ะ", "criteria": {}}, dict(MONEY, lifestyles=["city"], body_preferred=["suv"]),
+              MONEY_ASKED + ["usage", "design", "fuel"], said="แบบไหนประหยัดสุดคะ")
+    assert r.next_topic == "fuel"
+
+
+def test_suits_is_not_dog():
+    assert "bulky" not in (chat.rules_extract("เอาที่เหมาะกับครอบครัว", {}).get("lifestyles") or [])
+    assert "bulky" in chat.rules_extract("มีหมาไปด้วย", {})["lifestyles"]

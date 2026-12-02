@@ -165,7 +165,7 @@ CHINESE = ["MG", "BYD", "GWM", "Neta", "GAC", "Deepal", "Changan", "Zeekr", "XPE
            "Geely", "Chery", "Omoda", "Jaecoo", "Denza"]
 LIFESTYLE_WORDS = {
     "city": ["ในเมือง", "รถติด", "ไปทำงาน", "กรุงเทพ", "จอดยาก"],
-    "long_trips": ["ต่างจังหวัด", "ทางไกล", "เดินทางไกล", "กลับบ้านต่างจังหวัด", "เที่ยว"],
+    "long_trips": ["ต่างจังหวัด", "ทางไกล", "เดินทางไกล", "กลับบ้านต่างจังหวัด", "เที่ยว", "ตะเวน", "ทั่วไทย", "โรดทริป", "road trip"],
     "offroad": ["ลุย", "ลูกรัง", "ภูเขา", "ขึ้นเขา", "น้ำท่วม", "แคมป์", "แค้มป์", "เข้าป่า", "ออฟโรด"],
     "cargo": ["ขนของ", "ค้าขาย", "บรรทุก", "ส่งของ", "ทำงาน ขน"],
     "people": ["ทำบุญ", "พ่อแม่", "ผู้ใหญ่", "ผู้สูงอายุ", "ยาย", "ปู่", "ย่า", "คนเยอะ", "ครอบครัวใหญ่", "7 ที่นั่ง", "เจ็ดที่นั่ง"],
@@ -276,8 +276,9 @@ def rules_extract(text, crit):
         c["seats_min"] = 7
 
     ls = set(c.get("lifestyles") or [])
+    plain = text.replace("เหมาะ", " ")  # "เหมาะ" (suits) contains "หมา" (dog)
     for k, words in LIFESTYLE_WORDS.items():
-        if any(w in text for w in words):
+        if any(w in plain for w in words):
             ls.add(k)
     if ls:
         c["lifestyles"] = sorted(ls)
@@ -394,11 +395,19 @@ NO_PREFERENCE = re.compile(r"อะไรก็ได้|ไหนก็ได�
                            re.I)
 
 
+ASKING_BACK = re.compile(r"ไหม|มั้ย|หรือเปล่า|รึเปล่า|ยังไง|อย่างไร|อันไหน|แบบไหน|ตัวไหน|อะไรดี|ดีกว่า|เหรอ|หรอ\b|\?")
+
+
 def mark_no_preference(last_user, asked):
-    """ "อะไรก็ได้" to the question just asked is an answer: count that topic as done (asked twice)
-    so it is not asked again. The budget is the exception, results need a number."""
+    """Any reply to the question just asked counts as its answer, even free text the extractor could
+    not map ("ขับเที่ยวตะเวน", "อะไรก็ได้"): that topic is marked done (asked twice) and the chat moves
+    on; anything still missing gets a stated default at the end (fill_required). Two exceptions keep
+    the topic open: the budget unless a number came through (checked by next_topic), and a reply
+    that is a question back to the advisor ("ไฮบริดดีไหม")."""
     asked = list(asked)
-    if asked and last_user and asked[-1] != "budget" and NO_PREFERENCE.search(last_user.strip()):
+    text = (last_user or "").strip()
+    asking = ASKING_BACK.search(text) and "ก็ได้" not in text  # "แบบไหนก็ได้" is an answer
+    if asked and text and asked[-1] != "budget" and not asking:
         t = asked[-1]
         asked += [t] * max(0, 2 - asked.count(t))
     return asked
@@ -674,6 +683,11 @@ def _rules_override(req, crit):
             crit[k] = rc[k]
     if "ไม่จำกัดยี่ห้อ" in last_user or "ยี่ห้อไหนก็ได้" in last_user:
         crit["brand_only"] = []
+    # the model sometimes understands an answer but leaves the field empty ("ไปเที่ยวตะเวน" -> no
+    # lifestyle): fall back to what the keyword rules read from the same words
+    for k in ("lifestyles", "body_preferred", "fuel_preferred", "seats_min"):
+        if not crit.get(k) and rc.get(k):
+            crit[k] = rc[k]
     extra = set(rc.get("brand_exclude") or []) - set(before.get("brand_exclude") or [])
     if extra:
         crit["brand_exclude"] = sorted(set(crit.get("brand_exclude") or []) | extra)
