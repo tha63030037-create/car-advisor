@@ -13,5 +13,10 @@
     "angle1": "angles/7-angle1.jpg",
     "angle2": "angles/7-angle2.jpg",
     "angle3": "angles/7-angle3.jpg"
+  },
+  "9": {
+    "angle1": "angles/9-angle1.jpg",
+    "angle2": "angles/9-angle2.jpg",
+    "angle3": "angles/9-angle3.jpg"
   }
 }
