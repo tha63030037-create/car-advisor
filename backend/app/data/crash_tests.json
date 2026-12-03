@@ -1,5 +1,5 @@
 {
- "_note": "Crash-test results from ASEAN NCAP, ANCAP and Euro NCAP gathered 26 Nov 2026. ASEAN NCAP (in car_specs) wins when a car has it; otherwise ANCAP (right-hand drive, closest spec to Thailand), then Euro NCAP. Euro NCAP/ANCAP ratings older than 2020 are left out because those programmes treat ratings as expired after six years.",
+ "_note": "Crash-test results from ASEAN NCAP, ANCAP and Euro NCAP gathered 26 Nov 2026. ASEAN NCAP (in car_specs) wins when a car has it; otherwise ANCAP (right-hand drive, closest spec to Thailand), then Euro NCAP. Euro NCAP/ANCAP ratings older than 2020 are left out because those programmes treat ratings as expired after six years. Second round added 3 Dec 2026 (official ASEAN NCAP/ANCAP/Euro NCAP pages; China C-NCAP not used; ASEAN NCAP tests before 2018 left out, e.g. Navara 2016, Pajero Sport 2016, Attrage/Mirage 2013).",
  "results": {
   "2": {
    "program": "ASEAN NCAP",
@@ -483,6 +483,363 @@
    "year": 2025,
    "url": "https://www.zeekrlife.com/en-my/posts/zeekr-7x-awarded-5-star-euro-ncap-rating",
    "note": null
+  },
+  "94": {
+   "program": "ASEAN NCAP",
+   "stars": 0,
+   "year": 2024,
+   "url": "https://www.aseancap.org/v4/?p=11246",
+   "note": "NETA V tested under 2021-2025 protocol; result announced 9 Dec 2024"
+  },
+  "104": {
+   "program": "Euro NCAP",
+   "stars": 4,
+   "year": 2025,
+   "url": "https://www.euroncap.com/en/results/bmw/2+series+gran+coup%c3%a9/57955",
+   "note": "New-generation 2 Series Gran Coupe (F74) tested 2025. The older 2019 rating (ID 41291) is expired."
+  },
+  "113": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2024,
+   "url": "https://www.ancap.com.au/safety-ratings/great-wall-motors/tank-500/62fb09",
+   "note": "Tank 500 rating covers HEV variants"
+  },
+  "116": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2024,
+   "url": "https://www.euroncap.com/en/results/maxus/mifa+7/51443",
+   "note": "Tested as Maxus MIFA 7 (Europe), the same MPV sold in Thailand as MG Maxus 7"
+  },
+  "117": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2022,
+   "url": "https://www.ancap.com.au/safety-ratings/ldv/mifa-9/2fa737",
+   "note": "Tested as LDV MIFA 9 (Australia), the same MPV sold in Thailand as MG Maxus 9. Euro NCAP also rated it (Maxus Mifa 9, 2022)"
+  },
+  "121": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2024,
+   "url": "https://www.ancap.com.au/safety-ratings/great-wall-motors/cannon-alpha/799bde",
+   "note": "Poer Sahar HEV is sold in Australia as the GWM Cannon Alpha; ANCAP page says rating applies to diesel, hybrid and PHEV variants (not the older Cannon/Ute)"
+  },
+  "122": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2021,
+   "url": "https://www.ancap.com.au/safety-ratings/hyundai/staria/c9abae",
+   "note": "Applies to all petrol and diesel Staria variants; expires Dec 2027"
+  },
+  "126": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.ancap.com.au/safety-ratings/toyota/bz4x/96c641",
+   "note": "Updated bZ4X built from Oct 2025; earlier builds covered by separate 2022 ANCAP 5-star rating (same generation)"
+  },
+  "128": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.ancap.com.au/safety-ratings/toyota/hilux/232736",
+   "note": "New-generation (AN2) Hilux built Aug 2025 on; applies to all diesel and BEV variants except Rugged X"
+  },
+  "141": {
+   "program": "ANCAP",
+   "stars": 3,
+   "year": 2026,
+   "url": "https://www.ancap.com.au/safety-ratings/byd/sealion-5/f2d5c3",
+   "note": "BYD Sealion 5 PHEV (DM-i), all AU variants built from Aug 2025, 2026-2028 criteria"
+  },
+  "147": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2022,
+   "url": "https://www.ancap.com.au/safety-ratings/great-wall-motors/tank-300/9cd3ff",
+   "note": "GWM Tank 300; ANCAP page says rating applies to all variants, petrol/diesel and hybrid (diesel covered)"
+  },
+  "148": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2026,
+   "url": "https://cdn.ancap.com.au/app/public/assets/75ab85bee8f0b4e8830a5309ab785504bc990277/original.pdf",
+   "note": "GWM ORA 5 BEV (Lux/Ultra), 2026-2028 criteria, published Nov 2026. Euro NCAP 2026 also 5 stars"
+  },
+  "149": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2026,
+   "url": "https://www.euroncap.com/assessments/gwm/ora+5/1245/",
+   "note": "Rating tested on ORA 5 BEV but explicitly applies to the Petrol Hybrid variant; the ANCAP rating covers BEV only"
+  },
+  "150": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2026,
+   "url": "https://www.ancap.com.au/safety-ratings/xpeng/x9/666702",
+   "note": "XPENG X9 EV, announced Oct 2026 under the 2026-2028 criteria. Euro NCAP also gave 5 stars"
+  },
+  "158": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2022,
+   "url": "https://www.euroncap.com/en/results/mercedes-benz/c-class/45873",
+   "note": "Current W206 C-Class. ANCAP also rated it in 2022, but we did not check whether that covers the diesel, so the Euro NCAP rating is used."
+  },
+  "161": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2022,
+   "url": "https://www.euroncap.com/assessments/mercedes-benz/glc/0937/",
+   "note": "X254 GLC; tested car was a GLC 220d 4MATIC. The ANCAP 2022 rating covers only the petrol GLC 200/300."
+  },
+  "177": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2022,
+   "url": "https://www.ancap.com.au/safety-ratings/lexus/rx/344c43",
+   "note": "Current 5th-gen RX; rating applies to all variants incl. hybrid"
+  },
+  "178": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2023,
+   "url": "https://ancap.com.au/safety-ratings/lexus/rz/b972bb",
+   "note": "Lexus RZ (tested as RZ 450e under 2023 protocol); same generation as RZ 350e"
+  },
+  "182": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.ancap.com.au/safety-ratings/audi/q3/c27231",
+   "note": "All-new Q3 (launched in Thailand in 2026 from 2.49M THB). ANCAP rating applies to all variants; Euro NCAP also gave 5 stars in 2025."
+  },
+  "183": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2024,
+   "url": "https://www.euroncap.com/assessments/porsche/macan/1018/",
+   "note": "New electric Macan, tested 2024. Porsche does not submit cars to ANCAP."
+  },
+  "185": {
+   "program": "ASEAN NCAP",
+   "stars": 5,
+   "year": 2019,
+   "url": "https://v2.aseancap.org/uploads/reports/63-toyota-toyota-majesty.pdf",
+   "note": "Toyota Majesty/Granvia (Thai-built, current H300 generation), tested Q3 2019"
+  },
+  "187": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.ancap.com.au/safety-ratings/toyota/hilux/232736",
+   "note": "New-generation Hilux (build Aug 2025+); ANCAP page says rating covers diesel and battery-electric variants (excl. Rugged X)"
+  },
+  "189": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2022,
+   "url": "https://www.ancap.com.au/safety-ratings/hyundai/ioniq-6/7c2065",
+   "note": "Ioniq 6 (current generation); Euro NCAP also 5 stars 2022"
+  },
+  "190": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2026,
+   "url": "https://www.ancap.com.au/safety-ratings/tesla/model-y-l/eaecda",
+   "note": "Tesla Model Y L (six-seat, China-built), rated by ANCAP in 2026"
+  },
+  "191": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.ancap.com.au/media-and-gallery/media-releases/ancap-confirms-ratings-for-im-6-im-5-and-renault-duster",
+   "note": "Rated as IM 6 (BEV, Jul 2025 onwards) in Australia; Euro NCAP also 5 stars 2025 as IM IM6."
+  },
+  "195": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2021,
+   "url": "https://www.ancap.com.au/safety-ratings/nissan/x-trail/7b8e49",
+   "note": "Current 4th-gen X-Trail (T33); ANCAP rating applies to all variants incl. hybrid (e-Power)"
+  },
+  "199": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.ancap.com.au/safety-ratings/leapmotor/b10/4c6598",
+   "note": "Applies to all battery electric variants; Euro NCAP also 5 stars 2025."
+  },
+  "200": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2026,
+   "url": "https://www.euroncap.com/assessments/lepas/l6/1256/",
+   "note": "Lepas L6 BEV tested by Euro NCAP 2026; no ASEAN NCAP or ANCAP rating found."
+  },
+  "202": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.ancap.com.au/safety-ratings/jaecoo/j7/bb352d",
+   "note": "Jaecoo J7 PHEV (SHS); ANCAP rating applies to all PHEV variants, petrol unrated. Euro NCAP also 5 stars 2025 (Jaecoo 7 PHEV)."
+  },
+  "205": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2022,
+   "url": "https://www.ancap.com.au/safety-ratings/isuzu/d-max/d9fa82",
+   "note": "Current-gen D-Max; ANCAP rating applies to all variants except Blade (incl. Space Cab). ASEAN NCAP 2020 5-star test was the crew cab only, body-style coverage not stated"
+  },
+  "206": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2022,
+   "url": "https://www.ancap.com.au/safety-ratings/isuzu/d-max/d9fa82",
+   "note": "Current-gen D-Max; ANCAP rating applies to all variants except Blade, so it covers Hi-Lander in either cab"
+  },
+  "210": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.ancap.com.au/safety-ratings/byd/shark-6/75d7d4",
+   "note": "BYD Shark 6 PHEV ute; ANCAP rating applies to all variants."
+  },
+  "217": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.ancap.com.au/safety-ratings/chery/tiggo-8/60ce71",
+   "note": "ANCAP Tiggo 8 rating covers all variants incl. plug-in hybrid (CSH); Euro NCAP also 5 stars 2025 for Tiggo 8 CSH."
+  },
+  "218": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.ancap.com.au/safety-ratings/mercedes-benz/cle-coupe-7861a424-4d5f-44ce-9bf2-01297f4e5bb9/8b72cd",
+   "note": "CLE Coupe, all variants. Euro NCAP also rated the CLE Coupe in 2025. The Cabriolet is not explicitly covered."
+  },
+  "228": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.ancap.com.au/safety-ratings/volvo/ex90/39082b",
+   "note": "All variants. Euro NCAP also gave 5 stars in 2025. The ANCAP page shows scores (AOP 92%, COP 94%, VRU 82%, SA 84%) but not the star count in its text."
+  },
+  "230": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2024,
+   "url": "https://www.euroncap.com/assessments/mini/countryman/1069/",
+   "note": "New U25 Countryman. ANCAP also announced 5 stars in March 2025 for petrol and electric variants, but its rating year was not confirmed."
+  },
+  "233": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.euroncap.com/en/results/porsche/cayenne/58878",
+   "note": "Cayenne Electric, tested 2025. The 5-star count comes from the 2025 datasheet and press reports; we did not open the results page."
+  },
+  "236": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2024,
+   "url": "https://www.euroncap.com/assessments/audi/a5/1094/",
+   "note": "New-generation A5 (B10, 2024). ANCAP also lists a rating that was not checked."
+  },
+  "237": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.euroncap.com/assessments/audi/q5/1106/",
+   "note": "New-generation Q5 (Thai model is the Q5 e-hybrid quattro). We did not confirm the PHEV is on the variant list. ANCAP also lists a rating that was not checked."
+  },
+  "238": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2024,
+   "url": "https://www.euroncap.com/assessments/audi/q6+e-tron/1056/",
+   "note": "ANCAP also lists a rating that was not checked."
+  },
+  "241": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2020,
+   "url": "https://ancap.com.au/safety-ratings/kia/sorento/ef7126",
+   "note": "Current 4th-gen Sorento (MQ4, build Jul 2020+); rating applies to all variants incl. hybrid and PHEV"
+  },
+  "242": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2020,
+   "url": "https://www.euroncap.com/en/results/land+rover/defender/41395",
+   "note": "Current L663 Defender. ANCAP also rated it (110 variants, excluding V8), but its stars and year were not checked. Thai petrol variant not confirmed."
+  },
+  "248": {
+   "program": "ANCAP",
+   "stars": 4,
+   "year": 2024,
+   "url": "https://www.ancap.com.au/safety-ratings/mg/zs/67243d",
+   "note": "MG VS HEV = MG ZS Hybrid+. ANCAP 2024 rating for hybrid variants is 4 stars; Australian ZS built from 4 Dec 2025 rated 5 stars (2025, ancap.com.au/safety-ratings/mg/zs/2acd6f), but it is unclear if Thai-built VS HEV matches that updated spec."
+  },
+  "250": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2024,
+   "url": "https://www.ancap.com.au/safety-ratings/great-wall-motors/cannon-alpha/799bde",
+   "note": "Poer Sahar is sold in Australia as the GWM Cannon Alpha; ANCAP page says rating applies to diesel, hybrid and PHEV variants"
+  },
+  "252": {
+   "program": "ANCAP",
+   "stars": 4,
+   "year": 2025,
+   "url": "https://www.ancap.com.au/safety-ratings/suzuki/e-vitara/8a3def",
+   "note": "Suzuki e Vitara; Euro NCAP also 4 stars"
+  },
+  "253": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2024,
+   "url": "https://www.ancap.com.au/safety-ratings/leapmotor/c10/00117b",
+   "note": "Leapmotor C10 BEV; Euro NCAP also 5 stars 2024."
+  },
+  "254": {
+   "program": "Euro NCAP",
+   "stars": 4,
+   "year": 2022,
+   "url": "https://www.euroncap.com/en/results/peugeot/408/48757",
+   "note": "Current 408 (2022). No ASEAN NCAP result found. ANCAP also lists a rating that was not checked."
+  },
+  "255": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.euroncap.com/en/results/hongqi/e-hs9/54344",
+   "note": "Hongqi E-HS9 tested by Euro NCAP 2025; no ASEAN NCAP/ANCAP rating found."
+  },
+  "256": {
+   "program": "ASEAN NCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.aseancap.org/v4/?p=12844",
+   "note": "Forthing Friday BEV and REEV both rated 5 stars (results announced 31 Dec 2025)."
+  },
+  "257": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://cdn.euroncap.com/media/89372/euroncap-2025-firefly-firefly-datasheet.pdf",
+   "note": "NIO firefly (single model, same car sold in Thailand); Euro NCAP 2025 datasheet. No ASEAN NCAP/ANCAP rating found."
+  },
+  "270": {
+   "program": "ASEAN NCAP",
+   "stars": 5,
+   "year": 2020,
+   "url": "https://v2.aseancap.org/uploads/reports/53-manufacturer-isuzu-d-max-2020.pdf",
+   "note": "Current-gen D-Max; tested vehicle was 1.9 crew cab (Cab4)"
   }
  }
 }
