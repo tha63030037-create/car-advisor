@@ -1369,10 +1369,11 @@
   "207": {
     "price_thb_entry": 1591000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 1,591,000 — 4-door, 4WD: checkraka.com/car/isuzu/d-max/: Spacecab 2.2 Ddi S M/T 668,000; Hi-Lander 4-Door 2.2 Ddi L M/T 885,000; D-MAX EV 4 Door 1,591,000 (MY2025-2026) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 1,591,000 — 4-door, 4WD: checkraka.com/car/isuzu/d-max/: Spacecab 2.2 Ddi S M/T 668,000; Hi-Lander 4-Door 2.2 Ddi L M/T 885,000; D-MAX EV 4 Door 1,591,000 (MY2025-2026) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 263 km (D-Max EV): zigwheels.co.th spec page, read 3 Dec 2026",
     "estimated": [
       "economy"
-    ]
+    ],
+    "ev_range_km": 263
   },
   "208": {
     "price_thb_entry": 879900,
@@ -1586,11 +1587,13 @@
   "233": {
     "price_thb_entry": 7550000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 7,550,000 — Cayenne S Coupe Electric: checkraka.com/car/porsche/: Cayenne S Coupe Electric 7,550,000 (MY2026); Taycan 4S 8,290,000 (MY2026); 718 Boxster 6,390,000 (MY2026) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"Cayenne S Electric (dual motor AWD)\" (checked 3 Dec 2026)",
+    "source": "New model added 2 Dec 2026. Price 7,550,000 — Cayenne S Coupe Electric: checkraka.com/car/porsche/: Cayenne S Coupe Electric 7,550,000 (MY2026); Taycan 4S 8,290,000 (MY2026); 718 Boxster 6,390,000 (MY2026) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"Cayenne S Electric (dual motor AWD)\" (checked 3 Dec 2026) · EV range 669 km WLTP is the 'up to' figure across Cayenne Coupe Electric models: newsroom.porsche.com, read 3 Dec 2026",
     "estimated": [
-      "economy"
+      "economy",
+      "ev_range_km"
     ],
-    "drivetrain": "AWD"
+    "drivetrain": "AWD",
+    "ev_range_km": 669
   },
   "234": {
     "price_thb_entry": 8290000,
