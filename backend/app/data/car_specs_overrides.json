@@ -587,11 +587,12 @@
   },
   "127": {
     "price_thb_entry": 1269000,
-    "source": "New model added 25 Nov 2026. Price 1,269,000 — made in Thailand, 2.7 petrol 4WD: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 25 Nov 2026. Price 1,269,000 — made in Thailand, 2.7 petrol 4WD: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain 4WD: from Thai trim name \"2.7 petrol 4WD\" (checked 3 Dec 2026)",
     "collected_on": "2026-11-25",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "4WD"
   },
   "128": {
     "price_thb_entry": 895000,
@@ -913,18 +914,22 @@
   "161": {
     "price_thb_entry": 3490000,
     "collected_on": "2026-11-25",
-    "source": "New model added 25 Nov 2026. Price 3,490,000: 9carthai.com/mercedes-benz-price/ (Mercedes-Benz Thailand list, 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 25 Nov 2026. Price 3,490,000: 9carthai.com/mercedes-benz-price/ (Mercedes-Benz Thailand list, 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"GLC 220 d 4MATIC\" (checked 3 Dec 2026) — Thai list doesn't print 4MATIC; Thai-market GLC/GLE diesels are sold as 4MATIC, not yet confirmed",
     "estimated": [
+      "drivetrain",
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "162": {
     "price_thb_entry": 4950000,
     "collected_on": "2026-11-25",
-    "source": "New model added 25 Nov 2026. Price 4,950,000: 9carthai.com/mercedes-benz-price/ (Mercedes-Benz Thailand list, 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 25 Nov 2026. Price 4,950,000: 9carthai.com/mercedes-benz-price/ (Mercedes-Benz Thailand list, 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"GLE 300 d 4MATIC\" (checked 3 Dec 2026) — Thai list doesn't print 4MATIC; Thai-market GLC/GLE diesels are sold as 4MATIC, not yet confirmed",
     "estimated": [
+      "drivetrain",
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "163": {
     "price_thb_entry": 2799000,
@@ -945,10 +950,11 @@
   "165": {
     "price_thb_entry": 2399000,
     "collected_on": "2026-11-25",
-    "source": "New model added 25 Nov 2026. Price 2,399,000 — xDrive20i M Sport: 9carthai.com/bmw-price/ (BMW Thailand list, updated 27 Mar 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 25 Nov 2026. Price 2,399,000 — xDrive20i M Sport: 9carthai.com/bmw-price/ (BMW Thailand list, updated 27 Mar 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"xDrive20i\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "166": {
     "price_thb_entry": 2499000,
@@ -961,10 +967,11 @@
   "167": {
     "price_thb_entry": 3799000,
     "collected_on": "2026-11-25",
-    "source": "New model added 25 Nov 2026. Price 3,799,000 — xDrive20d M Sport Pro: 9carthai.com/bmw-price/ (BMW Thailand list, updated 27 Mar 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 25 Nov 2026. Price 3,799,000 — xDrive20d M Sport Pro: 9carthai.com/bmw-price/ (BMW Thailand list, updated 27 Mar 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"xDrive20d\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "168": {
     "price_thb_entry": 2999000,
@@ -977,10 +984,11 @@
   "169": {
     "price_thb_entry": 5159000,
     "collected_on": "2026-11-25",
-    "source": "New model added 25 Nov 2026. Price 5,159,000 — xDrive30d M Sport: 9carthai.com/bmw-price/ (BMW Thailand list, updated 27 Mar 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 25 Nov 2026. Price 5,159,000 — xDrive30d M Sport: 9carthai.com/bmw-price/ (BMW Thailand list, updated 27 Mar 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"xDrive30d\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "170": {
     "price_thb_entry": 4599000,
@@ -993,10 +1001,11 @@
   "171": {
     "price_thb_entry": 5999000,
     "collected_on": "2026-11-25",
-    "source": "New model added 25 Nov 2026. Price 5,999,000 — xDrive45 M Sport: 9carthai.com/bmw-price/ (BMW Thailand list, updated 27 Mar 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 25 Nov 2026. Price 5,999,000 — xDrive45 M Sport: 9carthai.com/bmw-price/ (BMW Thailand list, updated 27 Mar 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"xDrive45\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "172": {
     "price_thb_entry": 1555000,
@@ -1168,10 +1177,11 @@
   "187": {
     "price_thb_entry": 1491000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 1,491,000 — Double Cab 4TREX, dual motor: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 1,491,000 — Double Cab 4TREX, dual motor: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain 4WD: from Thai trim name \"Double Cab 4TREX dual motor\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "4WD"
   },
   "188": {
     "price_thb_entry": 1780000,
@@ -1192,10 +1202,11 @@
   "190": {
     "price_thb_entry": 1999000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 1,999,000 — Premium AWD, 3 rows 6 seats: 9carthai.com/tesla-price/ (updated 30 Mar 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 1,999,000 — Premium AWD, 3 rows 6 seats: 9carthai.com/tesla-price/ (updated 30 Mar 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"Premium AWD\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "191": {
     "price_thb_entry": 1340000,
@@ -1410,10 +1421,11 @@
   "218": {
     "price_thb_entry": 3990000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 3,990,000 — CLE 300 4MATIC Coupe: checkraka.com/car/mercedes-benz/: CLE 300 4MATIC Coupe AMG Dynamic Night Edition 3,990,000 (MY2026); S 580 e AMG Premium 7,580,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 3,990,000 — CLE 300 4MATIC Coupe: checkraka.com/car/mercedes-benz/: CLE 300 4MATIC Coupe AMG Dynamic Night Edition 3,990,000 (MY2026); S 580 e AMG Premium 7,580,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"CLE 300 4MATIC\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "219": {
     "price_thb_entry": 7580000,
@@ -1482,18 +1494,20 @@
   "227": {
     "price_thb_entry": 4690000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 4,690,000 — Ultra T8 plug-in hybrid: checkraka.com/car/volvo/: XC90 Ultra T8 PHEV 4,690,000 (MY2025); EX90 Plus Twin Motor 7 Seats 4,290,000 (MY2024); EC40 Ultra Single Motor 2,090,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 4,690,000 — Ultra T8 plug-in hybrid: checkraka.com/car/volvo/: XC90 Ultra T8 PHEV 4,690,000 (MY2025); EX90 Plus Twin Motor 7 Seats 4,290,000 (MY2024); EC40 Ultra Single Motor 2,090,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"Ultra T8 (AWD plug-in hybrid)\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "228": {
     "price_thb_entry": 4290000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 4,290,000 — Plus Twin Motor, 7 seats: checkraka.com/car/volvo/: XC90 Ultra T8 PHEV 4,690,000 (MY2025); EX90 Plus Twin Motor 7 Seats 4,290,000 (MY2024); EC40 Ultra Single Motor 2,090,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 4,290,000 — Plus Twin Motor, 7 seats: checkraka.com/car/volvo/: XC90 Ultra T8 PHEV 4,690,000 (MY2025); EX90 Plus Twin Motor 7 Seats 4,290,000 (MY2024); EC40 Ultra Single Motor 2,090,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"Twin Motor\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "229": {
     "price_thb_entry": 2090000,
@@ -1506,10 +1520,11 @@
   "230": {
     "price_thb_entry": 2499000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 2,499,000 — S ALL4: checkraka.com/car/mini/: Countryman S ALL4 Hightrim 2,499,000 (MY2024); Hatch 3 Door Cooper S Classic 2,599,000 (MY2024); Convertible Cooper S 3,199,000 (MY2025) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 2,499,000 — S ALL4: checkraka.com/car/mini/: Countryman S ALL4 Hightrim 2,499,000 (MY2024); Hatch 3 Door Cooper S Classic 2,599,000 (MY2024); Convertible Cooper S 3,199,000 (MY2025) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"S ALL4\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "231": {
     "price_thb_entry": 2599000,
@@ -1530,18 +1545,20 @@
   "233": {
     "price_thb_entry": 7550000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 7,550,000 — Cayenne S Coupe Electric: checkraka.com/car/porsche/: Cayenne S Coupe Electric 7,550,000 (MY2026); Taycan 4S 8,290,000 (MY2026); 718 Boxster 6,390,000 (MY2026) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 7,550,000 — Cayenne S Coupe Electric: checkraka.com/car/porsche/: Cayenne S Coupe Electric 7,550,000 (MY2026); Taycan 4S 8,290,000 (MY2026); 718 Boxster 6,390,000 (MY2026) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"Cayenne S Electric (dual motor AWD)\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "234": {
     "price_thb_entry": 8290000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 8,290,000 — Taycan 4S: checkraka.com/car/porsche/: Cayenne S Coupe Electric 7,550,000 (MY2026); Taycan 4S 8,290,000 (MY2026); 718 Boxster 6,390,000 (MY2026) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 8,290,000 — Taycan 4S: checkraka.com/car/porsche/: Cayenne S Coupe Electric 7,550,000 (MY2026); Taycan 4S 8,290,000 (MY2026); 718 Boxster 6,390,000 (MY2026) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"Taycan 4S\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "235": {
     "price_thb_entry": 6390000,
@@ -1554,18 +1571,20 @@
   "236": {
     "price_thb_entry": 3299000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 3,299,000 — Sportback TFSI e quattro Tech Plus: checkraka.com/car/audi/: A5 Sportback TFSI e quattro Tech Plus 3.299 M (MY2025); Q5 e-hybrid quattro Tech Pro 4.149 M (MY2025); Q6 e-tron Performance 4.699 M (MY2024); Q7 TFSI e quattro S line 4.799 M (MY2024); Q8 TFSI e quattro S line 5.799 M (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 3,299,000 — Sportback TFSI e quattro Tech Plus: checkraka.com/car/audi/: A5 Sportback TFSI e quattro Tech Plus 3.299 M (MY2025); Q5 e-hybrid quattro Tech Pro 4.149 M (MY2025); Q6 e-tron Performance 4.699 M (MY2024); Q7 TFSI e quattro S line 4.799 M (MY2024); Q8 TFSI e quattro S line 5.799 M (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"TFSI e quattro\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "237": {
     "price_thb_entry": 4149000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 4,149,000 — e-hybrid quattro Tech Pro: checkraka.com/car/audi/: A5 Sportback TFSI e quattro Tech Plus 3.299 M (MY2025); Q5 e-hybrid quattro Tech Pro 4.149 M (MY2025); Q6 e-tron Performance 4.699 M (MY2024); Q7 TFSI e quattro S line 4.799 M (MY2024); Q8 TFSI e quattro S line 5.799 M (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 4,149,000 — e-hybrid quattro Tech Pro: checkraka.com/car/audi/: A5 Sportback TFSI e quattro Tech Plus 3.299 M (MY2025); Q5 e-hybrid quattro Tech Pro 4.149 M (MY2025); Q6 e-tron Performance 4.699 M (MY2024); Q7 TFSI e quattro S line 4.799 M (MY2024); Q8 TFSI e quattro S line 5.799 M (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"e-hybrid quattro\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "238": {
     "price_thb_entry": 4699000,
@@ -1578,10 +1597,11 @@
   "239": {
     "price_thb_entry": 4799000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 4,799,000 — TFSI e quattro S line: checkraka.com/car/audi/: A5 Sportback TFSI e quattro Tech Plus 3.299 M (MY2025); Q5 e-hybrid quattro Tech Pro 4.149 M (MY2025); Q6 e-tron Performance 4.699 M (MY2024); Q7 TFSI e quattro S line 4.799 M (MY2024); Q8 TFSI e quattro S line 5.799 M (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 4,799,000 — TFSI e quattro S line: checkraka.com/car/audi/: A5 Sportback TFSI e quattro Tech Plus 3.299 M (MY2025); Q5 e-hybrid quattro Tech Pro 4.149 M (MY2025); Q6 e-tron Performance 4.699 M (MY2024); Q7 TFSI e quattro S line 4.799 M (MY2024); Q8 TFSI e quattro S line 5.799 M (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"TFSI e quattro\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "240": {
     "price_thb_entry": 5799000,
@@ -1602,18 +1622,20 @@
   "242": {
     "price_thb_entry": 6999000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 6,999,000 — 110 2.0 AWD X-Dynamic SE Plus: checkraka.com/car/land-rover/: Defender 110 2.0 AWD X-Dynamic SE Plus 6,999,000 (MY2026) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 6,999,000 — 110 2.0 AWD X-Dynamic SE Plus: checkraka.com/car/land-rover/: Defender 110 2.0 AWD X-Dynamic SE Plus 6,999,000 (MY2026) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"110 2.0 AWD\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "243": {
     "price_thb_entry": 6980000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 6,980,000 — GLS 450 d 4MATIC: checkraka.com/car/mercedes-benz/: GLS 450 d 4MATIC AMG Dynamic 6,980,000 (MY2024); V 300 d Exclusive 5,820,000 (MY2024); EQS 450 4MATIC SUV AMG Dynamic 5,640,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 6,980,000 — GLS 450 d 4MATIC: checkraka.com/car/mercedes-benz/: GLS 450 d 4MATIC AMG Dynamic 6,980,000 (MY2024); V 300 d Exclusive 5,820,000 (MY2024); EQS 450 4MATIC SUV AMG Dynamic 5,640,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"GLS 450 d 4MATIC\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "244": {
     "price_thb_entry": 5820000,
@@ -1626,10 +1648,11 @@
   "245": {
     "price_thb_entry": 5640000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 5,640,000 — EQS 450 4MATIC SUV: checkraka.com/car/mercedes-benz/: GLS 450 d 4MATIC AMG Dynamic 6,980,000 (MY2024); V 300 d Exclusive 5,820,000 (MY2024); EQS 450 4MATIC SUV AMG Dynamic 5,640,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 5,640,000 — EQS 450 4MATIC SUV: checkraka.com/car/mercedes-benz/: GLS 450 d 4MATIC AMG Dynamic 6,980,000 (MY2024); V 300 d Exclusive 5,820,000 (MY2024); EQS 450 4MATIC SUV AMG Dynamic 5,640,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"EQS 450 4MATIC SUV\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "246": {
     "price_thb_entry": 3599000,
@@ -1730,26 +1753,29 @@
   "258": {
     "price_thb_entry": 5490000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 5,490,000 — Rubicon 4 doors: checkraka.com/car/jeep: Wrangler Rubicon 4 doors 5,490,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 5,490,000 — Rubicon 4 doors: checkraka.com/car/jeep: Wrangler Rubicon 4 doors 5,490,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain 4WD: from Thai trim name \"Wrangler Rubicon (4x4)\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "4WD"
   },
   "259": {
     "price_thb_entry": 3399000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 3,399,000 — xDrive30 M Sport: BMW Thailand price list: iX2 xDrive30 M Sport 3,399,000; X4 xDrive20d M Sport 4,189,000; Z4 sDrive30i M Sport 4,249,000; X6 xDrive40i M Sport 5,959,000; X7 xDrive40d M Sport 6,659,000; 740d M Sport 6,739,000; i7 xDrive50 M Sport 6,999,000; M2 6,649,000; XM 50e 6,999,000 (9carthai.com/bmw-price/, updated 30 Nov 2026, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 3,399,000 — xDrive30 M Sport: BMW Thailand price list: iX2 xDrive30 M Sport 3,399,000; X4 xDrive20d M Sport 4,189,000; Z4 sDrive30i M Sport 4,249,000; X6 xDrive40i M Sport 5,959,000; X7 xDrive40d M Sport 6,659,000; 740d M Sport 6,739,000; i7 xDrive50 M Sport 6,999,000; M2 6,649,000; XM 50e 6,999,000 (9carthai.com/bmw-price/, updated 30 Nov 2026, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"xDrive30\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "260": {
     "price_thb_entry": 4189000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 4,189,000 — xDrive20d M Sport: BMW Thailand price list: iX2 xDrive30 M Sport 3,399,000; X4 xDrive20d M Sport 4,189,000; Z4 sDrive30i M Sport 4,249,000; X6 xDrive40i M Sport 5,959,000; X7 xDrive40d M Sport 6,659,000; 740d M Sport 6,739,000; i7 xDrive50 M Sport 6,999,000; M2 6,649,000; XM 50e 6,999,000 (9carthai.com/bmw-price/, updated 30 Nov 2026, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 4,189,000 — xDrive20d M Sport: BMW Thailand price list: iX2 xDrive30 M Sport 3,399,000; X4 xDrive20d M Sport 4,189,000; Z4 sDrive30i M Sport 4,249,000; X6 xDrive40i M Sport 5,959,000; X7 xDrive40d M Sport 6,659,000; 740d M Sport 6,739,000; i7 xDrive50 M Sport 6,999,000; M2 6,649,000; XM 50e 6,999,000 (9carthai.com/bmw-price/, updated 30 Nov 2026, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"xDrive20d\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "261": {
     "price_thb_entry": 4249000,
@@ -1762,18 +1788,20 @@
   "262": {
     "price_thb_entry": 5959000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 5,959,000 — xDrive40i M Sport: BMW Thailand price list: iX2 xDrive30 M Sport 3,399,000; X4 xDrive20d M Sport 4,189,000; Z4 sDrive30i M Sport 4,249,000; X6 xDrive40i M Sport 5,959,000; X7 xDrive40d M Sport 6,659,000; 740d M Sport 6,739,000; i7 xDrive50 M Sport 6,999,000; M2 6,649,000; XM 50e 6,999,000 (9carthai.com/bmw-price/, updated 30 Nov 2026, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 5,959,000 — xDrive40i M Sport: BMW Thailand price list: iX2 xDrive30 M Sport 3,399,000; X4 xDrive20d M Sport 4,189,000; Z4 sDrive30i M Sport 4,249,000; X6 xDrive40i M Sport 5,959,000; X7 xDrive40d M Sport 6,659,000; 740d M Sport 6,739,000; i7 xDrive50 M Sport 6,999,000; M2 6,649,000; XM 50e 6,999,000 (9carthai.com/bmw-price/, updated 30 Nov 2026, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"xDrive40i\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "263": {
     "price_thb_entry": 6659000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 6,659,000 — xDrive40d M Sport: BMW Thailand price list: iX2 xDrive30 M Sport 3,399,000; X4 xDrive20d M Sport 4,189,000; Z4 sDrive30i M Sport 4,249,000; X6 xDrive40i M Sport 5,959,000; X7 xDrive40d M Sport 6,659,000; 740d M Sport 6,739,000; i7 xDrive50 M Sport 6,999,000; M2 6,649,000; XM 50e 6,999,000 (9carthai.com/bmw-price/, updated 30 Nov 2026, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 6,659,000 — xDrive40d M Sport: BMW Thailand price list: iX2 xDrive30 M Sport 3,399,000; X4 xDrive20d M Sport 4,189,000; Z4 sDrive30i M Sport 4,249,000; X6 xDrive40i M Sport 5,959,000; X7 xDrive40d M Sport 6,659,000; 740d M Sport 6,739,000; i7 xDrive50 M Sport 6,999,000; M2 6,649,000; XM 50e 6,999,000 (9carthai.com/bmw-price/, updated 30 Nov 2026, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"xDrive40d\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "264": {
     "price_thb_entry": 6739000,
@@ -1786,10 +1814,11 @@
   "265": {
     "price_thb_entry": 6999000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 6,999,000 — xDrive50 M Sport: BMW Thailand price list: iX2 xDrive30 M Sport 3,399,000; X4 xDrive20d M Sport 4,189,000; Z4 sDrive30i M Sport 4,249,000; X6 xDrive40i M Sport 5,959,000; X7 xDrive40d M Sport 6,659,000; 740d M Sport 6,739,000; i7 xDrive50 M Sport 6,999,000; M2 6,649,000; XM 50e 6,999,000 (9carthai.com/bmw-price/, updated 30 Nov 2026, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 6,999,000 — xDrive50 M Sport: BMW Thailand price list: iX2 xDrive30 M Sport 3,399,000; X4 xDrive20d M Sport 4,189,000; Z4 sDrive30i M Sport 4,249,000; X6 xDrive40i M Sport 5,959,000; X7 xDrive40d M Sport 6,659,000; 740d M Sport 6,739,000; i7 xDrive50 M Sport 6,999,000; M2 6,649,000; XM 50e 6,999,000 (9carthai.com/bmw-price/, updated 30 Nov 2026, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"xDrive50\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "266": {
     "price_thb_entry": 6649000,
@@ -1810,18 +1839,20 @@
   "268": {
     "price_thb_entry": 3990000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 3,990,000 — GLC 350 e 4MATIC Coupe plug-in hybrid: Mercedes-Benz Thailand price list: GLC 350 e 4MATIC Coupe 3,990,000; G 580 with EQ Technology 9,600,000 (9carthai.com/mercedes-benz-price/, updated 28 Sep 2026, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 3,990,000 — GLC 350 e 4MATIC Coupe plug-in hybrid: Mercedes-Benz Thailand price list: GLC 350 e 4MATIC Coupe 3,990,000; G 580 with EQ Technology 9,600,000 (9carthai.com/mercedes-benz-price/, updated 28 Sep 2026, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"GLC 350 e 4MATIC\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "AWD"
   },
   "269": {
     "price_thb_entry": 9600000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 9,600,000 — G 580 with EQ Technology (electric): Mercedes-Benz Thailand price list: GLC 350 e 4MATIC Coupe 3,990,000; G 580 with EQ Technology 9,600,000 (9carthai.com/mercedes-benz-price/, updated 28 Sep 2026, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 9,600,000 — G 580 with EQ Technology (electric): Mercedes-Benz Thailand price list: GLC 350 e 4MATIC Coupe 3,990,000; G 580 with EQ Technology 9,600,000 (9carthai.com/mercedes-benz-price/, updated 28 Sep 2026, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain 4WD: from Thai trim name \"G 580 with EQ Technology (4 motors)\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
-    ]
+    ],
+    "drivetrain": "4WD"
   },
   "270": {
     "price_thb_entry": 749000,
