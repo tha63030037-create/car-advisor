@@ -54,9 +54,10 @@
   "62": {
     "ground_clearance_mm": 150,
     "cargo_l": 104,
-    "source": "headlightmag.com/?p=258073 (official price 479,000; ground clearance 150 mm; 104 L with rear seats folded) · EV range 301 km (Lumin L 2024): pcauto.com/th specs page, read 3 Dec 2026",
-    "collected_on": "2026-11-23",
-    "ev_range_km": 301
+    "source": "Price 399,000 — Changan Lumin 399,000: car250.com/changan-lumin-2024-25-1.html (1 Dec 2026) and autolifethailand (Jan 2026) agree (price audit, checked 3 Dec 2026) · Earlier: headlightmag.com/?p=258073 (official price 479,000; ground clearance 150 mm; 104 L with rear seats folded) · EV range 301 km (Lumin L 2024): pcauto.com/th specs page, read 3 Dec 2026",
+    "collected_on": "2026-12-03",
+    "ev_range_km": 301,
+    "price_thb_entry": 399000
   },
   "78": {
     "price_thb_entry": 599900,
@@ -399,9 +400,9 @@
     "asean_ncap_stars": 4
   },
   "48": {
-    "price_thb_entry": 789900,
-    "source": "Price 789,900 — Kicks e-POWER V: 9carthai.com/nissan-price/ (updated 1 Jun 2026) (checked 2 Dec 2026) · Earlier: Price 839,000 — new-generation Kicks e-POWER (Motor Show 2026): checkraka.com/car/nissan (Kicks e-POWER 2026: V 839,000)",
-    "collected_on": "2026-12-02"
+    "price_thb_entry": 839000,
+    "source": "Price 839,000 — Kicks e-POWER V regular price 839,000; 789,900 was the launch price that ended 30 Jun 2026: headlightmag.com/?p=335009 (price audit, checked 3 Dec 2026) · Earlier: Price 789,900 — Kicks e-POWER V: 9carthai.com/nissan-price/ (updated 1 Jun 2026) (checked 2 Dec 2026) · Earlier: Price 839,000 — new-generation Kicks e-POWER (Motor Show 2026): checkraka.com/car/nissan (Kicks e-POWER 2026: V 839,000)",
+    "collected_on": "2026-12-03"
   },
   "49": {
     "price_thb_entry": 792000,
@@ -1045,9 +1046,9 @@
     "drivetrain": "AWD"
   },
   "170": {
-    "price_thb_entry": 4599000,
-    "collected_on": "2026-11-25",
-    "source": "New model added 25 Nov 2026. Price 4,599,000 — eDrive40 M Sport (Inspiring): 9carthai.com/bmw-price/ (BMW Thailand list, updated 27 Mar 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 627 km WLTP: headlightmag.com i5 eDrive40 MY2026, read 3 Dec 2026",
+    "price_thb_entry": 3499000,
+    "collected_on": "2026-12-03",
+    "source": "Price 3,499,000 — BMW i5 eDrive40 M Sport 3,499,000 after local assembly cut the price (Jan 2026); headlightmag.com/?p=329308, 9carthai, checkraka agree (price audit, checked 3 Dec 2026) · Earlier: New model added 25 Nov 2026. Price 4,599,000 — eDrive40 M Sport (Inspiring): 9carthai.com/bmw-price/ (BMW Thailand list, updated 27 Mar 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 627 km WLTP: headlightmag.com i5 eDrive40 MY2026, read 3 Dec 2026",
     "estimated": [
       "economy"
     ],
@@ -1388,9 +1389,9 @@
     "ev_range_km": 426
   },
   "204": {
-    "price_thb_entry": 699900,
-    "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 699,900 — plug-in hybrid, 18.4 kWh: car250.com/price/ราคา-geely (STARRAY EM-R PRO 699,900 / MAX 799,900). Not yet verified: horsepower, airbags, consumption, warranty",
+    "price_thb_entry": 729900,
+    "collected_on": "2026-12-03",
+    "source": "Price 729,900 — Starray EM-R PRO regular price 729,900; 699,900 was for the first 300 cars (Aug 2026): headlightmag.com/official-price-geely-starray-em-r-reev/ (price audit, checked 3 Dec 2026) · Earlier: New model added 2 Dec 2026. Price 699,900 — plug-in hybrid, 18.4 kWh: car250.com/price/ราคา-geely (STARRAY EM-R PRO 699,900 / MAX 799,900). Not yet verified: horsepower, airbags, consumption, warranty",
     "estimated": [
       "economy"
     ]
@@ -1470,9 +1471,9 @@
     ]
   },
   "214": {
-    "price_thb_entry": 1649000,
-    "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 1,649,000 — Plus; price from a MY2024 listing: checkraka.com/car/DEEPAL/: Hunter K50 REEV Plus AWD 1,099,000 (MY2025); EO7 Plus 1,649,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 640 km NEDC: autospinn.com Deepal E07 Plus (entry), read 3 Dec 2026",
+    "price_thb_entry": 1599000,
+    "collected_on": "2026-12-03",
+    "source": "Price 1,599,000 — Deepal E07 Plus 1,599,000: 9carthai.com/deepal-price/ (24 Feb 2026); 1,649,000 was a 2024 listing (price audit, checked 3 Dec 2026) · Earlier: New model added 2 Dec 2026. Price 1,649,000 — Plus; price from a MY2024 listing: checkraka.com/car/DEEPAL/: Hunter K50 REEV Plus AWD 1,099,000 (MY2025); EO7 Plus 1,649,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 640 km NEDC: autospinn.com Deepal E07 Plus (entry), read 3 Dec 2026",
     "estimated": [
       "economy"
     ],
@@ -1601,9 +1602,9 @@
     "ev_range_km": 745
   },
   "229": {
-    "price_thb_entry": 2090000,
-    "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 2,090,000 — Ultra Single Motor: checkraka.com/car/volvo/: XC90 Ultra T8 PHEV 4,690,000 (MY2025); EX90 Plus Twin Motor 7 Seats 4,290,000 (MY2024); EC40 Ultra Single Motor 2,090,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 590 km (EC40 Ultra Single Motor): pcauto.com/th specs page, read 3 Dec 2026",
+    "price_thb_entry": 1990000,
+    "collected_on": "2026-12-03",
+    "source": "Price 1,990,000 — EC40 Ultra 1,990,000: 9carthai.com/volvo-price (4 Jun 2026); 2,090,000 was a MY2024 listing (price audit, checked 3 Dec 2026) · Earlier: New model added 2 Dec 2026. Price 2,090,000 — Ultra Single Motor: checkraka.com/car/volvo/: XC90 Ultra T8 PHEV 4,690,000 (MY2025); EX90 Plus Twin Motor 7 Seats 4,290,000 (MY2024); EC40 Ultra Single Motor 2,090,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 590 km (EC40 Ultra Single Motor): pcauto.com/th specs page, read 3 Dec 2026",
     "estimated": [
       "economy"
     ],
@@ -1725,18 +1726,18 @@
     "drivetrain": "AWD"
   },
   "243": {
-    "price_thb_entry": 6980000,
-    "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 6,980,000 — GLS 450 d 4MATIC: checkraka.com/car/mercedes-benz/: GLS 450 d 4MATIC AMG Dynamic 6,980,000 (MY2024); V 300 d Exclusive 5,820,000 (MY2024); EQS 450 4MATIC SUV AMG Dynamic 5,640,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"GLS 450 d 4MATIC\" (checked 3 Dec 2026)",
+    "price_thb_entry": 5950000,
+    "collected_on": "2026-12-03",
+    "source": "Price 5,950,000 — GLS 450 d 5,950,000: 9carthai.com/mercedes-benz-price/ (28 Sep 2026); 6,980,000 was a 2024 price (price audit, checked 3 Dec 2026) · Earlier: New model added 2 Dec 2026. Price 6,980,000 — GLS 450 d 4MATIC: checkraka.com/car/mercedes-benz/: GLS 450 d 4MATIC AMG Dynamic 6,980,000 (MY2024); V 300 d Exclusive 5,820,000 (MY2024); EQS 450 4MATIC SUV AMG Dynamic 5,640,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"GLS 450 d 4MATIC\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
     ],
     "drivetrain": "AWD"
   },
   "244": {
-    "price_thb_entry": 5820000,
-    "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 5,820,000 — V 300 d Exclusive: checkraka.com/car/mercedes-benz/: GLS 450 d 4MATIC AMG Dynamic 6,980,000 (MY2024); V 300 d Exclusive 5,820,000 (MY2024); EQS 450 4MATIC SUV AMG Dynamic 5,640,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "price_thb_entry": 5940000,
+    "collected_on": "2026-12-03",
+    "source": "Price 5,940,000 — V 300 d 5,940,000: 9carthai.com/mercedes-benz-price/ (28 Sep 2026) (price audit, checked 3 Dec 2026) · Earlier: New model added 2 Dec 2026. Price 5,820,000 — V 300 d Exclusive: checkraka.com/car/mercedes-benz/: GLS 450 d 4MATIC AMG Dynamic 6,980,000 (MY2024); V 300 d Exclusive 5,820,000 (MY2024); EQS 450 4MATIC SUV AMG Dynamic 5,640,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
     "estimated": [
       "economy"
     ]
@@ -1769,9 +1770,9 @@
     "ev_range_km": 418
   },
   "248": {
-    "price_thb_entry": 789900,
-    "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 789,900 — 100th Anniversary Special Edition: checkraka.com/car/mg/: VS HEV 100th Anniversary Special Edition 789,900 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "price_thb_entry": 699000,
+    "collected_on": "2026-12-03",
+    "source": "Price 699,000 — MG VS HEV D 699,000: 9carthai.com/mg-price (17 Jun 2026); car250 also 699,000 (789,900 was the 2024 100th Anniversary edition) (price audit, checked 3 Dec 2026) · Earlier: New model added 2 Dec 2026. Price 789,900 — 100th Anniversary Special Edition: checkraka.com/car/mg/: VS HEV 100th Anniversary Special Edition 789,900 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
     "estimated": [
       "economy"
     ]
@@ -1855,9 +1856,9 @@
     "ev_range_km": 400
   },
   "258": {
-    "price_thb_entry": 5490000,
-    "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 5,490,000 — Rubicon 4 doors: checkraka.com/car/jeep: Wrangler Rubicon 4 doors 5,490,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain 4WD: from Thai trim name \"Wrangler Rubicon (4x4)\" (checked 3 Dec 2026)",
+    "price_thb_entry": 5590000,
+    "collected_on": "2026-12-03",
+    "source": "Price 5,590,000 — Wrangler Rubicon 4 doors 5,590,000 (2 doors 5,290,000): pcauto.com/th 2026 Jeep lineup pricing (3 Mar 2026); 5,490,000 is the Grand Cherokee 4xe price (price audit, checked 3 Dec 2026) · Earlier: New model added 2 Dec 2026. Price 5,490,000 — Rubicon 4 doors: checkraka.com/car/jeep: Wrangler Rubicon 4 doors 5,490,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain 4WD: from Thai trim name \"Wrangler Rubicon (4x4)\" (checked 3 Dec 2026)",
     "estimated": [
       "economy"
     ],
@@ -1983,7 +1984,9 @@
   },
   "81": {
     "ev_range_km": 503,
-    "source": "EV range 503 km (Cyberster Roadster EV 2025): pcauto.com/th specs page, read 3 Dec 2026"
+    "source": "Price 2,499,000 — MG Cyberster 2,499,000: 9carthai.com/mg-price (17 Jun 2026) (price audit, checked 3 Dec 2026) · Earlier: EV range 503 km (Cyberster Roadster EV 2025): pcauto.com/th specs page, read 3 Dec 2026",
+    "price_thb_entry": 2499000,
+    "collected_on": "2026-12-03"
   },
   "109": {
     "ev_range_km": 475,
@@ -1999,5 +2002,30 @@
   "120": {
     "ev_range_km": 640,
     "source": "EV range 640 km NEDC: headlightmag.com ORA 07 Long Range (1,299,000), read 3 Dec 2026"
+  },
+  "66": {
+    "price_thb_entry": 1590000,
+    "source": "Price 1,590,000 — Suzuki Jimny MY2026 (Monotone) 1,590,000, limited import; headlightmag.com/official-price-suzuki-jimny-with-safety-support-my2026/ (no source shows 899,000) (price audit, checked 3 Dec 2026)",
+    "collected_on": "2026-12-03"
+  },
+  "113": {
+    "price_thb_entry": 2269000,
+    "source": "Price 2,269,000 — Tank 500 HEV Ultra 4WD 2,269,000 (2025 price); the old 2,049,000 was the 2023 HEV PRO: pcauto.com/th/cars/tank/500 (price audit, checked 3 Dec 2026)",
+    "collected_on": "2026-12-03"
+  },
+  "88": {
+    "price_thb_entry": 929000,
+    "source": "Price 929,000 — Haval H6 HEV PRO 929,000: 9carthai.com/haval-price/ (15 Jun 2026) (price audit, checked 3 Dec 2026)",
+    "collected_on": "2026-12-03"
+  },
+  "76": {
+    "price_thb_entry": 599000,
+    "source": "Price 599,000 — MG ZS D 599,000: 9carthai.com/mg-price (17 Jun 2026); car250 also 599,000 (price audit, checked 3 Dec 2026)",
+    "collected_on": "2026-12-03"
+  },
+  "89": {
+    "price_thb_entry": 769000,
+    "source": "Price 769,000 — Haval Jolion HEV Sport 769,000: 9carthai.com/haval-price/ (15 Jun 2026) (price audit, checked 3 Dec 2026)",
+    "collected_on": "2026-12-03"
   }
 }

@@ -102,10 +102,15 @@ def text_is_grounded(text: str, top: List[Dict[str, Any]]) -> bool:
     allowed = {r["name"] for r in top}
     if not all(n in text for n in allowed):
         return False
+    # longest names first, so "Toyota Hilux Travo Standard Cab" is not read as the allowed "Toyota Hilux Travo"
     rest = text
-    for n in allowed:
+    for n in sorted(set(ALL_NAMES) | allowed, key=len, reverse=True):
+        if n not in rest:
+            continue
+        if n not in allowed and len(n) >= 6:
+            return False
         rest = rest.replace(n, " ")
-    return not any(n in rest for n in ALL_NAMES if n not in allowed and len(n) >= 6)
+    return True
 
 
 def near_miss_text(res) -> str:
