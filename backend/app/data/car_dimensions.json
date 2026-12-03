@@ -175,7 +175,18 @@
   "180": 4975,
   "181": 5125,
   "182": 4485,
-  "183": 4784
+  "183": 4784,
+  "184": 5010,
+  "185": 5300,
+  "186": 4379,
+  "228": 5037,
+  "229": 4440,
+  "230": 4433,
+  "234": 4963,
+  "259": 4554,
+  "260": 4754,
+  "262": 4935,
+  "271": 5325
  },
  "verified": {
   "93": true,
@@ -198,6 +209,26 @@
   "130": true,
   "137": true,
   "142": true,
-  "155": true
+  "155": true,
+  "184": true,
+  "186": true,
+  "228": true,
+  "229": true,
+  "230": true,
+  "234": true,
+  "259": true
+ },
+ "sources": {
+  "184": "pcauto.com/th specs page (Vellfire 2.5 HEV), read 3 Dec 2026",
+  "185": "pcauto.com/th specs page (Majesty 2.8 Premium (review text says 5265 - keep estimated)), read 3 Dec 2026",
+  "186": "pcauto.com/th specs page (GR Supra 2025), read 3 Dec 2026",
+  "228": "pcauto.com/th specs page (EX90), read 3 Dec 2026",
+  "229": "pcauto.com/th specs page (EC40), read 3 Dec 2026",
+  "230": "pcauto.com/th specs page (Countryman S ALL4), read 3 Dec 2026",
+  "234": "pcauto.com/th specs page (Taycan 4S), read 3 Dec 2026",
+  "259": "pcauto.com/th specs page (iX2), read 3 Dec 2026",
+  "260": "pcauto.com/th specs page (X4 xDrive20d (2022 page)), read 3 Dec 2026",
+  "262": "pcauto.com/th specs page (X6 xDrive40i (2022 page)), read 3 Dec 2026",
+  "271": "pcauto.com/th specs page (Hilux Revo Smart Cab (page has Prerunner AT only; keep estimated)), read 3 Dec 2026"
  }
 }

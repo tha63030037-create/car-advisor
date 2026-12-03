@@ -25,14 +25,16 @@
       "parking_sensors": true,
       "camera_360": true
     },
-    "source": "Price 669,900 — after BYD's 2026 price cut (was 799,900): car250.com/?p=292626 (BYD price table, updated 19 May 2026) · Earlier: Price updated 24 Nov: Atto 3 Premium 799,900 before the Motor Show 2026 cut to 669,900 (autospinn.com/2026/03/car-ev-byd-motor-show-2026-price-148118); replaces the Jan 2025 figure 899,900 · Safety/ADAS: reverautomotive.com/en/model/newatto3/tech-spec · Ground clearance: zigwheels.co.th/new-cars/byd/atto-3/specifications",
-    "collected_on": "2026-11-25"
+    "source": "Price 669,900 — after BYD's 2026 price cut (was 799,900): car250.com/?p=292626 (BYD price table, updated 19 May 2026) · Earlier: Price updated 24 Nov: Atto 3 Premium 799,900 before the Motor Show 2026 cut to 669,900 (autospinn.com/2026/03/car-ev-byd-motor-show-2026-price-148118); replaces the Jan 2025 figure 899,900 · Safety/ADAS: reverautomotive.com/en/model/newatto3/tech-spec · Ground clearance: zigwheels.co.th/new-cars/byd/atto-3/specifications · EV range 410 km NEDC (ATTO 3 Premium): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
+    "collected_on": "2026-11-25",
+    "ev_range_km": 410
   },
   "96": {
     "price_thb_entry": 769900,
     "ground_clearance_mm": 150,
-    "source": "Price: 9carthai.com/new-aion-y-plus-price (410 Premium 769,900 / 490 Premium 829,900) · Ground clearance: zigwheels.co.th/new-cars/aion/y-plus · Thai model name is AION Y Plus",
-    "collected_on": "2026-11-23"
+    "source": "Price: 9carthai.com/new-aion-y-plus-price (410 Premium 769,900 / 490 Premium 829,900) · Ground clearance: zigwheels.co.th/new-cars/aion/y-plus · Thai model name is AION Y Plus · EV range 490 km NEDC (AION Y Plus 490 Premium): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
+    "collected_on": "2026-11-23",
+    "ev_range_km": 490
   },
   "95": {
     "price_thb_entry": 739000,
@@ -51,15 +53,17 @@
   "62": {
     "ground_clearance_mm": 150,
     "cargo_l": 104,
-    "source": "headlightmag.com/?p=258073 (official price 479,000; ground clearance 150 mm; 104 L with rear seats folded)",
-    "collected_on": "2026-11-23"
+    "source": "headlightmag.com/?p=258073 (official price 479,000; ground clearance 150 mm; 104 L with rear seats folded) · EV range 301 km (Lumin L 2024): pcauto.com/th specs page, read 3 Dec 2026",
+    "collected_on": "2026-11-23",
+    "ev_range_km": 301
   },
   "78": {
     "price_thb_entry": 599900,
     "ground_clearance_mm": 117,
     "isofix": true,
-    "source": "Price 599,900 — MG4 Electric MY2026 D Standard: car250.com/?p=70714 (MG price list, 10 Apr 2026) · Earlier: Price/ground clearance: headlightmag.com/?p=289415 (Standard Range D 709,900; 117 mm) · ISOFIX: whichcar.com.au 2024 MG4 review (global spec)",
-    "collected_on": "2026-11-25"
+    "source": "Price 599,900 — MG4 Electric MY2026 D Standard: car250.com/?p=70714 (MG price list, 10 Apr 2026) · Earlier: Price/ground clearance: headlightmag.com/?p=289415 (Standard Range D 709,900; 117 mm) · ISOFIX: whichcar.com.au 2024 MG4 review (global spec) · EV range 450 km NEDC (MG4 Electric D Standard RWD): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
+    "collected_on": "2026-11-25",
+    "ev_range_km": 450
   },
   "1": {
     "price_thb_entry": 569000,
@@ -107,8 +111,9 @@
   },
   "51": {
     "price_thb_entry": 769900,
-    "source": "Price 769,900 — after BYD's 2026 price cut (Jan list was 909,900); M6 Dynamic is 6 seats: car250.com/?p=292626 (BYD price table, updated 19 May 2026) · Earlier: Price: M6 Dynamic 6-seat official 909,900 (Extended 6/7-seat 1,009,900) from Jan 2026: autolifethailand.tv/official-price-byd-m6-jan-2026 ; promos seen down to 769,900 (car250.com/?p=362203). Entry trim is 6 seats; 7 seats only on Extended",
-    "collected_on": "2026-11-25"
+    "source": "Price 769,900 — after BYD's 2026 price cut (Jan list was 909,900); M6 Dynamic is 6 seats: car250.com/?p=292626 (BYD price table, updated 19 May 2026) · Earlier: Price: M6 Dynamic 6-seat official 909,900 (Extended 6/7-seat 1,009,900) from Jan 2026: autolifethailand.tv/official-price-byd-m6-jan-2026 ; promos seen down to 769,900 (car250.com/?p=362203). Entry trim is 6 seats; 7 seats only on Extended · EV range 420 km NEDC (BYD M6 Dynamic): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
+    "collected_on": "2026-11-25",
+    "ev_range_km": 420
   },
   "70": {
     "price_thb_entry": 795000,
@@ -123,9 +128,10 @@
       "lane_assist": true,
       "adaptive_cruise": true
     },
-    "source": "Price: EV5 Air list 1,399,000 (special 1,080,000 in Nov 2026): car250.com/kia-ev5-light-2025-3.html, kia.com/th/en/util/promotion/thekiaev5-2026.html · ADAS: headlightmag.com/?p=314928 · Specs checked 26 Nov 2026 — Length 4,615, ground clearance 175 (Air): kia.com/th/th/cars/ev5/specification.html",
+    "source": "Price: EV5 Air list 1,399,000 (special 1,080,000 in Nov 2026): car250.com/kia-ev5-light-2025-3.html, kia.com/th/en/util/promotion/thekiaev5-2026.html · ADAS: headlightmag.com/?p=314928 · Specs checked 26 Nov 2026 — Length 4,615, ground clearance 175 (Air): kia.com/th/th/cars/ev5/specification.html · EV range 490 km (EV5 Air 2025): pcauto.com/th specs page, read 3 Dec 2026",
     "collected_on": "2026-11-26",
-    "ground_clearance_mm": 175
+    "ground_clearance_mm": 175,
+    "ev_range_km": 490
   },
   "90": {
     "discontinued": true,
@@ -134,11 +140,12 @@
   },
   "93": {
     "price_thb_entry": 899000,
-    "source": "Price: The New ZEEKR X 2026 from 899,000: autospinn.com/2026/06/zeekr-x-2026-official-price-and-specification-thailand-149770 · ASEAN NCAP 5 stars, 94.64 pts (Nov 2025): aseancap.org/v4/?p=12579 · Specs checked 26 Nov 2026 — Length 4,432: zeekrlife.com/th-th/models/x · ground clearance 191 / boot 362 L: pcauto.com/th/car-compare/zeekr-x-vs-zeekr-009",
+    "source": "Price: The New ZEEKR X 2026 from 899,000: autospinn.com/2026/06/zeekr-x-2026-official-price-and-specification-thailand-149770 · ASEAN NCAP 5 stars, 94.64 pts (Nov 2025): aseancap.org/v4/?p=12579 · Specs checked 26 Nov 2026 — Length 4,432: zeekrlife.com/th-th/models/x · ground clearance 191 / boot 362 L: pcauto.com/th/car-compare/zeekr-x-vs-zeekr-009 · EV range 450 km NEDC (Zeekr X Standard RWD): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-11-26",
     "asean_ncap_stars": 5,
     "ground_clearance_mm": 191,
-    "cargo_l": 362
+    "cargo_l": 362,
+    "ev_range_km": 450
   },
   "94": {
     "price_thb_entry": 549000,
@@ -161,7 +168,7 @@
   },
   "118": {
     "price_thb_entry": 1189000,
-    "source": "Price: XPENG G6 Standard Range RWD 1,189,000 (Nov 2025): autospinn.com/2025/11/xpeng-g6-standard-range-2025-2026-146146 · Specs checked 2 Dec 2026 — G6 Standard Range RWD: 4,753 mm, 571 L, AEB/LKA/ACC, 12 ultrasonic sensors, 360 camera, rear ISOFIX, rear vents, 60/40 (XPILOT standard on all trims): xpeng.co.th/wp-content/uploads/2024/03/XPeng_G6.pdf ; xpeng.com/th/g6 ; headlightmag.com/?p=273429",
+    "source": "Price: XPENG G6 Standard Range RWD 1,189,000 (Nov 2025): autospinn.com/2025/11/xpeng-g6-standard-range-2025-2026-146146 · Specs checked 2 Dec 2026 — G6 Standard Range RWD: 4,753 mm, 571 L, AEB/LKA/ACC, 12 ultrasonic sensors, 360 camera, rear ISOFIX, rear vents, 60/40 (XPILOT standard on all trims): xpeng.co.th/wp-content/uploads/2024/03/XPeng_G6.pdf ; xpeng.com/th/g6 ; headlightmag.com/?p=273429 · EV range 540 km (XPENG G6 Standard RWD): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-12-02",
     "drivetrain": "2WD",
     "cargo_l": 571,
@@ -174,7 +181,8 @@
       "adaptive_cruise": true,
       "parking_sensors": true,
       "camera_360": true
-    }
+    },
+    "ev_range_km": 540
   },
   "22": {
     "price_thb_entry": 599000,
@@ -289,18 +297,20 @@
   },
   "9": {
     "price_thb_entry": 1149000,
-    "source": "Price 1,149,000: 9carthai.com/tesla-price/ (30 Mar 2026; detailed sections: Model 3 Standard RWD 1,149,000, Model Y RWD 1,719,000 — the page's summary list shows older figures) · Specs checked 2 Dec 2026 — Model 3 Standard RWD: rear motor, ACC with stop & go (basic Autopilot), manual rear vents: paultan.org/2026/01/09/2026-tesla-model-3-standard-launched-in-thailand-decontented-base-variant-534-km-range-rm149k ; thethaiger.com/guides/automotive/tesla-model-3-standard-launches-in-thailand-with-a-price-cut",
+    "source": "Price 1,149,000: 9carthai.com/tesla-price/ (30 Mar 2026; detailed sections: Model 3 Standard RWD 1,149,000, Model Y RWD 1,719,000 — the page's summary list shows older figures) · Specs checked 2 Dec 2026 — Model 3 Standard RWD: rear motor, ACC with stop & go (basic Autopilot), manual rear vents: paultan.org/2026/01/09/2026-tesla-model-3-standard-launched-in-thailand-decontented-base-variant-534-km-range-rm149k ; thethaiger.com/guides/automotive/tesla-model-3-standard-launches-in-thailand-with-a-price-cut · EV range 534 km WLTP (Model 3 Standard RWD): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-12-02",
     "drivetrain": "2WD",
     "rear_ac_vents": true,
     "adas": {
       "adaptive_cruise": true
-    }
+    },
+    "ev_range_km": 534
   },
   "20": {
     "price_thb_entry": 1719000,
-    "source": "Price 1,719,000: 9carthai.com/tesla-price/ (30 Mar 2026; detailed sections: Model 3 Standard RWD 1,149,000, Model Y RWD 1,719,000 — the page's summary list shows older figures)",
-    "collected_on": "2026-11-25"
+    "source": "Price 1,719,000: 9carthai.com/tesla-price/ (30 Mar 2026; detailed sections: Model 3 Standard RWD 1,149,000, Model Y RWD 1,719,000 — the page's summary list shows older figures) · EV range 466 km (Model Y RWD 2025 (page price 1,769,000)): pcauto.com/th specs page, read 3 Dec 2026",
+    "collected_on": "2026-11-25",
+    "ev_range_km": 466
   },
   "23": {
     "price_thb_entry": 599000,
@@ -494,7 +504,7 @@
   },
   "97": {
     "price_thb_entry": 799900,
-    "source": "Price 799,900: 9carthai.com/aion-price/ (31 Mar 2026) · Specs checked 2 Dec 2026 — AION V Luxury: FWD, 4,605 mm, 427 L, AEB/LKA/ACC-S&G, sensors F4/R4, 360 camera, ISOFIX, rear vents, 60:40: autospinn.com/2025/05/aion-v-thailand-official-price-and-spec-143221 ; zigwheels.co.th/en/new-cars/aion/v/specifications (roof rails conflict between sources, left estimated)",
+    "source": "Price 799,900: 9carthai.com/aion-price/ (31 Mar 2026) · Specs checked 2 Dec 2026 — AION V Luxury: FWD, 4,605 mm, 427 L, AEB/LKA/ACC-S&G, sensors F4/R4, 360 camera, ISOFIX, rear vents, 60:40: autospinn.com/2025/05/aion-v-thailand-official-price-and-spec-143221 ; zigwheels.co.th/en/new-cars/aion/v/specifications (roof rails conflict between sources, left estimated) · EV range 500 km NEDC (AION V 500 Premium): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-12-02",
     "drivetrain": "2WD",
     "cargo_l": 427,
@@ -507,7 +517,8 @@
       "adaptive_cruise": true,
       "parking_sensors": true,
       "camera_360": true
-    }
+    },
+    "ev_range_km": 500
   },
   "119": {
     "price_thb_entry": 1249000,
@@ -521,16 +532,18 @@
   },
   "82": {
     "price_thb_entry": 509900,
-    "source": "Price 509,900: car250.com/?p=292626 (BYD price table, updated 19 May 2026) · Specs checked 26 Nov 2026 — Length 4,290, ground clearance 155 unladen, boot 345 L: reverautomotive.com/en/model/new-dolphin/tech-spec",
+    "source": "Price 509,900: car250.com/?p=292626 (BYD price table, updated 19 May 2026) · Specs checked 26 Nov 2026 — Length 4,290, ground clearance 155 unladen, boot 345 L: reverautomotive.com/en/model/new-dolphin/tech-spec · EV range 435 km NEDC (Dolphin Standard Range): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-11-26",
     "ground_clearance_mm": 155,
-    "cargo_l": 345
+    "cargo_l": 345,
+    "ev_range_km": 435
   },
   "84": {
     "price_thb_entry": 989900,
-    "source": "Price 989,900: car250.com/?p=292626 (BYD price table, updated 19 May 2026) · ASEAN NCAP 5★ (BYD SEAL): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026)",
+    "source": "Price 989,900: car250.com/?p=292626 (BYD price table, updated 19 May 2026) · ASEAN NCAP 5★ (BYD SEAL): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026) · EV range 510 km (Seal Dynamic RWD (lowest trim on page)): pcauto.com/th specs page, read 3 Dec 2026",
     "collected_on": "2026-11-25",
-    "asean_ncap_stars": 5
+    "asean_ncap_stars": 5,
+    "ev_range_km": 510
   },
   "85": {
     "price_thb_entry": 859900,
@@ -539,13 +552,15 @@
   },
   "114": {
     "price_thb_entry": 1199900,
-    "source": "Price 1,199,900: car250.com/?p=292626 (BYD price table, updated 19 May 2026)",
-    "collected_on": "2026-11-25"
+    "source": "Price 1,199,900: car250.com/?p=292626 (BYD price table, updated 19 May 2026) · EV range 567 km (Sealion 7 Premium): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
+    "collected_on": "2026-11-25",
+    "ev_range_km": 567
   },
   "116": {
     "price_thb_entry": 1399900,
-    "source": "Price 1,399,900: car250.com/?p=70714 (MG price list, 10 Apr 2026)",
-    "collected_on": "2026-11-25"
+    "source": "Price 1,399,900: car250.com/?p=70714 (MG price list, 10 Apr 2026) · EV range 570 km (Maxus 7 X): pcauto.com/th specs page + car250.com BEV table, read 3 Dec 2026",
+    "collected_on": "2026-11-25",
+    "ev_range_km": 570
   },
   "117": {
     "price_thb_entry": 1799000,
@@ -604,15 +619,16 @@
   },
   "129": {
     "price_thb_entry": 1199000,
-    "source": "New model added 25 Nov 2026. Price 1,199,000: 9carthai.com/honda-price/ (updated 1 Oct 2026; regular price, launch promo noted separately). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 25 Nov 2026. Price 1,199,000: 9carthai.com/honda-price/ (updated 1 Oct 2026; regular price, launch promo noted separately). Not yet verified: horsepower, airbags, consumption, warranty · EV range 500 km NEDC (Honda e:N1 Standard): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-11-25",
     "estimated": [
       "economy"
-    ]
+    ],
+    "ev_range_km": 500
   },
   "130": {
     "price_thb_entry": 1169000,
-    "source": "New model added 25 Nov 2026. Price 1,169,000 — CBU China, 654 km NEDC: 9carthai.com/mazda-price/ (7 Oct 2026). Not yet verified: horsepower, airbags, consumption, warranty · Specs checked 2 Dec 2026 — Mazda 6e Premium: RWD, 4,921 mm, 336 L (+72 L front), 9 airbags, AEB/LAS/MRCC, F+R sensors, 360 camera, rear vents, 60:40: autospinn.com/2026/04/mazda6e-official-price-and-specification-thailand-148938 ; headlightmag.com/?p=334948 (ground clearance conflicts 114 vs 148 mm, left estimated)",
+    "source": "New model added 25 Nov 2026. Price 1,169,000 — CBU China, 654 km NEDC: 9carthai.com/mazda-price/ (7 Oct 2026). Not yet verified: horsepower, airbags, consumption, warranty · Specs checked 2 Dec 2026 — Mazda 6e Premium: RWD, 4,921 mm, 336 L (+72 L front), 9 airbags, AEB/LAS/MRCC, F+R sensors, 360 camera, rear vents, 60:40: autospinn.com/2026/04/mazda6e-official-price-and-specification-thailand-148938 ; headlightmag.com/?p=334948 (ground clearance conflicts 114 vs 148 mm, left estimated) · EV range 654 km (Mazda 6e Premium RWD): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-12-02",
     "estimated": [
       "economy"
@@ -627,7 +643,8 @@
       "adaptive_cruise": true,
       "parking_sensors": true,
       "camera_360": true
-    }
+    },
+    "ev_range_km": 654
   },
   "131": {
     "price_thb_entry": 1259000,
@@ -660,13 +677,14 @@
   },
   "135": {
     "price_thb_entry": 799000,
-    "source": "New model added 25 Nov 2026. Price 799,000 — S05 LITE BEV: 9carthai.com/deepal-price/ (24 Feb 2026). · Specs: 6 airbags (front, side, curtain), ground clearance 169 mm, cargo 492 L: autodeal.com.ph Deepal S05 comparison Not yet verified: horsepower, consumption, warranty · Specs checked 26 Nov 2026 — Length 4,620 (Thai spec): autospinn.com/2025/03/deepal-s05-official-price-and-spec-thailand-142237 · ground clearance 169 / boot 492 L (EU spec sheet): changaneurope.com/gr/en/Models/Changan-Deepal-S05/Specifications",
+    "source": "New model added 25 Nov 2026. Price 799,000 — S05 LITE BEV: 9carthai.com/deepal-price/ (24 Feb 2026). · Specs: 6 airbags (front, side, curtain), ground clearance 169 mm, cargo 492 L: autodeal.com.ph Deepal S05 comparison Not yet verified: horsepower, consumption, warranty · Specs checked 26 Nov 2026 — Length 4,620 (Thai spec): autospinn.com/2025/03/deepal-s05-official-price-and-spec-thailand-142237 · ground clearance 169 / boot 492 L (EU spec sheet): changaneurope.com/gr/en/Models/Changan-Deepal-S05/Specifications · EV range 470 km NEDC (Deepal S05 BEV Plus): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-11-26",
     "estimated": [
       "economy"
     ],
     "ground_clearance_mm": 169,
-    "cargo_l": 492
+    "cargo_l": 492,
+    "ev_range_km": 470
   },
   "136": {
     "price_thb_entry": 469900,
@@ -677,7 +695,7 @@
   },
   "137": {
     "price_thb_entry": 1399000,
-    "source": "New model added 25 Nov 2026. Price 1,399,000: 9carthai.com/zeekr-price/ (4 May 2026). Not yet verified: horsepower, airbags, consumption, warranty · Specs checked 2 Dec 2026 — ZEEKR 7X Standard RWD: 4,787 mm, 172 mm (zigwheels says 173), 7 airbags, LKA, ACC, 360 camera, 60:40: headlightmag.com/?p=312652 ; autospinn.com/2026/07/zeekr-7x-official-price-and-specification-thailand-150783 ; rear vents: zigwheels.co.th/new-cars/zeekr/7x/specifications (boot 539 vs 616 L conflict, left estimated)",
+    "source": "New model added 25 Nov 2026. Price 1,399,000: 9carthai.com/zeekr-price/ (4 May 2026). Not yet verified: horsepower, airbags, consumption, warranty · Specs checked 2 Dec 2026 — ZEEKR 7X Standard RWD: 4,787 mm, 172 mm (zigwheels says 173), 7 airbags, LKA, ACC, 360 camera, 60:40: headlightmag.com/?p=312652 ; autospinn.com/2026/07/zeekr-7x-official-price-and-specification-thailand-150783 ; rear vents: zigwheels.co.th/new-cars/zeekr/7x/specifications (boot 539 vs 616 L conflict, left estimated) · EV range 565 km (Zeekr 7X Standard RWD): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-12-02",
     "estimated": [
       "economy"
@@ -690,25 +708,28 @@
       "lane_assist": true,
       "adaptive_cruise": true,
       "camera_360": true
-    }
+    },
+    "ev_range_km": 565
   },
   "138": {
     "price_thb_entry": 429900,
-    "source": "New model added 25 Nov 2026. Price 429,900: car250.com/?p=292626 (BYD price table, updated 19 May 2026). Not yet verified: horsepower, airbags, consumption, warranty · Specs checked 26 Nov 2026 — Length 3,925, ground clearance 155, boot 230 L: en.thairath.co.th/news/auto/2922039",
+    "source": "New model added 25 Nov 2026. Price 429,900: car250.com/?p=292626 (BYD price table, updated 19 May 2026). Not yet verified: horsepower, airbags, consumption, warranty · Specs checked 26 Nov 2026 — Length 3,925, ground clearance 155, boot 230 L: en.thairath.co.th/news/auto/2922039 · EV range 305 km NEDC (ATTO 1 Standard): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-11-26",
     "estimated": [
       "economy"
     ],
     "ground_clearance_mm": 155,
-    "cargo_l": 230
+    "cargo_l": 230,
+    "ev_range_km": 305
   },
   "139": {
     "price_thb_entry": 629900,
-    "source": "New model added 25 Nov 2026. Price 629,900: car250.com/?p=292626 (BYD price table, updated 19 May 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 25 Nov 2026. Price 629,900: car250.com/?p=292626 (BYD price table, updated 19 May 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 410 km NEDC (ATTO 2 Dynamic): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-11-25",
     "estimated": [
       "economy"
-    ]
+    ],
+    "ev_range_km": 410
   },
   "140": {
     "price_thb_entry": 599900,
@@ -725,7 +746,7 @@
   },
   "142": {
     "price_thb_entry": 799900,
-    "source": "New model added 25 Nov 2026. Price 799,900: car250.com price/ราคา-byd (Seal 6 Standard 799,900, 6 Jul 2026). · Specs: Standard 46.08 kWh / 410 km NEDC (x0.75), regular 799,900: car250.com/new-byd-seal-6-th-2026-10.html; ACC, AEB, lane keep: reverautomotive.com/en/model/seal6/tech-spec Not yet verified: horsepower, airbags, warranty · Specs checked 2 Dec 2026 — CORRECTION: Seal 6 Standard (799,900) has NO AEB, lane keep or ACC (those start at Dynamic 899,900); rear sensors only, rear camera, ISOFIX, 60/40, RWD, 4,720 mm, 165 mm, 460 L (+65 L front): reverautomotive.com/en/model/seal6/tech-spec ; headlightmag.com/?p=348243",
+    "source": "New model added 25 Nov 2026. Price 799,900: car250.com price/ราคา-byd (Seal 6 Standard 799,900, 6 Jul 2026). · Specs: Standard 46.08 kWh / 410 km NEDC (x0.75), regular 799,900: car250.com/new-byd-seal-6-th-2026-10.html; ACC, AEB, lane keep: reverautomotive.com/en/model/seal6/tech-spec Not yet verified: horsepower, airbags, warranty · Specs checked 2 Dec 2026 — CORRECTION: Seal 6 Standard (799,900) has NO AEB, lane keep or ACC (those start at Dynamic 899,900); rear sensors only, rear camera, ISOFIX, 60/40, RWD, 4,720 mm, 165 mm, 460 L (+65 L front): reverautomotive.com/en/model/seal6/tech-spec ; headlightmag.com/?p=348243 · EV range 410 km (Seal 6 Standard): checkraka.com/ev-car/, read 3 Dec 2026",
     "collected_on": "2026-12-02",
     "adas": {
       "aeb": false,
@@ -738,7 +759,8 @@
     "ground_clearance_mm": 165,
     "cargo_l": 460,
     "isofix": true,
-    "rear_seat_fold_flat": true
+    "rear_seat_fold_flat": true,
+    "ev_range_km": 410
   },
   "143": {
     "price_thb_entry": 1949900,
@@ -750,20 +772,22 @@
   },
   "144": {
     "price_thb_entry": 649900,
-    "source": "New model added 25 Nov 2026. Price 649,900: car250.com/?p=70714 (MG price list, 10 Apr 2026). Not yet verified: horsepower, airbags, consumption, warranty · ASEAN NCAP 5★ (MG MGS5 EV): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026)",
+    "source": "New model added 25 Nov 2026. Price 649,900: car250.com/?p=70714 (MG price list, 10 Apr 2026). Not yet verified: horsepower, airbags, consumption, warranty · ASEAN NCAP 5★ (MG MGS5 EV): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026) · EV range 416 km NEDC (MG S5 EV D+ RWD): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-11-25",
     "estimated": [
       "economy"
     ],
-    "asean_ncap_stars": 5
+    "asean_ncap_stars": 5,
+    "ev_range_km": 416
   },
   "145": {
     "price_thb_entry": 1449000,
-    "source": "New model added 25 Nov 2026. Price 1,449,000 — 860 km NEDC, 100 kWh: car250.com/?p=70714 (MG price list, 10 Apr 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 25 Nov 2026. Price 1,449,000 — 860 km NEDC, 100 kWh: car250.com/?p=70714 (MG price list, 10 Apr 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 860 km (MG IM5 PREMIUM LR): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-11-25",
     "estimated": [
       "economy"
-    ]
+    ],
+    "ev_range_km": 860
   },
   "146": {
     "price_thb_entry": 549900,
@@ -783,11 +807,12 @@
   },
   "148": {
     "price_thb_entry": 649000,
-    "source": "New model added 25 Nov 2026. Price 649,000: car250.com (GWM ORA 5 EV 649,000–719,000, 11 May 2026); pptvhd36.com/automotive/news/271555 (ORA 5 HEV Pro 709,000). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 25 Nov 2026. Price 649,000: car250.com (GWM ORA 5 EV 649,000–719,000, 11 May 2026); pptvhd36.com/automotive/news/271555 (ORA 5 HEV Pro 709,000). Not yet verified: horsepower, airbags, consumption, warranty · EV range 520 km NEDC (ORA 5 EV PRO): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-11-25",
     "estimated": [
       "economy"
-    ]
+    ],
+    "ev_range_km": 520
   },
   "149": {
     "price_thb_entry": 709000,
@@ -807,40 +832,44 @@
   },
   "151": {
     "price_thb_entry": 429990,
-    "source": "New model added 25 Nov 2026. Price 429,990: autolifethailand.tv/tag/geely-ex2 (EX2 official 429,990–459,990); autolifethailand.tv/tag/geely-ex5 (EX5 official 759,000–929,000 from 5 May 2026). · Specs: 85 kW motor, 39.4 kWh / 355 km (≈310 km real-world): en.thairath.co.th/news/auto/2916423, thedriven.io; ground clearance 161 mm, cargo 375 L, warranty 6 yr/150,000 km: headlightmag.com/?p=323594. Consumption = NEDC range/battery x 0.75 (same real-world factor as the other EVs). Not yet verified: airbags · Specs checked 26 Nov 2026 — Length 4,135, ground clearance 160.8-162, boot 375 L: headlightmag.com/official-price-geely-ex2/",
+    "source": "New model added 25 Nov 2026. Price 429,990: autolifethailand.tv/tag/geely-ex2 (EX2 official 429,990–459,990); autolifethailand.tv/tag/geely-ex5 (EX5 official 759,000–929,000 from 5 May 2026). · Specs: 85 kW motor, 39.4 kWh / 355 km (≈310 km real-world): en.thairath.co.th/news/auto/2916423, thedriven.io; ground clearance 161 mm, cargo 375 L, warranty 6 yr/150,000 km: headlightmag.com/?p=323594. Consumption = NEDC range/battery x 0.75 (same real-world factor as the other EVs). Not yet verified: airbags · Specs checked 26 Nov 2026 — Length 4,135, ground clearance 160.8-162, boot 375 L: headlightmag.com/official-price-geely-ex2/ · EV range 395 km NEDC (EX2 PRO): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-11-26",
     "ground_clearance_mm": 162,
-    "cargo_l": 375
+    "cargo_l": 375,
+    "ev_range_km": 395
   },
   "152": {
     "price_thb_entry": 759000,
-    "source": "New model added 25 Nov 2026. Price 759,000 — ground clearance 173 mm, cargo 461 L: headlightmag.com/?p=336644: autolifethailand.tv/tag/geely-ex2 (EX2 official 429,990–459,990); autolifethailand.tv/tag/geely-ex5 (EX5 official 759,000–929,000 from 5 May 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 25 Nov 2026. Price 759,000 — ground clearance 173 mm, cargo 461 L: headlightmag.com/?p=336644: autolifethailand.tv/tag/geely-ex2 (EX2 official 429,990–459,990); autolifethailand.tv/tag/geely-ex5 (EX5 official 759,000–929,000 from 5 May 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 495 km NEDC (Geely EX5 PRO): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-11-25",
     "estimated": [
       "economy"
     ],
     "ground_clearance_mm": 173,
-    "cargo_l": 461
+    "cargo_l": 461,
+    "ev_range_km": 495
   },
   "153": {
     "price_thb_entry": 469900,
-    "source": "New model added 25 Nov 2026. Price 469,900 — 6 airbags, 360 camera: 9carthai.com/?p=480322: car250.com/chery-q-ev-2026-11.html (Chery Q QLICK 469,900 regular); thansettakij.com/motor/654699 (V23 759,900). Not yet verified: consumption, warranty · Specs checked 26 Nov 2026 — Length 4,195: thairath.co.th/news/auto/evcar/2936288 · ground clearance 128: zigwheels.co.th/new-cars/chery/q/specifications",
+    "source": "New model added 25 Nov 2026. Price 469,900 — 6 airbags, 360 camera: 9carthai.com/?p=480322: car250.com/chery-q-ev-2026-11.html (Chery Q QLICK 469,900 regular); thansettakij.com/motor/654699 (V23 759,900). Not yet verified: consumption, warranty · Specs checked 26 Nov 2026 — Length 4,195: thairath.co.th/news/auto/evcar/2936288 · ground clearance 128: zigwheels.co.th/new-cars/chery/q/specifications · EV range 400 km NEDC (Chery Q (all trims 400)): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-11-26",
     "estimated": [
       "economy"
     ],
-    "ground_clearance_mm": 128
+    "ground_clearance_mm": 128,
+    "ev_range_km": 400
   },
   "154": {
     "price_thb_entry": 759900,
-    "source": "New model added 25 Nov 2026. Price 759,900: car250.com/chery-q-ev-2026-11.html (Chery Q QLICK 469,900 regular); thansettakij.com/motor/654699 (V23 759,900). Not yet verified: horsepower, airbags, consumption, warranty · ASEAN NCAP 5★ (CHERY iCAUR V23): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026) · Specs checked 26 Nov 2026 — Length 4,220, boot 234 L: paultan.org/cn/2025/10/02/chery-v23-ev-launched-in-thailand · ground clearance 212 (China launch): carsguide.com.au",
+    "source": "New model added 25 Nov 2026. Price 759,900: car250.com/chery-q-ev-2026-11.html (Chery Q QLICK 469,900 regular); thansettakij.com/motor/654699 (V23 759,900). Not yet verified: horsepower, airbags, consumption, warranty · ASEAN NCAP 5★ (CHERY iCAUR V23): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026) · Specs checked 26 Nov 2026 — Length 4,220, boot 234 L: paultan.org/cn/2025/10/02/chery-v23-ev-launched-in-thailand · ground clearance 212 (China launch): carsguide.com.au · EV range 370 km NEDC (Chery V23 Plus 2WD): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-11-26",
     "estimated": [
       "economy"
     ],
     "asean_ncap_stars": 5,
     "ground_clearance_mm": 212,
-    "cargo_l": 234
+    "cargo_l": 234,
+    "ev_range_km": 370
   },
   "155": {
     "price_thb_entry": 629000,
@@ -856,11 +885,13 @@
   },
   "156": {
     "price_thb_entry": 549000,
-    "source": "New model added 25 Nov 2026. Price 549,000 — assembled in Thailand: pptvhd36.com/automotive/news/271609 (OMODA C5 EV MAX+ launch price 629,000, Motor Show 2026); 9carthai.com EV price list (JAECOO 5 EV 549,000). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 25 Nov 2026. Price 549,000 — assembled in Thailand: pptvhd36.com/automotive/news/271609 (OMODA C5 EV MAX+ launch price 629,000, Motor Show 2026); 9carthai.com EV price list (JAECOO 5 EV 549,000). Not yet verified: horsepower, airbags, consumption, warranty · EV range 401 km NEDC (Jaecoo 5 EV Max+ (only range listed)): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 — range listed for Max+ trim only",
     "collected_on": "2026-11-25",
     "estimated": [
-      "economy"
-    ]
+      "economy",
+      "ev_range_km"
+    ],
+    "ev_range_km": 401
   },
   "26": {
     "asean_ncap_stars": 5,
@@ -1211,10 +1242,11 @@
   "191": {
     "price_thb_entry": 1340000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 1,340,000: car250.com/price/new-mg (MG IM6 1,340,000-1,740,000, 23 Apr 2026); car250.com/mg-price-2026-01.html (MG5 1.5L 579,900). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 1,340,000: car250.com/price/new-mg (MG IM6 1,340,000-1,740,000, 23 Apr 2026); car250.com/mg-price-2026-01.html (MG5 1.5L 579,900). Not yet verified: horsepower, airbags, consumption, warranty · EV range 550 km (MG IM6 PREMIUM): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "estimated": [
       "economy"
-    ]
+    ],
+    "ev_range_km": 550
   },
   "192": {
     "price_thb_entry": 2990000,
@@ -1251,10 +1283,11 @@
   "196": {
     "price_thb_entry": 649900,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 649,900: car250.com/price (NEVO Q05 589,900-649,900 after a Motor Expo cut of 60,000 on 1 Dec 2026 — regular 649,900). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 649,900: car250.com/price (NEVO Q05 589,900-649,900 after a Motor Expo cut of 60,000 on 1 Dec 2026 — regular 649,900). Not yet verified: horsepower, airbags, consumption, warranty · EV range 462 km NEDC (NEVO Q05 (all trims 462)): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "estimated": [
       "economy"
-    ]
+    ],
+    "ev_range_km": 462
   },
   "197": {
     "price_thb_entry": 1659000,
@@ -1275,18 +1308,20 @@
   "199": {
     "price_thb_entry": 698000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 698,000 — Life, RWD, 56.2 kWh: autolifethailand.tv/official-price-leapmotor-b10-ev-bev-jan-2026 (LeapMotor B10 official 698,000-798,000, unchanged for 2026); paultan.org/2025/10/13 (218 PS RWD). Not yet verified: consumption",
+    "source": "New model added 2 Dec 2026. Price 698,000 — Life, RWD, 56.2 kWh: autolifethailand.tv/official-price-leapmotor-b10-ev-bev-jan-2026 (LeapMotor B10 official 698,000-798,000, unchanged for 2026); paultan.org/2025/10/13 (218 PS RWD). Not yet verified: consumption · EV range 442 km NEDC (Leapmotor B10 LIFE RWD): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "estimated": [
       "economy"
-    ]
+    ],
+    "ev_range_km": 442
   },
   "200": {
     "price_thb_entry": 769900,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 769,900 — Comfort: zigwheels.co.th/new-cars/lepas/l6/specifications (Comfort SRP 769,900, 215 hp); paultan.org/2026/07/27/2026-lepas-l6-ev-launched-in-thailand (7 airbags). Not yet verified: airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 769,900 — Comfort: zigwheels.co.th/new-cars/lepas/l6/specifications (Comfort SRP 769,900, 215 hp); paultan.org/2026/07/27/2026-lepas-l6-ev-launched-in-thailand (7 airbags). Not yet verified: airbags, consumption, warranty · EV range 540 km (Lepas L6 EV Comfort): checkraka.com/ev-car/, read 3 Dec 2026",
     "estimated": [
       "economy"
-    ]
+    ],
+    "ev_range_km": 540
   },
   "201": {
     "price_thb_entry": 846000,
@@ -1304,7 +1339,8 @@
   "203": {
     "price_thb_entry": 899000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 899,000 — Long Range 2WD PRO; 799,000 shown as a promotional discount: car250.com/jaecoo-6-ev-2026-th.html (J6 EV Long Range 2WD PRO 899,000, promo 799,000; 184 hp; 6 airbags; 18.4 kWh/100 km; warranty 8 yr/200,000 km; 5 Apr 2026). Not yet verified: "
+    "source": "New model added 2 Dec 2026. Price 899,000 — Long Range 2WD PRO; 799,000 shown as a promotional discount: car250.com/jaecoo-6-ev-2026-th.html (J6 EV Long Range 2WD PRO 899,000, promo 799,000; 184 hp; 6 airbags; 18.4 kWh/100 km; warranty 8 yr/200,000 km; 5 Apr 2026). Not yet verified:  · EV range 426 km NEDC (Jaecoo 6 EV Long Range 2WD): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
+    "ev_range_km": 426
   },
   "204": {
     "price_thb_entry": 699900,
@@ -1446,10 +1482,11 @@
   "221": {
     "price_thb_entry": 349000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 349,000 — Lite: checkraka.com/car/wuling/: Binguo EV Lite 349,000 (MY2025) (checkraka.com brand page, read 2 Dec 2026); car250.com/2569-2026-th-news-11-1.html (Wuling Mini EV LITE 299,900, 4 seats, Nov 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 349,000 — Lite: checkraka.com/car/wuling/: Binguo EV Lite 349,000 (MY2025) (checkraka.com brand page, read 2 Dec 2026); car250.com/2569-2026-th-news-11-1.html (Wuling Mini EV LITE 299,900, 4 seats, Nov 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 333 km NEDC (Binguo EV LITE): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "estimated": [
       "economy"
-    ]
+    ],
+    "ev_range_km": 333
   },
   "222": {
     "price_thb_entry": 299900,
@@ -1470,10 +1507,11 @@
   "224": {
     "price_thb_entry": 1429000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 1,429,000: checkraka.com/car/honda/: e:N2 1,429,000 (MY2026) (checkraka.com brand page, read 2 Dec 2026); car250.com/2569-2026-th-news-11-1.html (Honda Avancier hybrid 1,889,000, Thai launch 1 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 1,429,000: checkraka.com/car/honda/: e:N2 1,429,000 (MY2026) (checkraka.com brand page, read 2 Dec 2026); car250.com/2569-2026-th-news-11-1.html (Honda Avancier hybrid 1,889,000, Thai launch 1 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 530 km (Honda e:N2): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "estimated": [
       "economy"
-    ]
+    ],
+    "ev_range_km": 530
   },
   "225": {
     "price_thb_entry": 1889000,
@@ -1503,19 +1541,22 @@
   "228": {
     "price_thb_entry": 4290000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 4,290,000 — Plus Twin Motor, 7 seats: checkraka.com/car/volvo/: XC90 Ultra T8 PHEV 4,690,000 (MY2025); EX90 Plus Twin Motor 7 Seats 4,290,000 (MY2024); EC40 Ultra Single Motor 2,090,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"Twin Motor\" (checked 3 Dec 2026)",
+    "source": "New model added 2 Dec 2026. Price 4,290,000 — Plus Twin Motor, 7 seats: checkraka.com/car/volvo/: XC90 Ultra T8 PHEV 4,690,000 (MY2025); EX90 Plus Twin Motor 7 Seats 4,290,000 (MY2024); EC40 Ultra Single Motor 2,090,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"Twin Motor\" (checked 3 Dec 2026) · EV range 745 km (EX90 Twin Motors Plus (CHECK: looks high)): pcauto.com/th specs page, read 3 Dec 2026 — figure looks high vs other Thai sources, needs a check",
     "estimated": [
-      "economy"
+      "economy",
+      "ev_range_km"
     ],
-    "drivetrain": "AWD"
+    "drivetrain": "AWD",
+    "ev_range_km": 745
   },
   "229": {
     "price_thb_entry": 2090000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 2,090,000 — Ultra Single Motor: checkraka.com/car/volvo/: XC90 Ultra T8 PHEV 4,690,000 (MY2025); EX90 Plus Twin Motor 7 Seats 4,290,000 (MY2024); EC40 Ultra Single Motor 2,090,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 2,090,000 — Ultra Single Motor: checkraka.com/car/volvo/: XC90 Ultra T8 PHEV 4,690,000 (MY2025); EX90 Plus Twin Motor 7 Seats 4,290,000 (MY2024); EC40 Ultra Single Motor 2,090,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 590 km (EC40 Ultra Single Motor): pcauto.com/th specs page, read 3 Dec 2026",
     "estimated": [
       "economy"
-    ]
+    ],
+    "ev_range_km": 590
   },
   "230": {
     "price_thb_entry": 2499000,
@@ -1554,11 +1595,12 @@
   "234": {
     "price_thb_entry": 8290000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 8,290,000 — Taycan 4S: checkraka.com/car/porsche/: Cayenne S Coupe Electric 7,550,000 (MY2026); Taycan 4S 8,290,000 (MY2026); 718 Boxster 6,390,000 (MY2026) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"Taycan 4S\" (checked 3 Dec 2026)",
+    "source": "New model added 2 Dec 2026. Price 8,290,000 — Taycan 4S: checkraka.com/car/porsche/: Cayenne S Coupe Electric 7,550,000 (MY2026); Taycan 4S 8,290,000 (MY2026); 718 Boxster 6,390,000 (MY2026) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"Taycan 4S\" (checked 3 Dec 2026) · EV range 544 km (Taycan 4S 2024): pcauto.com/th specs page, read 3 Dec 2026",
     "estimated": [
       "economy"
     ],
-    "drivetrain": "AWD"
+    "drivetrain": "AWD",
+    "ev_range_km": 544
   },
   "235": {
     "price_thb_entry": 6390000,
@@ -1665,10 +1707,11 @@
   "247": {
     "price_thb_entry": 1079000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 1,079,000 — Long Range AWD: checkraka.com/car/Jaecoo/: 6T EV Long Range AWD 1,079,000 (MY2025) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 1,079,000 — Long Range AWD: checkraka.com/car/Jaecoo/: 6T EV Long Range AWD 1,079,000 (MY2025) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 418 km (Jaecoo 6T EV LR AWD): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "estimated": [
       "economy"
-    ]
+    ],
+    "ev_range_km": 418
   },
   "248": {
     "price_thb_entry": 789900,
@@ -1737,10 +1780,11 @@
   "256": {
     "price_thb_entry": 689900,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 689,900 — BEV: car250.com/2569-2026-th-news-11-1.html (Forthing Friday BEV 689,900, 480 km NEDC); checkraka.com/car/forthing lists Friday EV Exclusive 789,900 (MY2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 2 Dec 2026. Price 689,900 — BEV: car250.com/2569-2026-th-news-11-1.html (Forthing Friday BEV 689,900, 480 km NEDC); checkraka.com/car/forthing lists Friday EV Exclusive 789,900 (MY2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 480 km NEDC (Forthing Friday Luxury): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "estimated": [
       "economy"
-    ]
+    ],
+    "ev_range_km": 480
   },
   "257": {
     "price_thb_entry": 799000,
@@ -1762,11 +1806,12 @@
   "259": {
     "price_thb_entry": 3399000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 3,399,000 — xDrive30 M Sport: BMW Thailand price list: iX2 xDrive30 M Sport 3,399,000; X4 xDrive20d M Sport 4,189,000; Z4 sDrive30i M Sport 4,249,000; X6 xDrive40i M Sport 5,959,000; X7 xDrive40d M Sport 6,659,000; 740d M Sport 6,739,000; i7 xDrive50 M Sport 6,999,000; M2 6,649,000; XM 50e 6,999,000 (9carthai.com/bmw-price/, updated 30 Nov 2026, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"xDrive30\" (checked 3 Dec 2026)",
+    "source": "New model added 2 Dec 2026. Price 3,399,000 — xDrive30 M Sport: BMW Thailand price list: iX2 xDrive30 M Sport 3,399,000; X4 xDrive20d M Sport 4,189,000; Z4 sDrive30i M Sport 4,249,000; X6 xDrive40i M Sport 5,959,000; X7 xDrive40d M Sport 6,659,000; 740d M Sport 6,739,000; i7 xDrive50 M Sport 6,999,000; M2 6,649,000; XM 50e 6,999,000 (9carthai.com/bmw-price/, updated 30 Nov 2026, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"xDrive30\" (checked 3 Dec 2026) · EV range 449 km (iX2 xDrive30 M Sport): pcauto.com/th specs page, read 3 Dec 2026",
     "estimated": [
       "economy"
     ],
-    "drivetrain": "AWD"
+    "drivetrain": "AWD",
+    "ev_range_km": 449
   },
   "260": {
     "price_thb_entry": 4189000,
@@ -1869,5 +1914,13 @@
     "estimated": [
       "economy"
     ]
+  },
+  "72": {
+    "ev_range_km": 680,
+    "source": "EV range 680 km (EV9 Long Range RWD): pcauto.com/th specs page, read 3 Dec 2026"
+  },
+  "81": {
+    "ev_range_km": 503,
+    "source": "EV range 503 km (Cyberster Roadster EV 2025): pcauto.com/th specs page, read 3 Dec 2026"
   }
 }
