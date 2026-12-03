@@ -12,8 +12,8 @@
   "11": 4755,
   "12": 4795,
   "13": 4795,
-  "14": 5325,
-  "15": 5325,
+  "14": 5080,
+  "15": 5320,
   "16": 5325,
   "17": 5300,
   "18": 4265,
@@ -160,7 +160,7 @@
   "165": 4500,
   "166": 4500,
   "167": 4755,
-  "168": 4734,
+  "168": 4782,
   "169": 4935,
   "170": 5060,
   "171": 4953,
@@ -186,7 +186,7 @@
   "259": 4554,
   "260": 4754,
   "262": 4935,
-  "271": 5325,
+  "271": 5320,
   "187": 5320,
   "188": 4830,
   "189": 4855,
@@ -311,7 +311,11 @@
   "247": true,
   "248": true,
   "250": true,
-  "256": true
+  "256": true,
+  "14": true,
+  "271": true,
+  "168": true,
+  "15": true
  },
  "sources": {
   "184": "pcauto.com/th specs page (Vellfire 2.5 HEV), read 3 Dec 2026",
@@ -324,7 +328,7 @@
   "259": "pcauto.com/th specs page (iX2), read 3 Dec 2026",
   "260": "pcauto.com/th specs page (X4 xDrive20d (2022 page)), read 3 Dec 2026",
   "262": "pcauto.com/th specs page (X6 xDrive40i (2022 page)), read 3 Dec 2026",
-  "271": "pcauto.com/th specs page (Hilux Revo Smart Cab (page has Prerunner AT only; keep estimated)), read 3 Dec 2026",
+  "271": "headlightmag.com Hilux TRAVO Z Edition Smart Cab, read 3 Dec 2026",
   "187": "Manufacturer spec as known to the project (estimate, not yet checked against a Thai page), added 3 Dec 2026",
   "188": "Manufacturer spec as known to the project (estimate, not yet checked against a Thai page), added 3 Dec 2026",
   "189": "Manufacturer spec as known to the project (estimate, not yet checked against a Thai page), added 3 Dec 2026",
@@ -401,6 +405,9 @@
   "247": "zigwheels.co.th Jaecoo 6T EV Long Range 4WD, read 3 Dec 2026",
   "248": "zigwheels.co.th MG VS HEV, read 3 Dec 2026",
   "250": "gwm.co.th Poer Sahar Diesel spec PDF, Double Cab, read 3 Dec 2026",
-  "256": "autospinn.com Forthing Friday BEV, read 3 Dec 2026"
+  "256": "autospinn.com Forthing Friday BEV, read 3 Dec 2026",
+  "14": "headlightmag.com Hilux TRAVO Z Edition Standard Cab (Cab & Chassis), read 3 Dec 2026",
+  "168": "car250.com new-bmw-ix3-neue-klasse-th, read 3 Dec 2026",
+  "15": "headlightmag.com Hilux TRAVO Z Edition Double Cab, read 3 Dec 2026"
  }
 }

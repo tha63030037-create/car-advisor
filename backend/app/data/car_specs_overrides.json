@@ -268,9 +268,9 @@
     "collected_on": "2026-11-25"
   },
   "14": {
-    "price_thb_entry": 584000,
-    "source": "Price 584,000 — Revo kept in base/fleet trims; Hilux TRAVO is the successor: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026)",
-    "collected_on": "2026-11-25"
+    "price_thb_entry": 599000,
+    "source": "Price 599,000 — Hilux TRAVO Z Edition Standard Cab, Cab & Chassis 2.4 6MT (new generation replaces the Revo; launched 24 Nov 2026), 2.4 diesel 150 PS, RWD, dual front + driver knee airbags, length 5,080 mm: headlightmag.com/official-price-toyota-hilux-travo-z-edition-standard-cab/ (read 3 Dec 2026). Earlier entry was the old Revo Standard Cab 584,000",
+    "collected_on": "2026-12-03"
   },
   "17": {
     "price_thb_entry": 519000,
@@ -1024,13 +1024,16 @@
     "drivetrain": "AWD"
   },
   "168": {
-    "price_thb_entry": 2999000,
-    "collected_on": "2026-11-25",
-    "source": "New model added 25 Nov 2026. Price 2,999,000 — iX3 M Sport (Inspiring): 9carthai.com/bmw-price/ (BMW Thailand list, updated 27 Mar 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 805 km WLTP: car250.com/new-bmw-ix3-neue-klasse-th.html (Thai price 3,599,000), read 3 Dec 2026",
+    "price_thb_entry": 3599000,
+    "collected_on": "2026-12-03",
+    "source": "Price 3,599,000 — new-generation iX3 (Neue Klasse, NA5) 50 xDrive M Sport, the only trim on sale in Thailand: car250.com/new-bmw-ix3-neue-klasse-th.html (24 Mar 2026): 469 PS, AWD, 805 km WLTP, length 4,782 mm, ground clearance 176 mm, cargo 520 L, warranty 4 yr unlimited km (battery 8 yr/160,000 km). The earlier 2,999,000 was the old G08 iX3. Not yet verified: airbags, consumption",
     "estimated": [
       "economy"
     ],
-    "ev_range_km": 805
+    "ev_range_km": 805,
+    "drivetrain": "AWD",
+    "ground_clearance_mm": 176,
+    "cargo_l": 520
   },
   "169": {
     "price_thb_entry": 5159000,
@@ -1182,9 +1185,9 @@
     "collected_on": "2026-12-02"
   },
   "15": {
-    "price_thb_entry": 744000,
-    "source": "Price 744,000 — sold as Hilux Revo Double Cab Z Edition; entry 2.4 Entry 4x2: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026) (checked 2 Dec 2026)",
-    "collected_on": "2026-12-02"
+    "price_thb_entry": 754000,
+    "source": "Price 754,000 — Hilux TRAVO Z Edition Double Cab, Smart 2.4 6MT Steel Wheel (new generation replaces the Revo Z Edition; launched 24 Nov 2026; trims 754,000-877,000), 2.4 diesel 150 PS, RWD, length 5,320 mm: headlightmag.com/official-price-toyota-hilux-travo-z-edition-double-cab/ (read 3 Dec 2026). Earlier entry was the old Revo Double Cab 744,000",
+    "collected_on": "2026-12-03"
   },
   "124": {
     "price_thb_entry": 1599000,
@@ -1545,9 +1548,9 @@
     "ev_range_km": 205
   },
   "223": {
-    "price_thb_entry": 1999000,
-    "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 1,999,000 — Exclusive 2WD: checkraka.com/car/hyundai/: Palisade Exclusive 2WD 1,999,000 (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "price_thb_entry": 2299000,
+    "collected_on": "2026-12-03",
+    "source": "Price 2,299,000 — Palisade Diesel Exclusive 2WD (2.2 diesel 197 PS), regular price on hyundai.com/th/th/find-a-car/palisade/highlights ('from 2,299,000'), read 3 Dec 2026; Hyundai Thailand still sells this diesel Palisade (Motor Expo 'last 50 units' promo Exclusive 1,799,000 / Prestige 1,999,000, 1-13 Dec 2026). Earlier 1,999,000 (checkraka) matched the Prestige promo price. Not yet verified: airbags, consumption, warranty",
     "estimated": [
       "economy"
     ]
@@ -1967,9 +1970,9 @@
     ]
   },
   "271": {
-    "price_thb_entry": 669000,
-    "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 669,000 — Z Edition 2.4 Entry MT: 9carthai.com/new-toyota-revo-smart-cab-price/ (updated 29 Jul 2026): Revo Smart Cab Z Edition 2.4 Entry MT 669,000 to MID AT 790,000; 2.4 diesel 150 hp / 400 Nm. Not yet verified: airbags, consumption, warranty",
+    "price_thb_entry": 679000,
+    "collected_on": "2026-12-03",
+    "source": "Price 679,000 — Hilux TRAVO Z Edition Smart Cab, Smart 2.4 6MT Steel Wheel (new generation replaces the Revo; launched 24 Nov 2026), 2.4 diesel 150 PS, RWD, dual front + driver knee airbags, length 5,320 mm: headlightmag.com/official-price-toyota-hilux-travo-z-edition-smart-cab/ (read 3 Dec 2026). Earlier entry was the old Revo Smart Cab 669,000. Not yet verified: consumption, warranty",
     "estimated": [
       "economy"
     ]

@@ -32,7 +32,8 @@ TH_MONTHS = {"ม.ค.": 1, "ก.พ.": 2, "มี.ค.": 3, "เม.ย.": 4, "
 # a few models whose Pantip tag differs from our catalogue name
 TAG_HINTS = {
     "GAC AION UT": ["AION UT"], "GAC Aion V": ["AION V"], "GAC Aion Y": ["AION Y Plus", "AION Y"],
-    "Toyota Hilux Revo Double Cab": ["Toyota Hilux Revo"], "Toyota Hilux Revo Standard Cab": ["Toyota Hilux Revo"],
+    "Toyota Hilux Travo Double Cab": ["Toyota Hilux Travo", "Toyota Hilux Revo"], "Toyota Hilux Travo Standard Cab": ["Toyota Hilux Travo", "Toyota Hilux Revo"],
+    "Toyota Hilux Travo Smart Cab": ["Toyota Hilux Travo", "Toyota Hilux Revo"],
     "Isuzu D-Max V-Cross": ["Isuzu D-Max"], "Toyota Fortuner Legender": ["Toyota Fortuner"],
 }
 

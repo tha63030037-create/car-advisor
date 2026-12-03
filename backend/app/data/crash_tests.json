@@ -37,11 +37,11 @@
    "note": "ใช้ผลของ Fortuner รุ่นเดียวกัน"
   },
   "15": {
-   "program": "ASEAN NCAP",
+   "program": "ANCAP",
    "stars": 5,
-   "year": 2020,
-   "url": "https://www.aseancap.org/x/result.php?slug=toyota-hilux-2020",
-   "note": null
+   "year": 2025,
+   "url": "https://www.ancap.com.au/safety-ratings/toyota/hilux/232736",
+   "note": "New-generation Hilux (Travo) built Aug 2025 on; ANCAP rating applies to all diesel and BEV variants except Rugged X (replaces the old Revo's ASEAN NCAP 2020 result)"
   },
   "16": {
    "program": "ASEAN NCAP",
@@ -840,6 +840,27 @@
    "year": 2020,
    "url": "https://v2.aseancap.org/uploads/reports/53-manufacturer-isuzu-d-max-2020.pdf",
    "note": "Current-gen D-Max; tested vehicle was 1.9 crew cab (Cab4)"
+  },
+  "14": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.ancap.com.au/safety-ratings/toyota/hilux/232736",
+   "note": "New-generation Hilux (Travo) built Aug 2025 on; ANCAP rating applies to all diesel and BEV variants except Rugged X"
+  },
+  "271": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.ancap.com.au/safety-ratings/toyota/hilux/232736",
+   "note": "New-generation Hilux (Travo) built Aug 2025 on; ANCAP rating applies to all diesel and BEV variants except Rugged X"
+  },
+  "168": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2026,
+   "url": "https://www.euroncap.com/assessments/bmw/ix3/1232/",
+   "note": "New-generation iX3 (Neue Klasse); Euro NCAP press release 'BMW and Zeekr secure five stars under Euro NCAP's new tests'"
   }
  }
 }
