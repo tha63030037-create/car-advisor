@@ -254,3 +254,11 @@ def test_ten_cars_are_recommended_by_default():
     from app.matching import recommend, Criteria
     r = recommend(Criteria(budget=1000000, lifestyles=["city"], body_preferred=["suv"], fuel_preferred=["any"]))
     assert len(r["results"]) == 10
+
+
+def test_plug_in_hybrid_rated_on_electricity_costs_like_an_ev():
+    # Thanaree 5 Dec 2026: a PHEV with an electric rating is costed at the home-charging price
+    from app import matching
+    car = BY_NAME["BMW 530e"]
+    assert car["economy_unit"] == "km/kWh"
+    assert abs(matching.energy_cost_per_km(car) - 6.0 / car["economy"]) < 1e-9

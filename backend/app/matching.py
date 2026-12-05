@@ -168,7 +168,8 @@ def energy_cost_per_km(car):
     econ, fuel = car.get("economy"), car["fuelType"]
     if not econ:
         return None
-    if fuel == "ev":
+    # EVs, and plug-in hybrids rated on electricity (Thanaree 5 Dec 2026: city trips run on the battery)
+    if fuel == "ev" or car.get("economy_unit") == "km/kWh":
         return cfg.EV_PRICE_THB_PER_KWH / econ
     return cfg.FUEL_PRICE_THB[fuel] / econ
 
@@ -257,7 +258,7 @@ def annual_cost(car, km_per_year):
     econ, fuel = car.get("economy"), car["fuelType"]
     if not econ:
         energy = None
-    elif fuel == "ev":
+    elif fuel == "ev" or car.get("economy_unit") == "km/kWh":
         energy = km_per_year / econ * cfg.EV_PRICE_THB_PER_KWH
     else:
         energy = km_per_year / econ * cfg.FUEL_PRICE_THB[fuel]
