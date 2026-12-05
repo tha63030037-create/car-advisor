@@ -842,7 +842,7 @@ export default function Advisor() {
         .rank span { font-size: 11.5px; font-weight: 600; }
         .up { color: var(--accent); } .down { color: var(--danger); } .new { color: #2A7FD4; }
         .v2 :global(.res-img) { display: block; border-radius: 14px; overflow: hidden; background: #E3E2DF; }
-        .v2 :global(.res-photo) { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #E3E2DF; transition: transform .3s ease; }
+        .v2 :global(.res-photo) { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #E3E2DF; transition: transform .3s ease; }
         .v2 :global(.res-img:hover .res-photo) { transform: scale(1.04); }
         .info { min-width: 0; }
         .v2 :global(.name) { font-weight: 700; font-size: 17.5px; text-decoration: none; color: var(--ink); display: inline-block; }
@@ -866,7 +866,7 @@ export default function Advisor() {
         /* the #1 car gets the showroom treatment: full-width photo on the studio backdrop */
         .res.lead { grid-template-columns: 34px 1fr 90px; padding-top: 10px; }
         .res.lead :global(.res-img) { order: -1; grid-column: 1 / -1; border-radius: 20px; background: #E3E2DF; border: 1px solid var(--line-soft); overflow: hidden; }
-        .res.lead :global(.res-photo) { aspect-ratio: 16 / 9; object-fit: cover; background: #E3E2DF; mix-blend-mode: normal; -webkit-mask-image: none; mask-image: none; }
+        .res.lead :global(.res-photo) { aspect-ratio: 16 / 9; object-fit: contain; background: #E3E2DF; mix-blend-mode: normal; -webkit-mask-image: none; mask-image: none; }
         .res.lead :global(.res-img:hover .res-photo) { transform: scale(1.02); }
         .res.lead .rank { font-size: 28px; }
         .res.lead :global(.name) { font-size: clamp(22px, 2.4vw, 28px); letter-spacing: -0.02em; }

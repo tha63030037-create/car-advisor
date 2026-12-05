@@ -302,7 +302,7 @@ export default function Compare() {
         .ac-item { width: 100%; display: grid; grid-template-columns: 74px 1fr auto; align-items: center; gap: 10px; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--line-soft); background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
         .ac-item:last-child { border-bottom: 0; }
         .ac-item:hover { background: var(--accent-wash); }
-        .cmp :global(.ac-thumb) { width: 74px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: #E3E2DF; }
+        .cmp :global(.ac-thumb) { width: 74px; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 8px; background: #E3E2DF; }
         .ac-info { display: grid; min-width: 0; }
         .ac-info strong { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .ac-info small { font-size: 12px; color: var(--muted); }
@@ -326,7 +326,7 @@ export default function Compare() {
         .ct .head { vertical-align: top; font-weight: 400; }
         .head .link { min-height: 36px; }
         .cmp :global(.head-photo) { display: block; border-radius: 12px; overflow: hidden; background: #E3E2DF; margin-bottom: 6px; }
-        .head :global(.car-img) { border-radius: 0; background: #E3E2DF; object-fit: cover; }
+        .head :global(.car-img) { border-radius: 0; background: #E3E2DF; object-fit: contain; }
         .cmp :global(.cname) { display: block; font-weight: 700; font-size: 16px; color: var(--ink); text-decoration: none; margin: 2px 0 1px; }
         .cprice { font-size: 14px; font-weight: 600; color: var(--accent-ink); margin-bottom: 2px; }
         .grp th { background: #F7F9FB; font-size: 13px; font-weight: 700; color: var(--ink-2); padding: 8px 14px; position: sticky; left: 0; }

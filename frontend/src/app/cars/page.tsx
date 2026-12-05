@@ -191,7 +191,7 @@ export default function Cars() {
         .cars :global(.tile) { display: flex; flex-direction: column; text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; transition: border-color .15s, box-shadow .15s; }
         .cars :global(.tile:hover) { border-color: #B8C2CD; box-shadow: var(--shadow); }
         .cars :global(.t-photo) { display: block; background: #E3E2DF; overflow: hidden; }
-        .cars :global(.tile .car-img) { border-radius: 0; object-fit: cover; background: #E3E2DF; mix-blend-mode: normal; transition: transform .3s ease; }
+        .cars :global(.tile .car-img) { border-radius: 0; object-fit: contain; background: #E3E2DF; mix-blend-mode: normal; transition: transform .3s ease; }
         .cars :global(.tile:hover .car-img) { transform: scale(1.03); }
         .t-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
         .t-name { margin: 0; font-weight: 700; font-size: 18px; line-height: 1.35; }

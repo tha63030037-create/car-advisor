@@ -117,9 +117,9 @@
 .home-cover-photo {
   width: 100%;
   max-width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   height: auto;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
   border-radius: 16px;
   background: #E3E2DF;
@@ -196,17 +196,33 @@
   display: grid;
   place-items: center;
   min-height: 270px;
-  background: #E3E2DF;
+  padding: clamp(14px, 2vw, 24px);
+  background: #F4F5F7;
   overflow: hidden;
 }
 
 .home .floor:only-child { grid-column: 1 / -1; }
 
-.home .car-photo, .home .bt-img {
+.home .car-photo {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border-radius: 14px;
+  background: #E3E2DF;
+  box-shadow: 0 8px 24px rgba(20, 33, 61, 0.08);
+  mix-blend-mode: normal;
+  mask-image: none;
+  transition: transform .3s ease;
+}
+
+.home .bt-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
   background: #E3E2DF;
   mix-blend-mode: normal;
   mask-image: none;
@@ -240,7 +256,7 @@
 .home .runners a { min-height: 46px; display: flex; align-items: center; gap: 8px; padding-block: 5px; text-decoration: none; font-size: 14px; }
 .home .runners a:hover, .home .v-more:hover { color: var(--accent-ink); text-decoration: underline; }
 .home .r-rank { width: 18px; flex-shrink: 0; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
-.home .r-img { width: 68px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: #E3E2DF; }
+.home .r-img { width: 68px; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 8px; background: #E3E2DF; }
 .home .r-copy { display: grid; line-height: 1.45; }
 .home .r-reason { color: var(--muted); font-size: 12px; }
 .home .r-budget { color: #7a5200; font-weight: 600; }
@@ -298,7 +314,7 @@
   .home-cover {
     isolation: isolate;
     overflow: hidden;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
     min-height: 0;
     margin-inline: calc(-1 * clamp(16px, 3vw, 32px));
     background: #E3E2DF;
@@ -306,7 +322,7 @@
   .home-cover-photo { width: 100%; margin-inline: 0; border-radius: 0; box-shadow: none; }
   .home-cover figcaption { inset: auto 16px 12px; }
   .home .showroom, .home .steps { grid-template-columns: minmax(0, 1fr); }
-  .home .floor { min-height: 0; aspect-ratio: 16 / 9; }
+  .home .floor { min-height: 0; padding: 12px; }
   .home .cards5, .home .bodies, .home .trust { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home .c5 { grid-template-columns: 1fr; gap: 5px; padding: 12px; }
   .home .c5-ic { grid-row: auto; }

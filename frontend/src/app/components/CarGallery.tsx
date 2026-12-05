@@ -173,7 +173,7 @@ export function CarGallery({ car }: { car: CarSummary }) {
         .stage { position: relative; display: block; width: 100%; padding: 0; border: 0; overflow: hidden; border-radius: 18px; background: radial-gradient(ellipse at 52% 45%, #fff, #d8e4f2); color: var(--ink); cursor: zoom-in; font: inherit; }
         .stage.studio { background: #E3E2DF; }
         .stage :global(.car-img) { aspect-ratio: 16 / 9; border-radius: 0; object-fit: contain; background: transparent; mix-blend-mode: multiply; }
-        .stage.studio :global(.car-img) { mix-blend-mode: normal; object-fit: cover; }
+        .stage.studio :global(.car-img) { mix-blend-mode: normal; object-fit: contain; background: #E3E2DF; }
         .angle-badge { position: absolute; left: 12px; top: 12px; padding: 5px 11px; border-radius: 999px; background: rgb(20 33 61 / .78); color: #fff; font-size: 12.5px; font-weight: 600; backdrop-filter: blur(4px); }
         .zoom { position: absolute; right: 12px; bottom: 12px; display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding: 0 13px; border-radius: 999px; background: var(--surface); font-size: 13px; font-weight: 600; }
         .stage:hover .zoom { background: var(--accent-wash); }
@@ -183,7 +183,7 @@ export function CarGallery({ car }: { car: CarSummary }) {
         .nav-arrow.next { right: 10px; }
         .angle-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
         .angle-thumb { display: grid; gap: 4px; padding: 6px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink-2); font: inherit; font-size: 12px; font-weight: 600; text-align: center; cursor: pointer; }
-        .angle-thumb img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: #E3E2DF; display: block; }
+        .angle-thumb img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 8px; background: #E3E2DF; display: block; }
         .angle-thumb:hover { border-color: var(--accent); }
         .angle-thumb[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); color: var(--accent-ink); }
         .caption-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; }
