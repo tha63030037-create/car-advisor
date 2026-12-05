@@ -109,8 +109,14 @@ export default function CarPage({ params }: { params: { id: string } }) {
           </div>
           {fit?.r && (
             <div className="price-fit">
-              <strong>เข้ากัน {Math.round(fit.r.score)}%</strong>
-              <span>ทำไมรูมเลือกคันนี้ให้คุณ</span>
+              <div className="pf-head">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/mascot/room-avatar.png" alt="น้องรูม" className="pf-av" />
+                <div>
+                  <strong>เข้ากัน {Math.round(fit.r.score)}%</strong>
+                  <span>ทำไมรูมเลือกคันนี้ให้คุณ</span>
+                </div>
+              </div>
               <p>{recommendationReason(fit.r)}</p>
             </div>
           )}
@@ -355,7 +361,10 @@ export default function CarPage({ params }: { params: { id: string } }) {
         .price { font-size: clamp(30px, 3.8vw, 45px); line-height: 1.15; font-weight: 700; margin: 0; letter-spacing: -.4px; }
         .price span { font-size: 16px; font-weight: 500; color: #c9d8f3; }
         .price-date { margin: 6px 0 0; color: #c9d8f3; }
-        .price-fit { display: grid; gap: 1px; padding: 10px 0 14px; border-top: 1px solid #5d6f8a; font-size: 14px; }
+        .price-fit { display: grid; gap: 6px; padding: 12px 0 14px; border-top: 1px solid #5d6f8a; font-size: 14px; }
+        .pf-head { display: flex; align-items: center; gap: 10px; }
+        .pf-head div { display: grid; }
+        .pf-av { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle, #4C2D91, #211342); border: 1.5px solid #00C2B8; padding: 2px; object-fit: contain; flex-shrink: 0; }
         .price-fit strong { font-size: 19px; color: #bfd3ff; }
         .price-fit span { font-weight: 600; }
         .price-fit p { margin: 0; color: #d3dff3; }

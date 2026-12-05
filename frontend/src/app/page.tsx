@@ -213,7 +213,11 @@ export default function Home() {
               </form>
               <div className="cw-helper">
                 <span>หรือให้ AI ช่วยจัดอันดับให้ทันที</span>
-                <Link href="/advisor?mode=chat" className="cw-outline-btn">คุยกับน้องรูม ↗</Link>
+                <Link href="/advisor?mode=chat" className="cw-outline-btn cw-room-btn">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/mascot/room-avatar.png" alt="" className="cw-room-mini" />
+                  คุยกับน้องรูม ↗
+                </Link>
                 <Link href="/advisor?mode=manual" className="cw-ghost-link">กรอกเงื่อนไขเอง</Link>
               </div>
             </div>
@@ -221,10 +225,16 @@ export default function Home() {
 
           {heroTab === "ai" && (
             <div className="cw-panel cw-panel-ai">
-              <p className="cw-ai-copy">เล่าให้ &quot;น้องรูม&quot; ฟังเป็นภาษาพูดได้เลย เช่น มีลูก 2 คน งบ 9 แสน ขับในเมือง ระบบจะคำนวณคะแนนจาก 259 รุ่นให้ทันที</p>
-              <div className="cw-ai-actions">
-                <Link href="/advisor?mode=chat" className="cw-cta-mint">เริ่มคุยกับน้องรูม AI ↗</Link>
-                <Link href="/advisor?mode=manual" className="cw-outline-btn">ตั้งค่าเงื่อนไขเอง</Link>
+              <div className="cw-ai-intro">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/mascot/room-34.png" alt="น้องรูม ที่ปรึกษาเลือกรถ AI" className="cw-ai-mascot" />
+                <div className="cw-ai-text">
+                  <p className="cw-ai-copy">เล่าให้ &quot;น้องรูม&quot; ฟังเป็นภาษาพูดได้เลย เช่น มีลูก 2 คน งบ 9 แสน ขับในเมือง ระบบจะคำนวณคะแนนจาก {cars ? cars.length : 259} รุ่นให้ทันที</p>
+                  <div className="cw-ai-actions">
+                    <Link href="/advisor?mode=chat" className="cw-cta-mint">เริ่มคุยกับน้องรูม AI ↗</Link>
+                    <Link href="/advisor?mode=manual" className="cw-outline-btn">ตั้งค่าเงื่อนไขเอง</Link>
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -308,7 +318,11 @@ export default function Home() {
                 <span className="v-match num">เข้ากัน {Math.round(lead.score)}%</span>
                 {lead.over_budget && <span className="badge warn">{lead.over_budget.label}</span>}
               </p>
-              <p className="home-result-reason"><strong>ทำไมรูมเลือกคันนี้ให้คุณ</strong>{recommendationReason(lead)}</p>
+              <div className="home-result-reason">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/mascot/room-avatar.png" alt="" className="reason-av" />
+                <div><strong>ทำไมรูมเลือกคันนี้ให้คุณ</strong>{recommendationReason(lead)}</div>
+              </div>
               <ScoreBar r={lead} />
               <ul className="legend">
                 {KEYS.map((k) => (

@@ -345,15 +345,54 @@
   text-decoration: underline;
 }
 
-.cw-ai-copy {
-  margin: 0 auto 14px;
-  max-width: 48ch;
-  text-align: center;
-  font-size: 14px;
-  color: rgba(255, 255, 255, .82);
+.cw-room-btn {
+  gap: 7px;
+  padding-left: 8px;
 }
 
-.cw-ai-actions,
+.cw-room-mini {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #3B2372;
+  padding: 1px;
+  object-fit: contain;
+}
+
+.cw-ai-intro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: left;
+}
+
+.cw-ai-mascot {
+  width: 76px;
+  height: auto;
+  flex-shrink: 0;
+  filter: drop-shadow(0 8px 16px rgba(124, 58, 237, .45));
+}
+
+.cw-ai-text {
+  display: grid;
+  gap: 12px;
+}
+
+.cw-ai-copy {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 14px;
+  color: rgba(255, 255, 255, .85);
+}
+
+.cw-ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .cw-cmp-chips {
   display: flex;
   flex-wrap: wrap;
@@ -622,15 +661,19 @@
 .home .v-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 14px; }
 .home .v-match { color: var(--accent-ink); font-weight: 700; }
 .home-result-reason {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   margin: 0 0 14px;
-  padding: 9px 12px;
-  border-left: 2px solid var(--accent);
+  padding: 10px 12px;
+  border-left: 3px solid #7C3AED;
   border-radius: 0 var(--r-s) var(--r-s) 0;
-  background: var(--accent-wash);
-  color: var(--accent-ink);
+  background: #F4F0FF;
+  color: #352166;
   font-size: 14px;
 }
-.home-result-reason strong { display: block; margin-bottom: 2px; }
+.home-result-reason strong { display: block; margin-bottom: 2px; color: #2B1759; }
+.reason-av { width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(circle, #4C2D91, #24154A); border: 1.5px solid #00C2B8; padding: 2px; flex-shrink: 0; object-fit: contain; }
 .home .sbar { display: flex; height: 7px; overflow: hidden; border-radius: 7px; background: var(--line-soft); }
 .home .sbar span { flex-basis: 0; }
 .home .legend { display: flex; flex-wrap: wrap; gap: 3px 12px; padding: 0; margin: 7px 0 12px; list-style: none; color: var(--muted); font-size: 12px; }
@@ -721,6 +764,8 @@
   .cw-dock-wrap { margin-top: -68px; }
   .cw-dock { padding: 12px 14px 16px; border-radius: 16px; }
   .cw-tabs button { font-size: 13.5px; padding: 8px 10px 11px; }
+  .cw-ai-intro { flex-direction: column; text-align: center; gap: 10px; }
+  .cw-ai-actions { justify-content: center; }
   .cw-pills {
     flex-wrap: nowrap;
     justify-content: flex-start;

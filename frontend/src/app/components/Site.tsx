@@ -20,7 +20,8 @@ export function SiteHeader() {
     <header className="sh">
       <div className="sh-in">
         <Link href="/" className="sh-logo" aria-label="AI Car Advisor หน้าแรก">
-          <span className="sh-mark" aria-hidden>AI</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/mascot/room-avatar.png" alt="" className="sh-mascot" width={36} height={36} />
           Car Advisor
         </Link>
         <nav id="site-navigation" className={`sh-nav ${open ? "open" : ""}`} aria-label="เมนูหลัก">
