@@ -24,6 +24,7 @@ DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "ca
 CRASH_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "crash_tests.json")
 DIM_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "car_dimensions.json")
 ANGLES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "car_angles.json")
+OFFICIAL_URLS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "official_urls.json")
 
 
 # ------------------------------------------------------------------ models
@@ -136,6 +137,22 @@ def _load_cars():
                     "side": ang["angle3"],
                 }
                 car["photo"] = photo
+    if os.path.exists(OFFICIAL_URLS_PATH):
+        with open(OFFICIAL_URLS_PATH, encoding="utf-8") as f:
+            urls_data = json.load(f)
+        model_urls = urls_data.get("model_urls", {})
+        brand_urls = urls_data.get("brand_urls", {})
+        for car in merged:
+            mu = model_urls.get(str(car["id"]))
+            if mu:
+                car["official_url"] = mu
+                car["official_url_scope"] = "model"
+            elif car["brand"] in brand_urls:
+                car["official_url"] = brand_urls[car["brand"]]
+                car["official_url_scope"] = "brand"
+            else:
+                car["official_url"] = None
+                car["official_url_scope"] = None
     return merged
 
 
@@ -522,6 +539,8 @@ def recommend(c, cars=None):
             "fuelType": car["fuelType"],
             "seats": car["seats"],
             "photo": car["photo"],
+            "official_url": car.get("official_url"),
+            "official_url_scope": car.get("official_url_scope"),
             "score": round(total, 1),
             "match_label": "เข้ากัน %d%%" % round(total),
             "criteria": {k: (None if v is None else round(v, 3)) for k, v in scores.items()},
@@ -579,7 +598,8 @@ def car_public(car, full=True):
     """One car for the catalogue / detail / compare screens (no scoring)."""
     base = {k: car.get(k) for k in ("id", "name", "brand", "model", "brand_group", "bodyType", "fuelType", "price",
                                      "seats", "horsepower", "airbags", "warrantyYears", "warrantyKm", "photo",
-                                     "asean_ncap_stars", "crash_stars", "crash_test", "photo_is_ai_generated")}
+                                     "asean_ncap_stars", "crash_stars", "crash_test", "photo_is_ai_generated",
+                                     "official_url", "official_url_scope")}
     if not full:
         return base
     feats = car["_features"]

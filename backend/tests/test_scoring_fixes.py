@@ -89,7 +89,7 @@ def test_user_is_told_where_their_brand_and_body_ended_up():
     r = run(budget=1500000, body_preferred=["coupe"], brand_preferred=["Subaru"])
     assert r["passed_filters"] > 3
     texts = " ".join(n["text"] for n in r["preference_notes"])
-    assert "Subaru Forester" in texts and "Subaru BRZ" in texts  # BRZ is the coupe, but over budget
+    assert "Subaru Crosstrek" in texts and "Subaru BRZ" in texts  # cheapest Subaru & coupe are both over budget
 
 
 def test_one_car_left_comes_with_near_misses():

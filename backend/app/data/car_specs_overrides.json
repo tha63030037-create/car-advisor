@@ -15,7 +15,7 @@
     }
   },
   "83": {
-    "price_thb_entry": 669900,
+    "price_thb_entry": 799900,
     "ground_clearance_mm": 150,
     "isofix": true,
     "adas": {
@@ -25,14 +25,14 @@
       "parking_sensors": true,
       "camera_360": true
     },
-    "source": "Price 669,900 — after BYD's 2026 price cut (was 799,900): car250.com/?p=292626 (BYD price table, updated 19 May 2026) · Earlier: Price updated 24 Nov: Atto 3 Premium 799,900 before the Motor Show 2026 cut to 669,900 (autospinn.com/2026/03/car-ev-byd-motor-show-2026-price-148118); replaces the Jan 2025 figure 899,900 · Safety/ADAS: reverautomotive.com/en/model/newatto3/tech-spec · Ground clearance: zigwheels.co.th/new-cars/byd/atto-3/specifications · EV range 410 km NEDC (ATTO 3 Premium): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
+    "source": "Price 799,900 (Premium MSRP, official): reverautomotive.com/model/newatto3/overview (checked 5 Dec 2026) · Earlier: Price updated 24 Nov: Atto 3 Premium 799,900 before the Motor Show 2026 cut to 669,900 (autospinn.com/2026/03/car-ev-byd-motor-show-2026-price-148118); replaces the Jan 2025 figure 899,900 · Safety/ADAS: reverautomotive.com/en/model/newatto3/tech-spec · Ground clearance: zigwheels.co.th/new-cars/byd/atto-3/specifications · EV range 410 km NEDC (ATTO 3 Premium): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-11-25",
     "ev_range_km": 410
   },
   "96": {
-    "price_thb_entry": 769900,
+    "price_thb_entry": 749000,
     "ground_clearance_mm": 150,
-    "source": "Price: 9carthai.com/new-aion-y-plus-price (410 Premium 769,900 / 490 Premium 829,900) · Ground clearance: zigwheels.co.th/new-cars/aion/y-plus · Thai model name is AION Y Plus · EV range 490 km NEDC (AION Y Plus 490 Premium): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
+    "source": "Price 749,000 (490 Premium, official): aionthai.com/all-models/aion-y-plus/ (checked 5 Dec 2026) · Ground clearance: zigwheels.co.th/new-cars/aion/y-plus · Thai model name is AION Y Plus · EV range 490 km NEDC (AION Y Plus 490 Premium): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-11-23",
     "ev_range_km": 490
   },
@@ -112,8 +112,8 @@
     "asean_ncap_stars": 5
   },
   "51": {
-    "price_thb_entry": 769900,
-    "source": "Price 769,900 — after BYD's 2026 price cut (Jan list was 909,900); M6 Dynamic is 6 seats: car250.com/?p=292626 (BYD price table, updated 19 May 2026) · Earlier: Price: M6 Dynamic 6-seat official 909,900 (Extended 6/7-seat 1,009,900) from Jan 2026: autolifethailand.tv/official-price-byd-m6-jan-2026 ; promos seen down to 769,900 (car250.com/?p=362203). Entry trim is 6 seats; 7 seats only on Extended · EV range 420 km NEDC (BYD M6 Dynamic): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
+    "price_thb_entry": 909900,
+    "source": "Price 909,900 (Dynamic 6 Seats MSRP, official): reverautomotive.com/model/m6/overview (checked 5 Dec 2026) · Earlier: Price: M6 Dynamic 6-seat official 909,900 (Extended 6/7-seat 1,009,900) from Jan 2026: autolifethailand.tv/official-price-byd-m6-jan-2026 ; promos seen down to 769,900 (car250.com/?p=362203). Entry trim is 6 seats; 7 seats only on Extended · EV range 420 km NEDC (BYD M6 Dynamic): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-11-25",
     "ev_range_km": 420
   },
@@ -279,8 +279,8 @@
     "collected_on": "2026-11-25"
   },
   "18": {
-    "price_thb_entry": 2999000,
-    "source": "Price 2,999,000: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026)",
+    "price_thb_entry": 3075000,
+    "source": "Price 3,075,000 (official): toyota.co.th/model/gr86 (checked 5 Dec 2026)",
     "collected_on": "2026-11-25"
   },
   "19": {
@@ -289,8 +289,8 @@
     "collected_on": "2026-11-25"
   },
   "21": {
-    "price_thb_entry": 4269000,
-    "source": "Price 4,269,000: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026)",
+    "price_thb_entry": 3590000,
+    "source": "Price 3,590,000 (Alphard 2.5 HEV base, official): toyota.co.th/model/alphard (checked 5 Dec 2026)",
     "collected_on": "2026-11-25"
   },
   "106": {
@@ -334,8 +334,8 @@
     "collected_on": "2026-11-25"
   },
   "29": {
-    "price_thb_entry": 959000,
-    "source": "Price 959,000 — autolifethailand.tv/tag/hr-v-ehev: 959,000–1,189,000 from 1 May 2026 (9carthai shows 899,000 for E; the dated official list wins): 9carthai.com/honda-price/ (updated 1 Oct 2026; regular price, launch promo noted separately) · (moved from duplicate id 28) Price: HR-V e:HEV official 959,000–1,189,000 from 1 May 2026: autolifethailand.tv/tag/hr-v-ehev · Ground clearance: zigwheels.co.th/en/new-cars/honda/hr-v-ehev · ASEAN NCAP 5 stars, 81.38 pts (Sep 2022): aseancap.org/v4/wp-json/wp/v2/posts/5692",
+    "price_thb_entry": 929000,
+    "source": "Price 929,000 (New HR-V e:HEV E MY2026, official): honda.co.th/hrvehev (checked 5 Dec 2026) · (moved from duplicate id 28) Price: HR-V e:HEV official 959,000–1,189,000 from 1 May 2026: autolifethailand.tv/tag/hr-v-ehev · Ground clearance: zigwheels.co.th/en/new-cars/honda/hr-v-ehev · ASEAN NCAP 5 stars, 81.38 pts (Sep 2022): aseancap.org/v4/wp-json/wp/v2/posts/5692",
     "collected_on": "2026-11-25",
     "ground_clearance_mm": 196,
     "asean_ncap_stars": 5
@@ -399,8 +399,8 @@
     "asean_ncap_stars": 4
   },
   "48": {
-    "price_thb_entry": 839000,
-    "source": "Price 839,000 — Kicks e-POWER V regular price 839,000; 789,900 was the launch price that ended 30 Jun 2026: headlightmag.com/?p=335009 (price audit, checked 3 Dec 2026) · Earlier: Price 789,900 — Kicks e-POWER V: 9carthai.com/nissan-price/ (updated 1 Jun 2026) (checked 2 Dec 2026) · Earlier: Price 839,000 — new-generation Kicks e-POWER (Motor Show 2026): checkraka.com/car/nissan (Kicks e-POWER 2026: V 839,000)",
+    "price_thb_entry": 789900,
+    "source": "Price 789,900 (e-POWER V, official): nissan.co.th/vehicles/new-vehicles/kicks-epower.html (checked 5 Dec 2026) · Earlier: Price 789,900 — Kicks e-POWER V: 9carthai.com/nissan-price/ (updated 1 Jun 2026) (checked 2 Dec 2026) · Earlier: Price 839,000 — new-generation Kicks e-POWER (Motor Show 2026): checkraka.com/car/nissan (Kicks e-POWER 2026: V 839,000)",
     "collected_on": "2026-12-03"
   },
   "49": {
@@ -435,8 +435,8 @@
     "asean_ncap_stars": 5
   },
   "56": {
-    "price_thb_entry": 727000,
-    "source": "Price 727,000 — Double Cab 2.4 PRO: 9carthai.com/mitsubishi-price (19 Oct 2026) · ASEAN NCAP 5★ (MITSUBISHI TRITON (2023)): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026) · Specs checked 2 Dec 2026 — Triton Double Cab 2.4 PRO (727,000): 2WD 6MT, 5,320 mm, 179 mm, 2 airbags (driver+passenger), no rear vents, no multi-view camera: zigwheels.co.th/en/new-cars/mitsubishi/triton/double-cab-2-4-pro",
+    "price_thb_entry": 724000,
+    "source": "Price 724,000 (Single Cab 2.4 PRO 4WD, official): mitsubishi-motors.co.th/th/buy/all-models-price (checked 5 Dec 2026) · ASEAN NCAP 5★ (MITSUBISHI TRITON (2023)): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026) · Specs checked 2 Dec 2026 — Triton Double Cab 2.4 PRO (727,000): 2WD 6MT, 5,320 mm, 179 mm, 2 airbags (driver+passenger), no rear vents, no multi-view camera: zigwheels.co.th/en/new-cars/mitsubishi/triton/double-cab-2-4-pro",
     "collected_on": "2026-12-02",
     "asean_ncap_stars": 5,
     "ground_clearance_mm": 179,
@@ -447,19 +447,19 @@
     }
   },
   "57": {
-    "price_thb_entry": 1299000,
-    "source": "Price 1,299,000: 9carthai.com/mitsubishi-price (19 Oct 2026) · ASEAN NCAP 5★ (MITSUBISHI TRITON (2023)): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026)",
+    "price_thb_entry": 1294000,
+    "source": "Price 1,294,000 (Double Cab Athlete 4WD AT, official): mitsubishi-motors.co.th/th/buy/all-models-price (checked 5 Dec 2026) · ASEAN NCAP 5★ (MITSUBISHI TRITON (2023)): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026)",
     "collected_on": "2026-11-25",
     "asean_ncap_stars": 5
   },
   "59": {
-    "price_thb_entry": 939000,
-    "source": "Price 939,000 — Xpander is sold as HEV only: 9carthai.com/mitsubishi-price (19 Oct 2026)",
+    "price_thb_entry": 935000,
+    "source": "Price 935,000 (Xpander HEV base, official): mitsubishi-motors.co.th/th/buy/all-models-price (checked 5 Dec 2026)",
     "collected_on": "2026-11-25"
   },
   "60": {
-    "price_thb_entry": 969000,
-    "source": "Price 969,000 — Xpander Cross is sold as HEV only: 9carthai.com/mitsubishi-price (19 Oct 2026)",
+    "price_thb_entry": 953000,
+    "source": "Price 953,000 (Xpander Cross HEV base, official): mitsubishi-motors.co.th/th/buy/all-models-price (checked 5 Dec 2026)",
     "collected_on": "2026-11-25"
   },
   "61": {
@@ -507,8 +507,8 @@
     "ev_range_km": 485
   },
   "97": {
-    "price_thb_entry": 799900,
-    "source": "Price 799,900: 9carthai.com/aion-price/ (31 Mar 2026) · Specs checked 2 Dec 2026 — AION V Luxury: FWD, 4,605 mm, 427 L, AEB/LKA/ACC-S&G, sensors F4/R4, 360 camera, ISOFIX, rear vents, 60:40: autospinn.com/2025/05/aion-v-thailand-official-price-and-spec-143221 ; zigwheels.co.th/en/new-cars/aion/v/specifications (roof rails conflict between sources, left estimated) · EV range 500 km NEDC (AION V 500 Premium): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
+    "price_thb_entry": 769900,
+    "source": "Price 769,900 (500 Premium, official): aionthai.com/all-models/aion-v/ (checked 5 Dec 2026) · Specs checked 2 Dec 2026 — AION V Luxury: FWD, 4,605 mm, 427 L, AEB/LKA/ACC-S&G, sensors F4/R4, 360 camera, ISOFIX, rear vents, 60:40: autospinn.com/2025/05/aion-v-thailand-official-price-and-spec-143221 ; zigwheels.co.th/en/new-cars/aion/v/specifications (roof rails conflict between sources, left estimated) · EV range 500 km NEDC (AION V 500 Premium): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-12-02",
     "drivetrain": "2WD",
     "cargo_l": 427,
@@ -525,8 +525,8 @@
     "ev_range_km": 500
   },
   "119": {
-    "price_thb_entry": 1249000,
-    "source": "Price 1,249,000: 9carthai.com/aion-price/ (31 Mar 2026) · EV range 620 km NEDC: 9carthai.com Hyptec HT 620 Premium (1,249,000), read 3 Dec 2026",
+    "price_thb_entry": 1199000,
+    "source": "Price 1,199,000 (620 Premium, official): aionthai.com/all-models/hyptec-ht/ (checked 5 Dec 2026) · EV range 620 km NEDC: 9carthai.com Hyptec HT 620 Premium (1,249,000), read 3 Dec 2026",
     "collected_on": "2026-11-25",
     "ev_range_km": 620
   },
@@ -537,16 +537,16 @@
     "ev_range_km": 712
   },
   "82": {
-    "price_thb_entry": 509900,
-    "source": "Price 509,900: car250.com/?p=292626 (BYD price table, updated 19 May 2026) · Specs checked 26 Nov 2026 — Length 4,290, ground clearance 155 unladen, boot 345 L: reverautomotive.com/en/model/new-dolphin/tech-spec · EV range 435 km NEDC (Dolphin Standard Range): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
+    "price_thb_entry": 599900,
+    "source": "Price 599,900 (Standard Range MSRP, official): reverautomotive.com/model/new-dolphin/overview (checked 5 Dec 2026) · Specs checked 26 Nov 2026 — Length 4,290, ground clearance 155 unladen, boot 345 L: reverautomotive.com/en/model/new-dolphin/tech-spec · EV range 435 km NEDC (Dolphin Standard Range): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-11-26",
     "ground_clearance_mm": 155,
     "cargo_l": 345,
     "ev_range_km": 435
   },
   "84": {
-    "price_thb_entry": 989900,
-    "source": "Price 989,900: car250.com/?p=292626 (BYD price table, updated 19 May 2026) · ASEAN NCAP 5★ (BYD SEAL): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026) · EV range 510 km (Seal Dynamic RWD (lowest trim on page)): pcauto.com/th specs page, read 3 Dec 2026",
+    "price_thb_entry": 1325000,
+    "source": "Price 1,325,000 (Dynamic MSRP, official): reverautomotive.com/model/seal/overview (checked 5 Dec 2026) · ASEAN NCAP 5★ (BYD SEAL): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026) · EV range 510 km (Seal Dynamic RWD (lowest trim on page)): pcauto.com/th specs page, read 3 Dec 2026",
     "collected_on": "2026-11-25",
     "asean_ncap_stars": 5,
     "ev_range_km": 510
@@ -557,8 +557,8 @@
     "collected_on": "2026-11-25"
   },
   "114": {
-    "price_thb_entry": 1199900,
-    "source": "Price 1,199,900: car250.com/?p=292626 (BYD price table, updated 19 May 2026) · EV range 567 km (Sealion 7 Premium): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
+    "price_thb_entry": 1099900,
+    "source": "Price 1,099,900 (Dynamic MSRP, official): reverautomotive.com/model/sealion7/overview (checked 5 Dec 2026) · EV range 567 km (Sealion 7 Premium): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "collected_on": "2026-11-25",
     "ev_range_km": 567
   },
@@ -609,8 +609,8 @@
     "economy": 8.21
   },
   "127": {
-    "price_thb_entry": 1269000,
-    "source": "New model added 25 Nov 2026. Price 1,269,000 — made in Thailand, 2.7 petrol 4WD: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). Not yet verified: horsepower, airbags, warranty · Drivetrain 4WD: from Thai trim name \"2.7 petrol 4WD\" (checked 3 Dec 2026) · Consumption 9.4 km/l (ECO Sticker): car250.com/new-land-cruiser-fj-thai-2026.html (quotes ECO Sticker 9.4 km/l), read 5 Dec 2026; 2.7 6AT 4WD only trim",
+    "price_thb_entry": 1289000,
+    "source": "Price 1,289,000 (official): toyota.co.th/model/landcruiser_fj (checked 5 Dec 2026) · New model added 25 Nov 2026. Price 1,269,000 — made in Thailand, 2.7 petrol 4WD: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain 4WD: from Thai trim name \"2.7 petrol 4WD\" (checked 3 Dec 2026) · Consumption 9.4 km/l (ECO Sticker): car250.com/new-land-cruiser-fj-thai-2026.html (quotes ECO Sticker 9.4 km/l), read 5 Dec 2026; 2.7 6AT 4WD only trim",
     "collected_on": "2026-11-25",
     "estimated": [],
     "drivetrain": "4WD",
@@ -693,8 +693,8 @@
     "economy": 8.39
   },
   "136": {
-    "price_thb_entry": 469900,
-    "source": "New model added 25 Nov 2026. Price 469,900: 9carthai.com/aion-price/ (31 Mar 2026). · Specs: 100 kW, 11.4 kWh/100 km CLTC: data.carnewschina.com/database/aion/aion-ut (x0.75 real-world factor); cargo 440 L, battery/drive warranty 8 yr/200,000 km: headlightmag.com/?p=297487 Not yet verified: airbags · Specs checked 26 Nov 2026 — Length 4,270: headlightmag.com/?p=297487 · boot 440 L: zigwheels.co.th/new-cars/aion/ut/specifications · ISOFIX: gacgroup.com/th-th/configuration/aion-ut/2024 · EV range 420 km NEDC: car250.com BEV table: AION UT 420 Standard; trim confirmed by sanook.com/auto/96795 at 469,900, read 3 Dec 2026",
+    "price_thb_entry": 519900,
+    "source": "Price 519,900 (420 Standard, official): aionthai.com/all-models/aion-ut/ (checked 5 Dec 2026) · New model added 25 Nov 2026. Price 469,900: 9carthai.com/aion-price/ (31 Mar 2026). · Specs: 100 kW, 11.4 kWh/100 km CLTC: data.carnewschina.com/database/aion/aion-ut (x0.75 real-world factor); cargo 440 L, battery/drive warranty 8 yr/200,000 km: headlightmag.com/?p=297487 Not yet verified: airbags · Specs checked 26 Nov 2026 — Length 4,270: headlightmag.com/?p=297487 · boot 440 L: zigwheels.co.th/new-cars/aion/ut/specifications · ISOFIX: gacgroup.com/th-th/configuration/aion-ut/2024 · EV range 420 km NEDC: car250.com BEV table: AION UT 420 Standard; trim confirmed by sanook.com/auto/96795 at 469,900, read 3 Dec 2026",
     "collected_on": "2026-11-26",
     "cargo_l": 440,
     "isofix": true,
@@ -741,8 +741,8 @@
     "collected_on": "2026-11-25"
   },
   "141": {
-    "price_thb_entry": 759900,
-    "source": "New model added 25 Nov 2026. Price 759,900 — plug-in hybrid: car250.com/?p=292626 (BYD price table, updated 19 May 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "price_thb_entry": 699900,
+    "source": "Price 699,900 (Standard MSRP, official): reverautomotive.com/model/sealion5-dm-i/overview (checked 5 Dec 2026) · New model added 25 Nov 2026. Price 759,900 — plug-in hybrid: car250.com/?p=292626 (BYD price table, updated 19 May 2026). Not yet verified: horsepower, airbags, consumption, warranty",
     "collected_on": "2026-11-25",
     "estimated": [
       "economy"
@@ -861,8 +861,8 @@
     "economy": 9.69
   },
   "154": {
-    "price_thb_entry": 759900,
-    "source": "New model added 25 Nov 2026. Price 759,900: car250.com/chery-q-ev-2026-11.html (Chery Q QLICK 469,900 regular); thansettakij.com/motor/654699 (V23 759,900). Not yet verified: horsepower, airbags, consumption, warranty · ASEAN NCAP 5★ (CHERY iCAUR V23): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026) · Specs checked 26 Nov 2026 — Length 4,220, boot 234 L: paultan.org/cn/2025/10/02/chery-v23-ev-launched-in-thailand · ground clearance 212 (China launch): carsguide.com.au · EV range 370 km NEDC (Chery V23 Plus 2WD): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 · Consumption 20.0 kWh/100km (maker figure, NEDC): https://www.autospinn.com/2026/04/chery-v23-official-price-and-specification-thailand-148952, read 5 Dec 2026 · EV range corrected 370 -> 360 km NEDC to match the same trim",
+    "price_thb_entry": 699900,
+    "source": "Price 699,900 (official): chery-thailand.com/models/v23 (checked 5 Dec 2026) · New model added 25 Nov 2026. Price 759,900: car250.com/chery-q-ev-2026-11.html (Chery Q QLICK 469,900 regular); thansettakij.com/motor/654699 (V23 759,900). Not yet verified: horsepower, airbags, consumption, warranty · ASEAN NCAP 5★ (CHERY iCAUR V23): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026) · Specs checked 26 Nov 2026 — Length 4,220, boot 234 L: paultan.org/cn/2025/10/02/chery-v23-ev-launched-in-thailand · ground clearance 212 (China launch): carsguide.com.au · EV range 370 km NEDC (Chery V23 Plus 2WD): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 · Consumption 20.0 kWh/100km (maker figure, NEDC): https://www.autospinn.com/2026/04/chery-v23-official-price-and-specification-thailand-148952, read 5 Dec 2026 · EV range corrected 370 -> 360 km NEDC to match the same trim",
     "collected_on": "2026-11-26",
     "estimated": [],
     "asean_ncap_stars": 5,
@@ -886,14 +886,14 @@
     "ev_range_km": 505
   },
   "156": {
-    "price_thb_entry": 549000,
-    "source": "New model added 25 Nov 2026. Price 549,000 — assembled in Thailand: pptvhd36.com/automotive/news/271609 (OMODA C5 EV MAX+ launch price 629,000, Motor Show 2026); 9carthai.com EV price list (JAECOO 5 EV 549,000). Not yet verified: horsepower, airbags, consumption, warranty · EV range 401 km NEDC (Jaecoo 5 EV Max+ (only range listed)): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 — range listed for Max+ trim only · Consumption calculated 12.8 kWh/100km = battery 58.9 kWh / official range 461 km NEDC (not a published consumption figure): autospinn Aug 2025 (Jaecoo 5 EV Long Range), read 5 Dec 2026 · EV range corrected 401 -> 461 km NEDC to match the same trim",
+    "price_thb_entry": 599000,
+    "source": "Price 599,000 (JAECOO 5 EV MAX+, official): omodajaecoo-th.com/jaecoo/jaecoo-5-ev/ (checked 5 Dec 2026) · New model added 25 Nov 2026. Price 549,000 — assembled in Thailand: pptvhd36.com/automotive/news/271609 (OMODA C5 EV MAX+ launch price 629,000, Motor Show 2026); 9carthai.com EV price list (JAECOO 5 EV 549,000). Not yet verified: horsepower, airbags, consumption, warranty · EV range 401 km NEDC (Jaecoo 5 EV Max+ (only range listed)): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 — range listed for Max+ trim only · Note 5 Dec 2026: consumption left estimated; official 58.9 kWh / 461 km NEDC is the Long Range Dynamic trim, not the MAX+ priced here",
     "collected_on": "2026-11-25",
     "estimated": [
-      "ev_range_km"
+      "ev_range_km",
+      "economy"
     ],
-    "ev_range_km": 461,
-    "economy": 7.83
+    "ev_range_km": 401
   },
   "26": {
     "asean_ncap_stars": 5,
@@ -1341,9 +1341,9 @@
     ]
   },
   "203": {
-    "price_thb_entry": 899000,
+    "price_thb_entry": 799000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 899,000 — Long Range 2WD PRO; 799,000 shown as a promotional discount: car250.com/jaecoo-6-ev-2026-th.html (J6 EV Long Range 2WD PRO 899,000, promo 799,000; 184 hp; 6 airbags; 18.4 kWh/100 km; warranty 8 yr/200,000 km; 5 Apr 2026). Not yet verified:  · EV range 426 km NEDC (Jaecoo 6 EV Long Range 2WD): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
+    "source": "Price 799,000 (official): omodajaecoo-th.com/jaecoo/jaecoo-6-ev/ (checked 5 Dec 2026) · New model added 2 Dec 2026. Price 899,000 — Long Range 2WD PRO; 799,000 shown as a promotional discount: car250.com/jaecoo-6-ev-2026-th.html (J6 EV Long Range 2WD PRO 899,000, promo 799,000; 184 hp; 6 airbags; 18.4 kWh/100 km; warranty 8 yr/200,000 km; 5 Apr 2026). Not yet verified: · EV range 426 km NEDC (Jaecoo 6 EV Long Range 2WD): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
     "ev_range_km": 426
   },
   "204": {
@@ -1957,5 +1957,13 @@
     "price_thb_entry": 769000,
     "source": "Price 769,000 — Haval Jolion HEV Sport 769,000: 9carthai.com/haval-price/ (15 Jun 2026) (price audit, checked 3 Dec 2026)",
     "collected_on": "2026-12-03"
+  },
+  "68": {
+    "source": "Price 2,590,000 (Forester 2.5i-S EyeSight CBU, official): subaru.asia/th/th/forester/ (checked 5 Dec 2026) · Rule-based estimate v1 (body type, price tier, brand group) — needs verification",
+    "price_thb_entry": 2590000
+  },
+  "105": {
+    "source": "Price 2,899,000 (BRZ 2.4 6MT, official): subaru.asia/th/th/brz/ (checked 5 Dec 2026) · Rule-based estimate v1 (body type, price tier, brand group) — needs verification",
+    "price_thb_entry": 2899000
   }
 }

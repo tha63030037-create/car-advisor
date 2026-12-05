@@ -14,20 +14,30 @@ const NAV = [
 
 export function SiteHeader() {
   const path = usePathname() || "/";
+  const cmp = useCompare();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
   return (
     <header className="sh">
       <div className="sh-in">
         <Link href="/" className="sh-logo" aria-label="AI Car Advisor หน้าแรก">
-          <span className="sh-mark" aria-hidden>AI</span>
-          Car Advisor
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/mascot/room-avatar.png" alt="" className="sh-mascot" width={36} height={36} />
+          <span className="sh-brand">Car Advisor <small>by น้องรูม</small></span>
         </Link>
         <nav id="site-navigation" className={`sh-nav ${open ? "open" : ""}`} aria-label="เมนูหลัก">
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} aria-current={path === n.href ? "page" : undefined} className={path.startsWith(n.href) ? "on" : ""}>{n.label}</Link>
+            <Link key={n.href} href={n.href} aria-current={path === n.href ? "page" : undefined} className={path.startsWith(n.href) ? "on" : ""}>
+              {n.label}
+              {n.href === "/compare" && cmp.ids.length > 0 && (
+                <span className="sh-cnt num" aria-label={`${cmp.ids.length} คัน`}>{cmp.ids.length}</span>
+              )}
+            </Link>
           ))}
         </nav>
+        {!path.startsWith("/advisor") && (
+          <Link href="/advisor?mode=chat" className="sh-cta">คุยกับน้องรูม ↗</Link>
+        )}
         <button type="button" className="sh-menu" aria-label={open ? "ปิดเมนู" : "เปิดเมนู"} aria-controls="site-navigation" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "✕" : "☰"}</button>
       </div>
     </header>
@@ -37,14 +47,35 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="sf">
-      <div className="wrap sf-in">
-        <p>
-          AI Car Advisor เป็นงานค้นคว้าอิสระ หลักสูตร MADT สถาบันบัณฑิตพัฒนบริหารศาสตร์ (NIDA) ข้อมูลราคาขายปกติอัปเดตล่าสุดเดือนธันวาคม 2569
-          รูปรถใช้ชุดภาพสตูดิโอ 3 มุมมาตรฐานเดียวกันทุกคัน อ้างอิงจากรูปลักษณ์รุ่นขายจริงในประเทศไทย
-        </p>
-        <p>
-          <Link href="/how-it-works">ระบบคิดยังไง</Link> · <Link href="/feedback">ส่งความเห็น</Link>
-        </p>
+      <div className="wrap sf-grid">
+        <div className="sf-brand">
+          <div className="sf-brand-head">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/mascot/room-avatar.png" alt="" className="sf-mascot" width={40} height={40} />
+            <div>
+              <strong>AI Car Advisor</strong>
+              <span>ที่ปรึกษาเลือกรถอัจฉริยะโดยน้องรูม</span>
+            </div>
+          </div>
+          <p>
+            งานค้นคว้าอิสระ หลักสูตร MADT สถาบันบัณฑิตพัฒนบริหารศาสตร์ (NIDA) · ข้อมูลราคาขายปกติอัปเดตเดือนธันวาคม 2569
+            พร้อมชุดภาพสตูดิโอ 3 มุมมาตรฐานเดียวกันทุกคันอ้างอิงจากรุ่นขายจริงในประเทศไทย
+          </p>
+        </div>
+        <div className="sf-cols">
+          <div>
+            <h3>เริ่มใช้งาน</h3>
+            <Link href="/advisor?mode=chat">คุยกับน้องรูม AI</Link>
+            <Link href="/advisor?mode=manual">ตั้งค่าเงื่อนไขเอง</Link>
+            <Link href="/cars">รถทั้งหมด 259 รุ่น</Link>
+            <Link href="/compare">เทียบรถ 3 มุมพร้อมกัน</Link>
+          </div>
+          <div>
+            <h3>ความโปร่งใส</h3>
+            <Link href="/how-it-works">ระบบคิดคะแนนยังไง</Link>
+            <Link href="/feedback">ส่งความเห็นและข้อเสนอแนะ</Link>
+          </div>
+        </div>
       </div>
     </footer>
   );

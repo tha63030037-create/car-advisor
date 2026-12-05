@@ -104,8 +104,13 @@ export function ShowroomPrep({ id, budget }: { id: number; budget?: number | nul
     <section className="panel prep" id="prep">
       <div className="prep-head">
         <h2 className="h2">เตรียมตัวก่อนไปโชว์รูม</h2>
-        {d && <span className="muted small num">เช็กแล้ว {Math.min(ticked, total)}/{total}</span>}
+        {d && <span className="prep-pct num">เช็กแล้ว {Math.min(ticked, total)}/{total}</span>}
       </div>
+      {d && total > 0 && (
+        <div className="prep-bar" role="progressbar" aria-valuenow={Math.round((Math.min(ticked, total) / total) * 100)} aria-valuemin={0} aria-valuemax={100}>
+          <span style={{ width: `${Math.round((Math.min(ticked, total) / total) * 100)}%` }} />
+        </div>
+      )}
       <p className="muted small" style={{ margin: "0 0 12px" }}>เข้าโชว์รูมพร้อมคำถาม จะได้ไม่ถูกเร่งให้ตัดสินใจหรือจ่ายเกินงบ ติ๊กเก็บไว้ได้ ระบบจำไว้ในเครื่องนี้</p>
       {!d && <div className="skeleton" style={{ height: 160 }} />}
       {d && (
@@ -133,6 +138,9 @@ export function ShowroomPrep({ id, budget }: { id: number; budget?: number | nul
       {d && <button className="btn btn-ghost btn-s no-print" onClick={() => window.print()}>พิมพ์หรือบันทึกเป็น PDF</button>}
       <style jsx>{`
         .prep-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+        .prep-pct { font-size: 13px; font-weight: 700; color: var(--accent-ink); background: var(--accent-wash); padding: 2px 10px; border-radius: 999px; }
+        .prep-bar { height: 6px; border-radius: 999px; background: var(--line-soft); overflow: hidden; margin: 0 0 10px; }
+        .prep-bar span { display: block; height: 100%; background: linear-gradient(90deg, #00C2B8, #254E9F); border-radius: 999px; transition: width .25s ease; }
         .prep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; margin-bottom: 14px; }
         @media (max-width: 800px) { .prep-grid { grid-template-columns: 1fr; } }
         .prep-sec.tips { grid-column: 1 / -1; background: var(--accent-wash); border-radius: 14px; padding: 12px 14px; }

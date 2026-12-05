@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { MODEL_SPECIFIC_COLORS } from "../carColors";
 import type { CarSummary } from "../lib/api";
 import { CarPhoto, PhotoCredit } from "./Site";
@@ -21,6 +21,8 @@ export function CarGallery({ car }: { car: CarSummary }) {
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [selectedAngle, setSelectedAngle] = useState<AngleKey>("front34");
   const dialog = useRef<HTMLDialogElement>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
   const colors = (MODEL_SPECIFIC_COLORS[car.name] ?? []).flatMap((color) =>
     color.imageFile ? [{ ...color, file: color.imageFile }] : [],
   );
@@ -41,18 +43,61 @@ export function CarGallery({ car }: { car: CarSummary }) {
       ? `${car.name} · ${activeAngleLabel}`
       : view?.illustration || car.name;
 
-  const stepAngle = (dir: -1 | 1) => {
-    const idx = ANGLE_ITEMS.findIndex((a) => a.key === selectedAngle);
-    const next = (idx + dir + ANGLE_ITEMS.length) % ANGLE_ITEMS.length;
+  const activeAngleIndex = Math.max(0, ANGLE_ITEMS.findIndex((a) => a.key === selectedAngle));
+  const stepAngle = useCallback((dir: -1 | 1) => {
     setSelectedColor(null);
-    setSelectedAngle(ANGLE_ITEMS[next].key);
-  };
+    setSelectedAngle((cur) => {
+      const idx = ANGLE_ITEMS.findIndex((a) => a.key === cur);
+      const next = (idx + dir + ANGLE_ITEMS.length) % ANGLE_ITEMS.length;
+      return ANGLE_ITEMS[next].key;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!isStudioAngle) return;
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "ArrowLeft") { e.preventDefault(); stepAngle(-1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); stepAngle(1); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isStudioAngle, stepAngle]);
 
   return (
     <figure className="gallery" id="photos">
-      <div className={`stage-wrap${isStudioAngle ? " studio" : ""}`}>
-        <button className={`stage${isStudioAngle ? " studio" : ""}`} type="button" onClick={() => dialog.current?.showModal()} aria-label="ขยายรูปรถ">
+      <div
+        className={`stage-wrap${isStudioAngle ? " studio" : ""}`}
+        onTouchStart={(e) => {
+          if (!isStudioAngle || e.touches.length !== 1) return;
+          touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          swiped.current = false;
+        }}
+        onTouchEnd={(e) => {
+          if (!isStudioAngle || !touchStart.current || e.changedTouches.length !== 1) return;
+          const dx = e.changedTouches[0].clientX - touchStart.current.x;
+          const dy = e.changedTouches[0].clientY - touchStart.current.y;
+          touchStart.current = null;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+            swiped.current = true;
+            stepAngle(dx < 0 ? 1 : -1);
+          }
+        }}
+      >
+        <button
+          className={`stage${isStudioAngle ? " studio" : ""}`}
+          type="button"
+          onClick={() => {
+            if (swiped.current) { swiped.current = false; return; }
+            dialog.current?.showModal();
+          }}
+          aria-label="ขยายรูปรถ"
+        >
           <CarPhoto key={photo.file} photo={photo} alt={label} priority />
+          {isStudioAngle && (
+            <span className="angle-badge num">{activeAngleIndex + 1}/{ANGLE_ITEMS.length} · {activeAngleLabel}</span>
+          )}
           <span className="zoom">ขยายรูป <span aria-hidden>↗</span></span>
         </button>
         {isStudioAngle && (
@@ -128,7 +173,8 @@ export function CarGallery({ car }: { car: CarSummary }) {
         .stage { position: relative; display: block; width: 100%; padding: 0; border: 0; overflow: hidden; border-radius: 18px; background: radial-gradient(ellipse at 52% 45%, #fff, #d8e4f2); color: var(--ink); cursor: zoom-in; font: inherit; }
         .stage.studio { background: #E3E2DF; }
         .stage :global(.car-img) { aspect-ratio: 16 / 9; border-radius: 0; object-fit: contain; background: transparent; mix-blend-mode: multiply; }
-        .stage.studio :global(.car-img) { mix-blend-mode: normal; object-fit: cover; }
+        .stage.studio :global(.car-img) { mix-blend-mode: normal; object-fit: contain; background: #E3E2DF; }
+        .angle-badge { position: absolute; left: 12px; top: 12px; padding: 5px 11px; border-radius: 999px; background: rgb(20 33 61 / .78); color: #fff; font-size: 12.5px; font-weight: 600; backdrop-filter: blur(4px); }
         .zoom { position: absolute; right: 12px; bottom: 12px; display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding: 0 13px; border-radius: 999px; background: var(--surface); font-size: 13px; font-weight: 600; }
         .stage:hover .zoom { background: var(--accent-wash); }
         .nav-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--line); background: rgb(255 255 255 / .9); color: var(--ink); font-size: 24px; line-height: 1; display: grid; place-items: center; cursor: pointer; }
@@ -137,7 +183,7 @@ export function CarGallery({ car }: { car: CarSummary }) {
         .nav-arrow.next { right: 10px; }
         .angle-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
         .angle-thumb { display: grid; gap: 4px; padding: 6px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink-2); font: inherit; font-size: 12px; font-weight: 600; text-align: center; cursor: pointer; }
-        .angle-thumb img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: #E3E2DF; display: block; }
+        .angle-thumb img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 8px; background: #E3E2DF; display: block; }
         .angle-thumb:hover { border-color: var(--accent); }
         .angle-thumb[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); color: var(--accent-ink); }
         .caption-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; }

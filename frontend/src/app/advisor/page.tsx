@@ -360,17 +360,26 @@ export default function Advisor() {
   return (
     <div className="v2 wrap">
       <header className="hero">
-        <h1>หาคันที่ใช่</h1>
-        <p>{mode === "chat"
-          ? "ตอบคำถามของน้องรูมสักครู่ พอได้ข้อมูลครบ ระบบจะจัดอันดับรถที่เหมาะกับคุณที่สุดพร้อมเหตุผลทุกคะแนน"
-          : "ตั้งงบ การใช้งาน ทรงรถ และให้น้ำหนักความสำคัญ 1–3 แล้วกดดูรถที่เหมาะกับคุณ หลังจากนั้นอันดับจะเปลี่ยนตามทุกครั้งที่คุณขยับ"}</p>
+        <div className="hero-row">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/mascot/room-34.png" alt="น้องรูม ที่ปรึกษาเลือกรถ AI" className="hero-mascot" />
+          <div>
+            <h1>หาคันที่ใช่กับน้องรูม</h1>
+            <p>{mode === "chat"
+              ? "ตอบคำถามของน้องรูมสักครู่ พอได้ข้อมูลครบ ระบบจะจัดอันดับรถที่เหมาะกับคุณที่สุดพร้อมเหตุผลทุกคะแนน"
+              : "ตั้งงบ การใช้งาน ทรงรถ และให้น้ำหนักความสำคัญ 1–3 แล้วกดดูรถที่เหมาะกับคุณ หลังจากนั้นอันดับจะเปลี่ยนตามทุกครั้งที่คุณขยับ"}</p>
+          </div>
+        </div>
       </header>
 
       <div className="layout">
         {/* ------------------------------------------------ left: controls */}
         <section className="panel">
           <div className="tabs" role="tablist">
-            <button role="tab" aria-selected={mode === "chat"} className={mode === "chat" ? "on" : ""} onClick={() => setMode("chat")}>💬 คุยกับที่ปรึกษา</button>
+            <button role="tab" aria-selected={mode === "chat"} className={mode === "chat" ? "on" : ""} onClick={() => setMode("chat")}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/mascot/room-avatar.png" alt="" className="tab-av" /> คุยกับน้องรูม
+            </button>
             <button role="tab" aria-selected={mode === "manual"} className={mode === "manual" ? "on" : ""} onClick={() => setMode("manual")}>🎛️ ตั้งค่าเอง</button>
           </div>
 
@@ -407,9 +416,23 @@ export default function Advisor() {
               </div>
               <div className="msgs" aria-live="polite">
                 {chatMsgs.map((m, i) => (
-                  <div key={i} className={`bubble ${m.role}`}>{m.content}</div>
+                  m.role === "assistant" ? (
+                    <div key={i} className="msg-row">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src="/mascot/room-avatar.png" alt="น้องรูม" className="msg-av" />
+                      <div className="bubble assistant">{m.content}</div>
+                    </div>
+                  ) : (
+                    <div key={i} className="bubble user">{m.content}</div>
+                  )
                 ))}
-                {chatBusy && <div className="bubble assistant typing"><span /><span /><span /></div>}
+                {chatBusy && (
+                  <div className="msg-row">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/mascot/room-avatar.png" alt="น้องรูมกำลังพิมพ์" className="msg-av bob" />
+                    <div className="bubble assistant typing"><span /><span /><span /></div>
+                  </div>
+                )}
                 {chatDone && data && data.results.length > 0 && (
                   <div className="picks" aria-label="รถ 10 อันดับที่แนะนำ">
                     <div className="picks-head">รถ {Math.min(10, data.results.length)} คันที่แนะนำสำหรับคุณ</div>
@@ -640,10 +663,17 @@ export default function Advisor() {
         <section className={`results ${revealed ? "" : "waiting"}`} ref={resultsTop}>
           {!revealed ? (
             <div className="wait">
-              <h2>รถที่เหมาะกับคุณจะขึ้นตรงนี้</h2>
+              <div className="wait-head">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/mascot/room-34.png" alt="น้องรูม" className="wait-mascot" />
+                <div>
+                  <h2>รถที่เหมาะกับคุณจะขึ้นตรงนี้</h2>
+                  {mode === "chat" && <p className="muted small" style={{ margin: 0 }}>น้องรูมพร้อมจัดอันดับจากรถ {cars?.length || 259} รุ่นให้ทันที</p>}
+                </div>
+              </div>
               {mode === "chat" ? (
                 <>
-                  <p className="muted">ที่ปรึกษาจะถาม 5 ข้อตามลำดับ แล้วให้เรียงเรื่องที่สำคัญ ตอบครบแล้วระบบจะจัดอันดับจากรถ {cars?.length || 259} รุ่นให้ทันที</p>
+                  <p className="muted">ตอบคำถามน้องรูม 5 ข้อตามลำดับ แล้วให้คะแนนเรื่องที่สำคัญ ครบแล้วระบบจะคำนวณคะแนนและเหตุผลให้ทันที</p>
                   <ul className="todo">
                     {Object.entries(TOPIC_TH).map(([k, v]) => (
                       <li key={k} className={answered.includes(k) ? "ok" : nowTopic === k ? "now" : ""}>
@@ -709,11 +739,16 @@ export default function Advisor() {
                 </div>
                 <Link href={`/car/${r.id}`} className="res-img" aria-label={`ดูรายละเอียด ${r.name}`}>
                   <CarPhoto photo={r.photo} alt={r.name} className="res-photo" />
+                  {r.rank === 1 && <span className="lead-crown">★ อันดับ 1 น้องรูมแนะนำ</span>}
                 </Link>
                 <div className="info">
                   <Link href={`/car/${r.id}`} className="name">{r.name}</Link>
                   <div className="meta">{baht(r.price)} บาท · {FUEL_TH[r.fuelType] || r.fuelType} · {r.seats} ที่นั่ง</div>
-                  <p className="result-reason"><strong>ทำไมรูมเลือกคันนี้ให้คุณ</strong> {recommendationReason(r)}</p>
+                  <div className="result-reason">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/mascot/room-avatar.png" alt="" className="rr-av" />
+                    <div><strong>ทำไมรูมเลือกคันนี้ให้คุณ</strong> {recommendationReason(r)}</div>
+                  </div>
                   {r.monthly && (
                     <div className={`mo ${r.monthly.level}`}>ผ่อนราว {baht(r.monthly.installment)} บาท/เดือน ({r.monthly.pct_of_income}% ของรายได้) · {r.monthly.label}</div>
                   )}
@@ -732,6 +767,9 @@ export default function Advisor() {
                   <div className="acts">
                     <button className="link" onClick={() => setOpen(open === r.id ? null : r.id)} aria-expanded={open === r.id}>{open === r.id ? "ซ่อนที่มาคะแนน" : "ดูที่มาคะแนน"}</button>
                     <Link href={`/car/${r.id}`} className="link">รายละเอียดรถ</Link>
+                    {r.official_url && (
+                      <a href={r.official_url} target="_blank" rel="noopener noreferrer" className="link">เว็บทางการ ↗</a>
+                    )}
                     <Link href={`/car/${r.id}#prep`} className="link">เตรียมตัวไปโชว์รูม</Link>
                     <CompareButton id={r.id} compact />
                   </div>
@@ -783,6 +821,8 @@ export default function Advisor() {
       <style jsx>{`
         .v2 { padding-top: 28px; padding-bottom: 96px; }
         .hero { margin-bottom: 20px; }
+        .hero-row { display: flex; align-items: center; gap: 16px; }
+        .hero-mascot { width: 68px; height: auto; flex-shrink: 0; filter: drop-shadow(0 8px 16px rgba(108, 43, 217, .24)); }
         h1 { font-size: clamp(26px, 3.2vw, 36px); margin: 0 0 6px; letter-spacing: -.5px; line-height: 1.25; }
         .hero p { color: var(--muted); margin: 0; max-width: 62ch; }
         .layout { display: grid; grid-template-columns: minmax(330px, 430px) 1fr; gap: 20px; align-items: start; }
@@ -841,8 +881,9 @@ export default function Advisor() {
         .res:not(.top) .rank { color: var(--muted); font-size: 18px; }
         .rank span { font-size: 11.5px; font-weight: 600; }
         .up { color: var(--accent); } .down { color: var(--danger); } .new { color: #2A7FD4; }
-        .v2 :global(.res-img) { display: block; border-radius: 14px; overflow: hidden; background: #E3E2DF; }
-        .v2 :global(.res-photo) { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #E3E2DF; transition: transform .3s ease; }
+        .v2 :global(.res-img) { position: relative; display: block; border-radius: 14px; overflow: hidden; background: #E3E2DF; }
+        .lead-crown { position: absolute; left: 12px; top: 12px; padding: 5px 12px; border-radius: 999px; background: linear-gradient(135deg, #111214, #2B1759); color: #7EECE4; border: 1px solid rgba(0, 194, 184, .5); font-size: 12.5px; font-weight: 700; box-shadow: 0 6px 18px rgba(17, 18, 20, .28); }
+        .v2 :global(.res-photo) { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #E3E2DF; transition: transform .3s ease; }
         .v2 :global(.res-img:hover .res-photo) { transform: scale(1.04); }
         .info { min-width: 0; }
         .v2 :global(.name) { font-weight: 700; font-size: 17.5px; text-decoration: none; color: var(--ink); display: inline-block; }
@@ -851,8 +892,9 @@ export default function Advisor() {
         .flags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
         .stack { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--line-soft); margin: 10px 0 4px; gap: 1px; }
         .stack div { transition: width .3s; }
-        .result-reason { background: var(--accent-wash); color: var(--accent-ink); border-radius: 8px; padding: 7px 9px; margin: 7px 0; font-size: 13px; }
-        .result-reason strong { display: block; }
+        .result-reason { display: flex; align-items: flex-start; gap: 8px; background: #F4F0FF; color: #352166; border-left: 3px solid #7C3AED; border-radius: 0 10px 10px 0; padding: 8px 10px; margin: 7px 0; font-size: 13px; }
+        .result-reason strong { display: block; color: #2B1759; }
+        .rr-av { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle, #4C2D91, #24154A); border: 1.5px solid #00C2B8; padding: 1.5px; flex-shrink: 0; object-fit: contain; }
         .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 10px; font-size: 14px; }
         .detail { font-size: 13.5px; color: var(--ink-2); background: #F7F9FB; border: 1px solid var(--line-soft); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
         .detail table { width: 100%; border-collapse: collapse; }
@@ -864,9 +906,9 @@ export default function Advisor() {
         .res.top .num { color: var(--accent); }
         .lbl { font-size: 12.5px; color: var(--muted); }
         /* the #1 car gets the showroom treatment: full-width photo on the studio backdrop */
-        .res.lead { grid-template-columns: 34px 1fr 90px; padding-top: 10px; }
+        .res.lead { grid-template-columns: 34px 1fr 90px; padding: 16px; margin-bottom: 8px; border: 1.5px solid rgba(0, 194, 184, .42); border-radius: 20px; background: linear-gradient(180deg, #F8FCFC 0%, #FFFFFF 45%); box-shadow: 0 12px 30px rgba(17, 22, 34, .06); }
         .res.lead :global(.res-img) { order: -1; grid-column: 1 / -1; border-radius: 20px; background: #E3E2DF; border: 1px solid var(--line-soft); overflow: hidden; }
-        .res.lead :global(.res-photo) { aspect-ratio: 16 / 9; object-fit: cover; background: #E3E2DF; mix-blend-mode: normal; -webkit-mask-image: none; mask-image: none; }
+        .res.lead :global(.res-photo) { aspect-ratio: 16 / 9; object-fit: contain; background: #E3E2DF; mix-blend-mode: normal; -webkit-mask-image: none; mask-image: none; }
         .res.lead :global(.res-img:hover .res-photo) { transform: scale(1.02); }
         .res.lead .rank { font-size: 28px; }
         .res.lead :global(.name) { font-size: clamp(22px, 2.4vw, 28px); letter-spacing: -0.02em; }
@@ -882,13 +924,20 @@ export default function Advisor() {
         }
         .foot { font-size: 13px; color: var(--muted); margin: 16px 0 0; }
         .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--line-soft); padding: 4px; border-radius: 13px; margin-bottom: 14px; }
-        .tabs button { min-height: 42px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-2); font: inherit; font-size: 14.5px; cursor: pointer; }
+        .tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-2); font: inherit; font-size: 14.5px; cursor: pointer; }
         .tabs button.on { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(20,33,61,.12); }
+        .tab-av { width: 22px; height: 22px; border-radius: 50%; background: #3B2372; padding: 1px; object-fit: contain; }
         .chat { display: flex; flex-direction: column; gap: 10px; }
-        .msgs { display: flex; flex-direction: column; gap: 8px; max-height: 48vh; min-height: 220px; overflow-y: auto; padding-right: 4px; }
+        .msgs { display: flex; flex-direction: column; gap: 10px; max-height: 48vh; min-height: 220px; overflow-y: auto; padding-right: 4px; }
+        .msg-row { display: flex; align-items: flex-end; gap: 8px; align-self: flex-start; max-width: 94%; animation: msgIn .24s cubic-bezier(.22, 1, .36, 1); }
+        @keyframes msgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        .msg-av { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #5230A0, #231445); border: 1.5px solid #00C2B8; padding: 2px; flex-shrink: 0; object-fit: contain; box-shadow: 0 3px 8px rgba(76, 45, 145, .2); }
+        .msg-av.bob { animation: bob 1s ease-in-out infinite; }
+        @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
         .bubble { max-width: 88%; padding: 10px 14px; border-radius: 16px; font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; }
-        .bubble.assistant { align-self: flex-start; background: #F1F4F7; border-bottom-left-radius: 5px; }
-        .bubble.user { align-self: flex-end; background: var(--ink); color: #fff; border-bottom-right-radius: 5px; }
+        .msg-row .bubble { max-width: 100%; }
+        .bubble.assistant { align-self: flex-start; background: #F3F1FA; color: var(--ink); border-bottom-left-radius: 5px; }
+        .bubble.user { align-self: flex-end; background: #111214; color: #fff; border-bottom-right-radius: 5px; animation: msgIn .2s ease; }
         .typing { display: flex; gap: 4px; }
         .typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
         .typing span:nth-child(2) { animation-delay: .2s; } .typing span:nth-child(3) { animation-delay: .4s; }
@@ -954,8 +1003,10 @@ export default function Advisor() {
         .go:disabled { background: #B9C6CF; cursor: default; }
         .submit .hint { margin-top: 6px; text-align: center; }
         .results.waiting { border-style: dashed; background: #FAFBFC; }
-        .wait { padding: 24px 8px; max-width: 420px; }
-        .wait h2 { font-size: 18px; margin: 0 0 6px; }
+        .wait { padding: 24px 8px; max-width: 460px; }
+        .wait-head { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+        .wait-mascot { width: 88px; height: auto; flex-shrink: 0; filter: drop-shadow(0 10px 18px rgba(108, 43, 217, .22)); }
+        .wait h2 { font-size: 18px; margin: 0 0 4px; }
         .todo { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
         .todo li { display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--muted); }
         .todo li span { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; }

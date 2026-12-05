@@ -32,6 +32,8 @@ export interface Result {
   fuelType: string;
   seats: number;
   photo: Photo;
+  official_url?: string | null;
+  official_url_scope?: "model" | "brand" | null;
   score: number;
   match_label: string;
   criteria: Record<Key, number | null>;
@@ -79,6 +81,8 @@ export interface CarSummary {
   crash_stars?: number | null;
   crash_test?: { program: string; stars: number; year: number | null; url: string; note: string | null } | null;
   photo_is_ai_generated: boolean;
+  official_url?: string | null;
+  official_url_scope?: "model" | "brand" | null;
 }
 
 export interface CarDetail extends CarSummary {
