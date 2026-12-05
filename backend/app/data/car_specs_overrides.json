@@ -322,12 +322,11 @@
   },
   "25": {
     "price_thb_entry": 949000,
-    "source": "Price 949,000 — Thai Civic is now e:HEV; consumption is an estimate: 9carthai.com/honda-price/ (updated 1 Oct 2026; regular price, launch promo noted separately) · ASEAN NCAP 5★ (HONDA CIVIC (2021), same generation): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026)",
+    "source": "Price 949,000 — Thai Civic is now e:HEV; consumption is an estimate: 9carthai.com/honda-price/ (updated 1 Oct 2026; regular price, launch promo noted separately) · ASEAN NCAP 5★ (HONDA CIVIC (2021), same generation): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026) · Consumption 25.0 km/l (ECO Sticker): car250.com/?p=221885 (ECO Sticker report, 18 Jun 2022, same 2.0 e:HEV powertrain), read 5 Dec 2026",
     "collected_on": "2026-11-25",
-    "estimated": [
-      "economy"
-    ],
-    "asean_ncap_stars": 5
+    "estimated": [],
+    "asean_ncap_stars": 5,
+    "economy": 25.0
   },
   "27": {
     "price_thb_entry": 3990000,
@@ -612,12 +611,11 @@
   },
   "127": {
     "price_thb_entry": 1269000,
-    "source": "New model added 25 Nov 2026. Price 1,269,000 — made in Thailand, 2.7 petrol 4WD: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain 4WD: from Thai trim name \"2.7 petrol 4WD\" (checked 3 Dec 2026)",
+    "source": "New model added 25 Nov 2026. Price 1,269,000 — made in Thailand, 2.7 petrol 4WD: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). Not yet verified: horsepower, airbags, warranty · Drivetrain 4WD: from Thai trim name \"2.7 petrol 4WD\" (checked 3 Dec 2026) · Consumption 9.4 km/l (ECO Sticker): car250.com/new-land-cruiser-fj-thai-2026.html (quotes ECO Sticker 9.4 km/l), read 5 Dec 2026; 2.7 6AT 4WD only trim",
     "collected_on": "2026-11-25",
-    "estimated": [
-      "economy"
-    ],
-    "drivetrain": "4WD"
+    "estimated": [],
+    "drivetrain": "4WD",
+    "economy": 9.4
   },
   "128": {
     "price_thb_entry": 895000,
@@ -833,11 +831,10 @@
   },
   "149": {
     "price_thb_entry": 709000,
-    "source": "New model added 25 Nov 2026. Price 709,000: car250.com (GWM ORA 5 EV 649,000–719,000, 11 May 2026); pptvhd36.com/automotive/news/271555 (ORA 5 HEV Pro 709,000). Not yet verified: horsepower, airbags, consumption, warranty",
+    "source": "New model added 25 Nov 2026. Price 709,000: car250.com (GWM ORA 5 EV 649,000–719,000, 11 May 2026); pptvhd36.com/automotive/news/271555 (ORA 5 HEV Pro 709,000). Not yet verified: horsepower, airbags, warranty · Consumption 23.3 km/l (ECO Sticker 4.3 l/100km): checkraka.com/car/compare?crkp_ids=1461755 and 9carthai.com/new-ora-5-price/, read 5 Dec 2026; HEV Pro",
     "collected_on": "2026-11-25",
-    "estimated": [
-      "economy"
-    ]
+    "estimated": [],
+    "economy": 23.26
   },
   "150": {
     "price_thb_entry": 2399000,
@@ -1121,10 +1118,9 @@
   "179": {
     "price_thb_entry": 2799000,
     "collected_on": "2026-11-25",
-    "source": "New model added 25 Nov 2026. Price 2,799,000: 9carthai.com/lexus-price/ (Lexus Thailand list). Not yet verified: horsepower, airbags, consumption, warranty",
-    "estimated": [
-      "economy"
-    ]
+    "source": "New model added 25 Nov 2026. Price 2,799,000: 9carthai.com/lexus-price/ (Lexus Thailand list). Not yet verified: horsepower, airbags, warranty · Consumption 18.5 km/l (ECO Sticker): headlightmag.com/?p=343940 (official price, IS 300h 2026) and checkraka (IS 300h Luxury), read 5 Dec 2026",
+    "estimated": [],
+    "economy": 18.52
   },
   "180": {
     "price_thb_entry": 3290000,
@@ -1138,10 +1134,9 @@
   "181": {
     "price_thb_entry": 6290000,
     "collected_on": "2026-11-25",
-    "source": "New model added 25 Nov 2026. Price 6,290,000 — Executive 7-seater: 9carthai.com/lexus-price/ (Lexus Thailand list). Not yet verified: horsepower, airbags, consumption, warranty",
-    "estimated": [
-      "economy"
-    ]
+    "source": "New model added 25 Nov 2026. Price 6,290,000 — Executive 7-seater: 9carthai.com/lexus-price/ (Lexus Thailand list). Not yet verified: horsepower, airbags, warranty · Consumption 17.9 km/l (maker figure (Toyota Motor Thailand catalogue)): brochoure.autoinfo.co.th/data/pdf/2023113017354288.pdf, read 5 Dec 2026; Executive 4- and 7-seat",
+    "estimated": [],
+    "economy": 17.9
   },
   "182": {
     "price_thb_entry": 2499000,
@@ -1151,11 +1146,10 @@
   "183": {
     "price_thb_entry": 5290000,
     "collected_on": "2026-11-25",
-    "source": "New model added 25 Nov 2026. Price 5,290,000 — RWD: autolifethailand.tv/tag/macan-ev-turbo (Macan EV official from 5,290,000, 5 Nov 2025). Porsche has announced 7,890,000 from 1 Jan 2027 when the excise on imported EVs rises from 10% to 35% (autolifethailand.tv/?p=183901). Not yet verified: horsepower, airbags, consumption, warranty · EV range 643 km ECE/WLTP: porsche.com Thailand Macan Electric, read 3 Dec 2026",
-    "estimated": [
-      "economy"
-    ],
-    "ev_range_km": 643
+    "source": "New model added 25 Nov 2026. Price 5,290,000 — RWD: autolifethailand.tv/tag/macan-ev-turbo (Macan EV official from 5,290,000, 5 Nov 2025). Porsche has announced 7,890,000 from 1 Jan 2027 when the excise on imported EVs rises from 10% to 35% (autolifethailand.tv/?p=183901). Not yet verified: horsepower, airbags, warranty · EV range 643 km ECE/WLTP: porsche.com Thailand Macan Electric, read 3 Dec 2026 · Consumption 6.21 km/kWh (ECE 16.1 kWh/100km (161 Wh/km)): porsche.com/pap/_thailand_/models/macan/macan-electric-models/macan-electric/, read 5 Dec 2026; Porsche TH page price 7,890,000 vs ours 5,290,000",
+    "estimated": [],
+    "ev_range_km": 643,
+    "economy": 6.21
   },
   "111": {
     "ground_clearance_mm": 225,
@@ -1288,11 +1282,10 @@
   "192": {
     "price_thb_entry": 2990000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 2,990,000 — 92 kWh: car250.com/price/ราคา-volvo (XC60 MY2025 3,590,000, 28 Nov 2025; ES90 2,990,000, 22 Oct 2025). Not yet verified: horsepower, airbags, consumption, warranty · EV range 755 km NEDC: car250.com/volvo-es90-ev-2025-10-th.html (2,990,000), read 3 Dec 2026",
-    "estimated": [
-      "economy"
-    ],
-    "ev_range_km": 755
+    "source": "New model added 2 Dec 2026. Price 2,990,000 — 92 kWh: car250.com/price/ราคา-volvo (XC60 MY2025 3,590,000, 28 Nov 2025; ES90 2,990,000, 22 Oct 2025). Not yet verified: horsepower, airbags, warranty · EV range 755 km NEDC: car250.com/volvo-es90-ev-2025-10-th.html (2,990,000), read 3 Dec 2026 · Consumption 7.41 km/kWh (NEDC 13.5 kWh/100km): volvocars.com/en-th/cars/es90-electric/specifications/, read 5 Dec 2026",
+    "estimated": [],
+    "ev_range_km": 755,
+    "economy": 7.41
   },
   "193": {
     "price_thb_entry": 1499000,
@@ -1306,18 +1299,16 @@
   "194": {
     "price_thb_entry": 509000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 509,000 — ACTIVE AT: 9carthai.com/mitsubishi-price/ (19 Oct 2026). Not yet verified: horsepower, airbags, consumption, warranty",
-    "estimated": [
-      "economy"
-    ]
+    "source": "New model added 2 Dec 2026. Price 509,000 — ACTIVE AT: 9carthai.com/mitsubishi-price/ (19 Oct 2026). Not yet verified: horsepower, airbags, warranty · Consumption 23.3 km/l (maker figure): mitsubishi-motors.co.th/en/car/mirage, read 5 Dec 2026; model-level figure",
+    "estimated": [],
+    "economy": 23.3
   },
   "195": {
     "price_thb_entry": 1699000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 1,699,000 — e-4ORCE 4WD, CBU Japan: 9carthai.com/nissan-price/ (updated 1 Jun 2026). Not yet verified: horsepower, airbags, consumption, warranty",
-    "estimated": [
-      "economy"
-    ]
+    "source": "New model added 2 Dec 2026. Price 1,699,000 — e-4ORCE 4WD, CBU Japan: 9carthai.com/nissan-price/ (updated 1 Jun 2026). Not yet verified: horsepower, airbags, warranty · Consumption 17.5 km/l (maker figure): en.nissan.co.th/vehicles/new-vehicles/xtrail-epower/specifications.html, read 5 Dec 2026",
+    "estimated": [],
+    "economy": 17.5
   },
   "196": {
     "price_thb_entry": 649900,
@@ -1600,11 +1591,10 @@
   "229": {
     "price_thb_entry": 1990000,
     "collected_on": "2026-12-03",
-    "source": "Price 1,990,000 — EC40 Ultra 1,990,000: 9carthai.com/volvo-price (4 Jun 2026); 2,090,000 was a MY2024 listing (price audit, checked 3 Dec 2026) · Earlier: New model added 2 Dec 2026. Price 2,090,000 — Ultra Single Motor: checkraka.com/car/volvo/: XC90 Ultra T8 PHEV 4,690,000 (MY2025); EX90 Plus Twin Motor 7 Seats 4,290,000 (MY2024); EC40 Ultra Single Motor 2,090,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 590 km (EC40 Ultra Single Motor): pcauto.com/th specs page, read 3 Dec 2026",
-    "estimated": [
-      "economy"
-    ],
-    "ev_range_km": 590
+    "source": "Price 1,990,000 — EC40 Ultra 1,990,000: 9carthai.com/volvo-price (4 Jun 2026); 2,090,000 was a MY2024 listing (price audit, checked 3 Dec 2026) · Earlier: New model added 2 Dec 2026. Price 2,090,000 — Ultra Single Motor: checkraka.com/car/volvo/: XC90 Ultra T8 PHEV 4,690,000 (MY2025); EX90 Plus Twin Motor 7 Seats 4,290,000 (MY2024); EC40 Ultra Single Motor 2,090,000 (MY2024) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, warranty · EV range 590 km (EC40 Ultra Single Motor): pcauto.com/th specs page, read 3 Dec 2026 · Consumption 7.14 km/kWh (NEDC 14.0 kWh/100km): volvocars.com/en-th/cars/ec40-electric/specifications/, read 5 Dec 2026; site lists Single Motor only",
+    "estimated": [],
+    "ev_range_km": 590,
+    "economy": 7.14
   },
   "230": {
     "price_thb_entry": 2499000,
@@ -1655,10 +1645,9 @@
   "235": {
     "price_thb_entry": 6390000,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 6,390,000: checkraka.com/car/porsche/: Cayenne S Coupe Electric 7,550,000 (MY2026); Taycan 4S 8,290,000 (MY2026); 718 Boxster 6,390,000 (MY2026) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
-    "estimated": [
-      "economy"
-    ]
+    "source": "New model added 2 Dec 2026. Price 6,390,000: checkraka.com/car/porsche/: Cayenne S Coupe Electric 7,550,000 (MY2026); Taycan 4S 8,290,000 (MY2026); 718 Boxster 6,390,000 (MY2026) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, warranty · Consumption 11.6 km/l (ECE 8.6 l/100km (PDK)): porsche.com/pap/_thailand_/models/718/718-models/718-boxster, read 5 Dec 2026; site says unavailable for order",
+    "estimated": [],
+    "economy": 11.63
   },
   "236": {
     "price_thb_entry": 3299000,
