@@ -110,7 +110,7 @@ BODY_SIMILAR = {
 # 4.4 (revised 26 Nov 2026) continuous feature scales: value at which a feature scores 0 and 1.
 # Replaces yes/no thresholds, which put most cars on 0, .33, .67 or 1 and produced ties.
 COMPACT_LENGTH_MM = (5000, 4000)     # >= 5.00 m scores 0, <= 4.00 m scores 1 (widened 5 Dec 2026 so mid-size sedans are not zeroed)
-CITY_COST_PER_KM = (2.6, 1.2)        # energy baht/km: >= 2.6 scores 0, <= 1.2 scores 1
+CITY_COST_PER_KM = (4.0, 0.8)        # energy baht/km: >= 4.0 scores 0, <= 0.8 scores 1 (widened 5 Dec 2026 so ordinary petrol cars are not zeroed)
 HIGHWAY_COST_PER_KM = (2.6, 1.2)
 CARGO_LARGE_L = (250, 500)
 CARGO_WORK_L_RANGE = (300, 900)   # a boot never matches a pickup bed (bed = 1)
