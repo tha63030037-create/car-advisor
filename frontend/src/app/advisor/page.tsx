@@ -520,7 +520,7 @@ export default function Advisor() {
               <h2>รถที่เหมาะกับคุณจะขึ้นตรงนี้</h2>
               {mode === "chat" ? (
                 <>
-                  <p className="muted">ที่ปรึกษาจะถาม 5 ข้อตามลำดับ แล้วให้เรียงเรื่องที่สำคัญ ตอบครบแล้วระบบจะจัดอันดับจากรถ 175 รุ่นให้ทันที</p>
+                  <p className="muted">ที่ปรึกษาจะถาม 5 ข้อตามลำดับ แล้วให้เรียงเรื่องที่สำคัญ ตอบครบแล้วระบบจะจัดอันดับจากรถ {cars?.length || 259} รุ่นให้ทันที</p>
                   <ul className="todo">
                     {Object.entries(TOPIC_TH).map(([k, v]) => (
                       <li key={k} className={answered.includes(k) ? "ok" : nowTopic === k ? "now" : ""}>
@@ -594,7 +594,7 @@ export default function Advisor() {
                   {r.monthly && (
                     <div className={`mo ${r.monthly.level}`}>ผ่อนราว {baht(r.monthly.installment)} บาท/เดือน ({r.monthly.pct_of_income}% ของรายได้) · {r.monthly.label}</div>
                   )}
-                  <PhotoCredit credit={r.photo.credit} />
+                  {!r.photo.angles && <PhotoCredit credit={r.photo.credit} />}
                   {(r.over_budget || r.safety_warning) && (
                     <div className="flags">
                       {r.over_budget && <span className="badge warn">{r.over_budget.label}</span>}
@@ -705,8 +705,8 @@ export default function Advisor() {
         .res:not(.top) .rank { color: var(--muted); font-size: 18px; }
         .rank span { font-size: 11.5px; font-weight: 600; }
         .up { color: var(--accent); } .down { color: var(--danger); } .new { color: #2A7FD4; }
-        .v2 :global(.res-img) { display: block; border-radius: 14px; overflow: hidden; }
-        .v2 :global(.res-photo) { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #EEF1F4; transition: transform .3s ease; }
+        .v2 :global(.res-img) { display: block; border-radius: 14px; overflow: hidden; background: #E3E2DF; }
+        .v2 :global(.res-photo) { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #E3E2DF; transition: transform .3s ease; }
         .v2 :global(.res-img:hover .res-photo) { transform: scale(1.04); }
         .info { min-width: 0; }
         .v2 :global(.name) { font-weight: 700; font-size: 17.5px; text-decoration: none; color: var(--ink); display: inline-block; }
@@ -729,10 +729,9 @@ export default function Advisor() {
         .lbl { font-size: 12.5px; color: var(--muted); }
         /* the #1 car gets the showroom treatment: full-width photo on the studio backdrop */
         .res.lead { grid-template-columns: 34px 1fr 90px; padding-top: 10px; }
-        .res.lead :global(.res-img) { order: -1; grid-column: 1 / -1; border-radius: 22px; background: radial-gradient(110% 90% at 50% 58%, #fff 0%, #F1F3F5 60%, #E4E8EC 100%); border: 1px solid var(--line-soft); }
-        .res.lead :global(.res-photo) { aspect-ratio: 2 / 1; object-fit: cover; background: transparent; mix-blend-mode: multiply;
-          -webkit-mask-image: radial-gradient(ellipse 58% 66% at 50% 54%, #000 64%, transparent 100%); mask-image: radial-gradient(ellipse 58% 66% at 50% 54%, #000 64%, transparent 100%); }
-        .res.lead :global(.res-img:hover .res-photo) { transform: translateX(2%); }
+        .res.lead :global(.res-img) { order: -1; grid-column: 1 / -1; border-radius: 20px; background: #E3E2DF; border: 1px solid var(--line-soft); overflow: hidden; }
+        .res.lead :global(.res-photo) { aspect-ratio: 16 / 9; object-fit: cover; background: #E3E2DF; mix-blend-mode: normal; -webkit-mask-image: none; mask-image: none; }
+        .res.lead :global(.res-img:hover .res-photo) { transform: scale(1.02); }
         .res.lead .rank { font-size: 28px; }
         .res.lead :global(.name) { font-size: clamp(22px, 2.4vw, 28px); letter-spacing: -0.02em; }
         .res.lead .meta { font-size: 15.5px; }

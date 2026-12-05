@@ -126,8 +126,9 @@ export default function Cars() {
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
         .cars :global(.tile) { display: flex; flex-direction: column; text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; transition: border-color .15s, box-shadow .15s; }
         .cars :global(.tile:hover) { border-color: #B8C2CD; box-shadow: var(--shadow); }
-        .cars :global(.t-photo) { background: radial-gradient(ellipse at 52% 45%, #fff, #dce6f1); }
-        .cars :global(.tile .car-img) { border-radius: 0; object-fit: contain; mix-blend-mode: multiply; }
+        .cars :global(.t-photo) { display: block; background: #E3E2DF; overflow: hidden; }
+        .cars :global(.tile .car-img) { border-radius: 0; object-fit: cover; background: #E3E2DF; mix-blend-mode: normal; transition: transform .3s ease; }
+        .cars :global(.tile:hover .car-img) { transform: scale(1.03); }
         .t-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
         .t-name { margin: 0; font-weight: 700; font-size: 18px; line-height: 1.35; }
         .t-name :global(a) { color: inherit; text-decoration: none; }

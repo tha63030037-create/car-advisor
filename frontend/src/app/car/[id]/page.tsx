@@ -283,7 +283,11 @@ export default function CarPage({ params }: { params: { id: string } }) {
           </p>
         )}
         <p className="small muted">
-          รูป: {credit.ai ? credit.full : <>{credit.full.split(" · ")[0]} {credit.url && <a href={credit.url} target="_blank" rel="noreferrer">ดูต้นฉบับ</a>} · ดัดแปลงโดยตัดพื้นหลัง</>}
+          {car.photo.angles ? (
+            <>รูป: ภาพสตูดิโอ 3 มุม (มุมหน้า 3/4 · ด้านข้าง · ด้านท้าย) สร้างเพื่อมาตรฐานมุมมองเดียวกัน อ้างอิงจากรุ่นขายจริง</>
+          ) : (
+            <>รูป: {credit.ai ? credit.full : <>{credit.full.split(" · ")[0]} {credit.url && <a href={credit.url} target="_blank" rel="noreferrer">ดูต้นฉบับ</a>} · ดัดแปลงโดยตัดพื้นหลัง</>}</>
+          )}
         </p>
       </section>
 
