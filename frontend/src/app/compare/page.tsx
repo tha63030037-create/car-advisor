@@ -250,7 +250,12 @@ export default function Compare() {
                       {!c.photo.angles && <PhotoCredit credit={c.photo.credit} />}
                       <Link href={`/car/${c.id}`} className="cname">{c.name}</Link>
                       <div className="cprice num">{baht(c.price)} บาท</div>
-                      <button type="button" className="link small" aria-label={`เอา ${c.name} ออก`} onClick={() => cmp.remove(c.id)}>เอาออก</button>
+                      <div className="head-acts">
+                        {c.official_url && (
+                          <a href={c.official_url} target="_blank" rel="noopener noreferrer" className="link small">เว็บทางการ ↗</a>
+                        )}
+                        <button type="button" className="link small rm-btn" aria-label={`เอา ${c.name} ออก`} onClick={() => cmp.remove(c.id)}>เอาออก</button>
+                      </div>
                     </th>
                   );
                 })}
@@ -328,7 +333,10 @@ export default function Compare() {
         .cmp :global(.head-photo) { display: block; border-radius: 12px; overflow: hidden; background: #E3E2DF; margin-bottom: 6px; }
         .head :global(.car-img) { border-radius: 0; background: #E3E2DF; object-fit: contain; }
         .cmp :global(.cname) { display: block; font-weight: 700; font-size: 16px; color: var(--ink); text-decoration: none; margin: 2px 0 1px; }
-        .cprice { font-size: 14px; font-weight: 600; color: var(--accent-ink); margin-bottom: 2px; }
+        .cprice { font-size: 14px; font-weight: 600; color: var(--accent-ink); margin-bottom: 4px; }
+        .head-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+        .head-acts .rm-btn { color: var(--muted); font-weight: 500; }
+        .head-acts .rm-btn:hover { color: var(--danger); }
         .grp th { background: #F7F9FB; font-size: 13px; font-weight: 700; color: var(--ink-2); padding: 8px 14px; position: sticky; left: 0; }
         td.best { background: var(--accent-wash); font-weight: 600; color: var(--accent-ink); }
         .est-mark { font-size: 11px; font-weight: 600; color: #8A5D00; background: var(--signal-wash); border-radius: 6px; padding: 1px 6px; margin-left: 6px; }

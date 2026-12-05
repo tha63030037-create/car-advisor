@@ -124,6 +124,18 @@ export default function CarPage({ params }: { params: { id: string } }) {
             </div>
           )}
           <div className="top-acts">
+            {car.official_url && (
+              <a
+                href={car.official_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-s btn-official"
+              >
+                {car.official_url_scope === "model"
+                  ? `ดูรุ่นนี้ที่เว็บทางการ ${car.brand} ↗`
+                  : `ดูเว็บทางการ ${car.brand} ประเทศไทย ↗`}
+              </a>
+            )}
             <CompareButton id={car.id} />
             <Link href={`/cars?body=${encodeURIComponent(car.bodyType)}`} className="btn btn-s btn-ghost">ดูรถประเภทเดียวกัน</Link>
           </div>
@@ -336,6 +348,15 @@ export default function CarPage({ params }: { params: { id: string } }) {
       {/* --------------------------------------------------------- sources */}
       <section className="block src" id="sources">
         <h2 className="h2">ที่มาของข้อมูล</h2>
+        {car.official_url && (
+          <p className="small">
+            หน้าเว็บทางการของผู้ผลิต:{" "}
+            <a href={car.official_url} target="_blank" rel="noopener noreferrer" className="link">
+              {car.official_url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")} ↗
+            </a>
+            {car.official_url_scope === "brand" && <span className="muted"> (หน้ารวมรุ่นของแบรนด์ในไทย)</span>}
+          </p>
+        )}
         <p className="small">{priceSrc}</p>
         {est.size > 0 && (
           <p className="small muted">
@@ -375,6 +396,8 @@ export default function CarPage({ params }: { params: { id: string } }) {
         .price-fit p { margin: 0; color: #d3dff3; }
         .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
         .top-acts :global(.btn) { min-height: 44px; }
+        .btn-official { width: 100%; background: linear-gradient(135deg, #00C2B8, #1CE0D5); color: #0B1117 !important; border-color: transparent; font-weight: 700; box-shadow: 0 6px 18px rgba(0, 194, 184, .28); }
+        .btn-official:hover { filter: brightness(1.06); }
         .top-info :global(:focus-visible) { outline-color: #bfd3ff; }
         .detail-nav { position: sticky; top: 68px; z-index: 5; overflow-x: auto; display: flex; border-block: 1px solid var(--line); background: var(--bg); margin-top: 16px; }
         .detail-nav a { display: inline-flex; align-items: center; min-height: 49px; padding-inline: 12px; white-space: nowrap; text-decoration: none; color: var(--ink-2); font-weight: 600; font-size: 14px; }

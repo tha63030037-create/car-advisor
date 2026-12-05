@@ -767,6 +767,9 @@ export default function Advisor() {
                   <div className="acts">
                     <button className="link" onClick={() => setOpen(open === r.id ? null : r.id)} aria-expanded={open === r.id}>{open === r.id ? "ซ่อนที่มาคะแนน" : "ดูที่มาคะแนน"}</button>
                     <Link href={`/car/${r.id}`} className="link">รายละเอียดรถ</Link>
+                    {r.official_url && (
+                      <a href={r.official_url} target="_blank" rel="noopener noreferrer" className="link">เว็บทางการ ↗</a>
+                    )}
                     <Link href={`/car/${r.id}#prep`} className="link">เตรียมตัวไปโชว์รูม</Link>
                     <CompareButton id={r.id} compact />
                   </div>
