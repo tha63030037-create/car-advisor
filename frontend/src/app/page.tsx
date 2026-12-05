@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import React, { useEffect, useMemo, useState } from "react";
 import { CarPhoto, useCatalogue } from "./components/Site";
-import { baht, BODY_TH, CARDS, CRIT_COLOR, Key, postJSON, RecommendResponse, Result } from "./lib/api";
+import { baht, BODY_TH, CARDS, CRIT_COLOR, FUEL_TH, Key, postJSON, RecommendResponse, Result } from "./lib/api";
 import { recommendationReason } from "./lib/recommendationReason";
 
 /* Example buyers use the same scoring endpoint as the advisor. */
@@ -30,6 +31,33 @@ const PERSONAS: { key: string; label: string; brief: string; criteria: Record<st
   },
 ];
 
+const QUICK_PILLS: { label: string; icon: string; href: string; highlight?: boolean }[] = [
+  { label: "EV ไฟฟ้า", icon: "⚡", href: "/cars?fuel=ev", highlight: true },
+  { label: "ไฮบริด", icon: "🔋", href: "/cars?fuel=hybrid" },
+  { label: "SUV", icon: "🚙", href: "/cars?body=suv" },
+  { label: "ซีดาน", icon: "🚗", href: "/cars?body=sedan" },
+  { label: "แฮทช์แบ็ก", icon: "🚘", href: "/cars?body=hatchback" },
+  { label: "กระบะ", icon: "🛻", href: "/cars?body=pickup" },
+  { label: "7+ ที่นั่ง", icon: "👨‍👩‍👧‍👦", href: "/cars?seats=7" },
+  { label: "ไม่เกิน 8 แสน", icon: "💰", href: "/cars?maxPrice=800000" },
+  { label: "NCAP 5 ดาว", icon: "⭐", href: "/cars?ncap5=1" },
+];
+
+const BROWSE_CARDS: { label: string; href: string; img: string; alt: string; rear?: boolean }[] = [
+  { label: "ไฮบริดยอดนิยม", href: "/cars?fuel=hybrid", img: "/cars/home/card-1.png", alt: "Honda HR-V e:HEV" },
+  { label: "ไม่เกิน 6 แสน", href: "/cars?maxPrice=600000", img: "/cars/home/card-2.png", alt: "BYD Dolphin" },
+  { label: "ไม่เกิน 1 ล้าน", href: "/cars?maxPrice=1000000", img: "/cars/home/card-3.png", alt: "Mitsubishi Xforce HEV" },
+  { label: "ไม่เกิน 1.5 ล้าน", href: "/cars?maxPrice=1500000", img: "/cars/home/card-4.png", alt: "Tesla Model 3" },
+  { label: "EV ไฟฟ้าล้วน", href: "/cars?fuel=ev", img: "/cars/home/card-5.png", alt: "Kia EV5" },
+  { label: "ดูครบ 259 รุ่น", href: "/cars", img: "/cars/home/card-6.png", alt: "MINI Cooper SE ด้านท้าย", rear: true },
+];
+
+const COMPARE_SHORTCUTS: { label: string; href: string }[] = [
+  { label: "⚡ EV 5–8 แสน (Dolphin · Atto 3 · Aion Y)", href: "/compare?ids=82,83,96" },
+  { label: "🔋 SUV ไฮบริด (Cross · HR-V · Jolion)", href: "/compare?ids=6,29,89" },
+  { label: "🚗 อีโคคาร์ (Yaris Ativ · City · Almera)", href: "/compare?ids=1,22,46" },
+];
+
 // a representative real photo per body type for the browse tiles
 const BODY_PICK: Record<string, number> = { suv: 71, sedan: 130, hatchback: 82, ppv: 12, mpv: 21, pickup: 54, coupe: 105 };
 
@@ -47,10 +75,14 @@ function ScoreBar({ r }: { r: Result }) {
 }
 
 export default function Home() {
+  const router = useRouter();
   const { cars } = useCatalogue();
   const [results, setResults] = useState<Record<string, Result[]>>({});
   const [failed, setFailed] = useState<Record<string, boolean>>({});
   const [p, setP] = useState(0);
+  const [heroTab, setHeroTab] = useState<"find" | "ai" | "compare">("find");
+  const [heroQuery, setHeroQuery] = useState("");
+  const [heroFocus, setHeroFocus] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -75,94 +107,234 @@ export default function Home() {
   }, [cars]);
   const bodyPhoto = (k: string) => cars?.find((c) => c.id === BODY_PICK[k]) || cars?.find((c) => c.bodyType === k && !c.photo_is_ai_generated);
 
+  const heroMatches = useMemo(() => {
+    const t = heroQuery.trim().toLowerCase();
+    if (!t || !cars) return [];
+    const terms = t.split(/\s+/);
+    return cars.filter((c) => terms.every((term) => `${c.brand} ${c.name}`.toLowerCase().includes(term))).slice(0, 5);
+  }, [cars, heroQuery]);
+
+  const submitHeroSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = heroQuery.trim();
+    router.push(q ? `/cars?q=${encodeURIComponent(q)}` : "/cars");
+  };
+
   return (
     <div className="home">
-      <section className="home-hero" aria-labelledby="home-title">
-        <div className="wrap home-hero-grid">
-          <div className="home-intro">
-            <p className="home-kicker">น้องรูม · ที่ปรึกษาเลือกรถด้วย AI</p>
-            <h1 id="home-title">ค้นหารถที่ใช่ <span>ในแบบของคุณ</span></h1>
-            <p className="home-lede">
-              บอกงบและวิธีใช้รถของคุณ แล้วดูว่ารถรุ่นไหนในไทยตอบโจทย์ พร้อมเหตุผลของทุกคะแนน
-            </p>
-            <div className="home-actions">
-              <Link href="/advisor?mode=chat" className="btn home-primary">คุยกับน้องรูม <span aria-hidden>↗</span></Link>
-              <Link href="/advisor?mode=manual" className="btn home-secondary">กรอกเงื่อนไขเอง</Link>
-            </div>
-            <p className="home-note">ใช้เวลาประมาณ 2 นาที · ไม่ต้องสมัครสมาชิก</p>
+      {/* -------------------------------------------------- Carwow-style Dark Hero */}
+      <section className="cw-hero" aria-labelledby="home-title">
+        <div className="cw-stage" aria-hidden>
+          <div className="cw-side cw-left">
+            <span className="cw-slash" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/cars/home/hero-mini.png" alt="" className="cw-hero-car" />
           </div>
-          <figure className="home-cover">
-            <CarPhoto photo={{ file: "angles/130-angle2.jpg" }} alt="Mazda 6e ภาพสตูดิโอมุมหน้า 3/4" className="home-cover-photo" priority />
-            <figcaption>
-              <Link href="/car/130"><span>Mazda 6e</span> ดูรายละเอียดรถ <span aria-hidden>↗</span></Link>
-            </figcaption>
-          </figure>
+          <div className="cw-side cw-right">
+            <span className="cw-slash" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/cars/home/hero-mini.png" alt="" className="cw-hero-car" />
+          </div>
+        </div>
+
+        <div className="wrap cw-hero-inner">
+          <div className="cw-head">
+            <h1 id="home-title">
+              <span>ค้นหารถที่ใช่ในแบบของคุณ</span>
+              <Link href="/advisor?mode=chat" className="cw-go-circle" aria-label="เริ่มคุยกับน้องรูม AI">
+                <span aria-hidden>›</span>
+              </Link>
+            </h1>
+            <p className="cw-sub">
+              เทียบรถใหม่ในไทย {cars ? cars.length : 259} รุ่นพร้อมภาพสตูดิโอ 3 มุม · ให้ AI จัดอันดับพร้อมเหตุผลและค่างวดใน 2 นาที
+            </p>
+          </div>
+
+          <div className="cw-mobile-car" aria-hidden>
+            <span className="cw-mobile-slash" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/cars/home/hero-mini.png" alt="" />
+          </div>
         </div>
       </section>
 
-      <section className="wrap block" aria-labelledby="demo-title">
-          <h2 className="h2 big" id="demo-title">ลองดูว่าระบบแนะนำรถยังไง</h2>
-          <p className="muted sub" id="try-q">เลือกโจทย์ตัวอย่างเพื่อดู 3 อันดับที่ระบบแนะนำ</p>
-            <div className="personas" role="group" aria-labelledby="try-q">
-              {PERSONAS.map((ps, k) => (
-                <button
-                  key={ps.key}
-                  type="button"
-                  aria-pressed={k === p}
-                  className={k === p ? "on" : ""}
-                  onClick={() => setP(k)}
-                >
-                  {ps.label}
-                </button>
-              ))}
-            </div>
-
-          <div className="showroom" aria-live="polite">
-            <div className="floor">
-              {lead && <CarPhoto key={lead.id} photo={lead.photo} alt={lead.name} className="car-photo" />}
-              {!top && !failed[persona.key] && <p className="floor-message">กำลังจัดอันดับรถ…</p>}
-              {failed[persona.key] && <p className="floor-message">โหลดผลตัวอย่างไม่สำเร็จ</p>}
-              {top?.length === 0 && <p className="floor-message">ไม่พบรถที่ตรงกับโจทย์นี้</p>}
-            </div>
-
-            {lead && (
-              <div className="verdict" key={persona.key}>
-                <p className="v-brief">{persona.brief}</p>
-                <p className="v-rank">อันดับ 1</p>
-                <h2 className="v-name">{lead.name}</h2>
-                <p className="v-meta">
-                  <span className="num">{baht(lead.price)} บาท</span>
-                  <span className="v-match num">เข้ากัน {Math.round(lead.score)}%</span>
-                  {lead.over_budget && <span className="badge warn">{lead.over_budget.label}</span>}
-                </p>
-                <p className="home-result-reason"><strong>ทำไมรูมเลือกคันนี้ให้คุณ</strong>{recommendationReason(lead)}</p>
-                <ScoreBar r={lead} />
-                <ul className="legend">
-                  {KEYS.map((k) => (
-                    <li key={k}><i style={{ background: CRIT_COLOR[k] }} />{CARDS.find((c) => c.key === k)!.short}</li>
-                  ))}
-                </ul>
-                <ol className="runners" start={2} role="list">
-                  {top!.slice(1, 3).map((r) => (
-                    <li key={r.id}>
-                      <Link href={`/car/${r.id}`}>
-                        <span className="r-rank"><span className="sr-only">อันดับ </span>{r.rank}</span>
-                        <CarPhoto photo={r.photo} alt="" className="r-img" />
-                        <span className="r-copy">
-                          <strong>{r.name}</strong>
-                          <span className="r-reason">{baht(r.price)} บาท{r.over_budget && <span className="r-budget"> · {r.over_budget.label}</span>}</span>
-                          <span className="r-reason">{recommendationReason(r)}</span>
-                        </span>
-                        <span className="r-score num">{Math.round(r.score)}%</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
-                <Link href={`/car/${lead.id}`} className="link v-more">ดูรายละเอียด {lead.name}</Link>
-              </div>
-            )}
+      {/* ------------------------------------------- Floating Command Search Card */}
+      <div className="wrap cw-dock-wrap">
+        <div className="cw-dock">
+          <div className="cw-tabs" role="tablist" aria-label="เลือกวิธีเริ่มค้นหารถ">
+            <button type="button" role="tab" aria-selected={heroTab === "find"} className={heroTab === "find" ? "on" : ""} onClick={() => setHeroTab("find")}>
+              ค้นหารถในไทย
+            </button>
+            <button type="button" role="tab" aria-selected={heroTab === "ai"} className={heroTab === "ai" ? "on" : ""} onClick={() => setHeroTab("ai")}>
+              คุยกับน้องรูม AI
+            </button>
+            <button type="button" role="tab" aria-selected={heroTab === "compare"} className={heroTab === "compare" ? "on" : ""} onClick={() => setHeroTab("compare")}>
+              เทียบรถ 3 มุม
+            </button>
           </div>
 
+          {heroTab === "find" && (
+            <div className="cw-panel">
+              <form className="cw-search" onSubmit={submitHeroSearch} role="search" aria-label="ค้นหารุ่นรถ">
+                <input
+                  type="search"
+                  placeholder="พิมพ์รุ่นรถหรือแบรนด์ เช่น Corolla Cross, BYD, Civic…"
+                  value={heroQuery}
+                  onFocus={() => setHeroFocus(true)}
+                  onBlur={() => setTimeout(() => setHeroFocus(false), 160)}
+                  onChange={(e) => { setHeroQuery(e.target.value); setHeroFocus(true); }}
+                  autoComplete="off"
+                />
+                <button type="submit" className="cw-search-btn" aria-label="ค้นหารถ">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                  </svg>
+                </button>
+                {heroFocus && heroMatches.length > 0 && (
+                  <div className="cw-suggest" role="listbox">
+                    {heroMatches.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        className="cw-sug-item"
+                        onMouseDown={(e) => { e.preventDefault(); router.push(`/car/${c.id}`); }}
+                      >
+                        <CarPhoto photo={c.photo} alt="" className="cw-sug-img" />
+                        <span className="cw-sug-info">
+                          <strong>{c.name}</strong>
+                          <small>{BODY_TH[c.bodyType] || c.bodyType} · {FUEL_TH[c.fuelType] || c.fuelType}</small>
+                        </span>
+                        <span className="cw-sug-price num">{baht(c.price)} บ.</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </form>
+              <div className="cw-helper">
+                <span>หรือให้ AI ช่วยจัดอันดับให้ทันที</span>
+                <Link href="/advisor?mode=chat" className="cw-outline-btn">คุยกับน้องรูม ↗</Link>
+                <Link href="/advisor?mode=manual" className="cw-ghost-link">กรอกเงื่อนไขเอง</Link>
+              </div>
+            </div>
+          )}
+
+          {heroTab === "ai" && (
+            <div className="cw-panel cw-panel-ai">
+              <p className="cw-ai-copy">เล่าให้ &quot;น้องรูม&quot; ฟังเป็นภาษาพูดได้เลย เช่น มีลูก 2 คน งบ 9 แสน ขับในเมือง ระบบจะคำนวณคะแนนจาก 259 รุ่นให้ทันที</p>
+              <div className="cw-ai-actions">
+                <Link href="/advisor?mode=chat" className="cw-cta-mint">เริ่มคุยกับน้องรูม AI ↗</Link>
+                <Link href="/advisor?mode=manual" className="cw-outline-btn">ตั้งค่าเงื่อนไขเอง</Link>
+              </div>
+            </div>
+          )}
+
+          {heroTab === "compare" && (
+            <div className="cw-panel cw-panel-cmp">
+              <p className="cw-ai-copy">เลือกคู่เทียบยอดฮิตในไทย หรือกดเลือกเองสูงสุด 3 คัน พร้อมปุ่มสลับมุมมอง 3 มุมพร้อมกัน</p>
+              <div className="cw-cmp-chips">
+                {COMPARE_SHORTCUTS.map((s) => (
+                  <Link key={s.href} href={s.href} className="cw-cmp-chip">{s.label}</Link>
+                ))}
+                <Link href="/compare" className="cw-outline-btn">เปิดหน้าเทียบรถ →</Link>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ----------------------------------------------- Quick Category Pill Strip */}
+      <section className="wrap cw-pills-sec" aria-label="หมวดหมู่ยอดนิยม">
+        <div className="cw-pills">
+          {QUICK_PILLS.map((pill) => (
+            <Link key={pill.label} href={pill.href} className={`cw-pill ${pill.highlight ? "hi" : ""}`}>
+              <span aria-hidden>{pill.icon}</span> {pill.label}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* --------------------------------------- 6 Tall Editorial Cards (Carwow) */}
+      <section className="wrap cw-browse" aria-labelledby="browse-deals-title">
+        <h2 id="browse-deals-title" className="cw-section-title">เลือกดูตามงบและสไตล์</h2>
+        <div className="cw-cards6">
+          {BROWSE_CARDS.map((card) => (
+            <Link key={card.label} href={card.href} className={`cw-card ${card.rear ? "is-rear" : ""}`}>
+              <span className="cw-card-stage">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={card.img} alt={card.alt} loading="eager" />
+              </span>
+              <span className="cw-card-label">
+                {card.label === "ดูครบ 259 รุ่น" && cars ? `ดูครบ ${cars.length} รุ่น` : card.label}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* -------------------------------------------------- Live AI Persona Demo */}
+      <section className="wrap block" aria-labelledby="demo-title">
+        <h2 className="h2 big" id="demo-title">ลองดูว่าระบบ AI แนะนำรถยังไง</h2>
+        <p className="muted sub" id="try-q">เลือกโจทย์ตัวอย่างเพื่อดู 3 อันดับที่ระบบคำนวณจริงจากฐานข้อมูล {cars ? cars.length : 259} รุ่น</p>
+        <div className="personas" role="group" aria-labelledby="try-q">
+          {PERSONAS.map((ps, k) => (
+            <button
+              key={ps.key}
+              type="button"
+              aria-pressed={k === p}
+              className={k === p ? "on" : ""}
+              onClick={() => setP(k)}
+            >
+              {ps.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="showroom" aria-live="polite">
+          <div className="floor">
+            {lead && <CarPhoto key={lead.id} photo={lead.photo} alt={lead.name} className="car-photo" />}
+            {!top && !failed[persona.key] && <p className="floor-message">กำลังจัดอันดับรถ…</p>}
+            {failed[persona.key] && <p className="floor-message">โหลดผลตัวอย่างไม่สำเร็จ</p>}
+            {top?.length === 0 && <p className="floor-message">ไม่พบรถที่ตรงกับโจทย์นี้</p>}
+          </div>
+
+          {lead && (
+            <div className="verdict" key={persona.key}>
+              <p className="v-brief">{persona.brief}</p>
+              <p className="v-rank">อันดับ 1</p>
+              <h3 className="v-name">{lead.name}</h3>
+              <p className="v-meta">
+                <span className="num">{baht(lead.price)} บาท</span>
+                <span className="v-match num">เข้ากัน {Math.round(lead.score)}%</span>
+                {lead.over_budget && <span className="badge warn">{lead.over_budget.label}</span>}
+              </p>
+              <p className="home-result-reason"><strong>ทำไมรูมเลือกคันนี้ให้คุณ</strong>{recommendationReason(lead)}</p>
+              <ScoreBar r={lead} />
+              <ul className="legend">
+                {KEYS.map((k) => (
+                  <li key={k}><i style={{ background: CRIT_COLOR[k] }} />{CARDS.find((c) => c.key === k)!.short}</li>
+                ))}
+              </ul>
+              <ol className="runners" start={2} role="list">
+                {top!.slice(1, 3).map((r) => (
+                  <li key={r.id}>
+                    <Link href={`/car/${r.id}`}>
+                      <span className="r-rank"><span className="sr-only">อันดับ </span>{r.rank}</span>
+                      <CarPhoto photo={r.photo} alt="" className="r-img" />
+                      <span className="r-copy">
+                        <strong>{r.name}</strong>
+                        <span className="r-reason">{baht(r.price)} บาท{r.over_budget && <span className="r-budget"> · {r.over_budget.label}</span>}</span>
+                        <span className="r-reason">{recommendationReason(r)}</span>
+                      </span>
+                      <span className="r-score num">{Math.round(r.score)}%</span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+              <Link href={`/car/${lead.id}`} className="link v-more">ดูรายละเอียด {lead.name} ↗</Link>
+            </div>
+          )}
+        </div>
       </section>
 
       {/* ----------------------------------------------------- the 5 cards */}
@@ -184,7 +356,7 @@ export default function Home() {
       <section className="wrap block">
         <div className="row-head">
           <h2 className="h2 big">ดูตามประเภทรถ</h2>
-          <Link href="/cars" className="link">ดูรถทั้งหมด</Link>
+          <Link href="/cars" className="link">ดูรถทั้งหมด →</Link>
         </div>
         <div className="bodies">
           {Object.entries(BODY_TH).filter(([k]) => bodyCounts[k]).map(([k, label]) => {
@@ -209,12 +381,12 @@ export default function Home() {
             <span>พิมพ์คุยแบบเล่าให้พนักงานขายฟัง เช่น &quot;มีลูก 2 คน งบ 9 แสน ขับในเมือง&quot; หรือกรอกเงื่อนไขเองก็ได้</span>
           </li>
           <li>
-            <b>เรียงการ์ดความสำคัญ</b>
-            <span>เลือกว่าอยากให้งบ การใช้งาน หรือเรื่องอื่นมีผลกับอันดับรถมากแค่ไหน</span>
+            <b>ให้น้ำหนักความสำคัญ</b>
+            <span>เลือก 1–3 ว่าอยากให้งบ การใช้งาน ขุมพลัง ดีไซน์ หรือแบรนด์มีผลกับอันดับมากแค่ไหน</span>
           </li>
           <li>
-            <b>ได้ 3 คันพร้อมเหตุผล</b>
-            <span>ดูว่าแต่ละคันได้คะแนนจากเรื่องไหน ค่าใช้จ่ายต่อปีเท่าไร แล้วเลือกมาเทียบกันได้สูงสุด 3 คัน</span>
+            <b>ได้รถที่ใช่พร้อมเหตุผล</b>
+            <span>ดูที่มาคะแนน ค่าใช้จ่ายต่อปี เครื่องคิดเลขค่างวด และเทียบรถ 3 มุมพร้อมกันได้สูงสุด 3 คัน</span>
           </li>
         </ol>
       </section>
@@ -231,7 +403,6 @@ export default function Home() {
           อยากรู้ว่าคะแนนคิดยังไง AI ทำอะไรและไม่ทำอะไร <Link href="/how-it-works" className="link">อ่านวิธีคิดของระบบ</Link>
         </p>
       </section>
-
     </div>
   );
 }

@@ -23,9 +23,13 @@ export default function Cars() {
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
+    if (p.get("q")) setQ(p.get("q") || "");
     if (p.get("body")) setBody(p.get("body"));
     if (p.get("brand")) setBrand(p.get("brand"));
     if (p.get("fuel")) setFuel(p.get("fuel"));
+    if (p.get("maxPrice")) setMaxPrice(Number(p.get("maxPrice")) || null);
+    if (p.get("seats")) setSeatsMin(Number(p.get("seats")) || null);
+    if (p.get("ncap5") === "1") setNcap5(true);
   }, []);
 
   useEffect(() => {
