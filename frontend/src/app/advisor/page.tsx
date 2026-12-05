@@ -40,6 +40,15 @@ const BODIES = [
   { key: "pickup", label: "กระบะ" },
   { key: "coupe", label: "คูเป้" },
 ];
+const POPULAR_BRANDS = ["Toyota", "Honda", "BYD", "Mazda", "Mitsubishi", "Isuzu", "MG", "Nissan", "Suzuki", "Mercedes-Benz"];
+const CHAT_STEPS: { key: string; short: string }[] = [
+  { key: "money", short: "1 การเงิน" },
+  { key: "usage", short: "2 การใช้" },
+  { key: "design", short: "3 ทรงรถ" },
+  { key: "fuel", short: "4 ขุมพลัง" },
+  { key: "brand", short: "5 แบรนด์" },
+  { key: "priorities", short: "6 น้ำหนัก" },
+];
 /* ------------------------------------------------------------------- page */
 export default function Advisor() {
   const { cars } = useCatalogue();
@@ -47,7 +56,9 @@ export default function Advisor() {
   const [zones, setZones] = useState<Record<Key, Zone>>({
     budget: 3, lifestyle: 3, design: 1, powertrain: 2, brand: 1,
   });
-  const [picked, setPicked] = useState<Key | null>(null);
+  const [showAllBrands, setShowAllBrands] = useState(false);
+  const [brandQuery, setBrandQuery] = useState("");
+  const [chatSession, setChatSession] = useState(0);
   const [budgetK, setBudgetK] = useState(800);
   const [stretch, setStretch] = useState(0.15);
   const [lifestyles, setLifestyles] = useState<string[]>([]);
@@ -186,11 +197,48 @@ export default function Advisor() {
     }
   };
 
-  // greet once when the chat tab first opens
+  const restartChat = () => {
+    setChatMsgs([]);
+    setAsked([]);
+    setQuick([]);
+    setPickScores(null);
+    setChatInput("");
+    setChatDone(false);
+    setExplainText("");
+    setExplainBusy(false);
+    setRevealed(false);
+    setData(null);
+    setPrevRank({});
+    lastRanks.current = {};
+    setErr(null);
+    setOpen(null);
+    setBudgetK(800);
+    setBudgetSet(false);
+    setBudgetText("");
+    setPayment(null);
+    setIncome(null);
+    setIncomeText("");
+    setStretch(0.15);
+    setStretchSet(false);
+    setZones({ budget: 3, lifestyle: 3, design: 1, powertrain: 2, brand: 1 });
+    setZonesSet(false);
+    setLifestyles([]);
+    setBodies([]);
+    setBrandOnly([]);
+    setBrandPref([]);
+    setBrandExclude([]);
+    setSeatsMin(null);
+    setNoEv(false);
+    setFuelPref([]);
+    setNcapMin(false);
+    setChatSession((n) => n + 1);
+  };
+
+  // greet once when the chat tab first opens or restarts
   useEffect(() => {
     if (mode === "chat" && chatMsgs.length === 0 && !chatBusy) sendChat(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode]);
+  }, [mode, chatSession]);
 
   useEffect(() => { chatEnd.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [chatMsgs, chatBusy, explainText]);
 
@@ -272,19 +320,50 @@ export default function Advisor() {
   const toggle = (arr: string[], v: string, set: (x: string[]) => void) =>
     set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
-  const moveTo = (z: Zone) => {
-    if (!picked) return;
-    setZones({ ...zones, [picked]: z }); setZonesSet(true);
-    setPicked(null);
-  };
+  const popularInCatalog = useMemo(() => {
+    const base = POPULAR_BRANDS.filter((b) => BRANDS.includes(b));
+    const extras = brandPref.filter((b) => !base.includes(b));
+    return [...base, ...extras];
+  }, [BRANDS, brandPref]);
+
+  const visibleBrands = useMemo(() => {
+    if (!showAllBrands) return popularInCatalog.length ? popularInCatalog : BRANDS;
+    const t = brandQuery.trim().toLowerCase();
+    return t ? BRANDS.filter((b) => b.toLowerCase().includes(t)) : BRANDS;
+  }, [showAllBrands, popularInCatalog, BRANDS, brandQuery]);
+
+  const hiddenBrandCount = Math.max(0, BRANDS.length - popularInCatalog.length);
+
+  const chatStepDoneCount = chatDone ? CHAT_STEPS.length : new Set(answered.filter((k) => CHAT_STEPS.some((s) => s.key === k))).size;
+  const chatProgressPct = Math.round((chatStepDoneCount / CHAT_STEPS.length) * 100);
+  const summaryPills = useMemo(() => {
+    const out: string[] = [];
+    if (budgetSet) out.push(`งบ ${baht(Math.round(budgetK * 1000))} บ.`);
+    if (payment === "cash") out.push("เงินสด");
+    else if (payment === "finance") out.push(income ? `ผ่อน · รายได้ ${baht(income)}` : "ผ่อน");
+    if (lifestyles.length) {
+      const names = lifestyles.slice(0, 2).map((k) => LIFESTYLES.find((l) => l.key === k)?.label.split(" ")[0] || k);
+      out.push(lifestyles.length > 2 ? `${names.join(", ")} +${lifestyles.length - 2}` : names.join(", "));
+    }
+    if (bodies.length) {
+      const names = bodies.slice(0, 2).map((k) => BODIES.find((b) => b.key === k)?.label || k);
+      out.push(bodies.length > 2 ? `${names.join(", ")} +${bodies.length - 2}` : names.join(", "));
+    }
+    if (fuelPref.length) {
+      const names = fuelPref.map((k) => FUELS.find((f) => f.key === k)?.label || k);
+      out.push(names.join("/"));
+    }
+    if (brandPref.length) out.push(brandPref.slice(0, 2).join(", ") + (brandPref.length > 2 ? ` +${brandPref.length - 2}` : ""));
+    return out;
+  }, [budgetSet, budgetK, payment, income, lifestyles, bodies, fuelPref, brandPref]);
 
   return (
     <div className="v2 wrap">
       <header className="hero">
         <h1>หาคันที่ใช่</h1>
         <p>{mode === "chat"
-          ? "ตอบคำถามของที่ปรึกษาสักครู่ พอได้ข้อมูลครบ ระบบจะจัดอันดับรถที่เหมาะกับคุณที่สุด"
-          : "เรียงการ์ด 5 ใบตามความสำคัญ ตั้งงบและการใช้งาน แล้วกดดูรถที่เหมาะกับคุณ หลังจากนั้นอันดับจะเปลี่ยนตามทุกครั้งที่คุณขยับ"}</p>
+          ? "ตอบคำถามของน้องรูมสักครู่ พอได้ข้อมูลครบ ระบบจะจัดอันดับรถที่เหมาะกับคุณที่สุดพร้อมเหตุผลทุกคะแนน"
+          : "ตั้งงบ การใช้งาน ทรงรถ และให้น้ำหนักความสำคัญ 1–3 แล้วกดดูรถที่เหมาะกับคุณ หลังจากนั้นอันดับจะเปลี่ยนตามทุกครั้งที่คุณขยับ"}</p>
       </header>
 
       <div className="layout">
@@ -297,6 +376,35 @@ export default function Advisor() {
 
           {mode === "chat" && (
             <div className="chat" ref={chatTop}>
+              <div className="chat-bar" aria-label="ความคืบหน้าการสนทนา">
+                <div className="chat-bar-top">
+                  <span className="chat-step-lbl">
+                    {chatDone ? "✓ เก็บข้อมูลครบ 6 ขั้นแล้ว" : `ขั้นตอนที่ ${Math.min(chatStepDoneCount + 1, CHAT_STEPS.length)} / ${CHAT_STEPS.length}`}
+                  </span>
+                  <button type="button" className="restart" onClick={restartChat} disabled={chatBusy} title="เริ่มบทสนทนาใหม่ตั้งแต่ต้น">
+                    ↺ เริ่มคุยใหม่
+                  </button>
+                </div>
+                <div className="cprog" role="progressbar" aria-valuenow={chatProgressPct} aria-valuemin={0} aria-valuemax={100}>
+                  <span style={{ width: `${Math.max(chatProgressPct, chatMsgs.length ? 8 : 0)}%` }} />
+                </div>
+                <div className="csteps">
+                  {CHAT_STEPS.map((s) => {
+                    const done = answered.includes(s.key);
+                    const now = !chatDone && nowTopic === s.key;
+                    return (
+                      <span key={s.key} className={`cstep ${done ? "ok" : now ? "now" : ""}`}>
+                        {done ? "✓ " : ""}{s.short}
+                      </span>
+                    );
+                  })}
+                </div>
+                {summaryPills.length > 0 && (
+                  <div className="csum" aria-label="เงื่อนไขที่น้องรูมเก็บได้แล้ว">
+                    {summaryPills.map((p) => <span key={p} className="csum-pill">{p}</span>)}
+                  </div>
+                )}
+              </div>
               <div className="msgs" aria-live="polite">
                 {chatMsgs.map((m, i) => (
                   <div key={i} className={`bubble ${m.role}`}>{m.content}</div>
@@ -443,10 +551,30 @@ export default function Advisor() {
             ))}
           </div>
           <label className="sub">แบรนด์ที่ชอบ <small>(ไม่เลือกก็ได้ · ใช้กับการ์ดแบรนด์รถ ไม่ตัดแบรนด์อื่น ถ้าไม่เลือก ทุกคันได้คะแนนแบรนด์เท่ากัน)</small></label>
+          {showAllBrands && (
+            <input
+              type="search"
+              className="brand-search"
+              placeholder="ค้นหาแบรนด์ เช่น Volvo, Tesla, GWM…"
+              value={brandQuery}
+              onChange={(e) => setBrandQuery(e.target.value)}
+              aria-label="ค้นหาแบรนด์รถ"
+            />
+          )}
           <div className="chips small">
-            {BRANDS.map((b) => (
-              <button key={b} className={`chip ${brandPref.includes(b) ? "on" : ""}`} onClick={() => toggle(brandPref, b, setBrandPref)}>{b}</button>
+            {visibleBrands.map((b) => (
+              <button key={b} type="button" className={`chip ${brandPref.includes(b) ? "on" : ""}`} onClick={() => toggle(brandPref, b, setBrandPref)}>{b}</button>
             ))}
+            {hiddenBrandCount > 0 && (
+              <button
+                type="button"
+                className="chip chip-more"
+                onClick={() => { setShowAllBrands((v) => !v); setBrandQuery(""); }}
+                aria-expanded={showAllBrands}
+              >
+                {showAllBrands ? "ย่อรายการแบรนด์" : `ดูแบรนด์อื่น (+${hiddenBrandCount})`}
+              </button>
+            )}
           </div>
           <h2>4. ขุมพลังที่อยากได้ <b className="req">จำเป็น</b> <small>(ใช้กับการ์ดขุมพลัง ไม่ตัดรถคันอื่น)</small></h2>
           <div className="chips">
@@ -455,40 +583,35 @@ export default function Advisor() {
             ))}
           </div>
           <p className="muted small" style={{ margin: "6px 0 0" }}>ตรงที่เลือกได้เต็ม · แบบใกล้เคียงได้ครึ่ง (ไฮบริดใกล้กับน้ำมันและไฟฟ้า, น้ำมันใกล้กับดีเซล) · ไม่สนใจ = ทุกคันได้เท่ากัน</p>
-          <h2>5. จัดการ์ดความสำคัญ <small>(ทำท้ายสุด ใช้ลำดับตั้งต้นก็ได้)</small></h2>
-          <div className="zones">
-            {ZONES.map(({ z, label }) => (
-              <div
-                key={z}
-                className={`zone z${z} ${picked ? "armed" : ""}`}
-                onClick={() => moveTo(z)}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
-                  const k = e.dataTransfer.getData("text") as Key;
-                  if (k) { setZones({ ...zones, [k]: z }); setZonesSet(true); }
-                }}
-              >
-                <div className="zone-head">
-                  <span>{label}</span>
-                  <span className="pts">{z} แต้ม</span>
+          <h2>5. น้ำหนักความสำคัญ 5 ด้าน <small>(แตะ 1–3 ปรับได้ทันที ใช้ค่าตั้งต้นก็ได้)</small></h2>
+          <div className="mpicker" aria-label="กำหนดระดับความสำคัญ 5 ด้าน">
+            <div className="mpicker-legend">
+              <span><b>3</b> สำคัญที่สุด</span>
+              <span><b>2</b> สำคัญ</span>
+              <span><b>1</b> ไม่ค่อยสำคัญ</span>
+            </div>
+            {CARDS.map((c) => (
+              <div key={c.key} className="mprow">
+                <div className="mpl">
+                  <span className="mp-name"><span aria-hidden>{c.icon}</span> {c.label}</span>
+                  <span className="cw" style={{ color: CRIT_COLOR[c.key] }}>{wLabel(c.key)}</span>
                 </div>
-                <div className="zone-cards">
-                  {CARDS.filter((c) => zones[c.key] === z).map((c) => (
+                <span className="seg" role="radiogroup" aria-label={c.label}>
+                  {ZONES.map(({ z, label }) => (
                     <button
-                      key={c.key}
-                      draggable
-                      onDragStart={(e) => e.dataTransfer.setData("text", c.key)}
-                      onClick={(e) => { e.stopPropagation(); setPicked(picked === c.key ? null : c.key); }}
-                      className={`card ${picked === c.key ? "picked" : ""}`}
-                      style={{ borderColor: CRIT_COLOR[c.key] }}
+                      key={z}
+                      type="button"
+                      role="radio"
+                      aria-checked={zones[c.key] === z}
+                      title={label}
+                      className={zones[c.key] === z ? "on" : ""}
+                      style={zones[c.key] === z ? { background: CRIT_COLOR[c.key], borderColor: CRIT_COLOR[c.key] } : undefined}
+                      onClick={() => { setZones({ ...zones, [c.key]: z }); setZonesSet(true); }}
                     >
-                      <span className="ic">{c.icon}</span>
-                      <span className="cl">{c.label}</span>
-                      <span className="cw" style={{ color: CRIT_COLOR[c.key] }}>{wLabel(c.key)}</span>
+                      {z}
                     </button>
                   ))}
-                  {CARDS.every((c) => zones[c.key] !== z) && <span className="empty">วางการ์ดที่นี่</span>}
-                </div>
+                </span>
               </div>
             ))}
           </div>
@@ -507,7 +630,7 @@ export default function Advisor() {
           {!revealed && (
             <div className="submit">
               <button className="go" disabled={manualMissing.length > 0} onClick={reveal}>ดูรถที่เหมาะกับคุณ</button>
-              <p className="hint">{manualMissing.length > 0 ? `ยังขาด: ${manualMissing.join(" และ ")}` : "พร้อมแล้ว ข้อ 3 ไม่ตอบก็ได้ ข้อ 5 ใช้ลำดับตั้งต้นได้"}</p>
+              <p className="hint">{manualMissing.length > 0 ? `ยังขาด: ${manualMissing.join(" และ ")}` : "พร้อมแล้ว! แบรนด์ที่ชอบไม่เลือกก็ได้ ข้อ 5 ใช้ค่าตั้งต้นหรือปรับได้ทันที"}</p>
             </div>
           )}
           </>)}
@@ -520,7 +643,7 @@ export default function Advisor() {
               <h2>รถที่เหมาะกับคุณจะขึ้นตรงนี้</h2>
               {mode === "chat" ? (
                 <>
-                  <p className="muted">ที่ปรึกษาจะถาม 5 ข้อตามลำดับ แล้วให้เรียงเรื่องที่สำคัญ ตอบครบแล้วระบบจะจัดอันดับจากรถ 175 รุ่นให้ทันที</p>
+                  <p className="muted">ที่ปรึกษาจะถาม 5 ข้อตามลำดับ แล้วให้เรียงเรื่องที่สำคัญ ตอบครบแล้วระบบจะจัดอันดับจากรถ {cars?.length || 259} รุ่นให้ทันที</p>
                   <ul className="todo">
                     {Object.entries(TOPIC_TH).map(([k, v]) => (
                       <li key={k} className={answered.includes(k) ? "ok" : nowTopic === k ? "now" : ""}>
@@ -594,7 +717,7 @@ export default function Advisor() {
                   {r.monthly && (
                     <div className={`mo ${r.monthly.level}`}>ผ่อนราว {baht(r.monthly.installment)} บาท/เดือน ({r.monthly.pct_of_income}% ของรายได้) · {r.monthly.label}</div>
                   )}
-                  <PhotoCredit credit={r.photo.credit} />
+                  {!r.photo.angles && <PhotoCredit credit={r.photo.credit} />}
                   {(r.over_budget || r.safety_warning) && (
                     <div className="flags">
                       {r.over_budget && <span className="badge warn">{r.over_budget.label}</span>}
@@ -670,18 +793,31 @@ export default function Advisor() {
         h2 { font-size: 16px; margin: 22px 0 10px; font-weight: 700; }
         h2:first-child { margin-top: 0; }
         h2 small { color: var(--muted); font-weight: 400; font-size: 13px; }
-        .zones { display: grid; gap: 8px; }
-        .zone { border: 1.5px dashed var(--line); border-radius: 14px; padding: 10px; min-height: 66px; transition: .15s; background: #FAFBFC; }
-        .zone.armed { border-color: var(--accent); background: var(--accent-wash); cursor: pointer; }
-        .zone.z3 { background: #F6FAF9; }
-        .zone-head { display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 8px; color: var(--ink-2); font-weight: 600; }
-        .pts { color: var(--muted); font-weight: 400; }
-        .zone-cards { display: flex; flex-wrap: wrap; gap: 8px; }
-        .empty { color: var(--muted); font-size: 13px; padding: 8px 0; }
-        .card { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; border-radius: 12px; background: var(--surface); border: 1.5px solid; border-left-width: 5px; color: var(--ink); font: inherit; font-size: 14.5px; cursor: grab; transition: transform .12s, box-shadow .12s; box-shadow: 0 1px 2px rgba(20,33,61,.06); }
-        .card:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(20,33,61,.08); }
-        .card.picked { box-shadow: 0 0 0 3px var(--accent); transform: scale(1.03); }
+        .mpicker { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: #FAFBFC; }
+        .mpicker-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; color: var(--muted); padding-bottom: 6px; border-bottom: 1px solid var(--line-soft); }
+        .mpicker-legend b { color: var(--ink); }
+        .mprow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .mpl { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex-wrap: wrap; }
+        .mp-name { font-size: 14.5px; font-weight: 600; color: var(--ink); }
         .cw { font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+        .brand-search { width: 100%; min-height: 40px; margin-top: 8px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14.5px; }
+        .brand-search:focus { outline: 2px solid var(--accent); border-color: transparent; }
+        .chip-more { border-style: dashed; color: var(--accent); border-color: var(--accent); font-weight: 600; }
+        .chat-bar { display: grid; gap: 8px; padding: 10px 12px; border-radius: 14px; background: #F7F9FB; border: 1px solid var(--line-soft); }
+        .chat-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .chat-step-lbl { font-size: 13px; font-weight: 700; color: var(--ink); }
+        .restart { border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 999px; padding: 4px 11px; min-height: 32px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+        .restart:hover { border-color: var(--accent); color: var(--accent); }
+        .restart:disabled { opacity: .45; cursor: default; }
+        .cprog { height: 5px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
+        .cprog span { display: block; height: 100%; background: var(--accent); border-radius: 999px; transition: width .3s ease; }
+        .csteps { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+        .csteps::-webkit-scrollbar { display: none; }
+        .cstep { flex: none; font-size: 11.5px; padding: 3px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line-soft); color: var(--muted); white-space: nowrap; }
+        .cstep.ok { background: var(--accent-wash); border-color: transparent; color: var(--accent-ink); font-weight: 600; }
+        .cstep.now { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+        .csum { display: flex; flex-wrap: wrap; gap: 5px; padding-top: 4px; border-top: 1px solid var(--line-soft); }
+        .csum-pill { font-size: 11.5px; padding: 2px 8px; border-radius: 999px; background: #EEF4FB; color: #1D4F86; font-weight: 600; }
         .wbar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; margin-top: 12px; gap: 2px; }
         .wbar div { transition: width .3s; }
         .budget { display: flex; align-items: center; gap: 12px; }
@@ -705,8 +841,8 @@ export default function Advisor() {
         .res:not(.top) .rank { color: var(--muted); font-size: 18px; }
         .rank span { font-size: 11.5px; font-weight: 600; }
         .up { color: var(--accent); } .down { color: var(--danger); } .new { color: #2A7FD4; }
-        .v2 :global(.res-img) { display: block; border-radius: 14px; overflow: hidden; }
-        .v2 :global(.res-photo) { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #EEF1F4; transition: transform .3s ease; }
+        .v2 :global(.res-img) { display: block; border-radius: 14px; overflow: hidden; background: #E3E2DF; }
+        .v2 :global(.res-photo) { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #E3E2DF; transition: transform .3s ease; }
         .v2 :global(.res-img:hover .res-photo) { transform: scale(1.04); }
         .info { min-width: 0; }
         .v2 :global(.name) { font-weight: 700; font-size: 17.5px; text-decoration: none; color: var(--ink); display: inline-block; }
@@ -729,10 +865,9 @@ export default function Advisor() {
         .lbl { font-size: 12.5px; color: var(--muted); }
         /* the #1 car gets the showroom treatment: full-width photo on the studio backdrop */
         .res.lead { grid-template-columns: 34px 1fr 90px; padding-top: 10px; }
-        .res.lead :global(.res-img) { order: -1; grid-column: 1 / -1; border-radius: 22px; background: radial-gradient(110% 90% at 50% 58%, #fff 0%, #F1F3F5 60%, #E4E8EC 100%); border: 1px solid var(--line-soft); }
-        .res.lead :global(.res-photo) { aspect-ratio: 2 / 1; object-fit: cover; background: transparent; mix-blend-mode: multiply;
-          -webkit-mask-image: radial-gradient(ellipse 58% 66% at 50% 54%, #000 64%, transparent 100%); mask-image: radial-gradient(ellipse 58% 66% at 50% 54%, #000 64%, transparent 100%); }
-        .res.lead :global(.res-img:hover .res-photo) { transform: translateX(2%); }
+        .res.lead :global(.res-img) { order: -1; grid-column: 1 / -1; border-radius: 20px; background: #E3E2DF; border: 1px solid var(--line-soft); overflow: hidden; }
+        .res.lead :global(.res-photo) { aspect-ratio: 16 / 9; object-fit: cover; background: #E3E2DF; mix-blend-mode: normal; -webkit-mask-image: none; mask-image: none; }
+        .res.lead :global(.res-img:hover .res-photo) { transform: scale(1.02); }
         .res.lead .rank { font-size: 28px; }
         .res.lead :global(.name) { font-size: clamp(22px, 2.4vw, 28px); letter-spacing: -0.02em; }
         .res.lead .meta { font-size: 15.5px; }
@@ -762,8 +897,8 @@ export default function Advisor() {
         .picker { display: grid; gap: 8px; margin: 4px 0 10px; padding: 12px; border: 1px solid var(--line, #e2e5ea); border-radius: 14px; }
         .prow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .pl { font-size: 15px; }
-        .seg { display: inline-flex; gap: 6px; }
-        .seg button { width: 40px; height: 36px; border-radius: 10px; border: 1px solid var(--line, #d5d9e0); background: transparent; font-weight: 600; cursor: pointer; color: inherit; }
+        .seg { display: inline-flex; gap: 6px; flex: none; }
+        .seg button { min-width: 44px; min-height: 40px; border-radius: 10px; border: 1px solid var(--line, #d5d9e0); background: var(--surface); font-weight: 600; cursor: pointer; color: inherit; transition: .12s; }
         .seg button.on { color: #fff; }
         .picker .confirm { margin-top: 4px; padding: 10px; border-radius: 12px; border: 0; background: var(--ink, #16213a); color: #fff; font-weight: 600; cursor: pointer; }
         .ask { display: flex; gap: 8px; }

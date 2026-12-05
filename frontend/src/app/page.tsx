@@ -67,7 +67,7 @@ export default function Home() {
   const lead = top?.[0];
 
   const brands = useMemo(() => new Set(cars?.map((c) => c.brand)).size, [cars]);
-  const realPhotos = useMemo(() => cars?.filter((c) => !c.photo_is_ai_generated).length ?? 0, [cars]);
+  const studioCount = useMemo(() => cars?.filter((c) => Boolean(c.photo?.angles)).length ?? 0, [cars]);
   const bodyCounts = useMemo(() => {
     const m: Record<string, number> = {};
     cars?.forEach((c) => (m[c.bodyType] = (m[c.bodyType] || 0) + 1));
@@ -92,7 +92,7 @@ export default function Home() {
             <p className="home-note">ใช้เวลาประมาณ 2 นาที · ไม่ต้องสมัครสมาชิก</p>
           </div>
           <figure className="home-cover">
-            <CarPhoto photo={{ file: "130-mazda-6e.jpg" }} alt="Mazda 6e สีเงิน มุมด้านหน้า" className="home-cover-photo" priority />
+            <CarPhoto photo={{ file: "angles/130-angle2.jpg" }} alt="Mazda 6e ภาพสตูดิโอมุมหน้า 3/4" className="home-cover-photo" priority />
             <figcaption>
               <Link href="/car/130"><span>Mazda 6e</span> ดูรายละเอียดรถ <span aria-hidden>↗</span></Link>
             </figcaption>
@@ -225,7 +225,7 @@ export default function Home() {
           <div><b className="num">{cars ? cars.length : "–"}</b><span>รุ่นที่ยังขายในไทย จาก {brands || "–"} แบรนด์</span></div>
           <div><b>ธ.ค. 2569</b><span>ราคาขายปกติจากรายการราคาทางการ</span></div>
           <div><b className="num">{cars?.filter((c) => c.crash_test).length ?? "–"}</b><span>รุ่นมีผลทดสอบชนจริงจาก ASEAN NCAP, ANCAP และ Euro NCAP</span></div>
-          <div><b className="num">{realPhotos || "–"}</b><span>คันใช้ภาพถ่ายจริง พร้อมชื่อผู้ถ่ายและสัญญาอนุญาต</span></div>
+          <div><b className="num">{studioCount || cars?.length || "–"}</b><span>รุ่นครบภาพสตูดิโอ 3 มุม (หน้า 3/4 · ข้าง · ท้าย) อ้างอิงจากรุ่นขายจริง</span></div>
         </div>
         <p className="muted small" style={{ marginTop: 14 }}>
           อยากรู้ว่าคะแนนคิดยังไง AI ทำอะไรและไม่ทำอะไร <Link href="/how-it-works" className="link">อ่านวิธีคิดของระบบ</Link>

@@ -157,7 +157,7 @@ export default function Compare() {
                 {list.map((c) => (
                   <th key={c.id} className="head" scope="col">
                     <Link href={`/car/${c.id}`}><CarPhoto photo={c.photo} alt={c.name} /></Link>
-                    <PhotoCredit credit={c.photo.credit} />
+                    {!c.photo.angles && <PhotoCredit credit={c.photo.credit} />}
                     <Link href={`/car/${c.id}`} className="cname">{c.name}</Link>
                     <button type="button" className="link small" aria-label={`เอา ${c.name} ออก`} onClick={() => cmp.remove(c.id)}>เอาออก</button>
                   </th>

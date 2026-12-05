@@ -16,7 +16,7 @@
   inset: 0 0 0 43%;
   content: "";
   clip-path: polygon(13% 0, 100% 0, 100% 100%, 0 100%);
-  background: radial-gradient(ellipse at 48% 42%, #f7faff, #c8d7ee 63%, #9db0d0);
+  background: linear-gradient(155deg, #ECEBE8 0%, #E3E2DF 55%, #D9D8D4 100%);
 }
 
 .home-hero-grid {
@@ -115,13 +115,17 @@
 }
 
 .home-cover-photo {
-  width: 120%;
-  max-width: none;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 10;
   height: auto;
-  margin-inline: -10%;
+  object-fit: cover;
   display: block;
-  mix-blend-mode: multiply;
-  mask-image: radial-gradient(ellipse 58% 64%, #000 59%, transparent 91%);
+  border-radius: 16px;
+  background: #E3E2DF;
+  mix-blend-mode: normal;
+  mask-image: none;
+  box-shadow: 0 22px 52px rgba(10, 16, 29, 0.24);
 }
 
 .home-cover figcaption {
@@ -192,7 +196,8 @@
   display: grid;
   place-items: center;
   min-height: 270px;
-  background: radial-gradient(ellipse at 50% 53%, #fff, #e9eff9);
+  background: #E3E2DF;
+  overflow: hidden;
 }
 
 .home .floor:only-child { grid-column: 1 / -1; }
@@ -200,9 +205,12 @@
 .home .car-photo, .home .bt-img {
   display: block;
   width: 100%;
-  object-fit: contain;
-  mix-blend-mode: multiply;
-  mask-image: radial-gradient(ellipse 65% 70%, #000 58%, transparent 97%);
+  height: 100%;
+  object-fit: cover;
+  background: #E3E2DF;
+  mix-blend-mode: normal;
+  mask-image: none;
+  transition: transform .3s ease;
 }
 
 .home .floor-message { padding: 16px; margin: 0; text-align: center; color: var(--muted); }
@@ -232,7 +240,7 @@
 .home .runners a { min-height: 46px; display: flex; align-items: center; gap: 8px; padding-block: 5px; text-decoration: none; font-size: 14px; }
 .home .runners a:hover, .home .v-more:hover { color: var(--accent-ink); text-decoration: underline; }
 .home .r-rank { width: 18px; flex-shrink: 0; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
-.home .r-img { width: 62px; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 6px; }
+.home .r-img { width: 68px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: #E3E2DF; }
 .home .r-copy { display: grid; line-height: 1.45; }
 .home .r-reason { color: var(--muted); font-size: 12px; }
 .home .r-budget { color: #7a5200; font-weight: 600; }
@@ -256,9 +264,10 @@
 .home .c5-l { font-weight: 700; }
 .home .c5-h { color: var(--muted); font-size: 13px; }
 .home .bodies { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.home .body-tile { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; text-decoration: none; padding: 12px; border-radius: var(--r-m); background: #f2f5fa; border: 1px solid var(--line); }
-.home .body-tile:hover { border-color: var(--accent); }
-.home .bt-img { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+.home .body-tile { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 8px; text-decoration: none; padding: 10px 12px 12px; border-radius: var(--r-m); background: var(--surface); border: 1px solid var(--line); overflow: hidden; transition: border-color .15s, box-shadow .15s; }
+.home .body-tile:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+.home .body-tile:hover .bt-img { transform: scale(1.03); }
+.home .bt-img { grid-column: 1 / -1; aspect-ratio: 16 / 9; border-radius: 10px; }
 .home .bt-l { font-weight: 700; }
 .home .bt-n { color: var(--muted); font-size: 13px; }
 .home .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 0; padding: 0; list-style: none; counter-reset: steps; }
@@ -289,12 +298,12 @@
   .home-cover {
     isolation: isolate;
     overflow: hidden;
-    aspect-ratio: 1.52;
+    aspect-ratio: 16 / 10;
     min-height: 0;
     margin-inline: calc(-1 * clamp(16px, 3vw, 32px));
-    background: radial-gradient(ellipse at 52% 42%, #f7faff, #c8d7ee 62%, #9db0d0);
+    background: #E3E2DF;
   }
-  .home-cover-photo { width: 108%; margin-inline: -4%; }
+  .home-cover-photo { width: 100%; margin-inline: 0; border-radius: 0; box-shadow: none; }
   .home-cover figcaption { inset: auto 16px 12px; }
   .home .showroom, .home .steps { grid-template-columns: minmax(0, 1fr); }
   .home .floor { min-height: 0; aspect-ratio: 16 / 9; }

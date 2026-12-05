@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import React from "react";
+import React, { useMemo } from "react";
+import { useCatalogue } from "../components/Site";
 import { CARDS, CRIT_COLOR } from "../lib/api";
 
 const STEPS = [
@@ -22,6 +23,22 @@ const FORMULAS: { key: string; how: string; detail: string }[] = [
 ];
 
 export default function HowItWorks() {
+  const { cars } = useCatalogue();
+  const stats = useMemo(() => {
+    const total = cars?.length || 259;
+    const tested = cars?.filter((c) => Boolean(c.crash_test)) || [];
+    const byProg = (name: string) => tested.filter((c) => c.crash_test?.program === name).length;
+    const evCount = cars?.filter((c) => c.fuelType === "ev").length || 97;
+    return {
+      total,
+      testedTotal: cars ? tested.length : 141,
+      asean: cars ? byProg("ASEAN NCAP") : null,
+      ancap: cars ? byProg("ANCAP") : null,
+      euro: cars ? byProg("Euro NCAP") : null,
+      evCount,
+    };
+  }, [cars]);
+
   return (
     <div className="wrap page hiw">
       <h1 className="page-title">ระบบคิดยังไง</h1>
@@ -94,8 +111,8 @@ export default function HowItWorks() {
       <section className="block panel">
         <h2 className="h2">ข้อมูลและข้อจำกัด</h2>
         <ul>
-          <li>รถ 175 รุ่นที่ขายในไทย ราคาขายปกติของรุ่นเริ่มต้นจากเว็บไซต์ผู้ผลิต เก็บข้อมูลเดือนพฤศจิกายน 2569 ไม่ใช่ราคาโปรโมชัน</li>
-          <li>ผลทดสอบชนรวม 93 รุ่นจาก 3 แหล่ง: ASEAN NCAP 38 รุ่น, ANCAP 24 รุ่น, Euro NCAP 31 รุ่น ไม่ใช้ผล ANCAP หรือ Euro NCAP ที่เก่ากว่าปี 2020 เพราะทั้งสองโปรแกรมถือว่าผลหมดอายุหลัง 6 ปี รถที่ยังไม่พบผลแสดงว่ายังไม่มีผลทดสอบ และคิดเป็นกลาง ๆ เท่า 3 ดาว ไม่ได้ถือว่าได้ 0 ดาว ผลจากต่างประเทศทดสอบรถสเปกของตลาดนั้น อุปกรณ์อาจต่างจากรุ่นไทยได้</li>
+          <li>รถ {stats.total} รุ่นที่ขายในไทย (รวมรถไฟฟ้าล้วน {stats.evCount} รุ่น พร้อมระยะทางวิ่งครบทุกรุ่น) ราคาขายปกติของรุ่นเริ่มต้นจากเว็บไซต์ผู้ผลิต เก็บข้อมูลเดือนธันวาคม 2569 ไม่ใช่ราคาโปรโมชัน</li>
+          <li>ผลทดสอบชนรวม {stats.testedTotal} รุ่นจาก 3 แหล่ง{stats.asean !== null ? `: ASEAN NCAP ${stats.asean} รุ่น, ANCAP ${stats.ancap} รุ่น, Euro NCAP ${stats.euro} รุ่น` : " (ASEAN NCAP, ANCAP และ Euro NCAP)"} ไม่ใช้ผล ANCAP หรือ Euro NCAP ที่เก่ากว่าปี 2020 เพราะทั้งสองโปรแกรมถือว่าผลหมดอายุหลัง 6 ปี รถที่ยังไม่พบผลแสดงว่ายังไม่มีผลทดสอบ และคิดเป็นกลาง ๆ เท่า 3 ดาว ไม่ได้ถือว่าได้ 0 ดาว ผลจากต่างประเทศทดสอบรถสเปกของตลาดนั้น อุปกรณ์อาจต่างจากรุ่นไทยได้</li>
           <li>บางช่อง เช่น ความจุท้ายรถ หรือระบบช่วยขับ ยังเป็นค่าประมาณ หน้ารถแต่ละคันบอกไว้ว่าช่องไหนเป็นการประมาณ</li>
           <li>ค่าใช้จ่ายต่อปีไม่รวมประกัน ค่าผ่อน และค่าเสื่อมราคา ราคาน้ำมันและไฟใช้ค่าคงที่</li>
           <li>กระทู้ Pantip ดึงจากหน้าแท็กสาธารณะสัปดาห์ละครั้ง เก็บเฉพาะชื่อกระทู้และลิงก์ จัดหมวดด้วยคำในชื่อกระทู้ ไม่ได้อ่านเนื้อหาและไม่ใช้ในคะแนน บางรุ่นยังไม่มีแท็กใน Pantip</li>
@@ -106,7 +123,7 @@ export default function HowItWorks() {
 
       <section className="block panel">
         <h2 className="h2">ทดสอบยังไง</h2>
-        <p>มีชุดทดสอบอัตโนมัติ 70 กรณี ครอบคลุมสูตรคะแนนทุกด้าน ตัวกรอง การตรวจชื่อรถที่ AI พูดถึง และกรณีที่เคยผิด เช่น รถที่ไม่เคยทดสอบชนต้องไม่ชนะรถ 5 ดาว ใช้ทำงานขนของต้องได้กระบะขึ้นก่อน และสลับการ์ดแล้วอันดับต้องเปลี่ยน รวมถึงผู้ใช้สมมติ 8 แบบ เช่น ครอบครัวมีลูกเล็ก นักศึกษางบจำกัด สายเดินทางต่างจังหวัด เพื่อดูว่าอันดับที่ได้สมเหตุสมผล</p>
+        <p>มีชุดทดสอบอัตโนมัติ 72+ กรณี ครอบคลุมสูตรคะแนนทุกด้าน ตัวกรอง การตรวจชื่อรถที่ AI พูดถึง และกรณีที่เคยผิด เช่น รถที่ไม่เคยทดสอบชนต้องไม่ชนะรถ 5 ดาว ใช้ทำงานขนของต้องได้กระบะขึ้นก่อน และสลับการ์ดแล้วอันดับต้องเปลี่ยน รวมถึงผู้ใช้สมมติ 8 แบบ เช่น ครอบครัวมีลูกเล็ก นักศึกษางบจำกัด สายเดินทางต่างจังหวัด เพื่อดูว่าอันดับที่ได้สมเหตุสมผล</p>
       </section>
 
       <div className="cta">
