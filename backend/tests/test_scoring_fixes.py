@@ -33,8 +33,18 @@ def test_every_card_always_counts():
 
 
 def test_long_sedan_is_not_compact():
-    assert BY_NAME["BYD Seal 6"]["_features"]["compact"] < 0.1
-    assert BY_NAME["Toyota Yaris Cross"]["_features"]["compact"] > 0.9
+    assert BY_NAME["BYD Seal 6"]["_features"]["compact"] < 0.3
+    assert BY_NAME["Toyota Yaris Cross"]["_features"]["compact"] > 0.6
+
+
+def test_city_weights_energy_cost_twice_length():
+    # Thanaree 5 Dec 2026: city = (2 x energy cost per km + 1 x length) / 3
+    for car in BY_NAME.values():
+        f = car["_features"]
+        if f["city_cost"] is None or f["compact"] is None:
+            continue
+        expected = (2 * f["city_cost"] + f["compact"]) / 3
+        assert abs(car["lifestyle_fit"]["city"] - expected) < 1e-3
 
 
 def test_work_cargo_puts_pickups_first():

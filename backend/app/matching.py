@@ -169,6 +169,7 @@ def _features(car):
     rng = car.get("ev_range_km")
     return {
         "compact": _scale(car.get("length_mm"), *cfg.COMPACT_LENGTH_MM),
+        "city_cost": None if per_km is None else _scale(per_km, *cfg.CITY_COST_PER_KM),
         # only an EV has a range to worry about; petrol, diesel and hybrid refuel anywhere
         "ev_range": (_scale(rng, *cfg.EV_RANGE_KM) if rng else None) if car["fuelType"] == "ev" else 1.0,
         "cargo_trip": 1.0 if bed else _scale(cargo, *cfg.CARGO_TRIP_L),

@@ -52,6 +52,7 @@ LEGACY_LIFESTYLES = {
 }
 FEATURE_TH = {
     "compact": "ตัวรถไม่ยาว จอดง่าย",
+    "city_cost": "ค่าน้ำมันหรือค่าไฟต่อ กม. ต่ำ",
     "ev_range": "วิ่งไกลต่อการชาร์จ",
     "cargo_trip": "ท้ายรถพอสำหรับเดินทาง",
     "ground_clearance": "ใต้ท้องสูง",
@@ -66,7 +67,8 @@ FEATURE_TH = {
 }
 # equal weight inside each lifestyle: no hand-set 1/2/3 points to defend
 LIFESTYLE_FEATURES = {
-    "city": {"compact": 1},
+    # Thanaree 5 Dec 2026: energy cost per km counts twice as much as length in city driving
+    "city": {"city_cost": 2, "compact": 1},
     "long_trips": {"ev_range": 1, "cargo_trip": 1},
     "offroad": {"ground_clearance": 1, "four_wd": 1},
     "cargo": {"cargo_work": 1, "fold_flat": 1},
@@ -107,7 +109,7 @@ BODY_SIMILAR = {
 
 # 4.4 (revised 26 Nov 2026) continuous feature scales: value at which a feature scores 0 and 1.
 # Replaces yes/no thresholds, which put most cars on 0, .33, .67 or 1 and produced ties.
-COMPACT_LENGTH_MM = (4750, 4300)     # >= 4.75 m scores 0, <= 4.30 m scores 1 (easy to park in Bangkok)
+COMPACT_LENGTH_MM = (5000, 4000)     # >= 5.00 m scores 0, <= 4.00 m scores 1 (widened 5 Dec 2026 so mid-size sedans are not zeroed)
 CITY_COST_PER_KM = (2.6, 1.2)        # energy baht/km: >= 2.6 scores 0, <= 1.2 scores 1
 HIGHWAY_COST_PER_KM = (2.6, 1.2)
 CARGO_LARGE_L = (250, 500)
