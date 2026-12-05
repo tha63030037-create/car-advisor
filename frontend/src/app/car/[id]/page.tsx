@@ -37,6 +37,9 @@ export default function CarPage({ params }: { params: { id: string } }) {
   const [fit, setFit] = useState<{ r: Result; total: number; weights: RecommendResponse["weights_pct"]; inactive: string[] } | null>(null);
   const [fitState, setFitState] = useState<"none" | "loading" | "filtered" | "ok">("none");
   const [lastBudget, setLastBudget] = useState<number | null>(null);
+  const [downPct, setDownPct] = useState(0.25);
+  const [loanYears, setLoanYears] = useState(5);
+  const [ratePct, setRatePct] = useState(3.0);
 
   useEffect(() => {
     getJSON<CarDetail>(`/api/v2/cars/${id}`)
@@ -78,6 +81,10 @@ export default function CarPage({ params }: { params: { id: string } }) {
   const priceDate = thDate(car.collected_on);
   const bodyLabel = BODY_TH[car.bodyType] || car.bodyType;
   const fuelLabel = FUEL_TH[car.fuelType] || car.fuelType;
+  const downAmount = Math.round(car.price * downPct);
+  const loanPrincipal = Math.max(0, car.price - downAmount);
+  const monthlyInstallment = Math.round((loanPrincipal * (1 + (ratePct / 100) * loanYears)) / (12 * loanYears));
+  const monthlyRunning = car.annual_cost ? Math.round(car.annual_cost.total / 12) : null;
 
   return (
     <div className="wrap page cp">
@@ -206,6 +213,50 @@ export default function CarPage({ params }: { params: { id: string } }) {
               <p className="muted small">คิดที่ {baht(car.km_per_year)} กม. ต่อปี น้ำมัน 38 บาท/ลิตร ดีเซล 32 บาท/ลิตร ไฟฟ้า 6 บาท/kWh ไม่รวมประกันและค่าผ่อน</p>
             </>
           ) : <p className="muted">ยังไม่มีข้อมูลพอจะคำนวณ</p>}
+          <div className="calc" aria-label="คำนวณค่างวดรถโดยประมาณ">
+            <div className="calc-head">
+              <h3 className="h3">ลองคำนวณค่างวดเบื้องต้น</h3>
+              <span className="muted small">ดอกเบี้ยคงที่ (Flat Rate)</span>
+            </div>
+            <div className="calc-row">
+              <span className="calc-lbl">เงินดาวน์</span>
+              <div className="calc-pills" role="group" aria-label="เลือกเปอร์เซ็นต์เงินดาวน์">
+                {[0.15, 0.2, 0.25, 0.3].map((v) => (
+                  <button key={v} type="button" className={downPct === v ? "on" : ""} aria-pressed={downPct === v} onClick={() => setDownPct(v)}>
+                    {Math.round(v * 100)}%
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="calc-row">
+              <span className="calc-lbl">ระยะเวลาผ่อน</span>
+              <div className="calc-pills" role="group" aria-label="เลือกจำนวนปีที่ผ่อน">
+                {[4, 5, 6, 7].map((y) => (
+                  <button key={y} type="button" className={loanYears === y ? "on" : ""} aria-pressed={loanYears === y} onClick={() => setLoanYears(y)}>
+                    {y} ปี
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="calc-row">
+              <label className="calc-lbl" htmlFor="calc-rate">อัตราดอกเบี้ย/ปี</label>
+              <select id="calc-rate" className="calc-select" value={ratePct} onChange={(e) => setRatePct(Number(e.target.value))}>
+                {[2.5, 3.0, 3.5, 4.0, 4.5].map((r) => <option key={r} value={r}>{r.toFixed(1)}%</option>)}
+              </select>
+            </div>
+            <div className="calc-out">
+              <div>
+                <span className="muted small">ค่างวดประมาณ</span>
+                <b className="calc-monthly num">{baht(monthlyInstallment)} <span>บาท/เดือน</span></b>
+              </div>
+              <div className="calc-meta small muted">
+                <span>ดาวน์ {baht(downAmount)} บ. · ยอดจัด {baht(loanPrincipal)} บ.</span>
+                {monthlyRunning !== null && (
+                  <span>รวมค่าใช้จ่ายรถต่อเดือน (ค่างวด + พลังงาน + บำรุงรักษา) ราว <b className="num">{baht(monthlyInstallment + monthlyRunning)} บ./เดือน</b></span>
+                )}
+              </div>
+            </div>
+          </div>
           {car.aftersales && (
             <div className="after">
               <div className="cost-row">
@@ -344,6 +395,21 @@ export default function CarPage({ params }: { params: { id: string } }) {
         .cost-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); }
         .cost-row.total { font-size: 17px; }
         .cost-row.total b { color: var(--accent); }
+        .calc { margin-top: 16px; padding: 14px; border-radius: 14px; background: #F7F9FB; border: 1px solid var(--line-soft); display: grid; gap: 10px; }
+        .calc-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+        .calc-head .h3 { margin: 0; font-size: 15.5px; }
+        .calc-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .calc-lbl { font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+        .calc-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+        .calc-pills button { min-width: 48px; min-height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+        .calc-pills button:hover { border-color: var(--accent); }
+        .calc-pills button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .calc-select { min-height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; }
+        .calc-out { padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 4px; }
+        .calc-monthly { display: block; font-size: 26px; line-height: 1.2; color: var(--accent); }
+        .calc-monthly span { font-size: 14px; font-weight: 500; color: var(--ink-2); }
+        .calc-meta { display: grid; gap: 2px; }
+        .calc-meta b { color: var(--ink); }
         .checks { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
         .checks li { display: flex; gap: 10px; align-items: center; font-size: 14.5px; }
         .checks li span:first-child { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
