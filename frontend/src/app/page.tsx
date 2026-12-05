@@ -43,13 +43,13 @@ const QUICK_PILLS: { label: string; icon: string; href: string; highlight?: bool
   { label: "NCAP 5 ดาว", icon: "⭐", href: "/cars?ncap5=1" },
 ];
 
-const BROWSE_CARDS: { label: string; href: string; img: string; alt: string; rear?: boolean }[] = [
-  { label: "ไฮบริดยอดนิยม", href: "/cars?fuel=hybrid", img: "/cars/home/card-1.png", alt: "Honda HR-V e:HEV" },
-  { label: "ไม่เกิน 6 แสน", href: "/cars?maxPrice=600000", img: "/cars/home/card-2.png", alt: "BYD Dolphin" },
-  { label: "ไม่เกิน 1 ล้าน", href: "/cars?maxPrice=1000000", img: "/cars/home/card-3.png", alt: "Mitsubishi Xforce HEV" },
-  { label: "ไม่เกิน 1.5 ล้าน", href: "/cars?maxPrice=1500000", img: "/cars/home/card-4.png", alt: "Tesla Model 3" },
-  { label: "EV ไฟฟ้าล้วน", href: "/cars?fuel=ev", img: "/cars/home/card-5.png", alt: "Kia EV5" },
-  { label: "ดูครบ 259 รุ่น", href: "/cars", img: "/cars/home/card-6.png", alt: "MINI Cooper SE ด้านท้าย", rear: true },
+const BROWSE_CARDS: { label: string; tag: string; href: string; img: string; alt: string; rear?: boolean }[] = [
+  { label: "ไฮบริดยอดนิยม", tag: "ประหยัดน้ำมัน", href: "/cars?fuel=hybrid", img: "/cars/home/card-1.png", alt: "Honda HR-V e:HEV" },
+  { label: "ไม่เกิน 6 แสน", tag: "รถคันแรกคุ้มสุด", href: "/cars?maxPrice=600000", img: "/cars/home/card-2.png", alt: "BYD Dolphin" },
+  { label: "ไม่เกิน 1 ล้าน", tag: "ช่วงราคาฮิต", href: "/cars?maxPrice=1000000", img: "/cars/home/card-3.png", alt: "Mitsubishi Xforce HEV" },
+  { label: "ไม่เกิน 1.5 ล้าน", tag: "รุ่นพรีเมียม", href: "/cars?maxPrice=1500000", img: "/cars/home/card-4.png", alt: "Tesla Model 3" },
+  { label: "EV ไฟฟ้าล้วน", tag: "97 รุ่นครบระยะ", href: "/cars?fuel=ev", img: "/cars/home/card-5.png", alt: "Kia EV5" },
+  { label: "ดูครบ 259 รุ่น", tag: "ภาพสตูดิโอ 3 มุม", href: "/cars", img: "/cars/home/card-6.png", alt: "MINI Cooper SE ด้านท้าย", rear: true },
 ];
 
 const COMPARE_SHORTCUTS: { label: string; href: string }[] = [
@@ -139,6 +139,7 @@ export default function Home() {
 
         <div className="wrap cw-hero-inner">
           <div className="cw-head">
+            <p className="cw-eyebrow"><span className="cw-dot" aria-hidden /> AI Car Advisor · น้องรูมช่วยเลือกรถ {cars ? cars.length : 259} รุ่นในไทย</p>
             <h1 id="home-title">
               <span>ค้นหารถที่ใช่ในแบบของคุณ</span>
               <Link href="/advisor?mode=chat" className="cw-go-circle" aria-label="เริ่มคุยกับน้องรูม AI">
@@ -270,12 +271,14 @@ export default function Home() {
         <div className="cw-cards6">
           {BROWSE_CARDS.map((card) => (
             <Link key={card.label} href={card.href} className={`cw-card ${card.rear ? "is-rear" : ""}`}>
+              <span className="cw-card-tag">{card.tag}</span>
               <span className="cw-card-stage">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={card.img} alt={card.alt} loading="eager" />
               </span>
               <span className="cw-card-label">
                 {card.label === "ดูครบ 259 รุ่น" && cars ? `ดูครบ ${cars.length} รุ่น` : card.label}
+                <span className="cw-card-arr" aria-hidden> →</span>
               </span>
             </Link>
           ))}
@@ -403,6 +406,27 @@ export default function Home() {
             <span>ดูที่มาคะแนน ค่าใช้จ่ายต่อปี เครื่องคิดเลขค่างวด และเทียบรถ 3 มุมพร้อมกันได้สูงสุด 3 คัน</span>
           </li>
         </ol>
+      </section>
+
+      {/* ----------------------------------------------- Nong Room CTA Banner */}
+      <section className="wrap block cw-banner-sec">
+        <div className="cw-room-banner">
+          <div className="cw-rb-copy">
+            <span className="cw-rb-kicker">✦ ฟรี ไม่ต้องสมัครสมาชิก · ใช้เวลาแค่ 2 นาที</span>
+            <h2>ยังไม่แน่ใจว่าคันไหนคุ้มและเหมาะกับคุณที่สุด?</h2>
+            <p>
+              ลองเล่าความต้องการให้น้องรูมฟังเป็นภาษาพูดได้เลย ระบบคำนวณคะแนนโปร่งใสจากรถ {cars ? cars.length : 259} รุ่นในไทย พร้อมเทียบ 3 มุมและคิดค่างวดให้เสร็จสรรพ
+            </p>
+            <div className="cw-rb-acts">
+              <Link href="/advisor?mode=chat" className="cw-cta-mint">เริ่มคุยกับน้องรูม AI ↗</Link>
+              <Link href="/compare?ids=82,83,96" className="cw-outline-btn">ลองเทียบรถ 3 มุม</Link>
+            </div>
+          </div>
+          <div className="cw-rb-art" aria-hidden>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/mascot/room-front.png" alt="" />
+          </div>
+        </div>
       </section>
 
       {/* -------------------------------------------------- trust */}

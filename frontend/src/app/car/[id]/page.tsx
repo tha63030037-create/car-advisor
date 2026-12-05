@@ -101,6 +101,9 @@ export default function CarPage({ params }: { params: { id: string } }) {
         <div className="top-info">
           <p className="price-label">ราคาเริ่มต้น</p>
           <p className="price num">{baht(car.price)} <span>บาท</span></p>
+          <p className="price-mo small">
+            ผ่อนเริ่มราว <b className="num">{baht(monthlyInstallment)} บ./เดือน</b> · <a href="#costs" className="mo-jump">ปรับแผนผ่อน ↓</a>
+          </p>
           {priceDate && <p className="price-date small">ข้อมูลราคา ณ {priceDate}</p>}
           <div className="tags">
             <span className="badge">{car.seats} ที่นั่ง</span>
@@ -355,12 +358,14 @@ export default function CarPage({ params }: { params: { id: string } }) {
         .intro { margin: 0 0 18px; }
         .model-type { margin: 0 0 5px; font-size: 14px; font-weight: 600; color: var(--accent-ink); }
         .top { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: clamp(14px, 2vw, 24px); align-items: start; }
-        .top-info { padding: clamp(16px, 3vw, 28px); border-radius: 18px; background: linear-gradient(140deg, #10192c, #203756); color: #fff; }
+        .top-info { padding: clamp(18px, 3vw, 28px); border-radius: 20px; background: radial-gradient(circle at 90% 10%, rgba(0, 194, 184, .22), transparent 46%), linear-gradient(145deg, #111214 0%, #1B2336 100%); color: #fff; box-shadow: 0 18px 40px rgba(17, 18, 20, .18); }
         h1 { font-size: clamp(30px, 4.4vw, 54px); line-height: 1.12; letter-spacing: -.6px; margin: 0; }
-        .price-label { margin: 0 0 3px; font-size: 14px; color: #c9d8f3; }
+        .price-label { margin: 0 0 3px; font-size: 14px; color: #9BB0CE; }
         .price { font-size: clamp(30px, 3.8vw, 45px); line-height: 1.15; font-weight: 700; margin: 0; letter-spacing: -.4px; }
-        .price span { font-size: 16px; font-weight: 500; color: #c9d8f3; }
-        .price-date { margin: 6px 0 0; color: #c9d8f3; }
+        .price span { font-size: 16px; font-weight: 500; color: #9BB0CE; }
+        .price-mo { margin: 6px 0 0; color: #8CF5EC; }
+        .mo-jump { color: #fff; font-weight: 600; text-decoration: underline; }
+        .price-date { margin: 4px 0 0; color: #9BB0CE; }
         .price-fit { display: grid; gap: 6px; padding: 12px 0 14px; border-top: 1px solid #5d6f8a; font-size: 14px; }
         .pf-head { display: flex; align-items: center; gap: 10px; }
         .pf-head div { display: grid; }

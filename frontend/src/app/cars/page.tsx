@@ -145,22 +145,38 @@ export default function Cars() {
 
       <div className="grid">
         {!cars && !err && Array.from({ length: 8 }).map((_, i) => <div key={i} className="skeleton" style={{ aspectRatio: "4 / 3.4" }} />)}
-        {visible.map((c) => (
-          <article key={c.id} className="tile">
-            <Link href={`/car/${c.id}`} className="t-photo" aria-label={`ดูรายละเอียด ${c.name}`}><CarPhoto photo={c.photo} alt="" /></Link>
-            <div className="t-body">
-              <h2 className="t-name"><Link href={`/car/${c.id}`}>{c.name}</Link></h2>
-              <div className="t-price num">{baht(c.price)} บาท</div>
-              <div className="t-meta">
-                <span>{BODY_TH[c.bodyType] || c.bodyType}</span>
-                <span>{FUEL_TH[c.fuelType]}</span>
-                <span>{c.seats} ที่นั่ง</span>
+        {visible.map((c) => {
+          const estMonthly = Math.round((c.price * 0.75 * 1.15) / 60);
+          return (
+            <article key={c.id} className="tile">
+              <Link href={`/car/${c.id}`} className="t-photo" aria-label={`ดูรายละเอียด ${c.name}`}>
+                <CarPhoto photo={c.photo} alt="" />
+                <span className={`t-fuel ${c.fuelType}`}>
+                  {c.fuelType === "ev" ? "⚡ EV" : c.fuelType === "hybrid" ? "🔋 ไฮบริด" : FUEL_TH[c.fuelType] || c.fuelType}
+                </span>
+                {c.crash_stars === 5 ? (
+                  <span className="t-pill-r star">★ 5 ดาว</span>
+                ) : c.photo.angles ? (
+                  <span className="t-pill-r">3 มุม</span>
+                ) : null}
+              </Link>
+              <div className="t-body">
+                <h2 className="t-name"><Link href={`/car/${c.id}`}>{c.name}</Link></h2>
+                <div className="t-price-row">
+                  <span className="t-price num">{baht(c.price)} บาท</span>
+                  <span className="t-mo num">ผ่อน ~{baht(estMonthly)}/ด.</span>
+                </div>
+                <div className="t-meta">
+                  <span>{BODY_TH[c.bodyType] || c.bodyType}</span>
+                  <span>{FUEL_TH[c.fuelType]}</span>
+                  <span>{c.seats} ที่นั่ง</span>
+                </div>
+                {c.crash_test && <div className="t-ncap small"><Stars n={c.crash_stars} program={c.crash_test.program} /> <span className="muted">{c.crash_test.program}</span></div>}
+                <div className="t-act"><CompareButton id={c.id} compact /></div>
               </div>
-              {c.crash_test && <div className="t-ncap small"><Stars n={c.crash_stars} program={c.crash_test.program} /> <span className="muted">{c.crash_test.program}</span></div>}
-              <div className="t-act"><CompareButton id={c.id} compact /></div>
-            </div>
-          </article>
-        ))}
+            </article>
+          );
+        })}
       </div>
 
       {list.length > shown && (
@@ -192,16 +208,23 @@ export default function Cars() {
         .empty { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
         .empty p { margin: 0; }
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
-        .cars :global(.tile) { display: flex; flex-direction: column; text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; transition: border-color .15s, box-shadow .15s; }
-        .cars :global(.tile:hover) { border-color: #B8C2CD; box-shadow: var(--shadow); }
-        .cars :global(.t-photo) { display: block; background: #E3E2DF; overflow: hidden; }
+        .cars :global(.tile) { display: flex; flex-direction: column; text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; transition: border-color .18s, box-shadow .2s, transform .2s cubic-bezier(.22, 1, .36, 1); }
+        .cars :global(.tile:hover) { border-color: #B8C2CD; box-shadow: var(--shadow-lg); transform: translateY(-4px); }
+        .cars :global(.t-photo) { position: relative; display: block; background: #E3E2DF; overflow: hidden; }
         .cars :global(.tile .car-img) { border-radius: 0; object-fit: contain; background: #E3E2DF; mix-blend-mode: normal; transition: transform .3s ease; }
-        .cars :global(.tile:hover .car-img) { transform: scale(1.03); }
-        .t-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-        .t-name { margin: 0; font-weight: 700; font-size: 18px; line-height: 1.35; }
+        .cars :global(.tile:hover .car-img) { transform: scale(1.04); }
+        .t-fuel { position: absolute; left: 10px; top: 10px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(17, 18, 20, .74); color: #fff; backdrop-filter: blur(4px); }
+        .t-fuel.ev { background: #00A89E; color: #fff; }
+        .t-fuel.hybrid { background: #1B7F5C; color: #fff; }
+        .t-pill-r { position: absolute; right: 10px; top: 10px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(255, 255, 255, .86); color: #1E2430; backdrop-filter: blur(4px); }
+        .t-pill-r.star { background: #FFF5D6; color: #8A5D00; border: 1px solid #F2D27C; }
+        .t-body { padding: 13px 15px 15px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+        .t-name { margin: 0; font-weight: 700; font-size: 17.5px; line-height: 1.35; }
         .t-name :global(a) { color: inherit; text-decoration: none; }
         .t-name :global(a:hover) { text-decoration: underline; }
-        .t-price { font-weight: 600; color: var(--ink-2); }
+        .t-price-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
+        .t-price { font-weight: 700; color: var(--ink); font-size: 16px; }
+        .t-mo { font-size: 12.5px; font-weight: 600; color: var(--accent-ink); background: var(--accent-wash); padding: 1px 7px; border-radius: 6px; }
         .t-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--muted); }
         .t-act { margin-top: auto; padding-top: 8px; }
         .t-act :global(button) { min-height: 44px; }

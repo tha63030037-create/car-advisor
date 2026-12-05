@@ -739,6 +739,7 @@ export default function Advisor() {
                 </div>
                 <Link href={`/car/${r.id}`} className="res-img" aria-label={`ดูรายละเอียด ${r.name}`}>
                   <CarPhoto photo={r.photo} alt={r.name} className="res-photo" />
+                  {r.rank === 1 && <span className="lead-crown">★ อันดับ 1 น้องรูมแนะนำ</span>}
                 </Link>
                 <div className="info">
                   <Link href={`/car/${r.id}`} className="name">{r.name}</Link>
@@ -877,7 +878,8 @@ export default function Advisor() {
         .res:not(.top) .rank { color: var(--muted); font-size: 18px; }
         .rank span { font-size: 11.5px; font-weight: 600; }
         .up { color: var(--accent); } .down { color: var(--danger); } .new { color: #2A7FD4; }
-        .v2 :global(.res-img) { display: block; border-radius: 14px; overflow: hidden; background: #E3E2DF; }
+        .v2 :global(.res-img) { position: relative; display: block; border-radius: 14px; overflow: hidden; background: #E3E2DF; }
+        .lead-crown { position: absolute; left: 12px; top: 12px; padding: 5px 12px; border-radius: 999px; background: linear-gradient(135deg, #111214, #2B1759); color: #7EECE4; border: 1px solid rgba(0, 194, 184, .5); font-size: 12.5px; font-weight: 700; box-shadow: 0 6px 18px rgba(17, 18, 20, .28); }
         .v2 :global(.res-photo) { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #E3E2DF; transition: transform .3s ease; }
         .v2 :global(.res-img:hover .res-photo) { transform: scale(1.04); }
         .info { min-width: 0; }
@@ -901,7 +903,7 @@ export default function Advisor() {
         .res.top .num { color: var(--accent); }
         .lbl { font-size: 12.5px; color: var(--muted); }
         /* the #1 car gets the showroom treatment: full-width photo on the studio backdrop */
-        .res.lead { grid-template-columns: 34px 1fr 90px; padding-top: 10px; }
+        .res.lead { grid-template-columns: 34px 1fr 90px; padding: 16px; margin-bottom: 8px; border: 1.5px solid rgba(0, 194, 184, .42); border-radius: 20px; background: linear-gradient(180deg, #F8FCFC 0%, #FFFFFF 45%); box-shadow: 0 12px 30px rgba(17, 22, 34, .06); }
         .res.lead :global(.res-img) { order: -1; grid-column: 1 / -1; border-radius: 20px; background: #E3E2DF; border: 1px solid var(--line-soft); overflow: hidden; }
         .res.lead :global(.res-photo) { aspect-ratio: 16 / 9; object-fit: contain; background: #E3E2DF; mix-blend-mode: normal; -webkit-mask-image: none; mask-image: none; }
         .res.lead :global(.res-img:hover .res-photo) { transform: scale(1.02); }
@@ -924,14 +926,15 @@ export default function Advisor() {
         .tab-av { width: 22px; height: 22px; border-radius: 50%; background: #3B2372; padding: 1px; object-fit: contain; }
         .chat { display: flex; flex-direction: column; gap: 10px; }
         .msgs { display: flex; flex-direction: column; gap: 10px; max-height: 48vh; min-height: 220px; overflow-y: auto; padding-right: 4px; }
-        .msg-row { display: flex; align-items: flex-end; gap: 8px; align-self: flex-start; max-width: 94%; }
+        .msg-row { display: flex; align-items: flex-end; gap: 8px; align-self: flex-start; max-width: 94%; animation: msgIn .24s cubic-bezier(.22, 1, .36, 1); }
+        @keyframes msgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
         .msg-av { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #5230A0, #231445); border: 1.5px solid #00C2B8; padding: 2px; flex-shrink: 0; object-fit: contain; box-shadow: 0 3px 8px rgba(76, 45, 145, .2); }
         .msg-av.bob { animation: bob 1s ease-in-out infinite; }
         @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
         .bubble { max-width: 88%; padding: 10px 14px; border-radius: 16px; font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; }
         .msg-row .bubble { max-width: 100%; }
         .bubble.assistant { align-self: flex-start; background: #F3F1FA; color: var(--ink); border-bottom-left-radius: 5px; }
-        .bubble.user { align-self: flex-end; background: var(--ink); color: #fff; border-bottom-right-radius: 5px; }
+        .bubble.user { align-self: flex-end; background: #111214; color: #fff; border-bottom-right-radius: 5px; animation: msgIn .2s ease; }
         .typing { display: flex; gap: 4px; }
         .typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
         .typing span:nth-child(2) { animation-delay: .2s; } .typing span:nth-child(3) { animation-delay: .4s; }
