@@ -811,9 +811,9 @@
     "economy_unit": "km/l"
   },
   "148": {
-    "price_thb_entry": 649000,
-    "source": "New model added 25 Nov 2026. Price 649,000: car250.com (GWM ORA 5 EV 649,000–719,000, 11 May 2026); pptvhd36.com/automotive/news/271555 (ORA 5 HEV Pro 709,000). Not yet verified: horsepower, airbags, consumption, warranty · EV range 520 km NEDC (ORA 5 EV PRO): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 · Consumption calculated 11.2 kWh/100km = battery 58.3 kWh / official range 520 km NEDC (not a published consumption figure): gwm.co.th/en/models/ora-5-ev, read 5 Dec 2026",
-    "collected_on": "2026-11-25",
+    "price_thb_entry": 669000,
+    "source": "New model added 25 Nov 2026. Price 649,000: car250.com (GWM ORA 5 EV 649,000–719,000, 11 May 2026); pptvhd36.com/automotive/news/271555 (ORA 5 HEV Pro 709,000). Not yet verified: horsepower, airbags, consumption, warranty · EV range 520 km NEDC (ORA 5 EV PRO): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 · Consumption calculated 11.2 kWh/100km = battery 58.3 kWh / official range 520 km NEDC (not a published consumption figure): gwm.co.th/en/models/ora-5-ev, read 5 Dec 2026 · Price 669,000 = MSRP on gwm.co.th/en/models/ora-5-ev (649,000 is the 'from' special price), set at Thanaree's request 7 Dec 2026",
+    "collected_on": "2026-12-07",
     "estimated": [],
     "ev_range_km": 520,
     "economy": 8.92
