@@ -668,7 +668,7 @@ export default function Advisor() {
                 <img src="/mascot/room-34.png" alt="น้องรูม (VROOMI)" className="wait-mascot" />
                 <div>
                   <h2>รถที่เหมาะกับคุณจะขึ้นตรงนี้</h2>
-                  {mode === "chat" && <p className="muted small" style={{ margin: 0 }}>น้องรูม (VROOMI) พร้อมจับคู่รถที่ใช่จาก {cars?.length || 259} รุ่นให้ทันที · Your Vibe. Your Ride.</p>}
+                  {mode === "chat" && <p className="muted small" style={{ margin: 0 }}>น้องรูม (VROOMI) พร้อมจับคู่รถที่ใช่จาก {cars?.length || 255} รุ่นให้ทันที · Your Vibe. Your Ride.</p>}
                 </div>
               </div>
               {mode === "chat" ? (

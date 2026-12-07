@@ -418,7 +418,7 @@ export default function Compare() {
             </div>
             <div className="empty-custom">
               <button type="button" className="btn btn-primary" onClick={() => setPickerOpen(true)}>
-                + ค้นหาและเลือกรุ่นรถเองจาก 259 รุ่น
+                + ค้นหาและเลือกรุ่นรถเองจาก 255 รุ่น
               </button>
             </div>
           </section>
@@ -487,7 +487,7 @@ export default function Compare() {
                   <button key={`empty-${i}`} type="button" className="slot-add" onClick={() => setPickerOpen(true)}>
                     <span className="slot-plus" aria-hidden>+</span>
                     <strong>เพิ่มรถคันที่ {list.length + i + 1}</strong>
-                    <span>เลือกจาก 259 รุ่นในไทย</span>
+                    <span>เลือกจาก 255 รุ่นในไทย</span>
                   </button>
                 ))}
               </div>

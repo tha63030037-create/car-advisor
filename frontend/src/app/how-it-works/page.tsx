@@ -25,7 +25,7 @@ const FORMULAS: { key: string; how: string; detail: string }[] = [
 export default function HowItWorks() {
   const { cars } = useCatalogue();
   const stats = useMemo(() => {
-    const total = cars?.length || 259;
+    const total = cars?.length || 255;
     const tested = cars?.filter((c) => Boolean(c.crash_test)) || [];
     const byProg = (name: string) => tested.filter((c) => c.crash_test?.program === name).length;
     const evCount = cars?.filter((c) => c.fuelType === "ev").length || 97;
