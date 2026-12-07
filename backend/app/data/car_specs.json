@@ -4349,10 +4349,10 @@
     "economy_unit": "km/l",
     "doors": 2,
     "drivetrain": "2WD",
-    "ground_clearance_mm": 125,
-    "cargo_l": 200,
+    "ground_clearance_mm": 130,
+    "cargo_l": 226,
     "has_cargo_bed": false,
-    "rear_seat_fold_flat": false,
+    "rear_seat_fold_flat": true,
     "rear_ac_vents": false,
     "roof_rails": false,
     "isofix": true,
@@ -4363,29 +4363,21 @@
       "lane_assist": true,
       "adaptive_cruise": true,
       "parking_sensors": true,
-      "camera_360": true
+      "camera_360": false
     },
     "maintenance_5y_thb": 76000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "Price 2,899,000 (BRZ 2.4 6MT, official): subaru.asia/th/th/brz/ (checked 5 Dec 2026) · Rule-based estimate v1 (body type, price tier, brand group) — needs verification",
-    "collected_on": "2026-12-05",
+    "source": "Specs & price verified 2026-12-08 (2,899,000 THB): subaru.asia/th/th/brz/ (BRZ 2.4 RWD EyeSight 6MT · 6AT 2,999,000 · 4 seats (2+2) · 2.4L Boxer 237 PS · 7 airbags · 130 mm ground clearance · 226 L cargo · foldable rear seats · ISOFIX · EyeSight AEB/LDW/ACC/rear sensors + reverse camera, no 360 camera)",
+    "collected_on": "2026-12-08",
     "price_thb_entry": 2899000,
     "estimated": [
-      "adas",
-      "cargo_l",
       "compact",
-      "doors",
-      "drivetrain",
       "easy_entry",
-      "ground_clearance_mm",
       "has_cargo_bed",
-      "isofix",
       "maintenance_5y_thb",
       "rear_ac_vents",
-      "rear_seat_fold_flat",
-      "roof_rails",
-      "year"
+      "roof_rails"
     ]
   },
   {
