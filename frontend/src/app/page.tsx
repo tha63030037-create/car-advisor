@@ -139,15 +139,15 @@ export default function Home() {
 
         <div className="wrap cw-hero-inner">
           <div className="cw-head">
-            <p className="cw-eyebrow"><span className="cw-dot" aria-hidden /> AI Car Advisor · น้องรูมช่วยเลือกรถ {cars ? cars.length : 259} รุ่นในไทย</p>
+            <p className="cw-eyebrow"><span className="cw-dot" aria-hidden /> KUI CAR (คุยคาร์) · Your Vibe. Your Ride. · รถใหม่ {cars ? cars.length : 259} รุ่นในไทย</p>
             <h1 id="home-title">
-              <span>ค้นหารถที่ใช่ในแบบของคุณ</span>
-              <Link href="/advisor?mode=chat" className="cw-go-circle" aria-label="เริ่มคุยกับน้องรูม AI">
+              <span>รถที่ใช่ การตัดสินใจที่มั่นใจ</span>
+              <Link href="/advisor?mode=chat" className="cw-go-circle" aria-label="เริ่มคุยกับน้องรูม (VROOMI)">
                 <span aria-hidden>›</span>
               </Link>
             </h1>
             <p className="cw-sub">
-              เทียบรถใหม่ในไทย {cars ? cars.length : 259} รุ่นพร้อมภาพสตูดิโอ 3 มุม · ให้ AI จัดอันดับพร้อมเหตุผลและค่างวดใน 2 นาที
+              เราไม่ได้แค่รู้เรื่องรถ แต่เราเข้าใจคุณ · ให้น้องรูม (VROOMI) เข้าใจไลฟ์สไตล์และงบของคุณ แล้วจับคู่รถที่ใช่จาก {cars ? cars.length : 259} รุ่นพร้อมเหตุผลและค่างวดใน 2 นาที
             </p>
           </div>
 
@@ -228,11 +228,11 @@ export default function Home() {
             <div className="cw-panel cw-panel-ai">
               <div className="cw-ai-intro">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/mascot/room-34.png" alt="น้องรูม ที่ปรึกษาเลือกรถ AI" className="cw-ai-mascot" />
+                <img src="/mascot/room-34.png" alt="น้องรูม (VROOMI) เพื่อนซี้ AI ด้านรถยนต์ของ KUI CAR" className="cw-ai-mascot" />
                 <div className="cw-ai-text">
-                  <p className="cw-ai-copy">เล่าให้ &quot;น้องรูม&quot; ฟังเป็นภาษาพูดได้เลย เช่น มีลูก 2 คน งบ 9 แสน ขับในเมือง ระบบจะคำนวณคะแนนจาก {cars ? cars.length : 259} รุ่นให้ทันที</p>
+                  <p className="cw-ai-copy">เล่าให้ &quot;น้องรูม (VROOMI)&quot; เพื่อนซี้ด้านรถของ KUI CAR ฟังเป็นภาษาพูดได้เลย เช่น มีลูก 2 คน งบ 9 แสน ขับในเมือง เราเข้าใจคุณก่อนจับคู่รถจาก {cars ? cars.length : 259} รุ่นให้ทันที</p>
                   <div className="cw-ai-actions">
-                    <Link href="/advisor?mode=chat" className="cw-cta-mint">เริ่มคุยกับน้องรูม AI ↗</Link>
+                    <Link href="/advisor?mode=chat" className="cw-cta-mint">เริ่มคุยกับน้องรูม (VROOMI) ↗</Link>
                     <Link href="/advisor?mode=manual" className="cw-outline-btn">ตั้งค่าเงื่อนไขเอง</Link>
                   </div>
                 </div>
@@ -394,16 +394,16 @@ export default function Home() {
         <h2 className="h2 big">ใช้งานยังไง</h2>
         <ol className="steps">
           <li>
-            <b>เล่าความต้องการ</b>
-            <span>พิมพ์คุยแบบเล่าให้พนักงานขายฟัง เช่น &quot;มีลูก 2 คน งบ 9 แสน ขับในเมือง&quot; หรือกรอกเงื่อนไขเองก็ได้</span>
+            <b>เข้าใจไลฟ์สไตล์คุณ · Know Your Vibe</b>
+            <span>พิมพ์คุยกับน้องรูมแบบเล่าให้เพื่อนฟัง เช่น &quot;มีลูก 2 คน งบ 9 แสน ขับในเมือง&quot; ไม่ต้องมีความรู้เรื่องรถมาก่อน หรือตั้งค่าเองก็ได้</span>
           </li>
           <li>
-            <b>ให้น้ำหนักความสำคัญ</b>
-            <span>เลือก 1–3 ว่าอยากให้งบ การใช้งาน ขุมพลัง ดีไซน์ หรือแบรนด์มีผลกับอันดับมากแค่ไหน</span>
+            <b>จับคู่รถในแบบคุณ · Find Your Match</b>
+            <span>เลือกน้ำหนัก 1–3 ว่าอยากให้งบ การใช้งาน ขุมพลัง ดีไซน์ หรือแบรนด์สำคัญแค่ไหน ระบบจะจัดอันดับให้เฉพาะตัว ไม่ใช่แค่แนะนำรถขายดี</span>
           </li>
           <li>
-            <b>ได้รถที่ใช่พร้อมเหตุผล</b>
-            <span>ดูที่มาคะแนน ค่าใช้จ่ายต่อปี เครื่องคิดเลขค่างวด และเทียบรถ 3 มุมพร้อมกันได้สูงสุด 3 คัน</span>
+            <b>ตัดสินใจอย่างมั่นใจ · No More Overthinking</b>
+            <span>ดูเหตุผลประกอบทุกคะแนน ค่าใช้จ่ายต่อปี เครื่องคิดเลขค่างวด และเทียบรถ 3 มุมพร้อมกันได้สูงสุด 3 คัน</span>
           </li>
         </ol>
       </section>
@@ -412,13 +412,13 @@ export default function Home() {
       <section className="wrap block cw-banner-sec">
         <div className="cw-room-banner">
           <div className="cw-rb-copy">
-            <span className="cw-rb-kicker">✦ ฟรี ไม่ต้องสมัครสมาชิก · ใช้เวลาแค่ 2 นาที</span>
-            <h2>ยังไม่แน่ใจว่าคันไหนคุ้มและเหมาะกับคุณที่สุด?</h2>
+            <span className="cw-rb-kicker">✦ KUI CAR (คุยคาร์) · YOUR VIBE. YOUR RIDE. · ฟรี ไม่ต้องสมัครสมาชิก</span>
+            <h2>เราไม่ได้แค่รู้เรื่องรถ แต่เราเข้าใจคุณ</h2>
             <p>
-              ลองเล่าความต้องการให้น้องรูมฟังเป็นภาษาพูดได้เลย ระบบคำนวณคะแนนโปร่งใสจากรถ {cars ? cars.length : 259} รุ่นในไทย พร้อมเทียบ 3 มุมและคิดค่างวดให้เสร็จสรรพ
+              เพราะรถที่ดีที่สุดไม่จำเป็นต้องแพงที่สุด แต่คือรถที่เหมาะกับชีวิตคุณที่สุด — ลองคุยกับน้องรูม (VROOMI) เพื่อนซี้ AI ของ KUI CAR เพื่อจับคู่จากรถ {cars ? cars.length : 259} รุ่นในไทยพร้อมเหตุผลชัดเจนได้เลยครับ
             </p>
             <div className="cw-rb-acts">
-              <Link href="/advisor?mode=chat" className="cw-cta-mint">เริ่มคุยกับน้องรูม AI ↗</Link>
+              <Link href="/advisor?mode=chat" className="cw-cta-mint">เริ่มคุยกับน้องรูม (VROOMI) ↗</Link>
               <Link href="/compare?ids=82,83,96" className="cw-outline-btn">ลองเทียบรถ 3 มุม</Link>
             </div>
           </div>

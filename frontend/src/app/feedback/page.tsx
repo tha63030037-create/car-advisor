@@ -117,7 +117,7 @@ export default function FeedbackPage() {
             minHeight: "44px", // Tap target
           }}
         >
-          <span>←</span> Back to Car Advisor
+          <span>←</span> Back to KUI CAR (คุยคาร์)
         </Link>
         <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
           <span
@@ -270,7 +270,7 @@ export default function FeedbackPage() {
                   color: "#f5f1e8",
                 }}
               >
-                HELP IMPROVE AI CAR ADVISOR
+                HELP IMPROVE KUI CAR (คุยคาร์)
               </h1>
               <p style={{ color: "#94A3B8", fontSize: "14px", margin: 0, lineHeight: 1.5 }}>
                 Every suggestion helps us fine-tune vehicle matching parameters, budget formulas, and market accuracy.
@@ -567,7 +567,7 @@ export default function FeedbackPage() {
                     }}
                   />
                   <span>
-                    I agree that AI Car Advisor may store this feedback to improve the service. No personal data is shared.{" "}
+                    I agree that KUI CAR (คุยคาร์) may store this feedback to improve the service. No personal data is shared.{" "}
                     <button
                       type="button"
                       onClick={(e) => {
@@ -748,7 +748,7 @@ export default function FeedbackPage() {
 
             <div style={{ fontSize: "14px", lineHeight: 1.6, color: "#CBD5E1" }}>
               <p>
-                <strong>AI Car Advisor</strong> takes your privacy seriously:
+                <strong>KUI CAR (คุยคาร์)</strong> takes your privacy seriously:
               </p>
               <ul style={{ paddingLeft: "20px", margin: "12px 0" }}>
                 <li><strong>Strictly Anonymous:</strong> Feedback is indexed using an anonymous session UUID stored only in your browser's localStorage.</li>
