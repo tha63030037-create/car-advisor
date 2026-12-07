@@ -673,13 +673,13 @@
     "economy_unit": "km/l",
     "doors": 2,
     "drivetrain": "2WD",
-    "ground_clearance_mm": 125,
-    "cargo_l": 200,
+    "ground_clearance_mm": 130,
+    "cargo_l": 226,
     "has_cargo_bed": false,
-    "rear_seat_fold_flat": false,
+    "rear_seat_fold_flat": true,
     "rear_ac_vents": false,
     "roof_rails": false,
-    "isofix": false,
+    "isofix": true,
     "easy_entry": false,
     "compact": false,
     "adas": {
@@ -687,29 +687,21 @@
       "lane_assist": true,
       "adaptive_cruise": true,
       "parking_sensors": true,
-      "camera_360": true
+      "camera_360": false
     },
     "maintenance_5y_thb": 76000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "Price 3,075,000 (official): toyota.co.th/model/gr86 (checked 5 Dec 2026)",
-    "collected_on": "2026-12-05",
+    "source": "Specs & price verified 2026-12-08 (3,075,000 THB): toyota.co.th/model/gr86 (MY2026 Thailand spec · 4 seats (2+2) · 6AT · 2.4L Boxer 237 PS · RWD · 7 airbags · 130 mm ground clearance · 226 L cargo · foldable rear seats · ISOFIX · Pre-Collision/LDW/ACC/rear sensors + reverse camera, no 360 camera)",
+    "collected_on": "2026-12-08",
     "price_thb_entry": 3075000,
     "estimated": [
-      "adas",
-      "cargo_l",
       "compact",
-      "doors",
-      "drivetrain",
       "easy_entry",
-      "ground_clearance_mm",
       "has_cargo_bed",
-      "isofix",
       "maintenance_5y_thb",
       "rear_ac_vents",
-      "rear_seat_fold_flat",
-      "roof_rails",
-      "year"
+      "roof_rails"
     ]
   },
   {
