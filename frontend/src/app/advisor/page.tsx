@@ -7,6 +7,9 @@ import { CarPhoto, CompareButton, PhotoCredit, useCatalogue } from "../component
 import { baht, CARDS, CRIT_COLOR, FUEL_TH, Key, postJSON, RecommendResponse as Resp, saveLastCriteria, Zone } from "../lib/api";
 import { recommendationReason } from "../lib/recommendationReason";
 
+/** Post-test SUS questionnaire (Google Form, owner: Thanaree) */
+const SURVEY_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeFlb8KdO_-gOIWddgO8DWi0PsbJsBVtLvRrRMWX6vopiq3kg/viewform";
+
 const ZONES: { z: Zone; label: string }[] = [
   { z: 3, label: "สำคัญที่สุด" },
   { z: 2, label: "สำคัญ" },
@@ -808,6 +811,13 @@ export default function Advisor() {
             );
           })}
           <p className="foot">คะแนนคำนวณจากสูตรเดียวกันทุกคัน AI ไม่ได้เลือกรถเอง <Link href="/how-it-works" className="link">ดูวิธีคิดคะแนน</Link></p>
+          <div className="survey">
+            <div>
+              <b>ช่วยบอกน้องรูมหน่อยว่าเป็นยังไงบ้าง</b>
+              <span>แบบสอบถามสั้น ๆ ใช้เวลา 2 นาที เพื่องานค้นคว้าอิสระ ไม่เก็บชื่อ</span>
+            </div>
+            <a href={SURVEY_URL} target="_blank" rel="noopener noreferrer" className="survey-btn">ตอบแบบสอบถาม 2 นาที ↗</a>
+          </div>
           </>)}
         </section>
       </div>
@@ -923,6 +933,11 @@ export default function Advisor() {
           .num { font-size: 24px; }
         }
         .foot { font-size: 13px; color: var(--muted); margin: 16px 0 0; }
+        .survey { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding: 14px 16px; border-radius: 16px; background: #efedff; border: 1px solid #d9d3ff; }
+        .survey b { display: block; font-size: 15px; }
+        .survey span { font-size: 13px; color: var(--muted); }
+        .survey-btn { background: #6c2bd9; color: #fff; padding: 10px 16px; border-radius: 999px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+        .survey-btn:hover { opacity: .9; }
         .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--line-soft); padding: 4px; border-radius: 13px; margin-bottom: 14px; }
         .tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-2); font: inherit; font-size: 14.5px; cursor: pointer; }
         .tabs button.on { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(20,33,61,.12); }
