@@ -794,8 +794,8 @@
     "economy": 8.6
   },
   "146": {
-    "price_thb_entry": 529900,
-    "source": "New model added 25 Nov 2026. Price 549,900: car250.com (MG URBAN 549,900–729,900, 4 Aug 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 435 km NEDC: car250.com/new-mg-urban-2026-20.html (entry 549,900; 435-530), read 3 Dec 2026 · Consumption calculated 9.8 kWh/100km = battery 42.8 kWh / official range 435 km NEDC (not a published consumption figure): motorist.co.th (URBAN Standard), read 5 Dec 2026 · Price 529,900 (URBAN Standard): autolifethailand.tv/official-price-mg-urban-ev-bev-thailand (17 Jun 2026), checked 7 Dec 2026",
+    "price_thb_entry": 579900,
+    "source": "New model added 25 Nov 2026. Price 549,900: car250.com (MG URBAN 549,900–729,900, 4 Aug 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 435 km NEDC: car250.com/new-mg-urban-2026-20.html (entry 549,900; 435-530), read 3 Dec 2026 · Consumption calculated 9.8 kWh/100km = battery 42.8 kWh / official range 435 km NEDC (not a published consumption figure): motorist.co.th (URBAN Standard), read 5 Dec 2026 · Price 579,900 (URBAN Standard) confirmed on mgcars.com/th/cars/mg-urban, read 7 Dec 2026",
     "collected_on": "2026-12-07",
     "estimated": [],
     "ev_range_km": 435,
@@ -872,8 +872,8 @@
     "economy": 5.0
   },
   "155": {
-    "price_thb_entry": 709000,
-    "source": "New model added 25 Nov 2026. Price 629,000 — launch price; 211 hp, 422 km: pptvhd36.com/automotive/news/271609 (OMODA C5 EV MAX+ launch price 629,000, Motor Show 2026); 9carthai.com EV price list (JAECOO 5 EV 549,000). Not yet verified: airbags, consumption, warranty · Specs checked 2 Dec 2026 — C5 EV Max+: 4,545 mm, 171 mm, rear vents, roof rail, folding rear seat; zigwheels lists 649,000 OTR (launch price 629,000 kept until confirmed): zigwheels.co.th/en/new-cars/omoda/c5-ev · EV range 505 km NEDC: headlightmag.com C5 EV Long Range Plus (entry), read 3 Dec 2026 — estimated (trim/market not an exact match) · Price 709,000 = C5 EV MAX+ regular (629,000/649,000 were special prices), 50.6 kWh, 422 km NEDC: car250.com/new-omoda-c5-minor-th-2026-06.html (5 May 2026); 505 km belongs to the ULTRA (839,900). Consumption calculated 12.0 kWh/100km = 50.6 kWh / 422 km NEDC (not a published figure), 7 Dec 2026",
+    "price_thb_entry": 649000,
+    "source": "New model added 25 Nov 2026. Price 629,000 — launch price; 211 hp, 422 km: pptvhd36.com/automotive/news/271609 (OMODA C5 EV MAX+ launch price 629,000, Motor Show 2026); 9carthai.com EV price list (JAECOO 5 EV 549,000). Not yet verified: airbags, consumption, warranty · Specs checked 2 Dec 2026 — C5 EV Max+: 4,545 mm, 171 mm, rear vents, roof rail, folding rear seat; zigwheels lists 649,000 OTR (launch price 629,000 kept until confirmed): zigwheels.co.th/en/new-cars/omoda/c5-ev · EV range 505 km NEDC: headlightmag.com C5 EV Long Range Plus (entry), read 3 Dec 2026 — estimated (trim/market not an exact match) · Price 649,000 = C5 EV MAX+ regular Oct 2026 (629,000 is a limited stock special), 50.6 kWh, 422 km NEDC: omodajaecoo-th.com/omoda/omoda-c5-ev/ (read 7 Dec 2026); 505 km belongs to the ULTRA (839,900). Consumption calculated 12.0 kWh/100km = 50.6 kWh / 422 km NEDC (not a published figure), 7 Dec 2026",
     "collected_on": "2026-12-07",
     "estimated": [],
     "ground_clearance_mm": 171,
@@ -1287,7 +1287,7 @@
   "196": {
     "price_thb_entry": 629900,
     "collected_on": "2026-12-07",
-    "source": "New model added 2 Dec 2026. Price 649,900: car250.com/price (NEVO Q05 589,900-649,900 after a Motor Expo cut of 60,000 on 1 Dec 2026 — regular 649,900). Not yet verified: horsepower, airbags, consumption, warranty · EV range 462 km NEDC (NEVO Q05 (all trims 462)): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 · Consumption calculated 11.2 kWh/100km = battery 51.9 kWh / official range 462 km NEDC (not a published consumption figure): headlightmag Nevo Q05 launch, read 5 Dec 2026 · Price 629,900 (Nevo Q05 Max regular; Motor Expo 2026 special 589,900): car250.com/nevo-q05-new-2026-expo.html, checked 7 Dec 2026",
+    "source": "New model added 2 Dec 2026. Price 649,900: car250.com/price (NEVO Q05 589,900-649,900 after a Motor Expo cut of 60,000 on 1 Dec 2026 — regular 649,900). Not yet verified: horsepower, airbags, consumption, warranty · EV range 462 km NEDC (NEVO Q05 (all trims 462)): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 · Consumption calculated 11.2 kWh/100km = battery 51.9 kWh / official range 462 km NEDC (not a published consumption figure): headlightmag Nevo Q05 launch, read 5 Dec 2026 · Price 629,900 (Nevo Q05 Max regular; Motor Expo 2026 special 589,900): car250.com/nevo-q05-new-2026-expo.html and changan.co.th/th/nevo-q05/ 'starting price 629,900', checked 7 Dec 2026",
     "estimated": [],
     "ev_range_km": 462,
     "economy": 8.9
