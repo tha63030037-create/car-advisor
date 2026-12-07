@@ -10623,7 +10623,7 @@
     "economy": 6.26,
     "economy_unit": "km/kWh",
     "doors": 4,
-    "drivetrain": "AWD",
+    "drivetrain": "2WD",
     "ground_clearance_mm": 140,
     "cargo_l": 500,
     "has_cargo_bed": false,
@@ -10641,12 +10641,12 @@
       "camera_360": true
     },
     "maintenance_5y_thb": 33000,
-    "year": 2026,
+    "year": 2027,
     "photo_is_ai_generated": false,
-    "source": "New model added 2 Dec 2026. Price 8,290,000 — Taycan 4S: checkraka.com/car/porsche/: Cayenne S Coupe Electric 7,550,000 (MY2026); Taycan 4S 8,290,000 (MY2026); 718 Boxster 6,390,000 (MY2026) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain AWD: from Thai trim name \"Taycan 4S\" (checked 3 Dec 2026) · EV range 544 km (Taycan 4S 2024): pcauto.com/th specs page, read 3 Dec 2026 · Consumption calculated 16.0 kWh/100km = battery 89 kWh / official range 557 km WLTP (not a published consumption figure): https://newsroom.porsche.com/dam/jcr:6f919575-99ea-4d5d-8063-dc466e7dfd87/pag-taycan-4s-td-en.pdf.PDF, read 5 Dec 2026 · EV range corrected 544 -> 557 km WLTP to match the same trim",
-    "collected_on": "2026-12-02",
-    "price_thb_entry": 8290000,
-    "ev_range_km": 557,
+    "source": "Price & specs verified 2026-12-07 (10,490,000 THB): porsche.com/pap/_thailand_/ (Taycan MY2027 RWD · 300 kW / 408 PS · 0-100 4.8s · Top speed 230 km/h · 566 km ECE)",
+    "collected_on": "2026-12-07",
+    "price_thb_entry": 10490000,
+    "ev_range_km": 566,
     "estimated": [
       "adas",
       "cargo_l",
@@ -10659,8 +10659,7 @@
       "maintenance_5y_thb",
       "rear_ac_vents",
       "rear_seat_fold_flat",
-      "roof_rails",
-      "year"
+      "roof_rails"
     ]
   },
   {
