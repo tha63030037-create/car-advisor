@@ -20,10 +20,10 @@ export function SiteHeader() {
   return (
     <header className="sh">
       <div className="sh-in">
-        <Link href="/" className="sh-logo" aria-label="AI Car Advisor หน้าแรก">
+        <Link href="/" className="sh-logo" aria-label="KUI CAR (คุยคาร์) หน้าแรก">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/mascot/room-avatar.png" alt="" className="sh-mascot" width={36} height={36} />
-          <span className="sh-brand">Car Advisor <small>by น้องรูม</small></span>
+          <img src="/mascot/room-avatar.png" alt="VROOMI (น้องรูม)" className="sh-mascot" width={36} height={36} />
+          <span className="sh-brand">KUI CAR <small>คุยคาร์ · by น้องรูม</small></span>
         </Link>
         <nav id="site-navigation" className={`sh-nav ${open ? "open" : ""}`} aria-label="เมนูหลัก">
           {NAV.map((n) => (
@@ -51,21 +51,21 @@ export function SiteFooter() {
         <div className="sf-brand">
           <div className="sf-brand-head">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/mascot/room-avatar.png" alt="" className="sf-mascot" width={40} height={40} />
+            <img src="/mascot/room-avatar.png" alt="VROOMI (น้องรูม)" className="sf-mascot" width={40} height={40} />
             <div>
-              <strong>AI Car Advisor</strong>
-              <span>ที่ปรึกษาเลือกรถอัจฉริยะโดยน้องรูม</span>
+              <strong>KUI CAR (คุยคาร์)</strong>
+              <span>Your Vibe. Your Ride. · AI Car Advisor โดย VROOMI (น้องรูม)</span>
             </div>
           </div>
           <p>
-            งานค้นคว้าอิสระ หลักสูตร MADT สถาบันบัณฑิตพัฒนบริหารศาสตร์ (NIDA) · ข้อมูลราคาขายปกติอัปเดตเดือนธันวาคม 2569
+            เราไม่ได้แค่รู้เรื่องรถ แต่เราเข้าใจคุณ — แพลตฟอร์มที่ปรึกษาด้านรถยนต์อัจฉริยะ (งานค้นคว้าอิสระ หลักสูตร MADT สถาบันบัณฑิตพัฒนบริหารศาสตร์ NIDA) · ข้อมูลราคาขายปกติอัปเดตเดือนธันวาคม 2569
             พร้อมชุดภาพสตูดิโอ 3 มุมมาตรฐานเดียวกันทุกคันอ้างอิงจากรุ่นขายจริงในประเทศไทย
           </p>
         </div>
         <div className="sf-cols">
           <div>
             <h3>เริ่มใช้งาน</h3>
-            <Link href="/advisor?mode=chat">คุยกับน้องรูม AI</Link>
+            <Link href="/advisor?mode=chat">คุยกับน้องรูม (VROOMI)</Link>
             <Link href="/advisor?mode=manual">ตั้งค่าเงื่อนไขเอง</Link>
             <Link href="/cars">รถทั้งหมด 259 รุ่น</Link>
             <Link href="/compare">เทียบรถ 3 มุมพร้อมกัน</Link>

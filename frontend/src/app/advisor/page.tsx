@@ -362,11 +362,11 @@ export default function Advisor() {
       <header className="hero">
         <div className="hero-row">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/mascot/room-34.png" alt="น้องรูม ที่ปรึกษาเลือกรถ AI" className="hero-mascot" />
+          <img src="/mascot/room-34.png" alt="น้องรูม (VROOMI) เพื่อนซี้ AI ด้านรถยนต์ของ KUI CAR" className="hero-mascot" />
           <div>
-            <h1>หาคันที่ใช่กับน้องรูม</h1>
+            <h1>หาคันที่ใช่กับน้องรูม (VROOMI)</h1>
             <p>{mode === "chat"
-              ? "ตอบคำถามของน้องรูมสักครู่ พอได้ข้อมูลครบ ระบบจะจัดอันดับรถที่เหมาะกับคุณที่สุดพร้อมเหตุผลทุกคะแนน"
+              ? "KUI CAR (คุยคาร์) เข้าใจคนก่อนแนะนำรถ — ตอบคำถามน้องรูมแค่ 5 ข้อสั้น ๆ แล้วดูอันดับรถที่เข้ากับไลฟ์สไตล์และงบของคุณพร้อมเหตุผลทุกคะแนน"
               : "ตั้งงบ การใช้งาน ทรงรถ และให้น้ำหนักความสำคัญ 1–3 แล้วกดดูรถที่เหมาะกับคุณ หลังจากนั้นอันดับจะเปลี่ยนตามทุกครั้งที่คุณขยับ"}</p>
           </div>
         </div>
@@ -665,10 +665,10 @@ export default function Advisor() {
             <div className="wait">
               <div className="wait-head">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/mascot/room-34.png" alt="น้องรูม" className="wait-mascot" />
+                <img src="/mascot/room-34.png" alt="น้องรูม (VROOMI)" className="wait-mascot" />
                 <div>
                   <h2>รถที่เหมาะกับคุณจะขึ้นตรงนี้</h2>
-                  {mode === "chat" && <p className="muted small" style={{ margin: 0 }}>น้องรูมพร้อมจัดอันดับจากรถ {cars?.length || 259} รุ่นให้ทันที</p>}
+                  {mode === "chat" && <p className="muted small" style={{ margin: 0 }}>น้องรูม (VROOMI) พร้อมจับคู่รถที่ใช่จาก {cars?.length || 259} รุ่นให้ทันที · Your Vibe. Your Ride.</p>}
                 </div>
               </div>
               {mode === "chat" ? (

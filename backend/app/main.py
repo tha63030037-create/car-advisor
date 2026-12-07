@@ -15,8 +15,8 @@ from app.feedback_db import init_db
 from app.feedback_router import router as feedback_router
 
 app = FastAPI(
-    title="Car Advisor Recommendation API",
-    description="Backend API serving car recommendation logic and TCO analysis.",
+    title="KUI CAR (คุยคาร์) — AI Car Advisor API",
+    description="Backend API for KUI CAR (คุยคาร์) — Your Vibe. Your Ride. Powered by VROOMI (ROOM).",
     version="1.0.0"
 )
 
@@ -42,7 +42,7 @@ def root():
     <html>
         <head>
             <meta charset="utf-8">
-            <title>Car Advisor Backend API</title>
+            <title>KUI CAR (คุยคาร์) — Backend API</title>
             <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Prompt:wght@400;600&display=swap" rel="stylesheet">
             <style>
                 body {
@@ -100,8 +100,8 @@ def root():
         </head>
         <body>
             <div class="container">
-                <h1>🚗 Car Advisor API Server</h1>
-                <p>ระบบเซิร์ฟเวอร์ Backend (FastAPI) ประมวลผลแนะนำรถยนต์สไตล์ไซเบอร์เทคโฉมใหม่</p>
+                <h1>🚗 KUI CAR (คุยคาร์) API Server</h1>
+                <p>Your Vibe. Your Ride. · ระบบเซิร์ฟเวอร์ Backend (FastAPI) ของ KUI CAR โดย VROOMI (น้องรูม)</p>
                 <div class="links">
                     <a href="/docs" target="_blank">📖 เปิดดูคู่มือทดสอบ API (Swagger Docs)</a>
                     <a href="/api/cars" target="_blank">📦 ดึงฐานข้อมูลรถยนต์ทั้งหมด (JSON)</a>
@@ -115,7 +115,7 @@ def root():
 def health_check():
     provider, _ = pick_provider()
     # shows WHICH AI provider is configured (never the key) so a deploy can be checked from a phone
-    return {"status": "ok", "message": "Car Advisor API is up and running.", "llm": provider or "none (rules mode)"}
+    return {"status": "ok", "message": "KUI CAR (คุยคาร์) API is up and running.", "llm": provider or "none (rules mode)"}
 
 @app.get("/api/cars", response_model=List[Car])
 def get_all_cars():
