@@ -169,6 +169,8 @@ export default function Compare() {
   const [differencesOnly, setDifferencesOnly] = useState(false);
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState<Record<number, boolean>>({});
+  // cars the API no longer has (discontinued, e.g. an old shared link or a saved compare list)
+  const [gone, setGone] = useState<number[]>([]);
   const [showMini, setShowMini] = useState(false);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -190,9 +192,17 @@ export default function Compare() {
           setCars((m) => ({ ...m, [id]: c }));
           setFailed((m) => ({ ...m, [id]: false }));
         })
-        .catch(() => setFailed((m) => ({ ...m, [id]: true }))));
+        .catch((e: Error) => {
+          if (e.message === "HTTP 404") setGone((g) => (g.includes(id) ? g : [...g, id]));
+          else setFailed((m) => ({ ...m, [id]: true }));
+        }));
     if (ids) window.history.replaceState(null, "", ids.length ? `/compare?ids=${ids.join(",")}` : "/compare");
   }, [ids]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Drop discontinued cars from the shared compare list instead of showing a load error
+  useEffect(() => {
+    if (gone.length && cmp.ids.some((id) => gone.includes(id))) cmp.setAll(cmp.ids.filter((id) => !gone.includes(id)));
+  }, [gone, cmp.ids]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Show compact sticky mini-header once the big 3-slot showroom stage scrolls out of view
   useEffect(() => {
@@ -381,6 +391,9 @@ export default function Compare() {
 
       <div className="wrap cmp-body">
         {catalogueError && <p className="alert">{catalogueError}</p>}
+        {gone.length > 0 && (
+          <p className="alert">รถ {gone.length} รุ่นที่เคยเลือกไว้เลิกขายในไทยแล้ว จึงนำออกจากรายการเทียบให้อัตโนมัติ</p>
+        )}
         {ids?.filter((id) => failed[id] && !cars[id]).map((id) => (
           <div className="alert error-row" key={id}>
             <span>โหลดข้อมูล {catalogue?.find((c) => c.id === id)?.name || `รถรหัส ${id}`} ไม่สำเร็จ</span>

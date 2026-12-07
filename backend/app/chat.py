@@ -507,6 +507,8 @@ def summarize(c):
         parts.append("นั่ง %d คนขึ้นไป" % c["seats_min"])
     if c.get("lifestyles"):
         parts.append("ใช้งาน: " + ", ".join(cfg.LIFESTYLE_TH.get(y, y) for x in c["lifestyles"] for y in cfg.LEGACY_LIFESTYLES.get(x, [x])))
+    if c.get("body_preferred"):
+        parts.append("ทรงรถ: " + ", ".join(BODY_TH_CHAT.get(b, b) for b in c["body_preferred"]))
     if c.get("brand_only"):
         parts.append("เอาเฉพาะ " + ", ".join(c["brand_only"]))
     if c.get("brand_preferred"):
