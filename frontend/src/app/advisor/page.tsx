@@ -9,6 +9,9 @@ import { recommendationReason } from "../lib/recommendationReason";
 
 /** Post-test SUS questionnaire (Google Form, owner: Thanaree) */
 const SURVEY_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeFlb8KdO_-gOIWddgO8DWi0PsbJsBVtLvRrRMWX6vopiq3kg/viewform";
+const SURVEY_SEEN_KEY = "kuicar:survey-prompted";
+/** seconds after the results appear before the questionnaire pops up (time to look at the cars first) */
+const SURVEY_DELAY_MS = 15000;
 
 const ZONES: { z: Zone; label: string }[] = [
   { z: 3, label: "สำคัญที่สุด" },
@@ -359,6 +362,26 @@ export default function Advisor() {
     if (brandPref.length) out.push(brandPref.slice(0, 2).join(", ") + (brandPref.length > 2 ? ` +${brandPref.length - 2}` : ""));
     return out;
   }, [budgetSet, budgetK, payment, income, lifestyles, bodies, fuelPref, brandPref]);
+
+
+  // Post-test questionnaire: pops up once per browser, a short while after the first results appear
+  const [surveyOpen, setSurveyOpen] = useState(false);
+  const hasResults = revealed && !!data && data.results.length > 0;
+  useEffect(() => {
+    if (!hasResults) return;
+    try { if (window.localStorage.getItem(SURVEY_SEEN_KEY)) return; } catch { /* storage blocked: still prompt */ }
+    const t = setTimeout(() => {
+      setSurveyOpen(true);
+      try { window.localStorage.setItem(SURVEY_SEEN_KEY, new Date().toISOString()); } catch { /* ignore */ }
+    }, SURVEY_DELAY_MS);
+    return () => clearTimeout(t);
+  }, [hasResults]);
+  useEffect(() => {
+    if (!surveyOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setSurveyOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [surveyOpen]);
 
   return (
     <div className="v2 wrap">
@@ -816,7 +839,7 @@ export default function Advisor() {
               <b>ช่วยบอกน้องรูมหน่อยว่าเป็นยังไงบ้าง</b>
               <span>แบบสอบถามสั้น ๆ ใช้เวลา 2 นาที เพื่องานค้นคว้าอิสระ ไม่เก็บชื่อ</span>
             </div>
-            <a href={SURVEY_URL} target="_blank" rel="noopener noreferrer" className="survey-btn">ตอบแบบสอบถาม 2 นาที ↗</a>
+            <button type="button" className="survey-btn" onClick={() => setSurveyOpen(true)}>ตอบแบบสอบถาม 2 นาที</button>
           </div>
           </>)}
         </section>
@@ -828,7 +851,39 @@ export default function Advisor() {
         </button>
       )}
 
+      {surveyOpen && (
+        <div className="sv-back" role="dialog" aria-modal="true" aria-label="แบบสอบถามหลังทดลองใช้" onClick={() => setSurveyOpen(false)}>
+          <div className="sv-box" onClick={(e) => e.stopPropagation()}>
+            <div className="sv-head">
+              <img src="/mascot/room-avatar.png" alt="" width={40} height={40} />
+              <div>
+                <b>รูมขอเวลา 2 นาทีนะครับ</b>
+                <span>ช่วยบอกหน่อยว่าใช้ KUI CAR แล้วเป็นยังไง ไม่เก็บชื่อ ตอบเสร็จกลับมาดูรถต่อได้เลย</span>
+              </div>
+              <button type="button" className="sv-x" aria-label="ปิด" onClick={() => setSurveyOpen(false)}>✕</button>
+            </div>
+            <iframe className="sv-frame" src={`${SURVEY_URL}?embedded=true`} title="แบบสอบถาม KUI CAR">กำลังโหลด…</iframe>
+            <div className="sv-foot">
+              <a href={SURVEY_URL} target="_blank" rel="noopener noreferrer">เปิดในแท็บใหม่ ↗</a>
+              <button type="button" onClick={() => setSurveyOpen(false)}>ไว้ทีหลัง</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <style jsx>{`
+        .sv-back { position: fixed; inset: 0; z-index: 1000; background: rgba(15, 18, 30, .55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .sv-box { background: var(--surface, #fff); border-radius: 20px; width: min(680px, 100%); height: min(86vh, 900px); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.3); }
+        .sv-head { display: flex; gap: 12px; align-items: center; padding: 14px 16px; background: #efedff; }
+        .sv-head img { border-radius: 50%; flex-shrink: 0; }
+        .sv-head div { flex: 1; min-width: 0; }
+        .sv-head b { display: block; font-size: 16px; }
+        .sv-head span { font-size: 13px; color: var(--muted); }
+        .sv-x { border: 0; background: transparent; font-size: 18px; cursor: pointer; padding: 6px; }
+        .sv-frame { flex: 1; width: 100%; border: 0; }
+        .sv-foot { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 14px; }
+        .sv-foot button { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+        @media (max-width: 600px) { .sv-back { padding: 0; } .sv-box { height: 100%; border-radius: 0; } }
         .v2 { padding-top: 28px; padding-bottom: 96px; }
         .hero { margin-bottom: 20px; }
         .hero-row { display: flex; align-items: center; gap: 16px; }
@@ -936,7 +991,7 @@ export default function Advisor() {
         .survey { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding: 14px 16px; border-radius: 16px; background: #efedff; border: 1px solid #d9d3ff; }
         .survey b { display: block; font-size: 15px; }
         .survey span { font-size: 13px; color: var(--muted); }
-        .survey-btn { background: #6c2bd9; color: #fff; padding: 10px 16px; border-radius: 999px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+        .survey-btn { border: 0; cursor: pointer; font-size: 15px; background: #6c2bd9; color: #fff; padding: 10px 16px; border-radius: 999px; font-weight: 600; text-decoration: none; white-space: nowrap; }
         .survey-btn:hover { opacity: .9; }
         .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--line-soft); padding: 4px; border-radius: 13px; margin-bottom: 14px; }
         .tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-2); font: inherit; font-size: 14.5px; cursor: pointer; }
