@@ -379,27 +379,27 @@ export default function CarPage({ params }: { params: { id: string } }) {
         .intro { margin: 0 0 18px; }
         .model-type { margin: 0 0 5px; font-size: 14px; font-weight: 600; color: var(--accent-ink); }
         .top { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: clamp(14px, 2vw, 24px); align-items: start; }
-        .top-info { padding: clamp(18px, 3vw, 28px); border-radius: 20px; background: radial-gradient(circle at 90% 10%, rgba(0, 194, 184, .22), transparent 46%), linear-gradient(145deg, #111214 0%, #1B2336 100%); color: #fff; box-shadow: 0 18px 40px rgba(17, 18, 20, .18); }
+        .top-info { padding: clamp(18px, 3vw, 28px); border-radius: 20px; background: radial-gradient(circle at 90% 10%, rgba(139, 61, 255, .28), transparent 46%), var(--kc-gradient-dark, linear-gradient(135deg, #24104D 0%, #0B1B3B 100%)); color: #fff; box-shadow: 0 18px 40px rgba(11, 27, 59, .22); }
         h1 { font-size: clamp(30px, 4.4vw, 54px); line-height: 1.12; letter-spacing: -.6px; margin: 0; }
-        .price-label { margin: 0 0 3px; font-size: 14px; color: #9BB0CE; }
+        .price-label { margin: 0 0 3px; font-size: 14px; color: #B4C2DC; }
         .price { font-size: clamp(30px, 3.8vw, 45px); line-height: 1.15; font-weight: 700; margin: 0; letter-spacing: -.4px; }
-        .price span { font-size: 16px; font-weight: 500; color: #9BB0CE; }
-        .price-mo { margin: 6px 0 0; color: #8CF5EC; }
+        .price span { font-size: 16px; font-weight: 500; color: #B4C2DC; }
+        .price-mo { margin: 6px 0 0; color: #D7C2FF; }
         .mo-jump { color: #fff; font-weight: 600; text-decoration: underline; }
-        .price-date { margin: 4px 0 0; color: #9BB0CE; }
-        .price-fit { display: grid; gap: 6px; padding: 12px 0 14px; border-top: 1px solid #5d6f8a; font-size: 14px; }
+        .price-date { margin: 4px 0 0; color: #B4C2DC; }
+        .price-fit { display: grid; gap: 6px; padding: 12px 0 14px; border-top: 1px solid rgba(255, 255, 255, .18); font-size: 14px; }
         .pf-head { display: flex; align-items: center; gap: 10px; }
         .pf-head div { display: grid; }
-        .pf-av { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle, #4C2D91, #211342); border: 1.5px solid #00C2B8; padding: 2px; object-fit: contain; flex-shrink: 0; }
-        .price-fit strong { font-size: 19px; color: #bfd3ff; }
+        .pf-av { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle, #5A00D6, #24104D); border: 1.5px solid var(--kc-cyan, #00E5FF); padding: 2px; object-fit: contain; flex-shrink: 0; }
+        .price-fit strong { font-size: 19px; color: #E7DCFF; }
         .price-fit span { font-weight: 600; }
-        .price-fit p { margin: 0; color: #d3dff3; }
+        .price-fit p { margin: 0; color: #E4EAF7; }
         .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
         .top-acts :global(.btn) { min-height: 44px; }
-        .btn-official { width: 100%; background: linear-gradient(135deg, #00C2B8, #1CE0D5); color: #0B1117 !important; border-color: transparent; font-weight: 700; box-shadow: 0 6px 18px rgba(0, 194, 184, .28); }
-        .btn-official:hover { filter: brightness(1.06); }
-        .top-info :global(:focus-visible) { outline-color: #bfd3ff; }
-        .detail-nav { position: sticky; top: 68px; z-index: 5; overflow-x: auto; display: flex; border-block: 1px solid var(--line); background: var(--bg); margin-top: 16px; }
+        .btn-official { width: 100%; background: linear-gradient(110deg, var(--kc-royal-purple, #5A00D6) 0%, var(--kc-electric-violet, #8B3DFF) 100%); color: #fff !important; border-color: transparent; font-weight: 700; box-shadow: 0 6px 18px rgba(90, 0, 214, .32); }
+        .btn-official:hover { filter: brightness(1.08); }
+        .top-info :global(:focus-visible) { outline-color: var(--kc-cyan, #00E5FF); }
+        .detail-nav { position: sticky; top: 74px; z-index: 5; overflow-x: auto; display: flex; border-block: 1px solid var(--line); background: var(--bg); margin-top: 16px; }
         .detail-nav a { display: inline-flex; align-items: center; min-height: 49px; padding-inline: 12px; white-space: nowrap; text-decoration: none; color: var(--ink-2); font-weight: 600; font-size: 14px; }
         .detail-nav a:hover { color: var(--accent); background: var(--accent-wash); }
         .cp :global([id]) { scroll-margin-top: 128px; }

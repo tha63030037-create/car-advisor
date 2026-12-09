@@ -213,8 +213,8 @@ export default function Cars() {
         .cars :global(.t-photo) { position: relative; display: block; background: #E3E2DF; overflow: hidden; }
         .cars :global(.tile .car-img) { border-radius: 0; object-fit: contain; background: #E3E2DF; mix-blend-mode: normal; transition: transform .3s ease; }
         .cars :global(.tile:hover .car-img) { transform: scale(1.04); }
-        .t-fuel { position: absolute; left: 10px; top: 10px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(17, 18, 20, .74); color: #fff; backdrop-filter: blur(4px); }
-        .t-fuel.ev { background: #00A89E; color: #fff; }
+        .t-fuel { position: absolute; left: 10px; top: 10px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(11, 27, 59, .80); color: #fff; backdrop-filter: blur(4px); }
+        .t-fuel.ev { background: var(--accent); color: #fff; }
         .t-fuel.hybrid { background: #1B7F5C; color: #fff; }
         .t-pill-r { position: absolute; right: 10px; top: 10px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(255, 255, 255, .86); color: #1E2430; backdrop-filter: blur(4px); }
         .t-pill-r.star { background: #FFF5D6; color: #8A5D00; border: 1px solid #F2D27C; }

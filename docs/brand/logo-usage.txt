@@ -1,0 +1,9 @@
+KUI CAR LOGO USAGE — QUICK SPEC
+Primary horizontal: use for website header and document cover.
+Stacked: use where horizontal space is limited.
+Symbol-only: use for favicon, avatar, compact UI.
+App icon: use the rounded-square icon on app launchers.
+Clear space: keep at least 1X around all sides, where X is the height of the K emblem.
+Minimum size: primary logo 120 px (30 mm print); app icon 32 px (8 mm print).
+Background: use full-color logo on white/soft-gray; use white monochrome logo on midnight navy.
+Never: stretch, skew, rotate, change gradient stops, add drop shadows, or place on busy images.

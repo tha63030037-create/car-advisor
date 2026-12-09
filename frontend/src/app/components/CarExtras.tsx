@@ -140,7 +140,7 @@ export function ShowroomPrep({ id, budget }: { id: number; budget?: number | nul
         .prep-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
         .prep-pct { font-size: 13px; font-weight: 700; color: var(--accent-ink); background: var(--accent-wash); padding: 2px 10px; border-radius: 999px; }
         .prep-bar { height: 6px; border-radius: 999px; background: var(--line-soft); overflow: hidden; margin: 0 0 10px; }
-        .prep-bar span { display: block; height: 100%; background: linear-gradient(90deg, #00C2B8, #254E9F); border-radius: 999px; transition: width .25s ease; }
+        .prep-bar span { display: block; height: 100%; background: var(--kc-gradient-brand, linear-gradient(110deg, #5A00D6 0%, #8B3DFF 58%, #00E5FF 100%)); border-radius: 999px; transition: width .25s ease; }
         .prep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; margin-bottom: 14px; }
         @media (max-width: 800px) { .prep-grid { grid-template-columns: 1fr; } }
         .prep-sec.tips { grid-column: 1 / -1; background: var(--accent-wash); border-radius: 14px; padding: 12px 14px; }

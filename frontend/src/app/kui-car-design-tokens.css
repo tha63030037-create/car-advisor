@@ -1,0 +1,46 @@
+/* KUI CAR Design Tokens — v2.0
+   Product: AI Car Advisor
+   Brand: KUI CAR (คุยคาร์)
+*/
+:root {
+  --kc-royal-purple: #5A00D6;
+  --kc-electric-violet: #8B3DFF;
+  --kc-cyan: #00E5FF;
+  --kc-midnight-navy: #0B1B3B;
+  --kc-white: #FFFFFF;
+  --kc-soft-gray: #E9ECF2;
+
+  --kc-gradient-brand: linear-gradient(110deg, #5A00D6 0%, #8B3DFF 58%, #00E5FF 100%);
+  --kc-gradient-dark: linear-gradient(135deg, #24104D 0%, #0B1B3B 100%);
+
+  --kc-font-en: 'Inter', 'Arial', sans-serif;
+  --kc-font-th: 'Kanit', 'Noto Sans Thai', sans-serif;
+
+  --kc-radius-sm: 8px;
+  --kc-radius-md: 14px;
+  --kc-radius-lg: 22px;
+  --kc-radius-pill: 999px;
+
+  --kc-shadow-card: 0 12px 32px rgba(11, 27, 59, 0.10);
+  --kc-shadow-glow: 0 0 24px rgba(139, 61, 255, 0.24);
+}
+
+/* Suggested UI primitives */
+.kc-button-primary {
+  color: var(--kc-white);
+  background: var(--kc-gradient-brand);
+  border: 0;
+  border-radius: var(--kc-radius-pill);
+  font-family: var(--kc-font-en);
+  font-weight: 700;
+  padding: 12px 22px;
+}
+.kc-card {
+  background: var(--kc-white);
+  color: var(--kc-midnight-navy);
+  border: 1px solid rgba(11, 27, 59, 0.08);
+  border-radius: var(--kc-radius-lg);
+  box-shadow: var(--kc-shadow-card);
+}
+.kc-link { color: var(--kc-royal-purple); }
+.kc-accent { color: var(--kc-cyan); }

@@ -22,8 +22,7 @@ export function SiteHeader() {
       <div className="sh-in">
         <Link href="/" className="sh-logo" aria-label="KUI CAR (คุยคาร์) หน้าแรก">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/mascot/room-avatar.png" alt="VROOMI (น้องรูม)" className="sh-mascot" width={36} height={36} />
-          <span className="sh-brand">KUI CAR <small>คุยคาร์ · by น้องรูม</small></span>
+          <img src="/brand/kui-car-primary.svg" alt="KUI CAR (คุยคาร์) — AI Car Advisor" className="sh-logo-img" width={126} height={55} />
         </Link>
         <nav id="site-navigation" className={`sh-nav ${open ? "open" : ""}`} aria-label="เมนูหลัก">
           {NAV.map((n) => (
@@ -36,7 +35,10 @@ export function SiteHeader() {
           ))}
         </nav>
         {!path.startsWith("/advisor") && (
-          <Link href="/advisor?mode=chat" className="sh-cta">คุยกับน้องรูม ↗</Link>
+          <Link href="/advisor?mode=chat" className="sh-cta">
+            <span className="sh-cta-dot" aria-hidden />
+            คุยกับน้องรูม ↗
+          </Link>
         )}
         <button type="button" className="sh-menu" aria-label={open ? "ปิดเมนู" : "เปิดเมนู"} aria-controls="site-navigation" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "✕" : "☰"}</button>
       </div>
@@ -50,11 +52,17 @@ export function SiteFooter() {
       <div className="wrap sf-grid">
         <div className="sf-brand">
           <div className="sf-brand-head">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/mascot/room-avatar.png" alt="VROOMI (น้องรูม)" className="sf-mascot" width={40} height={40} />
-            <div>
-              <strong>KUI CAR (คุยคาร์)</strong>
-              <span>Your Vibe. Your Ride. · AI Car Advisor โดย VROOMI (น้องรูม)</span>
+            <Link href="/" className="sf-logo-link" aria-label="KUI CAR (คุยคาร์) หน้าแรก">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/kui-car-monochrome-white.svg" alt="KUI CAR (คุยคาร์) — AI Car Advisor" className="sf-logo-img" width={156} height={68} />
+            </Link>
+            <div className="sf-tagline">
+              <span className="sf-vibe">Your Vibe. Your Ride.</span>
+              <span className="sf-room-note">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/mascot/room-avatar.png" alt="" className="sf-mascot" width={24} height={24} />
+                ขับเคลื่อนคำแนะนำโดย VROOMI (น้องรูม)
+              </span>
             </div>
           </div>
           <p>

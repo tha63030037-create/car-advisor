@@ -136,7 +136,7 @@ export default function HowItWorks() {
         @media (max-width: 900px) { .flow ol { grid-template-columns: 1fr 1fr; } }
         @media (max-width: 560px) { .flow ol { grid-template-columns: 1fr; } }
         .flow li { display: flex; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
-        .flow li.ai { border-color: #CFE6DF; background: var(--accent-wash); }
+        .flow li.ai { border-color: rgba(90, 0, 214, .22); background: var(--accent-wash); }
         .n { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
         .flow li.ai .n { background: var(--accent); }
         h3 { margin: 2px 0 4px; font-size: 16px; }
