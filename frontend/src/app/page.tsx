@@ -80,7 +80,6 @@ export default function Home() {
   const [results, setResults] = useState<Record<string, Result[]>>({});
   const [failed, setFailed] = useState<Record<string, boolean>>({});
   const [p, setP] = useState(0);
-  const [heroTab, setHeroTab] = useState<"find" | "ai" | "compare">("find");
   const [heroQuery, setHeroQuery] = useState("");
   const [heroFocus, setHeroFocus] = useState(false);
 
@@ -127,18 +126,19 @@ export default function Home() {
         <div className="cw-hero-bg" aria-hidden>
           <span className="cw-k-beam cw-k-beam-1" />
           <span className="cw-k-beam cw-k-beam-2" />
+          <span className="cw-hero-glow" />
         </div>
 
         <div className="wrap cw-hero-grid">
           <div className="cw-head">
-            <p className="cw-eyebrow">
+            <p className="cw-brand-tagline">
               <span className="cw-dot" aria-hidden />
-              KUI CAR (คุยคาร์) · Your Vibe. Your Ride. · รถใหม่ {cars ? cars.length : 263} รุ่นในไทย
+              YOUR VIBE. YOUR RIDE.
             </p>
             <h1 id="home-title">รถที่ใช่ การตัดสินใจที่มั่นใจ</h1>
             <p className="cw-lead">ไม่ต้องเก่งเรื่องรถ ก็เลือกรถเก่งได้</p>
             <p className="cw-sub">
-              เราไม่ได้แค่รู้เรื่องรถ แต่เราเข้าใจคุณ — ให้น้องรูม (VROOMI) ช่วยจับคู่รถที่เข้ากับไลฟ์สไตล์และงบจาก {cars ? cars.length : 263} รุ่นในไทย พร้อมเหตุผลและค่างวดใน 2 นาที
+              เราไม่ได้แค่รู้เรื่องรถ แต่เราเข้าใจคุณ — ให้รูม (VROOMI) ช่วยค้นหารถที่เหมาะกับไลฟ์สไตล์ ความต้องการ และงบประมาณของคุณจาก {cars ? cars.length : 263} รุ่นในไทย
             </p>
             <div className="cw-hero-acts">
               <Link href="/advisor?mode=chat" className="cw-hero-primary">
@@ -149,19 +149,35 @@ export default function Home() {
                 สำรวจรถทั้งหมด {cars ? cars.length : 263} รุ่น
               </Link>
             </div>
+            <ul className="cw-hero-meta" aria-label="จุดเด่นของ KUI CAR">
+              <li><span>✓</span> ฐานข้อมูล {cars ? cars.length : 263} รุ่นทางการในไทย</li>
+              <li><span>✓</span> เทียบสเปก 3 มุม + ค่างวดจริง</li>
+              <li><span>✓</span> ฟรี ไม่ต้องสมัครสมาชิก</li>
+            </ul>
           </div>
 
           <div className="cw-hero-visual" aria-hidden>
-            <div className="cw-visual-card">
-              <span className="cw-visual-slash" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/cars/home/hero-mini.png" alt="" className="cw-visual-car" />
+            <div className="cw-stage">
+              <div className="cw-match-pill">
+                <span className="cw-match-star">✦</span>
+                <div>
+                  <strong>96% Your Vibe Match</strong>
+                  <span>ขับในเมือง · ประหยัด · ค่างวดสบาย</span>
+                </div>
+              </div>
+
+              <div className="cw-stage-car-wrap">
+                <span className="cw-stage-floor" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/cars/home/hero-mini.png" alt="" className="cw-visual-car" />
+              </div>
+
               <div className="cw-visual-room">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/mascot/room-34.png" alt="" className="cw-visual-mascot" />
-                <div>
-                  <strong>น้องรูม (VROOMI)</strong>
-                  <span>AI Car Bestie · จับคู่ให้ตรงไลฟ์สไตล์คุณ</span>
+                <div className="cw-room-copy">
+                  <span className="cw-room-badge">AI CAR BESTIE · VROOMI</span>
+                  <strong>“บอกงบกับสไตล์ชีวิตมาเลย เดี๋ยวรูมคัดคันที่ใช่ให้ครับ”</strong>
                 </div>
               </div>
             </div>
@@ -169,98 +185,54 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ------------------------------------------- Floating Command Search Card */}
+      {/* ------------------------------------------- Clean Elevated Command Search Bar */}
       <div className="wrap cw-dock-wrap">
         <div className="cw-dock">
-          <div className="cw-tabs" role="tablist" aria-label="เลือกวิธีเริ่มค้นหารถ">
-            <button type="button" role="tab" aria-selected={heroTab === "find"} className={heroTab === "find" ? "on" : ""} onClick={() => setHeroTab("find")}>
-              ค้นหารถในไทย
-            </button>
-            <button type="button" role="tab" aria-selected={heroTab === "ai"} className={heroTab === "ai" ? "on" : ""} onClick={() => setHeroTab("ai")}>
-              คุยกับน้องรูม AI
-            </button>
-            <button type="button" role="tab" aria-selected={heroTab === "compare"} className={heroTab === "compare" ? "on" : ""} onClick={() => setHeroTab("compare")}>
-              เทียบรถ 3 มุม
-            </button>
-          </div>
-
-          {heroTab === "find" && (
-            <div className="cw-panel">
-              <form className="cw-search" onSubmit={submitHeroSearch} role="search" aria-label="ค้นหารุ่นรถ">
-                <input
-                  type="search"
-                  placeholder="พิมพ์รุ่นรถหรือแบรนด์ เช่น Corolla Cross, BYD, Civic…"
-                  value={heroQuery}
-                  onFocus={() => setHeroFocus(true)}
-                  onBlur={() => setTimeout(() => setHeroFocus(false), 160)}
-                  onChange={(e) => { setHeroQuery(e.target.value); setHeroFocus(true); }}
-                  autoComplete="off"
-                />
-                <button type="submit" className="cw-search-btn" aria-label="ค้นหารถ">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <circle cx="11" cy="11" r="7" />
-                    <path d="m20 20-3.5-3.5" />
-                  </svg>
-                </button>
-                {heroFocus && heroMatches.length > 0 && (
-                  <div className="cw-suggest" role="listbox">
-                    {heroMatches.map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        className="cw-sug-item"
-                        onMouseDown={(e) => { e.preventDefault(); router.push(`/car/${c.id}`); }}
-                      >
-                        <CarPhoto photo={c.photo} alt="" className="cw-sug-img" />
-                        <span className="cw-sug-info">
-                          <strong>{c.name}</strong>
-                          <small>{BODY_TH[c.bodyType] || c.bodyType} · {FUEL_TH[c.fuelType] || c.fuelType}</small>
-                        </span>
-                        <span className="cw-sug-price num">{baht(c.price)} บ.</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </form>
-              <div className="cw-helper">
-                <span>หรือให้ AI ช่วยจัดอันดับให้ทันที</span>
-                <Link href="/advisor?mode=chat" className="cw-outline-btn cw-room-btn">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/mascot/room-avatar.png" alt="" className="cw-room-mini" />
-                  คุยกับน้องรูม ↗
-                </Link>
-                <Link href="/advisor?mode=manual" className="cw-ghost-link">ตอบคำถามสั้นๆ</Link>
-              </div>
-            </div>
-          )}
-
-          {heroTab === "ai" && (
-            <div className="cw-panel cw-panel-ai">
-              <div className="cw-ai-intro">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/mascot/room-34.png" alt="น้องรูม (VROOMI) เพื่อนซี้ AI ด้านรถยนต์ของ KUI CAR" className="cw-ai-mascot" />
-                <div className="cw-ai-text">
-                  <p className="cw-ai-copy">เล่าให้ &quot;น้องรูม (VROOMI)&quot; เพื่อนซี้ด้านรถของ KUI CAR ฟังเป็นภาษาพูดได้เลย เช่น มีลูก 2 คน งบ 9 แสน ขับในเมือง เราเข้าใจคุณก่อนจับคู่รถจาก {cars ? cars.length : 263} รุ่นให้ทันที</p>
-                  <div className="cw-ai-actions">
-                    <Link href="/advisor?mode=chat" className="cw-cta-mint">เริ่มคุยกับน้องรูม (VROOMI) ↗</Link>
-                    <Link href="/advisor?mode=manual" className="cw-outline-btn">ตอบคำถามสั้นๆ</Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {heroTab === "compare" && (
-            <div className="cw-panel cw-panel-cmp">
-              <p className="cw-ai-copy">เลือกคู่เทียบยอดฮิตในไทย หรือกดเลือกเองสูงสุด 3 คัน พร้อมปุ่มสลับมุมมอง 3 มุมพร้อมกัน</p>
-              <div className="cw-cmp-chips">
-                {COMPARE_SHORTCUTS.map((s) => (
-                  <Link key={s.href} href={s.href} className="cw-cmp-chip">{s.label}</Link>
+          <form className="cw-search" onSubmit={submitHeroSearch} role="search" aria-label="ค้นหารุ่นรถ">
+            <span className="cw-search-ic" aria-hidden>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+            </span>
+            <input
+              type="search"
+              placeholder="พิมพ์ชื่อรุ่นหรือแบรนด์ที่สนใจ เช่น Corolla Cross, BYD, Civic, WRX…"
+              value={heroQuery}
+              onFocus={() => setHeroFocus(true)}
+              onBlur={() => setTimeout(() => setHeroFocus(false), 160)}
+              onChange={(e) => { setHeroQuery(e.target.value); setHeroFocus(true); }}
+              autoComplete="off"
+            />
+            <button type="submit" className="cw-search-btn">ค้นหารถ</button>
+            {heroFocus && heroMatches.length > 0 && (
+              <div className="cw-suggest" role="listbox">
+                {heroMatches.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className="cw-sug-item"
+                    onMouseDown={(e) => { e.preventDefault(); router.push(`/car/${c.id}`); }}
+                  >
+                    <CarPhoto photo={c.photo} alt="" className="cw-sug-img" />
+                    <span className="cw-sug-info">
+                      <strong>{c.name}</strong>
+                      <small>{BODY_TH[c.bodyType] || c.bodyType} · {FUEL_TH[c.fuelType] || c.fuelType}</small>
+                    </span>
+                    <span className="cw-sug-price num">{baht(c.price)} บ.</span>
+                  </button>
                 ))}
-                <Link href="/compare" className="cw-outline-btn">เปิดหน้าเทียบรถ →</Link>
               </div>
-            </div>
-          )}
+            )}
+          </form>
+          <div className="cw-dock-foot">
+            <span className="cw-dock-label">ทางลัดยอดนิยม:</span>
+            <Link href="/advisor?mode=manual" className="cw-dock-link">📝 ตอบคำถามสั้นๆ 5 ข้อ</Link>
+            <span className="cw-dock-sep" aria-hidden>·</span>
+            <Link href="/compare" className="cw-dock-link">⚖️ เทียบรถ 3 มุมพร้อมกัน</Link>
+            <span className="cw-dock-sep" aria-hidden>·</span>
+            <Link href={COMPARE_SHORTCUTS[0].href} className="cw-dock-link">⚡ เทียบ EV 5–8 แสน</Link>
+          </div>
         </div>
       </div>
 
@@ -275,21 +247,33 @@ export default function Home() {
         </div>
       </section>
 
-      {/* --------------------------------------- 6 Tall Editorial Cards (Carwow) */}
+      {/* --------------------------------------- 3x2 Premium Automotive Gallery Cards */}
       <section className="wrap cw-browse" aria-labelledby="browse-deals-title">
-        <h2 id="browse-deals-title" className="cw-section-title">เลือกดูตามงบและสไตล์</h2>
+        <div className="cw-browse-head">
+          <div>
+            <h2 id="browse-deals-title" className="cw-section-title">เลือกดูตามงบและสไตล์</h2>
+            <p className="cw-section-sub">คัดหมวดยอดฮิตจากรถใหม่ทางการในไทย พร้อมภาพสตูดิโอ 3 มุมและราคาอัปเดตล่าสุด</p>
+          </div>
+          <Link href="/cars" className="link cw-browse-all">ดูรถทั้งหมด {cars ? cars.length : 263} รุ่น →</Link>
+        </div>
         <div className="cw-cards6">
           {BROWSE_CARDS.map((card) => (
             <Link key={card.label} href={card.href} className={`cw-card ${card.rear ? "is-rear" : ""}`}>
-              <span className="cw-card-tag">{card.tag}</span>
-              <span className="cw-card-stage">
+              <div className="cw-card-top">
+                <span className="cw-card-tag">{card.tag}</span>
+                <span className="cw-card-arr" aria-hidden>↗</span>
+              </div>
+              <div className="cw-card-stage">
+                <span className="cw-card-shadow" aria-hidden />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={card.img} alt={card.alt} loading="eager" />
-              </span>
-              <span className="cw-card-label">
-                {card.label === "ดูครบ 263 รุ่น" && cars ? `ดูครบ ${cars.length} รุ่น` : card.label}
-                <span className="cw-card-arr" aria-hidden> →</span>
-              </span>
+              </div>
+              <div className="cw-card-foot">
+                <span className="cw-card-label">
+                  {card.label === "ดูครบ 263 รุ่น" && cars ? `ดูครบ ${cars.length} รุ่น` : card.label}
+                </span>
+                <span className="cw-card-sub">{card.alt}</span>
+              </div>
             </Link>
           ))}
         </div>
