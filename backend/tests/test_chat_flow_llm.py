@@ -175,3 +175,21 @@ def test_card_picker_scores_are_kept(monkeypatch):
     _no_keys(monkeypatch)
     r = chat.chat_turn(ChatRequest(messages=[ChatMessage(role="user", content=said)], criteria=crit, asked=asked))
     assert r.criteria["priorities"] == pr and r.done is True
+
+
+def test_followup_after_done_does_not_repeat_canned_summary(monkeypatch):
+    pr = {"budget": 3, "lifestyle": 3, "design": 1, "powertrain": 3, "brand": 1}
+    crit = dict(MONEY, budget=500000, payment="cash", lifestyles=["kids"], body_preferred=["suv", "hatchback"],
+                fuel_preferred=["ev"], priorities=pr)
+    asked = MONEY_ASKED + ["usage", "design", "fuel", "brand", "priorities"]
+    ans = "ในงบ 5 แสน นอกจาก 3 อันดับแรกยังมี Geely EX2 กับ Chery Q ครับ หรือถ้าลองเพิ่มงบอีก 1 แสนจะได้ดู BYD Dolphin ด้วยครับ"
+    r = _turn(monkeypatch, {"ack": ans, "question": "", "criteria": {}}, crit, asked,
+              said="มีรุ่นอื่นอีกมั้ยน้องนอกจากอันนี้")
+    assert r.done is True
+    assert not r.reply.startswith("ได้ข้อมูลครบแล้วครับ")
+    assert "Geely EX2" in r.reply
+    assert len(r.quick_replies) >= 2
+    # rules fallback also gives helpful alternatives instead of repeating the canned summary
+    _no_keys(monkeypatch)
+    r2 = chat.chat_turn(ChatRequest(messages=[ChatMessage(role="user", content="ไม่ชอบอะ มีอีกมั้ย")], criteria=crit, asked=asked))
+    assert r2.done is True and not r2.reply.startswith("ได้ข้อมูลครบแล้วครับ") and len(r2.quick_replies) >= 2

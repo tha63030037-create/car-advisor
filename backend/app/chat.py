@@ -326,7 +326,7 @@ def rules_extract(text, crit):
     if bodies:
         c["body_preferred"] = sorted(bodies)
 
-    if re.search(r"ไม่สน(ใจ)?\s*(แบบรถ|ขุมพลัง|เครื่อง|ว่าน้ำมัน|น้ำมันหรือไฟฟ้า)|ขุมพลังอะไรก็ได้|แบบรถอะไรก็ได้", t):
+    if re.search(r"ไม่สน(ใจ)?\s*(แบบรถ|ขุมพลัง|เครื่อง|ว่าน้ำมัน|น้ำมันหรือไฟฟ้า)|ขุมพลังอะไรก็ได้|แบบรถอะไรก็ได้|เปิดดูทุกขุมพลัง|ทุกขุมพลัง", t):
         c["fuel_preferred"] = ["any"]
     fp = [k for k, words in FUEL_WORDS.items()
           if any(w in (" " + t) for w in words) and not re.search(r"ไม่เอา(รถ)?" + words[0], t)]
@@ -686,6 +686,67 @@ def _call_one(provider, api_key, system, history, json_mode=False):
     raise RuntimeError(last or "%s failed" % provider)
 
 
+def _followup_context(crit):
+    """Build factual top-ranked cars + near-misses from the real engine so VROOMI can answer
+    follow-up questions ("มีรุ่นอื่นอีกมั้ย", "ไม่ชอบอะ") accurately without hallucinating."""
+    try:
+        from app.matching import Criteria, Priorities, recommend
+        pr_raw = crit.get("priorities") or {}
+        pr = Priorities(**{k: int(pr_raw.get(k, 2)) for k in cfg.CRITERIA if k in pr_raw}) if pr_raw else Priorities()
+        c_obj = Criteria(
+            budget=int(crit.get("budget") or 800000),
+            payment=crit.get("payment"),
+            monthly_income=crit.get("monthly_income"),
+            budget_stretch=float(crit["budget_stretch"]) if crit.get("budget_stretch") is not None else 0.15,
+            brand_only=list(crit.get("brand_only") or []),
+            brand_preferred=list(crit.get("brand_preferred") or []),
+            brand_exclude=list(crit.get("brand_exclude") or []),
+            seats_min=crit.get("seats_min"),
+            fuel_only=crit.get("fuel_only"),
+            fuel_exclude=list(crit.get("fuel_exclude") or []),
+            fuel_preferred=list(crit.get("fuel_preferred") or []),
+            min_ncap_stars=crit.get("min_ncap_stars"),
+            body_preferred=list(crit.get("body_preferred") or []),
+            lifestyles=list(crit.get("lifestyles") or []),
+            priorities=pr,
+            top_n=10,
+        )
+        rec = recommend(c_obj)
+        lines = [f"ผลจัดอันดับปัจจุบันจากฐานข้อมูลจริง (ผ่านเกณฑ์ {rec['passed_filters']} จาก {rec['total_cars']} รุ่น):"]
+        for r in rec["results"][:8]:
+            lines.append(
+                f"  อันดับ {r['rank']}: {r['name']} — {format(r['price'], ',')} บาท "
+                f"(เข้ากัน {round(r['score'])}% · {BODY_TH_CHAT.get(r['bodyType'], r['bodyType'])} · {cfg.FUEL_TH.get(r['fuelType'], r['fuelType'])})"
+            )
+        if not rec["results"]:
+            lines.append("  (ไม่มีรุ่นที่ผ่านเงื่อนไขทั้งหมดตอนนี้)")
+        if rec.get("near_misses"):
+            lines.append("รุ่นใกล้เคียงที่เพิ่งหลุดเกณฑ์ไปนิดเดียว:")
+            for nm in rec["near_misses"][:4]:
+                lines.append(f"  - {nm['name']} ({format(nm['price'], ',')} บาท): {nm['reason']}")
+        return "\n".join(lines), rec
+    except Exception as e:
+        print("[chat] followup_context error:", repr(e)[:200])
+        return "", None
+
+
+def _followup_quick_replies(crit):
+    """Helpful next-step buttons after results are shown so the user is never stuck."""
+    out = []
+    b = int(crit.get("budget") or 0)
+    if b and b < 3000000:
+        step = 100000 if b < 1000000 else 200000
+        out.append("เพิ่มงบอีก %d แสน" % (step // 100000))
+    fp = crit.get("fuel_preferred") or []
+    if fp and "any" not in fp:
+        out.append("เปิดดูทุกขุมพลัง")
+    if (crit.get("budget_stretch") or 0) < 0.2:
+        out.append("ยอมเกินงบได้ 20%")
+    if len(out) < 4:
+        out.append("มีรุ่นอื่นแนะนำเพิ่มไหม")
+    return out[:4]
+
+
 def llm_turn(req, provider, api_key):
     """Returns (criteria, ack, question, topic, quick_replies)."""
     history = [{"role": m.role, "content": m.content} for m in req.messages[-MAX_HISTORY:]]
@@ -694,10 +755,25 @@ def llm_turn(req, provider, api_key):
     # temperature 0 everywhere (spec 5.6: same message -> same criteria)
     pend = pending_topics(req.criteria, req.asked)
     system = SYSTEM_PROMPT + "\n\nเงื่อนไขที่เก็บได้แล้ว (อัปเดตต่อจากนี้): " + json.dumps(req.criteria, ensure_ascii=False)
-    system += ("\n\nหัวข้อที่ยังต้องถาม เรียงตามลำดับ (topic: เรื่อง): " +
-               "; ".join("%s: %s" % (t, TOPIC_TH[t]) for t in pend) +
-               "\nถ้าข้อความล่าสุดของลูกค้าตอบหัวข้อแรกแล้ว ให้ถามหัวข้อถัดไปในรายการ ห้ามถามเรื่องที่ลูกค้าตอบไปแล้ว "
-               "และห้ามข้ามหัวข้อ budget" if pend else "\n\nถามครบทุกหัวข้อแล้ว ไม่ต้องถามเพิ่ม ใส่ question เป็น \"\" และ topic เป็น null")
+    if pend:
+        system += (
+            "\n\nหัวข้อที่ยังต้องถาม เรียงตามลำดับ (topic: เรื่อง): "
+            + "; ".join("%s: %s" % (t, TOPIC_TH[t]) for t in pend)
+            + "\nถ้าข้อความล่าสุดของลูกค้าตอบหัวข้อแรกแล้ว ให้ถามหัวข้อถัดไปในรายการ ห้ามถามเรื่องที่ลูกค้าตอบไปแล้ว "
+              "และห้ามข้ามหัวข้อ budget"
+        )
+    else:
+        ctx_txt, _ = _followup_context(req.criteria)
+        system += (
+            "\n\n=== โหมดคุยต่อยอดหลังแสดงผลอันดับรถแล้ว ===\n"
+            "ลูกค้าตอบครบทุกข้อและเห็นผลอันดับรถแล้ว ตอนนี้ลูกค้ากำลังถามต่อหรือขอปรับเงื่อนไข\n"
+            "- ตอบคำถามลูกค้าตรงประเด็นในฐานะน้องรูม (VROOMI) เป็นกันเอง กระชับ ชัดเจน (3-5 บรรทัด) ใส่ไว้ในช่อง ack และให้ question เป็น \"\", topic เป็น null\n"
+            "- ห้ามพูดซ้ำว่า 'ได้ข้อมูลครบแล้วครับ สรุปที่เข้าใจคือ...' เด็ดขาด\n"
+            "- ห้ามแต่งชื่อรถหรือราคาเองเด็ดขาด ให้อ้างอิงเฉพาะชื่อรถและราคาจากข้อมูลจริงด้านล่างเท่านั้น\n"
+            "- ถ้าลูกค้าบอกว่า 'ไม่ชอบ / มีรุ่นอื่นอีกมั้ย' ให้หยิบรุ่นอันดับถัดไป (อันดับ 4-8) หรือรุ่นใกล้เคียงที่เกินงบนิดหน่อยมาแนะนำ พร้อมแนะวิธีปรับเงื่อนไข (เช่น เพิ่มงบอีก 1-2 แสน, เปิดดูขุมพลังอื่น, หรือตัดแบรนด์ที่ไม่ชอบ)\n"
+            "- ถ้าลูกค้าสั่งปรับเงื่อนไข (เช่น เพิ่มงบ, เปลี่ยนขุมพลัง, ไม่เอาแบรนด์ X) ให้อัปเดต criteria ให้ครบและบอกลูกค้าว่าจัดอันดับใหม่ให้แล้ว\n"
+            + ("\n" + ctx_txt if ctx_txt else "")
+        )
     last_err = None
     for _ in range(2):  # one retry on malformed output (spec 5.6)
         text = _call_llm(provider, api_key, system, history, json_mode=True)
@@ -789,6 +865,7 @@ def chat_turn(req):
     provider, api_key = pick_provider()
     engine = "rules"
     last_user = next((m.content for m in reversed(req.messages) if m.role == "user"), "")
+    was_done = bool(req.criteria.get("budget")) and next_topic(req.criteria, req.asked) is None
     asked = mark_no_preference(last_user, req.asked)
     if provider and last_user:
         try:
@@ -817,12 +894,26 @@ def chat_turn(req):
             else (QUESTIONS[nt][0] if nt in QUESTIONS else "ขอข้อมูลเพิ่มอีกนิดนะครับ")
     paid = True  # income is asked once; a cash buyer or someone who skips it still gets results
     if nt is None and crit.get("budget") and paid:
-        if engine.startswith("llm"):
-            # every topic is answered: a model that asks one more question would contradict the results shown
-            reply = "ได้ข้อมูลครบแล้วครับ สรุปที่เข้าใจคือ %s จัดอันดับรถให้ด้านล่างแล้วนะครับ" % summarize(crit)
         crit, notes = fill_required(crit)
-        if notes:
-            reply = (reply.rstrip() + "\n\n" + " ".join(notes)).strip()
+        if not was_done:
+            if engine.startswith("llm"):
+                # first time every topic is answered: clean completion summary
+                reply = "ได้ข้อมูลครบแล้วครับ สรุปที่เข้าใจคือ %s จัดอันดับรถให้ด้านล่างแล้วนะครับ" % summarize(crit)
+            if notes:
+                reply = (reply.rstrip() + "\n\n" + " ".join(notes)).strip()
+        else:
+            # follow-up turn after results are already shown: keep LLM's conversational answer!
+            if not engine.startswith("llm") or reply.startswith("ได้ข้อมูลครบแล้วครับ"):
+                _, rec = _followup_context(crit)
+                if rec and len(rec["results"]) > 3:
+                    extras = ", ".join(f"{r['name']} ({format(r['price'], ',')} บ.)" for r in rec["results"][3:6])
+                    reply = f"นอกจาก 3 อันดับแรก ในเงื่อนไขนี้ยังมี {extras} ด้วยครับ หรือถ้าอยากเห็นตัวเลือกกว้างขึ้น ลองขยับงบขึ้นอีกนิดหรือเปิดดูขุมพลังอื่นเพิ่มได้เลยครับ"
+                elif rec and rec.get("near_misses"):
+                    nms = ", ".join(f"{nm['name']} ({format(nm['price'], ',')} บ.)" for nm in rec["near_misses"][:3])
+                    reply = f"ในงบ {format(int(crit['budget']), ',')} บาทตัวเลือกอาจค่อนข้างจำกัดครับ ถ้ายอมขยับงบขึ้นอีกนิดจะมีรุ่นใกล้เคียงอย่าง {nms} เข้ามาเพิ่มเลยครับ อยากลองปรับงบหรือเปลี่ยนเงื่อนไขดูไหมครับ?"
+                else:
+                    reply = f"อัปเดตเงื่อนไขให้แล้วครับ ({summarize(crit)}) ลองดูอันดับใหม่ด้านขวา หรือบอกรูมได้เลยว่าอยากปรับงบ ขุมพลัง หรือตัดแบรนด์ไหนออกครับ"
+            quick = _followup_quick_replies(crit)
     missing = [k for k in ("budget",) if not crit.get("budget")]
     return ChatResponse(
         reply=reply, criteria=crit, missing=missing, ready=not missing,

@@ -514,7 +514,7 @@ export default function Advisor() {
                   </div>
                 );
               })()}
-              {quick.length > 0 && !chatBusy && asked[asked.length - 1] !== "priorities" && (
+              {quick.length > 0 && !chatBusy && (chatDone || asked[asked.length - 1] !== "priorities") && (
                 <div className="chips quick">
                   {quick.map((q) => <button key={q} className="chip" onClick={() => sendChat(q)}>{q}</button>)}
                 </div>
