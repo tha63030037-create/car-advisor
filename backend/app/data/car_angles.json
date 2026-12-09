@@ -1273,5 +1273,15 @@
     "angle1": "angles/271-angle1.jpg",
     "angle2": "angles/271-angle2.jpg",
     "angle3": "angles/271-angle3.jpg"
+  },
+  "272": {
+    "angle1": "angles/272-angle1.jpg",
+    "angle2": "angles/272-angle2.jpg",
+    "angle3": "angles/272-angle3.jpg"
+  },
+  "278": {
+    "angle1": "angles/278-angle1.jpg",
+    "angle2": "angles/278-angle2.jpg",
+    "angle3": "angles/278-angle3.jpg"
   }
 }

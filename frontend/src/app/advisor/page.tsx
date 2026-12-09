@@ -517,7 +517,7 @@ export default function Advisor() {
                 <input value={chatInput} onChange={(e) => setChatInput(e.target.value)} placeholder="พิมพ์เล่าได้เลย เช่น มีลูก 2 คน งบ 9 แสน" maxLength={500} aria-label="ข้อความถึงที่ปรึกษา" enterKeyHint="send" autoComplete="off" />
                 <button type="submit" disabled={chatBusy || !chatInput.trim()}>ส่ง</button>
               </form>
-              <p className="hint">{revealed ? "อยากปรับอะไร พิมพ์บอกได้เลย อันดับจะเปลี่ยนตาม" : "ตอบครบแล้วรถที่เหมาะกับคุณจะขึ้นทันที"} {chatEngine === "rules" && "· โหมดอ่านคำสำคัญ (ยังไม่ได้เชื่อม AI)"}</p>
+              <p className="hint">{revealed ? "อยากปรับอะไร พิมพ์บอกได้เลย อันดับจะเปลี่ยนตาม" : "ตอบครบแล้วรถที่เหมาะกับคุณจะขึ้นทันที"} {chatEngine === "rules" && chatMsgs.some((m) => m.role === "user") && "· โหมดอ่านคำสำคัญ (ยังไม่ได้เชื่อม AI)"}</p>
               {(zonesSet || revealed) && <div className="mini">
                 <div className="wbar" aria-label="น้ำหนักแต่ละเกณฑ์">
                   {CARDS.map((c) => (
@@ -696,7 +696,7 @@ export default function Advisor() {
                 <img src="/mascot/room-34.png" alt="น้องรูม (VROOMI)" className="wait-mascot" />
                 <div>
                   <h2>รถที่เหมาะกับคุณจะขึ้นตรงนี้</h2>
-                  {mode === "chat" && <p className="muted small" style={{ margin: 0 }}>น้องรูม (VROOMI) พร้อมจับคู่รถที่ใช่จาก {cars?.length || 255} รุ่นให้ทันที · Your Vibe. Your Ride.</p>}
+                  {mode === "chat" && <p className="muted small" style={{ margin: 0 }}>น้องรูม (VROOMI) พร้อมจับคู่รถที่ใช่จาก {cars?.length || 263} รุ่นให้ทันที · Your Vibe. Your Ride.</p>}
                 </div>
               </div>
               {mode === "chat" ? (

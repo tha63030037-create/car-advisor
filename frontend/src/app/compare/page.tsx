@@ -431,7 +431,7 @@ export default function Compare() {
             </div>
             <div className="empty-custom">
               <button type="button" className="btn btn-primary" onClick={() => setPickerOpen(true)}>
-                + ค้นหาและเลือกรุ่นรถเองจาก 255 รุ่น
+                + ค้นหาและเลือกรุ่นรถเองจาก 263 รุ่น
               </button>
             </div>
           </section>

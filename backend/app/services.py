@@ -196,8 +196,8 @@ def get_range_estimate(car: Dict[str, Any]) -> Dict[str, Any]:
         elif "Atto 3" in name: range100 = 410
         elif "Seal" in name: range100 = 510
         elif "Deepal S07" in name: range100 = 485
-        elif "Neta V" in name: range100 = 384
-        elif "Neta X" in name: range100 = 480
+        elif "AION i60" in name: range100 = 602
+        elif "IONIQ 5 N" in name: range100 = 448
         elif "Aion Y" in name: range100 = 490
         elif "Aion V" in name: range100 = 500
         elif "e:N1" in name: range100 = 412

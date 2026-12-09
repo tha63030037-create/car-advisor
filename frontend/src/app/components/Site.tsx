@@ -75,7 +75,7 @@ export function SiteFooter() {
             <h3>เริ่มใช้งาน</h3>
             <Link href="/advisor?mode=chat">คุยกับน้องรูม (VROOMI)</Link>
             <Link href="/advisor?mode=manual">ตอบคำถามสั้นๆ</Link>
-            <Link href="/cars">รถทั้งหมด 255 รุ่น</Link>
+            <Link href="/cars">รถทั้งหมด 263 รุ่น</Link>
             <Link href="/compare">เทียบรถ 3 มุมพร้อมกัน</Link>
           </div>
           <div>

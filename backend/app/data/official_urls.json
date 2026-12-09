@@ -31,7 +31,6 @@
     "Mazda": "https://www.mazda.co.th/th",
     "Mercedes-Benz": "https://www.mercedes-benz.co.th/",
     "Mitsubishi": "https://www.mitsubishi-motors.co.th/th/cars",
-    "Neta": "https://www.netaauto.co/",
     "Nissan": "https://www.nissan.co.th/vehicles/all-models.html",
     "Omoda": "https://www.omodajaecoo.co.th/th",
     "Peugeot": "https://www.peugeot.co.th/",
@@ -188,6 +187,11 @@
     "248": "https://www.mgcars.com/th/cars/mg-vs-hev",
     "249": "https://www.denzathailand.com/th/models/denza-z9gt",
     "250": "https://www.gwm.co.th/en/models/sahar-diesel",
-    "252": "https://www.suzuki.co.th/model/eVITARA"
+    "252": "https://www.suzuki.co.th/model/eVITARA",
+    "272": "https://www.subaru.asia/th/th/wrx/",
+    "273": "https://www.subaru.asia/th/th/wrx-wagon/",
+    "274": "https://www.toyota.co.th/model/yarisativ",
+    "275": "https://www.gacgroup.com/th-th/suv/aion-i60",
+    "276": "https://www.hyundai.com/th/th/find-a-car/ioniq5-n/highlights"
   }
 }

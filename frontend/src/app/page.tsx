@@ -49,7 +49,7 @@ const BROWSE_CARDS: { label: string; tag: string; href: string; img: string; alt
   { label: "ไม่เกิน 1 ล้าน", tag: "ช่วงราคาฮิต", href: "/cars?maxPrice=1000000", img: "/cars/home/card-3.png", alt: "Mitsubishi Xforce HEV" },
   { label: "ไม่เกิน 1.5 ล้าน", tag: "รุ่นพรีเมียม", href: "/cars?maxPrice=1500000", img: "/cars/home/card-4.png", alt: "Tesla Model 3" },
   { label: "EV ไฟฟ้าล้วน", tag: "97 รุ่นครบระยะ", href: "/cars?fuel=ev", img: "/cars/home/card-5.png", alt: "Kia EV5" },
-  { label: "ดูครบ 255 รุ่น", tag: "ภาพสตูดิโอ 3 มุม", href: "/cars", img: "/cars/home/card-6.png", alt: "MINI Cooper SE ด้านท้าย", rear: true },
+  { label: "ดูครบ 263 รุ่น", tag: "ภาพสตูดิโอ 3 มุม", href: "/cars", img: "/cars/home/card-6.png", alt: "MINI Cooper SE ด้านท้าย", rear: true },
 ];
 
 const COMPARE_SHORTCUTS: { label: string; href: string }[] = [
@@ -139,7 +139,7 @@ export default function Home() {
 
         <div className="wrap cw-hero-inner">
           <div className="cw-head">
-            <p className="cw-eyebrow"><span className="cw-dot" aria-hidden /> KUI CAR (คุยคาร์) · Your Vibe. Your Ride. · รถใหม่ {cars ? cars.length : 255} รุ่นในไทย</p>
+            <p className="cw-eyebrow"><span className="cw-dot" aria-hidden /> KUI CAR (คุยคาร์) · Your Vibe. Your Ride. · รถใหม่ {cars ? cars.length : 263} รุ่นในไทย</p>
             <h1 id="home-title">
               <span>รถที่ใช่ การตัดสินใจที่มั่นใจ</span>
               <Link href="/advisor?mode=chat" className="cw-go-circle" aria-label="เริ่มคุยกับน้องรูม (VROOMI)">
@@ -147,7 +147,7 @@ export default function Home() {
               </Link>
             </h1>
             <p className="cw-sub">
-              เราไม่ได้แค่รู้เรื่องรถ แต่เราเข้าใจคุณ · ให้น้องรูม (VROOMI) เข้าใจไลฟ์สไตล์และงบของคุณ แล้วจับคู่รถที่ใช่จาก {cars ? cars.length : 255} รุ่นพร้อมเหตุผลและค่างวดใน 2 นาที
+              เราไม่ได้แค่รู้เรื่องรถ แต่เราเข้าใจคุณ · ให้น้องรูม (VROOMI) เข้าใจไลฟ์สไตล์และงบของคุณ แล้วจับคู่รถที่ใช่จาก {cars ? cars.length : 263} รุ่นพร้อมเหตุผลและค่างวดใน 2 นาที
             </p>
           </div>
 
@@ -230,7 +230,7 @@ export default function Home() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/mascot/room-34.png" alt="น้องรูม (VROOMI) เพื่อนซี้ AI ด้านรถยนต์ของ KUI CAR" className="cw-ai-mascot" />
                 <div className="cw-ai-text">
-                  <p className="cw-ai-copy">เล่าให้ &quot;น้องรูม (VROOMI)&quot; เพื่อนซี้ด้านรถของ KUI CAR ฟังเป็นภาษาพูดได้เลย เช่น มีลูก 2 คน งบ 9 แสน ขับในเมือง เราเข้าใจคุณก่อนจับคู่รถจาก {cars ? cars.length : 255} รุ่นให้ทันที</p>
+                  <p className="cw-ai-copy">เล่าให้ &quot;น้องรูม (VROOMI)&quot; เพื่อนซี้ด้านรถของ KUI CAR ฟังเป็นภาษาพูดได้เลย เช่น มีลูก 2 คน งบ 9 แสน ขับในเมือง เราเข้าใจคุณก่อนจับคู่รถจาก {cars ? cars.length : 263} รุ่นให้ทันที</p>
                   <div className="cw-ai-actions">
                     <Link href="/advisor?mode=chat" className="cw-cta-mint">เริ่มคุยกับน้องรูม (VROOMI) ↗</Link>
                     <Link href="/advisor?mode=manual" className="cw-outline-btn">ตอบคำถามสั้นๆ</Link>
@@ -277,7 +277,7 @@ export default function Home() {
                 <img src={card.img} alt={card.alt} loading="eager" />
               </span>
               <span className="cw-card-label">
-                {card.label === "ดูครบ 255 รุ่น" && cars ? `ดูครบ ${cars.length} รุ่น` : card.label}
+                {card.label === "ดูครบ 263 รุ่น" && cars ? `ดูครบ ${cars.length} รุ่น` : card.label}
                 <span className="cw-card-arr" aria-hidden> →</span>
               </span>
             </Link>
@@ -288,7 +288,7 @@ export default function Home() {
       {/* -------------------------------------------------- Live AI Persona Demo */}
       <section className="wrap block" aria-labelledby="demo-title">
         <h2 className="h2 big" id="demo-title">ลองดูว่าระบบ AI แนะนำรถยังไง</h2>
-        <p className="muted sub" id="try-q">เลือกโจทย์ตัวอย่างเพื่อดู 3 อันดับที่ระบบคำนวณจริงจากฐานข้อมูล {cars ? cars.length : 255} รุ่น</p>
+        <p className="muted sub" id="try-q">เลือกโจทย์ตัวอย่างเพื่อดู 3 อันดับที่ระบบคำนวณจริงจากฐานข้อมูล {cars ? cars.length : 263} รุ่น</p>
         <div className="personas" role="group" aria-labelledby="try-q">
           {PERSONAS.map((ps, k) => (
             <button
@@ -415,7 +415,7 @@ export default function Home() {
             <span className="cw-rb-kicker">✦ KUI CAR (คุยคาร์) · YOUR VIBE. YOUR RIDE. · ฟรี ไม่ต้องสมัครสมาชิก</span>
             <h2>เราไม่ได้แค่รู้เรื่องรถ แต่เราเข้าใจคุณ</h2>
             <p>
-              เพราะรถที่ดีที่สุดไม่จำเป็นต้องแพงที่สุด แต่คือรถที่เหมาะกับชีวิตคุณที่สุด — ลองคุยกับน้องรูม (VROOMI) เพื่อนซี้ AI ของ KUI CAR เพื่อจับคู่จากรถ {cars ? cars.length : 255} รุ่นในไทยพร้อมเหตุผลชัดเจนได้เลยครับ
+              เพราะรถที่ดีที่สุดไม่จำเป็นต้องแพงที่สุด แต่คือรถที่เหมาะกับชีวิตคุณที่สุด — ลองคุยกับน้องรูม (VROOMI) เพื่อนซี้ AI ของ KUI CAR เพื่อจับคู่จากรถ {cars ? cars.length : 263} รุ่นในไทยพร้อมเหตุผลชัดเจนได้เลยครับ
             </p>
             <div className="cw-rb-acts">
               <Link href="/advisor?mode=chat" className="cw-cta-mint">เริ่มคุยกับน้องรูม (VROOMI) ↗</Link>

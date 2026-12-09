@@ -610,8 +610,13 @@ def car_public(car, full=True):
                                           "transmission", "serviceNetwork", "length_mm")})
     base["annual_cost"] = annual_cost(car, cfg.DEFAULT_KM_PER_YEAR)
     base["km_per_year"] = cfg.DEFAULT_KM_PER_YEAR
-    base["features_has"] = [FEATURE_TH[k] for k, v in feats.items() if v is not None and v >= 0.5 and k in FEATURE_TH]
-    base["features_missing"] = [FEATURE_TH[k] for k, v in feats.items() if v is not None and v < 0.5 and k in FEATURE_TH]
+    def _feat_label(k):
+        if k == "ev_range" and car.get("fuelType") != "ev":
+            return "เติมน้ำมันวิ่งทางไกลสะดวก"
+        return FEATURE_TH[k]
+
+    base["features_has"] = [_feat_label(k) for k, v in feats.items() if v is not None and v >= 0.5 and k in FEATURE_TH]
+    base["features_missing"] = [_feat_label(k) for k, v in feats.items() if v is not None and v < 0.5 and k in FEATURE_TH]
     base["lifestyle_fit"] = {cfg.LIFESTYLE_TH.get(k, k): v for k, v in car["lifestyle_fit"].items()}
     base["safety_warning"] = safety_warning(car)
     return base
