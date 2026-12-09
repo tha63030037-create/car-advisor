@@ -687,17 +687,19 @@ def _call_one(provider, api_key, system, history, json_mode=False):
 
 
 def _followup_context(crit):
-    """Build factual top-ranked cars + near-misses from the real engine so VROOMI can answer
-    follow-up questions ("มีรุ่นอื่นอีกมั้ย", "ไม่ชอบอะ") accurately without hallucinating."""
+    """Build factual top-ranked cars + next-tier budget cars from the real database so VROOMI can
+    answer follow-up Q&A ("มีรุ่นอื่นอีกมั้ย", "เทียบ 2 คันนี้", "ไม่ชอบอะ") accurately with zero hallucination."""
     try:
-        from app.matching import Criteria, Priorities, recommend
+        from app.matching import CARS_V2, Criteria, Priorities, recommend
         pr_raw = crit.get("priorities") or {}
         pr = Priorities(**{k: int(pr_raw.get(k, 2)) for k in cfg.CRITERIA if k in pr_raw}) if pr_raw else Priorities()
+        budget = int(crit.get("budget") or 800000)
+        stretch = float(crit["budget_stretch"]) if crit.get("budget_stretch") is not None else 0.15
         c_obj = Criteria(
-            budget=int(crit.get("budget") or 800000),
+            budget=budget,
             payment=crit.get("payment"),
             monthly_income=crit.get("monthly_income"),
-            budget_stretch=float(crit["budget_stretch"]) if crit.get("budget_stretch") is not None else 0.15,
+            budget_stretch=stretch,
             brand_only=list(crit.get("brand_only") or []),
             brand_preferred=list(crit.get("brand_preferred") or []),
             brand_exclude=list(crit.get("brand_exclude") or []),
@@ -712,22 +714,74 @@ def _followup_context(crit):
             top_n=10,
         )
         rec = recommend(c_obj)
+        by_id = {c["id"]: c for c in CARS_V2}
+        allowed_cars = []
         lines = [f"ผลจัดอันดับปัจจุบันจากฐานข้อมูลจริง (ผ่านเกณฑ์ {rec['passed_filters']} จาก {rec['total_cars']} รุ่น):"]
-        for r in rec["results"][:8]:
+        for r in rec["results"][:10]:
+            full = by_id.get(r["id"], {})
+            allowed_cars.append((r["name"], r["price"]))
+            ncap = f" · NCAP {full['crash_stars']} ดาว" if full.get("crash_stars") else ""
             lines.append(
                 f"  อันดับ {r['rank']}: {r['name']} — {format(r['price'], ',')} บาท "
-                f"(เข้ากัน {round(r['score'])}% · {BODY_TH_CHAT.get(r['bodyType'], r['bodyType'])} · {cfg.FUEL_TH.get(r['fuelType'], r['fuelType'])})"
+                f"(เข้ากัน {round(r['score'])}% · {BODY_TH_CHAT.get(r['bodyType'], r['bodyType'])} · "
+                f"{cfg.FUEL_TH.get(r['fuelType'], r['fuelType'])} · {r['seats']} ที่นั่ง · "
+                f"{full.get('horsepower', '?')} แรงม้า · ประกัน {full.get('warrantyYears', '?')} ปี{ncap})"
             )
         if not rec["results"]:
             lines.append("  (ไม่มีรุ่นที่ผ่านเงื่อนไขทั้งหมดตอนนี้)")
-        if rec.get("near_misses"):
+
+        # Include real cars just above current ceiling so VROOMI never invents fake next-tier cars
+        ceiling = budget * (1 + stretch)
+        shown_ids = {r["id"] for r in rec["results"][:10]}
+        next_tier = sorted(
+            [c for c in CARS_V2 if c["id"] not in shown_ids and ceiling < c["price"] <= ceiling * 1.45],
+            key=lambda c: c["price"],
+        )[:6]
+        if next_tier:
+            lines.append("รุ่นจริงในฐานข้อมูลที่ราคาขยับสูงกว่างบปัจจุบันเล็กน้อย (ถ้าลูกค้ายอมเพิ่มงบ):")
+            for c in next_tier:
+                allowed_cars.append((c["name"], c["price"]))
+                lines.append(
+                    f"  - {c['name']} — {format(c['price'], ',')} บาท "
+                    f"({BODY_TH_CHAT.get(c['bodyType'], c['bodyType'])} · {cfg.FUEL_TH.get(c['fuelType'], c['fuelType'])} · {c['horsepower']} แรงม้า)"
+                )
+        elif rec.get("near_misses"):
             lines.append("รุ่นใกล้เคียงที่เพิ่งหลุดเกณฑ์ไปนิดเดียว:")
             for nm in rec["near_misses"][:4]:
+                allowed_cars.append((nm["name"], nm["price"]))
                 lines.append(f"  - {nm['name']} ({format(nm['price'], ',')} บาท): {nm['reason']}")
-        return "\n".join(lines), rec
+        return "\n".join(lines), rec, next_tier, allowed_cars
     except Exception as e:
         print("[chat] followup_context error:", repr(e)[:200])
-        return "", None
+        return "", None, [], []
+
+
+def _has_hallucinated_car(reply, allowed_cars):
+    """Return True if reply mentions a known database car that is NOT in allowed_cars,
+    or pairs a known car name with a wrong price."""
+    try:
+        from app.matching import CARS_V2
+        low = (reply or "").lower()
+        allowed_names = {name.lower() for name, _ in allowed_cars}
+        allowed_prices = {name.lower(): price for name, price in allowed_cars}
+        # 1. Check if reply mentions a car from CARS_V2 outside allowed_cars
+        for c in CARS_V2:
+            nm = c["name"].lower()
+            if nm in low and nm not in allowed_names:
+                return True
+        # 2. Check if an allowed car is mentioned right next to a fabricated price (e.g. >15% off real price)
+        for nm, real_price in allowed_prices.items():
+            idx = low.find(nm)
+            if idx != -1:
+                window = low[idx:idx + len(nm) + 45]
+                m = re.search(r"([1-9]\d{0,2},\d{3}(?:,\d{3})?)", window)
+                if m:
+                    stated = int(m.group(1).replace(",", ""))
+                    if stated >= 100000 and abs(stated - real_price) > 10000:
+                        return True
+        return False
+    except Exception:
+        return False
 
 
 def _followup_quick_replies(crit):
@@ -763,14 +817,15 @@ def llm_turn(req, provider, api_key):
               "และห้ามข้ามหัวข้อ budget"
         )
     else:
-        ctx_txt, _ = _followup_context(req.criteria)
+        ctx_txt, _, _, _ = _followup_context(req.criteria)
         system += (
             "\n\n=== โหมดคุยต่อยอดหลังแสดงผลอันดับรถแล้ว ===\n"
-            "ลูกค้าตอบครบทุกข้อและเห็นผลอันดับรถแล้ว ตอนนี้ลูกค้ากำลังถามต่อหรือขอปรับเงื่อนไข\n"
+            "ลูกค้าตอบครบทุกข้อและเห็นผลอันดับรถแล้ว ตอนนี้ลูกค้ากำลังถามต่อ เปรียบเทียบ หรือขอปรับเงื่อนไข\n"
             "- ตอบคำถามลูกค้าตรงประเด็นในฐานะน้องรูม (VROOMI) เป็นกันเอง กระชับ ชัดเจน (3-5 บรรทัด) ใส่ไว้ในช่อง ack และให้ question เป็น \"\", topic เป็น null\n"
             "- ห้ามพูดซ้ำว่า 'ได้ข้อมูลครบแล้วครับ สรุปที่เข้าใจคือ...' เด็ดขาด\n"
-            "- ห้ามแต่งชื่อรถหรือราคาเองเด็ดขาด ให้อ้างอิงเฉพาะชื่อรถและราคาจากข้อมูลจริงด้านล่างเท่านั้น\n"
-            "- ถ้าลูกค้าบอกว่า 'ไม่ชอบ / มีรุ่นอื่นอีกมั้ย' ให้หยิบรุ่นอันดับถัดไป (อันดับ 4-8) หรือรุ่นใกล้เคียงที่เกินงบนิดหน่อยมาแนะนำ พร้อมแนะวิธีปรับเงื่อนไข (เช่น เพิ่มงบอีก 1-2 แสน, เปิดดูขุมพลังอื่น, หรือตัดแบรนด์ที่ไม่ชอบ)\n"
+            "- กฎเหล็กเรื่องข้อมูล: ห้ามคิดชื่อรถหรือราคาเองเด็ดขาด! ทุกชื่อรุ่นและราคาที่เอ่ยถึงต้องคัดลอกตรงจากรายการจริงด้านล่างเท่านั้น\n"
+            "- ถ้าลูกค้าบอกว่า 'ไม่ชอบ / มีรุ่นอื่นอีกมั้ย' ให้หยิบรุ่นจริงอันดับ 4-10 ในรายการ หรือรุ่นจริงที่ราคาขยับสูงกว่างบนิดหน่อยด้านล่างมาแนะนำ พร้อมเสนอปรับงบหรือเปิดดูขุมพลังอื่น\n"
+            "- ถ้าลูกค้าถามเทียบ 2 รุ่น ให้เปรียบเทียบจากสเปกและราคาจริงด้านล่างเท่านั้น\n"
             "- ถ้าลูกค้าสั่งปรับเงื่อนไข (เช่น เพิ่มงบ, เปลี่ยนขุมพลัง, ไม่เอาแบรนด์ X) ให้อัปเดต criteria ให้ครบและบอกลูกค้าว่าจัดอันดับใหม่ให้แล้ว\n"
             + ("\n" + ctx_txt if ctx_txt else "")
         )
@@ -902,15 +957,22 @@ def chat_turn(req):
             if notes:
                 reply = (reply.rstrip() + "\n\n" + " ".join(notes)).strip()
         else:
-            # follow-up turn after results are already shown: keep LLM's conversational answer!
-            if not engine.startswith("llm") or reply.startswith("ได้ข้อมูลครบแล้วครับ"):
-                _, rec = _followup_context(crit)
+            # follow-up turn after results are already shown: keep LLM's conversational answer
+            # unless it failed, repeated the canned summary, or hallucinated a car/price!
+            _, rec, next_tier, allowed_cars = _followup_context(crit)
+            hallucinated = engine.startswith("llm") and _has_hallucinated_car(reply, allowed_cars)
+            if not engine.startswith("llm") or reply.startswith("ได้ข้อมูลครบแล้วครับ") or hallucinated:
+                if hallucinated:
+                    print("[chat] guardrail caught hallucinated car/price in follow-up reply, using factual fallback")
+                parts = []
                 if rec and len(rec["results"]) > 3:
                     extras = ", ".join(f"{r['name']} ({format(r['price'], ',')} บ.)" for r in rec["results"][3:6])
-                    reply = f"นอกจาก 3 อันดับแรก ในเงื่อนไขนี้ยังมี {extras} ด้วยครับ หรือถ้าอยากเห็นตัวเลือกกว้างขึ้น ลองขยับงบขึ้นอีกนิดหรือเปิดดูขุมพลังอื่นเพิ่มได้เลยครับ"
-                elif rec and rec.get("near_misses"):
-                    nms = ", ".join(f"{nm['name']} ({format(nm['price'], ',')} บ.)" for nm in rec["near_misses"][:3])
-                    reply = f"ในงบ {format(int(crit['budget']), ',')} บาทตัวเลือกอาจค่อนข้างจำกัดครับ ถ้ายอมขยับงบขึ้นอีกนิดจะมีรุ่นใกล้เคียงอย่าง {nms} เข้ามาเพิ่มเลยครับ อยากลองปรับงบหรือเปลี่ยนเงื่อนไขดูไหมครับ?"
+                    parts.append(f"นอกจาก 3 อันดับแรก ในงบและเงื่อนไขนี้ยังมี {extras} ให้ดูเพิ่มครับ")
+                if next_tier:
+                    nt_txt = ", ".join(f"{c['name']} ({format(c['price'], ',')} บ.)" for c in next_tier[:3])
+                    parts.append(f"แต่ถ้าอยากได้ตัวเลือกเพิ่มอีก ลองขยับงบขึ้นอีกนิดจะมีรุ่นอย่าง {nt_txt} เข้ามาให้เลือกเพิ่มเลยครับ")
+                if parts:
+                    reply = " ".join(parts) + " อยากลองกดปรับเงื่อนไขด้านล่างหรือถามเทียบคันไหนบอกรูมได้เลยครับ!"
                 else:
                     reply = f"อัปเดตเงื่อนไขให้แล้วครับ ({summarize(crit)}) ลองดูอันดับใหม่ด้านขวา หรือบอกรูมได้เลยว่าอยากปรับงบ ขุมพลัง หรือตัดแบรนด์ไหนออกครับ"
             quick = _followup_quick_replies(crit)
