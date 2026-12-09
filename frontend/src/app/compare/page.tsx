@@ -252,6 +252,11 @@ export default function Compare() {
 
   const bestIdx = (r: Row) => {
     if (!r.best || !r.value || list.length < 2) return new Set<number>();
+    // Never award a "best" badge across different NCAP standards or when some cars are untested
+    if (r.label === "ผลทดสอบชน NCAP") {
+      const progs = new Set(list.map((c) => c.crash_test?.program).filter(Boolean));
+      if (progs.size !== 1 || list.some((c) => c.crash_stars == null)) return new Set<number>();
+    }
     const vals = list.map((c) => r.value!(c));
     const known = vals.filter((v): v is number => typeof v === "number");
     if (known.length < 2 || new Set(known).size === 1) return new Set<number>();
@@ -294,13 +299,16 @@ export default function Compare() {
         detail: `${byHp[0].horsepower} แรงม้า`,
       });
     }
-    const byWarr = [...list].sort((a, b) => (b.crash_stars || 0) - (a.crash_stars || 0) || b.warrantyYears - a.warrantyYears);
-    if ((byWarr[0].crash_stars || 0) > (byWarr[byWarr.length - 1].crash_stars || 0)) {
+    const tested = list.filter((c) => c.crash_stars != null && c.crash_test?.program);
+    const sameNcapProgram = tested.length === list.length && new Set(tested.map((c) => c.crash_test!.program)).size === 1;
+    const byStars = [...tested].sort((a, b) => (b.crash_stars || 0) - (a.crash_stars || 0));
+    const byWarr = [...list].sort((a, b) => b.warrantyYears - a.warrantyYears);
+    if (sameNcapProgram && (byStars[0].crash_stars || 0) > (byStars[byStars.length - 1].crash_stars || 0)) {
       out.push({
         icon: "🛡️",
         label: "ผลทดสอบชนเด่นสุด",
-        winner: byWarr[0].name,
-        detail: `${byWarr[0].crash_stars} ดาว (${byWarr[0].crash_test?.program || "NCAP"})`,
+        winner: byStars[0].name,
+        detail: `${byStars[0].crash_stars} ดาว (${crashLabel(byStars[0].crash_test)})`,
       });
     } else if (byWarr[0].warrantyYears > byWarr[byWarr.length - 1].warrantyYears) {
       out.push({
@@ -308,6 +316,13 @@ export default function Compare() {
         label: "รับประกันยาวสุด",
         winner: byWarr[0].name,
         detail: `${byWarr[0].warrantyYears} ปี`,
+      });
+    } else if (tested.length > 0) {
+      out.push({
+        icon: "🛡️",
+        label: "ผลทดสอบชน (แยกตามมาตรฐาน)",
+        winner: tested.map((c) => `${c.name.split(" ").slice(-1)[0]} ${c.crash_stars}★`).join(" · "),
+        detail: "ระบุหน่วยงานและปีแยกแต่ละคัน ไม่เทียบดาวข้ามมาตรฐาน NCAP",
       });
     }
     return out;

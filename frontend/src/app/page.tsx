@@ -122,39 +122,49 @@ export default function Home() {
 
   return (
     <div className="home">
-      {/* -------------------------------------------------- Carwow-style Dark Hero */}
+      {/* -------------------------------------------------- KUI CAR Premium Midnight Navy Hero */}
       <section className="cw-hero" aria-labelledby="home-title">
-        <div className="cw-stage" aria-hidden>
-          <div className="cw-side cw-left">
-            <span className="cw-slash" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/cars/home/hero-mini.png" alt="" className="cw-hero-car" />
-          </div>
-          <div className="cw-side cw-right">
-            <span className="cw-slash" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/cars/home/hero-mini.png" alt="" className="cw-hero-car" />
-          </div>
+        <div className="cw-hero-bg" aria-hidden>
+          <span className="cw-k-beam cw-k-beam-1" />
+          <span className="cw-k-beam cw-k-beam-2" />
         </div>
 
-        <div className="wrap cw-hero-inner">
+        <div className="wrap cw-hero-grid">
           <div className="cw-head">
-            <p className="cw-eyebrow"><span className="cw-dot" aria-hidden /> KUI CAR (คุยคาร์) · Your Vibe. Your Ride. · รถใหม่ {cars ? cars.length : 263} รุ่นในไทย</p>
-            <h1 id="home-title">
-              <span>รถที่ใช่ การตัดสินใจที่มั่นใจ</span>
-              <Link href="/advisor?mode=chat" className="cw-go-circle" aria-label="เริ่มคุยกับน้องรูม (VROOMI)">
-                <span aria-hidden>›</span>
-              </Link>
-            </h1>
-            <p className="cw-sub">
-              เราไม่ได้แค่รู้เรื่องรถ แต่เราเข้าใจคุณ · ให้น้องรูม (VROOMI) เข้าใจไลฟ์สไตล์และงบของคุณ แล้วจับคู่รถที่ใช่จาก {cars ? cars.length : 263} รุ่นพร้อมเหตุผลและค่างวดใน 2 นาที
+            <p className="cw-eyebrow">
+              <span className="cw-dot" aria-hidden />
+              KUI CAR (คุยคาร์) · Your Vibe. Your Ride. · รถใหม่ {cars ? cars.length : 263} รุ่นในไทย
             </p>
+            <h1 id="home-title">รถที่ใช่ การตัดสินใจที่มั่นใจ</h1>
+            <p className="cw-lead">ไม่ต้องเก่งเรื่องรถ ก็เลือกรถเก่งได้</p>
+            <p className="cw-sub">
+              เราไม่ได้แค่รู้เรื่องรถ แต่เราเข้าใจคุณ — ให้น้องรูม (VROOMI) ช่วยจับคู่รถที่เข้ากับไลฟ์สไตล์และงบจาก {cars ? cars.length : 263} รุ่นในไทย พร้อมเหตุผลและค่างวดใน 2 นาที
+            </p>
+            <div className="cw-hero-acts">
+              <Link href="/advisor?mode=chat" className="cw-hero-primary">
+                <span className="cw-dot" aria-hidden />
+                ให้รูมช่วยเลือกรถ ↗
+              </Link>
+              <Link href="/cars" className="cw-hero-secondary">
+                สำรวจรถทั้งหมด {cars ? cars.length : 263} รุ่น
+              </Link>
+            </div>
           </div>
 
-          <div className="cw-mobile-car" aria-hidden>
-            <span className="cw-mobile-slash" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/cars/home/hero-mini.png" alt="" />
+          <div className="cw-hero-visual" aria-hidden>
+            <div className="cw-visual-card">
+              <span className="cw-visual-slash" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/cars/home/hero-mini.png" alt="" className="cw-visual-car" />
+              <div className="cw-visual-room">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/mascot/room-34.png" alt="" className="cw-visual-mascot" />
+                <div>
+                  <strong>น้องรูม (VROOMI)</strong>
+                  <span>AI Car Bestie · จับคู่ให้ตรงไลฟ์สไตล์คุณ</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -351,6 +361,13 @@ export default function Home() {
               <Link href={`/car/${lead.id}`} className="link v-more">ดูรายละเอียด {lead.name} ↗</Link>
             </div>
           )}
+        </div>
+        <div className="demo-cta">
+          <span>อยากรู้ว่าคันไหนเหมาะกับชีวิตและงบของคุณจริงๆ?</span>
+          <div className="demo-cta-acts">
+            <Link href="/advisor?mode=chat" className="btn btn-primary btn-s">ให้รูมช่วยเลือกรถของคุณ ↗</Link>
+            <Link href="/advisor?mode=manual" className="btn btn-ghost btn-s">📝 ตอบคำถามสั้นๆ</Link>
+          </div>
         </div>
       </section>
 

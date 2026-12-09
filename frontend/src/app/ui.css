@@ -25,7 +25,7 @@
   --r-l: var(--kc-radius-lg, 22px);
   --shadow: var(--kc-shadow-card, 0 12px 32px rgba(11, 27, 59, 0.10));
   --shadow-lg: 0 10px 24px rgba(11, 27, 59, .09), 0 22px 48px rgba(11, 27, 59, .12);
-  --font: 'Inter', 'Kanit', 'Noto Sans Thai', system-ui, sans-serif;
+  --font: 'Inter', 'Noto Sans Thai', system-ui, sans-serif;
   --font-display: 'Inter', 'Kanit', 'Noto Sans Thai', system-ui, sans-serif;
 }
 

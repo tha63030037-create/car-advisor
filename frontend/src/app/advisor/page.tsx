@@ -103,6 +103,7 @@ export default function Advisor() {
 
   // chat (spec 5): the bot fills these same controls, so both modes drive one engine
   const [mode, setMode] = useState<"chat" | "manual">("chat");
+  const [quizStep, setQuizStep] = useState<number>(1);
   useEffect(() => {
     const m = new URLSearchParams(window.location.search).get("mode");
     if (m === "manual") setMode("manual");
@@ -414,7 +415,12 @@ export default function Advisor() {
               <div className="chat-bar" aria-label="ความคืบหน้าการสนทนา">
                 <div className="chat-bar-top">
                   <span className="chat-step-lbl">
-                    {chatDone ? "✓ เก็บข้อมูลครบ 6 ขั้นแล้ว" : `ขั้นตอนที่ ${Math.min(chatStepDoneCount + 1, CHAT_STEPS.length)} / ${CHAT_STEPS.length}`}
+                    {chatDone
+                      ? "✓ ครบ 5 คำถาม + จัดน้ำหนักแล้ว"
+                      : nowTopic === "priorities" || chatStepDoneCount >= 5
+                        ? "ขั้นสุดท้าย · จัดน้ำหนัก 5 ด้าน"
+                        : `คำถามที่ ${Math.min(chatStepDoneCount + 1, 5)} / 5`}
+                    <small className="chat-step-sub"> (5 คำถาม + 1 ขั้นจัดน้ำหนัก)</small>
                   </span>
                   <button type="button" className="restart" onClick={restartChat} disabled={chatBusy} title="เริ่มบทสนทนาใหม่ตั้งแต่ต้น">
                     ↺ เริ่มคุยใหม่
@@ -529,165 +535,232 @@ export default function Advisor() {
             </div>
           )}
 
-          {mode === "manual" && (<>
-          <h2>1. งบและการจ่าย</h2>
-          <label className="sub" htmlFor="budget">งบซื้อรถ <b className="req">จำเป็น</b></label>
-          <div className="money">
-            <input id="budget" inputMode="numeric" autoComplete="off" placeholder="เช่น 900,000" value={budgetText} onChange={(e) => setBudgetFrom(e.target.value)} />
-            <span>บาท</span>
-          </div>
-          <div className="chips small">
-            {[500000, 800000, 1000000, 1500000, 2000000, 3000000, 5000000].map((v) => (
-              <button key={v} className={`chip ${budgetSet && budgetK * 1000 === v ? "on" : ""}`} onClick={() => setBudgetFrom(String(v))}>{v >= 1000000 ? `${v / 1000000} ล้าน` : `${v / 100000} แสน`}</button>
-            ))}
-          </div>
-          <label className="sub">ซื้อเงินสดหรือผ่อน <b className="req">จำเป็น</b></label>
-          <div className="tabs pay">
-            <button className={payment === "cash" ? "on" : ""} onClick={() => setPayment("cash")}>ซื้อเงินสด</button>
-            <button className={payment === "finance" ? "on" : ""} onClick={() => setPayment("finance")}>ผ่อน</button>
-          </div>
-          {payment === "finance" && (<>
-          <label className="sub" htmlFor="income">รายได้ต่อเดือน (รวมคนที่ช่วยผ่อน) <b className="req">จำเป็น</b> <span className="muted">ใช้บอกค่างวดเท่านั้น ไม่มีผลกับคะแนน</span></label>
-          <div className="money">
-            <input id="income" inputMode="numeric" autoComplete="off" placeholder="เช่น 35,000" value={incomeText} onChange={(e) => setIncomeFrom(e.target.value)} />
-            <span>บาท/เดือน</span>
-          </div>
-          <div className="chips small">
-            {[20000, 30000, 50000, 80000, 150000].map((v) => (
-              <button key={v} className={`chip ${income === v ? "on" : ""}`} onClick={() => setIncomeFrom(String(v))}>{baht(v)}</button>
-            ))}
-          </div>
-          <div className="loan">
-            <div>
-              <label className="sub" htmlFor="down">เงินดาวน์</label>
-              <select id="down" value={down} onChange={(e) => setDown(+e.target.value)}>
-                {[0, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5].map((v) => <option key={v} value={v}>{Math.round(v * 100)}%</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="sub" htmlFor="years">ผ่อนกี่ปี</label>
-              <select id="years" value={years} onChange={(e) => setYears(+e.target.value)}>
-                {[3, 4, 5, 6, 7, 8].map((v) => <option key={v} value={v}>{v} ปี</option>)}
-              </select>
-            </div>
-          </div>
-          {afford && (
-            <p className={`afford ${afford.level}`}>
-              งบนี้ผ่อนราว {baht(afford.inst)} บาท/เดือน = {afford.pct}% ของรายได้ · คู่มือซื้อรถแนะนำค่างวดไม่เกิน 30% คือรถราคาราว {baht(afford.comfortable)} บาท (ดอกเบี้ยสมมติ 3% ต่อปี)
-            </p>
-          )}
-          </>)}
-          <label className="sub">ยอมเกินงบได้แค่ไหน</label>
-          <div className="chips">
-            {STRETCH.map((s) => (
-              <button key={s.v} className={`chip ${stretch === s.v ? "on" : ""}`} onClick={() => { setStretch(s.v); setStretchSet(true); }}>{s.label}</button>
-            ))}
-          </div>
-
-          <h2>2. การใช้งาน <small>(เลือกได้หลายข้อ)</small></h2>
-          <div className="chips">
-            {LIFESTYLES.map((l) => (
-              <button key={l.key} className={`chip ${lifestyles.includes(l.key) ? "on" : ""}`} onClick={() => toggle(lifestyles, l.key, setLifestyles)}>
-                {l.icon} {l.label}
-              </button>
-            ))}
-          </div>
-
-          <h2>3. ทรงรถที่ชอบ <small>(เลือกได้หลายแบบ หรือกด ทรงไหนก็ได้)</small></h2>
-          <div className="chips">
-            <button type="button" className={`chip ${bodies.length === 0 ? "on" : ""}`} onClick={() => setBodies([])}>ทรงไหนก็ได้ / ยังไม่แน่ใจ</button>
-            {BODIES.map((b) => (
-              <button key={b.key} type="button" className={`chip ${bodies.includes(b.key) ? "on" : ""}`} onClick={() => toggle(bodies, b.key, setBodies)}>{b.label}</button>
-            ))}
-          </div>
-          <label className="sub">แบรนด์ที่ชอบ <small>(เลือกได้หลายแบรนด์ หรือกด แบรนด์ไหนก็ได้ · ไม่ตัดแบรนด์อื่น)</small></label>
-          {showAllBrands && (
-            <input
-              type="search"
-              className="brand-search"
-              placeholder="ค้นหาแบรนด์ เช่น Volvo, Tesla, GWM…"
-              value={brandQuery}
-              onChange={(e) => setBrandQuery(e.target.value)}
-              aria-label="ค้นหาแบรนด์รถ"
-            />
-          )}
-          <div className="chips small">
-            <button type="button" className={`chip ${brandPref.length === 0 ? "on" : ""}`} onClick={() => setBrandPref([])}>แบรนด์ไหนก็ได้ / ยังไม่แน่ใจ</button>
-            {visibleBrands.map((b) => (
-              <button key={b} type="button" className={`chip ${brandPref.includes(b) ? "on" : ""}`} onClick={() => toggle(brandPref, b, setBrandPref)}>{b}</button>
-            ))}
-            {hiddenBrandCount > 0 && (
-              <button
-                type="button"
-                className="chip chip-more"
-                onClick={() => { setShowAllBrands((v) => !v); setBrandQuery(""); }}
-                aria-expanded={showAllBrands}
-              >
-                {showAllBrands ? "ย่อรายการแบรนด์" : `ดูแบรนด์อื่น (+${hiddenBrandCount})`}
-              </button>
-            )}
-          </div>
-          <h2>4. ขุมพลังที่อยากได้ <b className="req">จำเป็น</b> <small>(เลือกได้หลายแบบ หรือกด อะไรก็ได้)</small></h2>
-          <div className="chips">
-            {FUELS.map((f) => (
-              <button key={f.key} className={`chip ${fuelPref.includes(f.key) ? "on" : ""}`} onClick={() => toggleFuel(f.key)}>{f.label}</button>
-            ))}
-          </div>
-          <p className="muted small" style={{ margin: "6px 0 0" }}>ตรงที่เลือกได้เต็ม · แบบใกล้เคียงได้ครึ่ง (ไฮบริดใกล้กับน้ำมันและไฟฟ้า, น้ำมันใกล้กับดีเซล) · อะไรก็ได้ / ยังไม่แน่ใจ = ทุกคันได้คะแนนขุมพลังเท่ากัน</p>
-          <h2>5. น้ำหนักความสำคัญ 5 ด้าน <small>(แตะ 1–3 ปรับได้ทันที ใช้ค่าตั้งต้นก็ได้)</small></h2>
-          <div className="mpicker" aria-label="กำหนดระดับความสำคัญ 5 ด้าน">
-            <div className="mpicker-legend">
-              <span><b>3</b> สำคัญที่สุด</span>
-              <span><b>2</b> สำคัญ</span>
-              <span><b>1</b> ไม่ค่อยสำคัญ</span>
-            </div>
-            {CARDS.map((c) => (
-              <div key={c.key} className="mprow">
-                <div className="mpl">
-                  <span className="mp-name"><span aria-hidden>{c.icon}</span> {c.label}</span>
-                  <span className="cw" style={{ color: CRIT_COLOR[c.key] }}>{wLabel(c.key)}</span>
+          {mode === "manual" && (() => {
+            const QSTEPS = [
+              { n: 1, short: "1 งบ", ok: budgetSet && !!payment && (payment === "cash" || !!income) },
+              { n: 2, short: "2 การใช้", ok: lifestyles.length > 0 },
+              { n: 3, short: "3 ทรง/แบรนด์", ok: true },
+              { n: 4, short: "4 ขุมพลัง", ok: fuelPref.length > 0 },
+              { n: 5, short: "5 น้ำหนัก", ok: true },
+            ];
+            return (
+              <div className="quiz-wrap">
+                <div className="chat-bar" aria-label="ความคืบหน้าแบบสอบถามสั้นๆ">
+                  <div className="chat-bar-top">
+                    <span className="chat-step-lbl">ขั้นที่ {quizStep} / 5 <small className="chat-step-sub">· ตอบสั้นๆ ทีละข้อ</small></span>
+                    <button type="button" className="restart" onClick={() => { restartChat(); setQuizStep(1); }}>↺ ล้างคำตอบ</button>
+                  </div>
+                  <div className="cprog" role="progressbar" aria-valuenow={quizStep * 20} aria-valuemin={0} aria-valuemax={100}>
+                    <span style={{ width: `${quizStep * 20}%` }} />
+                  </div>
+                  <div className="csteps">
+                    {QSTEPS.map((s) => (
+                      <button
+                        key={s.n}
+                        type="button"
+                        className={`cstep cstep-btn ${quizStep === s.n ? "now" : s.ok ? "ok" : ""}`}
+                        onClick={() => setQuizStep(s.n)}
+                      >
+                        {s.ok && quizStep !== s.n ? "✓ " : ""}{s.short}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <span className="seg" role="radiogroup" aria-label={c.label}>
-                  {ZONES.map(({ z, label }) => (
-                    <button
-                      key={z}
-                      type="button"
-                      role="radio"
-                      aria-checked={zones[c.key] === z}
-                      title={label}
-                      className={zones[c.key] === z ? "on" : ""}
-                      style={zones[c.key] === z ? { background: CRIT_COLOR[c.key], borderColor: CRIT_COLOR[c.key] } : undefined}
-                      onClick={() => { setZones({ ...zones, [c.key]: z }); setZonesSet(true); }}
-                    >
-                      {z}
-                    </button>
-                  ))}
-                </span>
-              </div>
-            ))}
-          </div>
-          <div className="wbar" aria-label="น้ำหนักแต่ละเกณฑ์">
-            {CARDS.map((c) => (
-              <div key={c.key} style={{ width: `${weights[c.key]}%`, background: CRIT_COLOR[c.key] }} title={`${c.label} ${weights[c.key]}%`} />
-            ))}
-          </div>
 
-          {brandExclude.length > 0 && (
-            <div className="excl">
-              ไม่เอาแบรนด์: {brandExclude.join(", ")}
-              <button className="chip" onClick={() => setBrandExclude([])}>ล้าง</button>
-            </div>
-          )}
-          {!revealed && (
-            <div className="submit">
-              <button className="go" disabled={manualMissing.length > 0} onClick={reveal}>ดูรถที่เหมาะกับคุณ</button>
-              <p className="hint">{manualMissing.length > 0 ? `ยังขาด: ${manualMissing.join(" และ ")}` : "พร้อมแล้ว! ทรงรถและแบรนด์ไม่เลือกก็ได้ ข้อ 5 ใช้ค่าตั้งต้นหรือปรับได้ทันที"}</p>
-            </div>
-          )}
-          </>)}
+                {quizStep === 1 && (
+                  <div className="qstep">
+                    <h2>1. งบและการจ่าย</h2>
+                    <label className="sub" htmlFor="budget">งบซื้อรถ <b className="req">จำเป็น</b></label>
+                    <div className="money">
+                      <input id="budget" inputMode="numeric" autoComplete="off" placeholder="เช่น 900,000" value={budgetText} onChange={(e) => setBudgetFrom(e.target.value)} />
+                      <span>บาท</span>
+                    </div>
+                    <div className="chips small">
+                      {[500000, 800000, 1000000, 1500000, 2000000, 3000000, 5000000].map((v) => (
+                        <button key={v} type="button" className={`chip ${budgetSet && budgetK * 1000 === v ? "on" : ""}`} onClick={() => setBudgetFrom(String(v))}>{v >= 1000000 ? `${v / 1000000} ล้าน` : `${v / 100000} แสน`}</button>
+                      ))}
+                    </div>
+                    <label className="sub">ซื้อเงินสดหรือผ่อน <b className="req">จำเป็น</b></label>
+                    <div className="tabs pay">
+                      <button type="button" className={payment === "cash" ? "on" : ""} onClick={() => setPayment("cash")}>ซื้อเงินสด</button>
+                      <button type="button" className={payment === "finance" ? "on" : ""} onClick={() => setPayment("finance")}>ผ่อน</button>
+                    </div>
+                    {payment === "finance" && (<>
+                      <label className="sub" htmlFor="income">รายได้ต่อเดือน (รวมคนที่ช่วยผ่อน) <b className="req">จำเป็น</b> <span className="muted">ใช้บอกค่างวดเท่านั้น ไม่มีผลกับคะแนน</span></label>
+                      <div className="money">
+                        <input id="income" inputMode="numeric" autoComplete="off" placeholder="เช่น 35,000" value={incomeText} onChange={(e) => setIncomeFrom(e.target.value)} />
+                        <span>บาท/เดือน</span>
+                      </div>
+                      <div className="chips small">
+                        {[20000, 30000, 50000, 80000, 150000].map((v) => (
+                          <button key={v} type="button" className={`chip ${income === v ? "on" : ""}`} onClick={() => setIncomeFrom(String(v))}>{baht(v)}</button>
+                        ))}
+                      </div>
+                      <div className="loan">
+                        <div>
+                          <label className="sub" htmlFor="down">เงินดาวน์</label>
+                          <select id="down" value={down} onChange={(e) => setDown(+e.target.value)}>
+                            {[0, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5].map((v) => <option key={v} value={v}>{Math.round(v * 100)}%</option>)}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="sub" htmlFor="years">ผ่อนกี่ปี</label>
+                          <select id="years" value={years} onChange={(e) => setYears(+e.target.value)}>
+                            {[3, 4, 5, 6, 7, 8].map((v) => <option key={v} value={v}>{v} ปี</option>)}
+                          </select>
+                        </div>
+                      </div>
+                      {afford && (
+                        <p className={`afford ${afford.level}`}>
+                          งบนี้ผ่อนราว {baht(afford.inst)} บาท/เดือน = {afford.pct}% ของรายได้ · คู่มือซื้อรถแนะนำค่างวดไม่เกิน 30% คือรถราคาราว {baht(afford.comfortable)} บาท (ดอกเบี้ยสมมติ 3% ต่อปี)
+                        </p>
+                      )}
+                    </>)}
+                    <label className="sub">ยอมเกินงบได้แค่ไหน</label>
+                    <div className="chips">
+                      {STRETCH.map((s) => (
+                        <button key={s.v} type="button" className={`chip ${stretch === s.v ? "on" : ""}`} onClick={() => { setStretch(s.v); setStretchSet(true); }}>{s.label}</button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {quizStep === 2 && (
+                  <div className="qstep">
+                    <h2>2. รถคันนี้จะอยู่ในชีวิตคุณแบบไหน? <b className="req">จำเป็น</b></h2>
+                    <p className="muted small" style={{ margin: "0 0 10px" }}>เลือกได้หลายข้อตามการใช้งานจริงของคุณ</p>
+                    <div className="life-grid">
+                      {LIFESTYLES.map((l) => (
+                        <button key={l.key} type="button" className={`life-card ${lifestyles.includes(l.key) ? "on" : ""}`} onClick={() => toggle(lifestyles, l.key, setLifestyles)}>
+                          <span className="life-ic" aria-hidden>{l.icon}</span>
+                          <span>{l.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {quizStep === 3 && (
+                  <div className="qstep">
+                    <h2>3. ทรงรถและแบรนด์ที่ชอบ <small>(ไม่เลือกก็ได้)</small></h2>
+                    <label className="sub">ทรงรถที่ชอบ <small>(เลือกได้หลายแบบ หรือกด ทรงไหนก็ได้)</small></label>
+                    <div className="chips">
+                      <button type="button" className={`chip ${bodies.length === 0 ? "on" : ""}`} onClick={() => setBodies([])}>ทรงไหนก็ได้ / ยังไม่แน่ใจ</button>
+                      {BODIES.map((b) => (
+                        <button key={b.key} type="button" className={`chip ${bodies.includes(b.key) ? "on" : ""}`} onClick={() => toggle(bodies, b.key, setBodies)}>{b.label}</button>
+                      ))}
+                    </div>
+                    <label className="sub">แบรนด์ที่ชอบ <small>(เลือกได้หลายแบรนด์ หรือกด แบรนด์ไหนก็ได้ · ไม่ตัดแบรนด์อื่น)</small></label>
+                    {showAllBrands && (
+                      <input
+                        type="search"
+                        className="brand-search"
+                        placeholder="ค้นหาแบรนด์ เช่น Volvo, Tesla, GWM…"
+                        value={brandQuery}
+                        onChange={(e) => setBrandQuery(e.target.value)}
+                        aria-label="ค้นหาแบรนด์รถ"
+                      />
+                    )}
+                    <div className="chips small">
+                      <button type="button" className={`chip ${brandPref.length === 0 ? "on" : ""}`} onClick={() => setBrandPref([])}>แบรนด์ไหนก็ได้ / ยังไม่แน่ใจ</button>
+                      {visibleBrands.map((b) => (
+                        <button key={b} type="button" className={`chip ${brandPref.includes(b) ? "on" : ""}`} onClick={() => toggle(brandPref, b, setBrandPref)}>{b}</button>
+                      ))}
+                      {hiddenBrandCount > 0 && (
+                        <button
+                          type="button"
+                          className="chip chip-more"
+                          onClick={() => { setShowAllBrands((v) => !v); setBrandQuery(""); }}
+                          aria-expanded={showAllBrands}
+                        >
+                          {showAllBrands ? "ย่อรายการแบรนด์" : `ดูแบรนด์อื่น (+${hiddenBrandCount})`}
+                        </button>
+                      )}
+                    </div>
+                    {brandExclude.length > 0 && (
+                      <div className="excl">
+                        ไม่เอาแบรนด์: {brandExclude.join(", ")}
+                        <button type="button" className="chip" onClick={() => setBrandExclude([])}>ล้าง</button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {quizStep === 4 && (
+                  <div className="qstep">
+                    <h2>4. ขุมพลังที่อยากได้ <b className="req">จำเป็น</b></h2>
+                    <p className="muted small" style={{ margin: "0 0 10px" }}>เลือกได้หลายแบบ หรือกด &quot;อะไรก็ได้ / ยังไม่แน่ใจ&quot; เพื่อให้ทุกคันได้คะแนนเท่ากัน</p>
+                    <div className="chips">
+                      {FUELS.map((f) => (
+                        <button key={f.key} type="button" className={`chip ${fuelPref.includes(f.key) ? "on" : ""}`} onClick={() => toggleFuel(f.key)}>{f.label}</button>
+                      ))}
+                    </div>
+                    <p className="muted small" style={{ margin: "10px 0 0" }}>ตรงที่เลือกได้เต็ม · แบบใกล้เคียงได้ครึ่ง (ไฮบริดใกล้กับน้ำมันและไฟฟ้า, น้ำมันใกล้กับดีเซล) · อะไรก็ได้ / ยังไม่แน่ใจ = ทุกคันได้คะแนนขุมพลังเท่ากัน</p>
+                  </div>
+                )}
+
+                {quizStep === 5 && (
+                  <div className="qstep">
+                    <h2>5. จัดน้ำหนักความสำคัญ 5 ด้าน <small>(แตะ 1–3 หรือใช้ค่าตั้งต้น)</small></h2>
+                    <div className="mpicker" aria-label="กำหนดระดับความสำคัญ 5 ด้าน">
+                      <div className="mpicker-legend">
+                        <span><b>3</b> สำคัญที่สุด</span>
+                        <span><b>2</b> สำคัญ</span>
+                        <span><b>1</b> ไม่ค่อยสำคัญ</span>
+                      </div>
+                      {CARDS.map((c) => (
+                        <div key={c.key} className="mprow">
+                          <div className="mpl">
+                            <span className="mp-name"><span aria-hidden>{c.icon}</span> {c.label}</span>
+                            <span className="cw" style={{ color: CRIT_COLOR[c.key] }}>{wLabel(c.key)}</span>
+                          </div>
+                          <span className="seg" role="radiogroup" aria-label={c.label}>
+                            {ZONES.map(({ z, label }) => (
+                              <button
+                                key={z}
+                                type="button"
+                                role="radio"
+                                aria-checked={zones[c.key] === z}
+                                title={label}
+                                className={zones[c.key] === z ? "on" : ""}
+                                style={zones[c.key] === z ? { background: CRIT_COLOR[c.key], borderColor: CRIT_COLOR[c.key] } : undefined}
+                                onClick={() => { setZones({ ...zones, [c.key]: z }); setZonesSet(true); }}
+                              >
+                                {z}
+                              </button>
+                            ))}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="wbar" aria-label="น้ำหนักแต่ละเกณฑ์">
+                      {CARDS.map((c) => (
+                        <div key={c.key} style={{ width: `${weights[c.key]}%`, background: CRIT_COLOR[c.key] }} title={`${c.label} ${weights[c.key]}%`} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="quiz-nav">
+                  {quizStep > 1 ? (
+                    <button type="button" className="btn btn-s btn-ghost" onClick={() => setQuizStep((s) => Math.max(1, s - 1))}>← ย้อนกลับ</button>
+                  ) : <span />}
+                  {quizStep < 5 ? (
+                    <button type="button" className="btn btn-s btn-primary" onClick={() => setQuizStep((s) => Math.min(5, s + 1))}>ถัดไป →</button>
+                  ) : !revealed ? (
+                    <button type="button" className="btn btn-s btn-primary" disabled={manualMissing.length > 0} onClick={reveal}>ดูรถที่เหมาะกับคุณ ↗</button>
+                  ) : null}
+                </div>
+
+                {!revealed && manualMissing.length > 0 && quizStep === 5 && (
+                  <p className="hint" style={{ marginTop: 8 }}>ยังขาด: {manualMissing.join(" และ ")}</p>
+                )}
+              </div>
+            );
+          })()}
         </section>
 
-        {/* ------------------------------------------------ right: results */}
+        {/* ------------------------------------------------ right: results / Your Vibe Profile */}
         <section className={`results ${revealed ? "" : "waiting"}`} ref={resultsTop}>
           {!revealed ? (
             <div className="wait">
@@ -695,33 +768,96 @@ export default function Advisor() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/mascot/room-34.png" alt="น้องรูม (VROOMI)" className="wait-mascot" />
                 <div>
-                  <h2>รถที่เหมาะกับคุณจะขึ้นตรงนี้</h2>
-                  {mode === "chat" && <p className="muted small" style={{ margin: 0 }}>น้องรูม (VROOMI) พร้อมจับคู่รถที่ใช่จาก {cars?.length || 263} รุ่นให้ทันที · Your Vibe. Your Ride.</p>}
+                  <span className="vibe-badge">✦ YOUR VIBE PROFILE</span>
+                  <h2>โปรไฟล์รถในแบบของคุณ</h2>
+                  <p className="muted small" style={{ margin: 0 }}>
+                    น้องรูมจะอัปเดตโปรไฟล์นี้สดๆ ตามคำตอบของคุณ แล้วจับคู่จาก {cars?.length || 263} รุ่นในไทยให้ทันที
+                  </p>
                 </div>
               </div>
-              {mode === "chat" ? (
-                <>
-                  <p className="muted">ตอบคำถามน้องรูม 5 ข้อตามลำดับ แล้วให้คะแนนเรื่องที่สำคัญ ครบแล้วระบบจะคำนวณคะแนนและเหตุผลให้ทันที</p>
-                  <ul className="todo">
-                    {Object.entries(TOPIC_TH).map(([k, v]) => (
-                      <li key={k} className={answered.includes(k) ? "ok" : nowTopic === k ? "now" : ""}>
-                        <span aria-hidden>{answered.includes(k) ? "✓" : ""}</span>{v}
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              ) : (
-                <>
-                  <p className="muted">กรอกงบ เลือกเงินสดหรือผ่อน เลือกการใช้งาน และขุมพลังทางซ้าย (ทรงรถกับแบรนด์ไม่เลือกก็ได้) แล้วกด &quot;ดูรถที่เหมาะกับคุณ&quot;</p>
-                  <ul className="todo">
-                    <li className="ok"><span aria-hidden>✓</span>ลำดับการ์ด (ใช้ตั้งต้นได้)</li>
-                    <li className={payment && (payment === "cash" || income) ? "ok" : ""}><span aria-hidden>{payment && (payment === "cash" || income) ? "✓" : ""}</span>ซื้อเงินสดหรือผ่อน (ถ้าผ่อน กรอกรายได้)</li>
-                    <li className={budgetSet ? "ok" : ""}><span aria-hidden>{budgetSet ? "✓" : ""}</span>งบประมาณ</li>
-                    <li className={lifestyles.length ? "ok" : ""}><span aria-hidden>{lifestyles.length ? "✓" : ""}</span>การใช้งาน</li>
-                    <li className={fuelPref.length ? "ok" : ""}><span aria-hidden>{fuelPref.length ? "✓" : ""}</span>ขุมพลังที่อยากได้</li>
-                    <li className="ok"><span aria-hidden>✓</span>ทรงรถและแบรนด์ (ไม่เลือกก็ได้)</li>
-                  </ul>
-                </>
+
+              <div className="vibe-list" aria-label="สรุปเงื่อนไขที่เก็บได้แล้ว">
+                <div className={`vibe-row ${budgetSet && payment && (payment === "cash" || income) ? "ok" : ""}`}>
+                  <span className="vibe-ic" aria-hidden>💰</span>
+                  <div className="vibe-body">
+                    <b>งบและการจ่าย</b>
+                    <span>
+                      {budgetSet ? `${baht(Math.round(budgetK * 1000))} บาท` : "ยังไม่ได้ระบุงบ"}
+                      {payment === "cash" ? " · ซื้อเงินสด" : payment === "finance" ? ` · ผ่อน${income ? ` (รายได้ ${baht(income)} บ.)` : ""}` : ""}
+                      {budgetSet ? ` · ยืดได้ ${Math.round(stretch * 100)}%` : ""}
+                    </span>
+                  </div>
+                  <button type="button" className="vibe-edit" onClick={() => { setMode("manual"); setQuizStep(1); }}>แก้ไข</button>
+                </div>
+
+                <div className={`vibe-row ${lifestyles.length > 0 ? "ok" : ""}`}>
+                  <span className="vibe-ic" aria-hidden>🧳</span>
+                  <div className="vibe-body">
+                    <b>การใช้งานหลัก</b>
+                    <span>
+                      {lifestyles.length > 0
+                        ? lifestyles.map((k) => LIFESTYLES.find((l) => l.key === k)?.label || k).join(", ")
+                        : "ยังไม่ได้เลือกการใช้งาน"}
+                    </span>
+                  </div>
+                  <button type="button" className="vibe-edit" onClick={() => { setMode("manual"); setQuizStep(2); }}>แก้ไข</button>
+                </div>
+
+                <div className={`vibe-row ${bodies.length > 0 || mode === "manual" ? "ok" : ""}`}>
+                  <span className="vibe-ic" aria-hidden>🚗</span>
+                  <div className="vibe-body">
+                    <b>ทรงรถที่ชอบ</b>
+                    <span>
+                      {bodies.length > 0
+                        ? bodies.map((k) => BODIES.find((b) => b.key === k)?.label || k).join(", ")
+                        : "ทรงไหนก็ได้ / ยังไม่แน่ใจ"}
+                    </span>
+                  </div>
+                  <button type="button" className="vibe-edit" onClick={() => { setMode("manual"); setQuizStep(3); }}>แก้ไข</button>
+                </div>
+
+                <div className={`vibe-row ${fuelPref.length > 0 ? "ok" : ""}`}>
+                  <span className="vibe-ic" aria-hidden>⚡</span>
+                  <div className="vibe-body">
+                    <b>ขุมพลังที่อยากได้</b>
+                    <span>
+                      {fuelPref.length > 0
+                        ? fuelPref.includes("any")
+                          ? "อะไรก็ได้ / ยังไม่แน่ใจ"
+                          : fuelPref.map((k) => FUEL_TH[k] || k).join(", ")
+                        : "ยังไม่ได้เลือกขุมพลัง"}
+                    </span>
+                  </div>
+                  <button type="button" className="vibe-edit" onClick={() => { setMode("manual"); setQuizStep(4); }}>แก้ไข</button>
+                </div>
+
+                <div className={`vibe-row ${brandPref.length > 0 || mode === "manual" ? "ok" : ""}`}>
+                  <span className="vibe-ic" aria-hidden>🏷️</span>
+                  <div className="vibe-body">
+                    <b>แบรนด์ที่ชอบ</b>
+                    <span>{brandPref.length > 0 ? brandPref.join(", ") : "แบรนด์ไหนก็ได้ / ยังไม่แน่ใจ"}</span>
+                  </div>
+                  <button type="button" className="vibe-edit" onClick={() => { setMode("manual"); setQuizStep(3); }}>แก้ไข</button>
+                </div>
+
+                <div className="vibe-row ok">
+                  <span className="vibe-ic" aria-hidden>⚖️</span>
+                  <div className="vibe-body">
+                    <b>น้ำหนักความสำคัญ 5 ด้าน</b>
+                    <div className="wbar" style={{ marginTop: 6 }}>
+                      {CARDS.map((c) => (
+                        <div key={c.key} style={{ width: `${weights[c.key]}%`, background: CRIT_COLOR[c.key] }} title={`${c.label} ${weights[c.key]}%`} />
+                      ))}
+                    </div>
+                  </div>
+                  <button type="button" className="vibe-edit" onClick={() => { setMode("manual"); setQuizStep(5); }}>ปรับ</button>
+                </div>
+              </div>
+
+              {mode === "manual" && manualMissing.length === 0 && (
+                <button type="button" className="go" style={{ marginTop: 16 }} onClick={reveal}>
+                  พร้อมแล้ว · ดูรถที่เหมาะกับโปรไฟล์นี้ ↗
+                </button>
               )}
             </div>
           ) : (<>
@@ -892,7 +1028,7 @@ export default function Advisor() {
         .hero-mascot { width: 68px; height: auto; flex-shrink: 0; filter: drop-shadow(0 8px 16px rgba(108, 43, 217, .24)); }
         h1 { font-size: clamp(26px, 3.2vw, 36px); margin: 0 0 6px; letter-spacing: -.5px; line-height: 1.25; }
         .hero p { color: var(--muted); margin: 0; max-width: 62ch; }
-        .layout { display: grid; grid-template-columns: minmax(330px, 430px) 1fr; gap: 20px; align-items: start; }
+        .layout { display: grid; grid-template-columns: minmax(360px, 470px) 1fr; gap: 22px; align-items: start; }
         @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
         .panel, .results { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 18px; }
         .panel { position: sticky; top: 80px; max-height: calc(100vh - 96px); overflow: auto; }
@@ -913,6 +1049,28 @@ export default function Advisor() {
         .chat-bar { display: grid; gap: 8px; padding: 10px 12px; border-radius: 14px; background: #F7F9FB; border: 1px solid var(--line-soft); }
         .chat-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .chat-step-lbl { font-size: 13px; font-weight: 700; color: var(--ink); }
+        .chat-step-sub { font-weight: 500; color: var(--muted); font-size: 12px; }
+        .cstep-btn { cursor: pointer; font: inherit; }
+        .quiz-wrap { display: grid; gap: 14px; }
+        .qstep { padding-top: 2px; }
+        .life-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+        .life-card { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 11px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14.5px; font-weight: 500; cursor: pointer; transition: .14s; }
+        .life-card:hover { border-color: var(--accent); background: #FAF7FF; }
+        .life-card.on { border-color: var(--accent); background: var(--accent-wash); color: var(--accent-ink); font-weight: 700; }
+        .life-ic { font-size: 18px; flex-shrink: 0; }
+        .quiz-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+        .vibe-badge { display: inline-block; margin-bottom: 4px; padding: 2px 9px; border-radius: 999px; background: var(--accent-wash); color: var(--accent-ink); font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+        .vibe-list { display: grid; gap: 8px; margin-top: 14px; }
+        .vibe-row { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); transition: border-color .15s; }
+        .vibe-row.ok { border-color: rgba(90, 0, 214, .22); background: #FCF9FF; }
+        .vibe-ic { width: 34px; height: 34px; border-radius: 10px; background: var(--line-soft); display: grid; place-items: center; font-size: 16px; }
+        .vibe-row.ok .vibe-ic { background: var(--accent-wash); }
+        .vibe-body { min-width: 0; display: grid; gap: 2px; }
+        .vibe-body b { font-size: 13px; color: var(--ink); }
+        .vibe-body span { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+        .vibe-row.ok .vibe-body span { color: var(--ink-2); font-weight: 500; }
+        .vibe-edit { border: 1px solid var(--line); background: var(--surface); color: var(--accent); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .vibe-edit:hover { border-color: var(--accent); background: var(--accent-wash); }
         .restart { border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 999px; padding: 4px 11px; min-height: 32px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
         .restart:hover { border-color: var(--accent); color: var(--accent); }
         .restart:disabled { opacity: .45; cursor: default; }
@@ -1075,7 +1233,7 @@ export default function Advisor() {
         .go:disabled { background: #B9C6CF; cursor: default; }
         .submit .hint { margin-top: 6px; text-align: center; }
         .results.waiting { border-style: dashed; background: #FAFBFC; }
-        .wait { padding: 24px 8px; max-width: 460px; }
+        .wait { padding: 20px 8px; max-width: 560px; }
         .wait-head { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
         .wait-mascot { width: 88px; height: auto; flex-shrink: 0; filter: drop-shadow(0 10px 18px rgba(108, 43, 217, .22)); }
         .wait h2 { font-size: 18px; margin: 0 0 4px; }
