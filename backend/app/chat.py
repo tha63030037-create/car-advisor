@@ -72,6 +72,7 @@ class ChatResponse(BaseModel):
     quick_replies: List[str]
     engine: str
     done: bool = False   # every topic covered: the frontend shows the top 3 in the chat
+    links: List[Dict[str, str]] = []   # clickable KUI CAR detail & official website links for cars discussed
 
 
 # Conversation order (spec 5.5). budget is the only hard requirement to show results.
@@ -757,15 +758,22 @@ def _followup_context(crit):
         return "", None, [], []
 
 
-def _has_hallucinated_car(reply, allowed_cars):
+def _has_hallucinated_car(reply, allowed_cars, user_text=""):
     """Return True if reply mentions a known database car (full name or brand+model stem)
-    that is NOT in allowed_cars, or pairs an allowed car name with a wrong price."""
+    that is NOT in allowed_cars, or states any THB price >= 100,000 that does not match
+    any allowed car's real price (or warranty km / user-stated budget)."""
     try:
         from app.matching import CARS_V2
         # Normalize non-breaking spaces / narrow spaces / non-breaking hyphens from LLM output
         low = re.sub(r"[\u00a0\u202f\u2009]+", " ", (reply or "").lower()).replace("\u2011", "-")
         allowed_names = {name.lower() for name, _ in allowed_cars}
         allowed_prices = {name.lower(): price for name, price in allowed_cars}
+        valid_prices = [price for _, price in allowed_cars]
+        # Also allow numbers explicitly mentioned by the user (e.g. their own budget)
+        user_nums = {
+            int(n.replace(",", ""))
+            for n in re.findall(r"(?<!\d)([1-9]\d{0,2},\d{3}(?:,\d{3})?)(?!\d)", user_text or "")
+        }
         allowed_stems = set()
         for nm in allowed_names:
             toks = nm.split()
@@ -781,16 +789,33 @@ def _has_hallucinated_car(reply, allowed_cars):
                 return True
             if len(stem) >= 6 and stem in low and stem not in allowed_stems:
                 return True
-        # 2. Check if an allowed car is mentioned right next to a fabricated price (>10,000 THB off)
+        # 2. Check EVERY price-like number >= 100,000 anywhere in reply (not just 45 chars after name!)
+        if valid_prices:
+            for m in re.finditer(r"(?<!\d)([1-9]\d{0,2},\d{3}(?:,\d{3})?)(?!\d)", low):
+                stated = int(m.group(1).replace(",", ""))
+                if stated < 100000:
+                    continue
+                after = low[m.end():m.end() + 14]
+                # Skip mileage / warranty km figures (e.g. "100,000 กม.", "150,000 km")
+                if re.match(r"\s*(?:กม|กิโล|km)", after):
+                    continue
+                if stated in user_nums:
+                    continue
+                # Must match a real allowed car price within ±10,000 THB
+                if not any(abs(stated - rp) <= 10000 for rp in valid_prices):
+                    return True
+        # 3. Also check explicit name->price pairing within 60 chars so prices aren't swapped between two cars
         for nm, real_price in allowed_prices.items():
             idx = low.find(nm)
             if idx != -1:
-                window = low[idx:idx + len(nm) + 45]
+                window = low[idx:idx + len(nm) + 60]
                 m = re.search(r"([1-9]\d{0,2},\d{3}(?:,\d{3})?)", window)
                 if m:
-                    stated = int(m.group(1).replace(",", ""))
-                    if stated >= 100000 and abs(stated - real_price) > 10000:
-                        return True
+                    after = window[m.end():m.end() + 14]
+                    if not re.match(r"\s*(?:กม|กิโล|km)", after):
+                        stated = int(m.group(1).replace(",", ""))
+                        if stated >= 100000 and abs(stated - real_price) > 10000:
+                            return True
         return False
     except Exception:
         return False
@@ -1009,71 +1034,163 @@ def _consult_car_context(messages):
             return scored
 
         scored = _search(user_msgs[-1])
-        if not scored and len(user_msgs) > 1:
-            scored = _search(" ".join(user_msgs[-3:]))
+        if not scored:
+            # Walk backwards through recent conversation (user & assistant) to keep context on the cars just discussed
+            for prev in reversed(messages[:-1][-8:]):
+                scored = _search(prev.content)
+                if scored:
+                    break
 
         scored.sort(key=lambda x: (-x[0], x[1]))
+        # If we have exact name/model matches (score >= 10), keep only high-confidence matches
+        # and drop shorter base-model overlaps (e.g. "Toyota Yaris" when user asked for "Toyota GR Yaris")
+        top_score = scored[0][0] if scored else 0
+        if top_score >= 10:
+            exact_names = [x[2]["name"].lower() for x in scored if x[0] >= 12]
+            filtered = []
+            for sc, pr, car in scored:
+                if sc < 9:
+                    continue
+                mod = car.get("model", "").lower().strip()
+                core = re.sub(r"\s+", " ", _SUFFIX_RE.sub("", mod)).strip()
+                if sc < 12 and any(x and x in en and car["name"].lower() != en for x in (mod, core) for en in exact_names):
+                    continue
+                filtered.append((sc, pr, car))
+            if filtered:
+                scored = filtered
         picked = [x[2] for x in scored[:8]]
         if not picked:
-            return "", []
+            return "", [], []
         allowed = []
-        lines = ["ข้อมูลรถจริงจากฐานข้อมูล KUI CAR ประเทศไทย (263 รุ่น — อ้างอิงเฉพาะราคาและสเปกจริงด้านล่าง):"]
+        lines = ["ข้อมูลรถจริงจากฐานข้อมูล KUI CAR ประเทศไทย (263 รุ่น — อ้างอิงเฉพาะราคาและสเปกจริงด้านล่าง ห้ามแต่งสเปกหรือราคานอกเหนือจากนี้):"]
         for c in picked:
             allowed.append((c["name"], c["price"]))
             ncap = f" · NCAP {c['crash_stars']} ดาว ({c['crash_test']['program']})" if c.get("crash_stars") and c.get("crash_test") else ""
+            drivetrain = f" · ขับเคลื่อน {c['drivetrain']}" if c.get("drivetrain") else ""
+            trans = f" · เกียร์ {c['transmission']}" if c.get("transmission") else ""
+            url_txt = f" · เว็บทางการ: {c['official_url']}" if c.get("official_url") else ""
             lines.append(
-                f"  - {c['name']}: ราคา {format(c['price'], ',')} บาท · "
+                f"  - {c['name']}: ราคาเริ่มต้นทางการในไทย {format(c['price'], ',')} บาท · "
                 f"{BODY_TH_CHAT.get(c['bodyType'], c['bodyType'])} · {cfg.FUEL_TH.get(c['fuelType'], c['fuelType'])} · "
-                f"{c['horsepower']} แรงม้า · {c['consumption']} · {c['seats']} ที่นั่ง · "
-                f"ถุงลม {c['airbags']} ใบ · ประกัน {c['warrantyYears']} ปี{ncap}"
+                f"{c['horsepower']} แรงม้า{drivetrain}{trans} · {c['consumption']} · {c['seats']} ที่นั่ง · "
+                f"ถุงลม {c['airbags']} ใบ · ประกัน {c['warrantyYears']} ปี/{format(c.get('warrantyKm', 100000), ',')} กม.{ncap}"
+                f" · ลิงก์ดูสเปกใน KUI CAR: /car/{c['id']}{url_txt}"
             )
-        return "\n".join(lines), allowed
+        return "\n".join(lines), allowed, picked
     except Exception as e:
         print("[chat] consult_car_context error:", repr(e)[:200])
-        return "", []
+        return "", [], []
+
+
+LINK_REQUEST_RE = re.compile(r"ลิง[ก์ค]|ลิ้ง|link|url|เว็บทางการ|เว็บศูนย์|เว็บหลัก|หน้าสเป[กค]|ดูรายละเอียด")
+
+
+def _car_links_for(picked_cars, limit=3):
+    """Build clickable internal KUI CAR detail links and official Thailand brand links for discussed cars."""
+    links = []
+    for c in (picked_cars or [])[:limit]:
+        links.append({
+            "label": f"ดูสเปก {c['name']} ใน KUI CAR",
+            "url": f"/car/{c['id']}",
+            "kind": "internal",
+        })
+        if c.get("official_url"):
+            links.append({
+                "label": f"เว็บทางการ {c['name']} ↗",
+                "url": c["official_url"],
+                "kind": "external",
+            })
+    return links
+
+
+def _clean_trim(text, max_len=1400):
+    """Trim reply cleanly without slicing mid-word or mid-sentence."""
+    t = re.sub(r"[^\u0000-\u024F\u0E00-\u0E7F\u2000-\u206F\u0E3F]", "", str(text or "")).strip()
+    if len(t) <= max_len:
+        return t
+    cut = t[:max_len]
+    for sep in ("\n", " ครับ", ". "):
+        pos = cut.rfind(sep)
+        if pos >= max_len // 2:
+            return cut[:pos + (len(sep) if sep != "\n" else 0)].strip()
+    return cut.rsplit(" ", 1)[0].strip()
 
 
 def consult_turn(req):
     """Friendly free-form Q&A / car lookup mode before the user commits to the 5-step advisor."""
     provider, api_key = pick_provider()
     last_user = next((m.content for m in reversed(req.messages) if m.role == "user"), "").strip()
-    ctx_txt, allowed_cars = _consult_car_context(req.messages)
+    ctx_txt, allowed_cars, picked_cars = _consult_car_context(req.messages)
+    car_links = _car_links_for(picked_cars, limit=3)
     default_quick = [
         "🎯 ช่วยหารถที่ใช่ให้หน่อย (5 คำถาม)",
         "EV กับไฮบริดเลือกอะไรดี?",
         "รถคันแรกควรดูอะไรบ้าง?",
     ]
+
+    # Fast, 100% accurate reply when user directly asks for links ("มีลิงค์มั้ย", "ขอลิงก์")
+    if last_user and LINK_REQUEST_RE.search(last_user.lower()) and picked_cars:
+        summary_lines = [
+            f"• {c['name']} — ราคาทางการ {format(c['price'], ',')} บาท"
+            for c in picked_cars[:3]
+        ]
+        reply = (
+            "มีเลยครับ! น้องรูมแนบลิงก์ดูสเปกเต็มใน KUI CAR และลิงก์เว็บทางการประเทศไทยให้กดด้านล่างนี้ได้เลยครับ:\n"
+            + "\n".join(summary_lines)
+        )
+        return ChatResponse(
+            reply=reply, criteria=dict(req.criteria), missing=[], ready=False,
+            next_topic=None, asked=list(req.asked),
+            quick_replies=["🎯 ช่วยหารถที่ใช่ให้หน่อย (5 คำถาม)", "เทียบจุดเด่นของรุ่นนี้ให้หน่อย"],
+            engine="llm:" + provider if provider else "rules", done=False, links=car_links,
+        )
+
     if provider and last_user:
         history = [{"role": m.role, "content": m.content} for m in req.messages[-MAX_HISTORY:]]
         system = (
             PERSONA
             + "\n\n=== โหมดคุยปรึกษาเรื่องรถอิสระ (ยังไม่เริ่มทำแบบสอบถาม 5 ข้อ) ===\n"
-            "- คุณกำลังคุยกับผู้ใช้แบบเพื่อนซี้ด้านรถยนต์ ตอบคำถามให้เข้าใจง่าย เป็นกันเอง อบอุ่น ลงท้าย 'ครับ' ความยาวกระชับ 3-6 บรรทัด\n"
+            "- คุณกำลังคุยกับผู้ใช้แบบเพื่อนซี้ด้านรถยนต์ ตอบคำถามให้เข้าใจง่าย เป็นกันเอง อบอุ่น ลงท้าย 'ครับ'\n"
+            "- ความยาวกระชับ 3-7 บรรทัด (ไม่เกิน 900 ตัวอักษร) อ่านง่าย ไม่ต้องร่ายรายการสเปกยืดยาว\n"
             "- ไม่ต้องบังคับถามงบหรือเริ่ม 5 คำถามเอง รอให้ลูกค้าอยากเริ่มค่อยเริ่ม แต่ตอนท้ายชวนเบาๆ ได้ว่าถ้าอยากให้ช่วยคัดรถที่ใช่บอกได้เลย\n"
-            "- กฎเหล็กเรื่องข้อมูล: ห้ามเดาราคาหรือแต่งชื่อรุ่นรถเอง! ถ้ามีข้อมูลรถจริงจากฐานข้อมูล KUI CAR ด้านล่าง ให้ใช้ตัวเลขและชื่อรุ่นจากด้านล่างเท่านั้น ถ้าไม่มีรุ่นที่ถามในรายการด้านล่าง ให้บอกตรงๆ ว่าขอเช็กในหน้ารถทั้งหมด 263 รุ่น\n"
+            "- กฎเหล็กเรื่องข้อมูล: ห้ามเดาราคา ห้ามแต่งสเปกเสริม และห้ามแต่งชื่อรุ่นรถเองเด็ดขาด! ใช้เฉพาะราคาและสเปกจริงจากฐานข้อมูล KUI CAR ด้านล่างเท่านั้น\n"
+            "- กฎเหล็กเรื่องลิงก์: ห้ามบอกว่า 'ไม่มีลิงก์' หรือ 'ส่งลิงก์ไม่ได้'! เพราะระบบจะแนบปุ่มลิงก์ดูสเปกใน KUI CAR และลิงก์เว็บทางการให้ใต้ข้อความนี้โดยอัตโนมัติ ถ้าผู้ใช้ถามหาลิงก์หรืออยากดูสเปกเพิ่ม ให้บอกว่ากดปุ่มลิงก์ด้านล่างได้เลยครับ\n"
             "- ตอบเป็น JSON เดียวเท่านั้น: {\"reply\": \"คำตอบภาษาไทย\", \"quick_replies\": [\"คำถามต่อสั้นๆ 1\", \"คำถามต่อสั้นๆ 2\"]}\n"
             + ("\n\n" + ctx_txt if ctx_txt else "")
         )
         try:
             raw = _call_llm(provider, api_key, system, history, json_mode=True)
             data = _extract_json(raw)
-            clean = lambda x: re.sub(r"[^\u0000-\u024F\u0E00-\u0E7F\u2000-\u206F\u0E3F]", "", str(x or "")).strip()[:1500]
-            reply = clean(data.get("reply") or data.get("ack"))
+            reply = _clean_trim(data.get("reply") or data.get("ack"), max_len=1400)
             qrs = [str(q)[:42] for q in (data.get("quick_replies") or []) if str(q).strip()][:2]
-            if reply and (not allowed_cars or not _has_hallucinated_car(reply, allowed_cars)):
+            denied_links = bool(car_links and re.search(r"ไม่มีลิง[ก์ค]|ส่งลิง[ก์ค]ไม่ได้|ไม่สามารถส่งลิง[ก์ค]", reply))
+            if reply and not denied_links and (not allowed_cars or not _has_hallucinated_car(reply, allowed_cars, last_user)):
                 quick = ["🎯 ช่วยหารถที่ใช่ให้หน่อย (5 คำถาม)"] + qrs
                 return ChatResponse(
                     reply=reply, criteria=dict(req.criteria), missing=[], ready=False,
                     next_topic=None, asked=list(req.asked), quick_replies=quick[:4],
-                    engine="llm:" + provider, done=False,
+                    engine="llm:" + provider, done=False, links=car_links,
                 )
+            elif reply:
+                print("[chat] consult guardrail caught wrong price/link denial, using factual fallback")
         except Exception as e:
             print("[chat] consult LLM failed, using rules:", repr(e)[:250])
 
-    # Factual rules fallback for consult mode
-    if allowed_cars and ctx_txt:
-        lines = ctx_txt.splitlines()[1:6]
-        reply = "รูมดึงข้อมูลจริงจากฐานข้อมูล KUI CAR (263 รุ่นในไทย) มาให้แล้วครับ:\n" + "\n".join(lines) + "\n\nอยากถามเทียบจุดไหนเพิ่ม หรือให้รูมช่วยจัดอันดับรถที่เหมาะกับไลฟ์สไตล์คุณ กดปุ่มด้านล่างได้เลยครับ!"
+    # Factual rules fallback for consult mode (100% real database specs + real clickable links)
+    if picked_cars:
+        lines = []
+        for c in picked_cars[:4]:
+            ncap = f" · NCAP {c['crash_stars']} ดาว" if c.get("crash_stars") else ""
+            lines.append(
+                f"• {c['name']}: ราคาทางการ {format(c['price'], ',')} บาท · "
+                f"{c['horsepower']} แรงม้า · {c['consumption']} · {c['seats']} ที่นั่ง · "
+                f"ถุงลม {c['airbags']} ใบ · ประกัน {c['warrantyYears']} ปี{ncap}"
+            )
+        reply = (
+            "รูมดึงข้อมูลจริงจากฐานข้อมูล KUI CAR (263 รุ่นในไทย) มาให้แล้วครับ:\n"
+            + "\n".join(lines)
+            + "\n\nกดดูสเปกเต็มหรือเข้าเว็บทางการได้จากปุ่มลิงก์ด้านล่างเลยครับ หรือถ้าอยากให้รูมช่วยคัดรถที่เหมาะกับไลฟ์สไตล์คุณ กดปุ่มหารถ 5 คำถามได้เลย!"
+        )
     elif any(w in last_user.lower() for w in ("ev", "ไฟฟ้า", "ไฮบริด", "hybrid")):
         reply = "สรุปสั้นๆ แบบเพื่อนซี้ครับ: รถไฟฟ้าล้วน (EV) ค่าไฟถูกมากและเงียบสุด เหมาะกับคนมีที่ชาร์จที่บ้านหรือขับในเมืองเป็นหลัก ส่วนไฮบริด (HEV) เติมน้ำมันวิ่งทางไกลสบายไม่ต้องรอชาร์จและยังประหยัดมากครับ ถ้าอยากรู้ว่าคันไหนเหมาะกับชีวิตคุณ กดให้รูมช่วยหารถได้เลยครับ!"
     elif any(w in last_user for w in ("คันแรก", "มือใหม่", "เริ่มดู")):
@@ -1083,7 +1200,7 @@ def consult_turn(req):
     return ChatResponse(
         reply=reply, criteria=dict(req.criteria), missing=[], ready=False,
         next_topic=None, asked=list(req.asked), quick_replies=default_quick,
-        engine="rules", done=False,
+        engine="rules", done=False, links=car_links,
     )
 
 

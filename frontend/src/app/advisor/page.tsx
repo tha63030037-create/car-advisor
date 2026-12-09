@@ -128,7 +128,8 @@ export default function Advisor() {
     const m = new URLSearchParams(window.location.search).get("mode");
     if (m === "manual") setMode("manual");
   }, []);
-  const [chatMsgs, setChatMsgs] = useState<{ role: "user" | "assistant"; content: string }[]>([]);
+  type ChatLink = { label: string; url: string; kind?: "internal" | "external" };
+  const [chatMsgs, setChatMsgs] = useState<{ role: "user" | "assistant"; content: string; links?: ChatLink[] }[]>([]);
   const [chatIntent, setChatIntent] = useState<"welcome" | "consult" | "recommend">("welcome");
   const [asked, setAsked] = useState<string[]>([]);
   const [quick, setQuick] = useState<string[]>([]);
@@ -261,10 +262,15 @@ export default function Advisor() {
       // When entering 5-step recommend mode via the pure starter button, send empty messages so backend cleanly launches Step 1/5;
       // if the user typed criteria inline (e.g. "ช่วยหารถงบ 8 แสน มีลูกเล็ก"), forward that message so it is extracted immediately.
       const isPureStarter = startingRecommend && (!trimmed || trimmed.startsWith("🎯") || forceIntent === "recommend");
-      const apiMessages = isPureStarter ? [] : startingRecommend && trimmed ? [{ role: "user" as const, content: trimmed }] : msgs;
+      const apiMessages = isPureStarter
+        ? []
+        : startingRecommend && trimmed
+          ? [{ role: "user" as const, content: trimmed }]
+          : msgs.map(({ role, content }) => ({ role, content }));
       const apiAsked = startingRecommend ? [] : asked;
       const r: any = await postJSON("/api/chat", { messages: apiMessages, criteria: sent, asked: apiAsked, intent: effectiveIntent });
-      setChatMsgs([...msgs, { role: "assistant", content: r.reply }]);
+      const links: ChatLink[] | undefined = Array.isArray(r.links) && r.links.length ? r.links : undefined;
+      setChatMsgs([...msgs, { role: "assistant", content: r.reply, links }]);
       setAsked(r.asked);
       setQuick(r.quick_replies || []);
       setChatEngine(r.engine);
@@ -557,7 +563,24 @@ export default function Advisor() {
                     <div key={i} className="msg-row">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src="/mascot/room-avatar.png" alt="น้องรูม" className="msg-av" />
-                      <div className="bubble assistant">{m.content}</div>
+                      <div className="bubble assistant">
+                        <div>{m.content}</div>
+                        {m.links && m.links.length > 0 && (
+                          <div className="chat-links" aria-label="ลิงก์รถที่เกี่ยวข้อง">
+                            {m.links.map((lk, idx) =>
+                              lk.kind === "external" || lk.url.startsWith("http") ? (
+                                <a key={idx} href={lk.url} target="_blank" rel="noopener noreferrer" className="chat-link ext">
+                                  🌐 {lk.label}
+                                </a>
+                              ) : (
+                                <Link key={idx} href={lk.url} className="chat-link int">
+                                  📄 {lk.label}
+                                </Link>
+                              )
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   ) : (
                     <div key={i} className="bubble user">{m.content}</div>
@@ -1174,6 +1197,12 @@ export default function Advisor() {
         .start-rec-btn:disabled { opacity: .5; cursor: default; }
         .chip-rec { border-color: var(--accent); background: var(--accent-wash); color: var(--accent-ink); font-weight: 700; }
         .chip-rec:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .chat-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(90, 0, 214, .14); }
+        .v2 :global(.chat-link) { display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600; text-decoration: none; transition: .15s; }
+        .v2 :global(.chat-link.int) { background: var(--kc-gradient-brand, linear-gradient(135deg, #5A00D6 0%, #8B3DFF 100%)); color: #fff; }
+        .v2 :global(.chat-link.int:hover) { filter: brightness(1.08); }
+        .v2 :global(.chat-link.ext) { background: #fff; color: var(--accent-ink); border: 1px solid rgba(90, 0, 214, .28); }
+        .v2 :global(.chat-link.ext:hover) { border-color: var(--accent); background: var(--accent-wash); }
         .chat-step-lbl { font-size: 13px; font-weight: 700; color: var(--ink); }
         .chat-step-sub { font-weight: 500; color: var(--muted); font-size: 12px; }
         .cstep-btn { cursor: pointer; font: inherit; }
