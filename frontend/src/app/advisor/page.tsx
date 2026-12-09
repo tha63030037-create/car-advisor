@@ -55,6 +55,26 @@ const CHAT_STEPS: { key: string; short: string }[] = [
   { key: "brand", short: "5 แบรนด์" },
   { key: "priorities", short: "6 น้ำหนัก" },
 ];
+const WELCOME_MSG =
+  "หวัดดีครับ! ผมรูม (VROOMI) เพื่อนซี้ด้านรถยนต์ของ KUI CAR เองครับ วันนี้ให้รูมช่วยเรื่องไหนดีครับ?";
+const WELCOME_CHIPS = [
+  "🎯 ช่วยหารถที่ใช่ให้หน่อย (5 คำถามสั้นๆ)",
+  "💬 ถาม-คุยเรื่องรถทั่วไป",
+  "🔍 ถามราคา / เทียบรุ่นที่เล็งไว้",
+];
+const CONSULT_GENERAL_CHIPS = [
+  "EV กับไฮบริดเลือกอะไรดี?",
+  "รถคันแรกควรดูอะไรบ้าง?",
+  "ค่างวดไม่ควรเกินกี่ % ของรายได้?",
+  "🎯 ช่วยหารถที่ใช่ให้หน่อย (5 คำถามสั้นๆ)",
+];
+const CONSULT_LOOKUP_CHIPS = [
+  "Corolla Cross กับ HR-V ต่างกันยังไง?",
+  "Subaru WRX ราคาเท่าไร?",
+  "EV ไม่เกิน 6 แสนมีรุ่นไหนบ้าง?",
+  "🎯 ช่วยหารถที่ใช่ให้หน่อย (5 คำถามสั้นๆ)",
+];
+const START_RECOMMEND_CHIP_RE = /^(🎯|ช่วยหารถ|เข้าโหมดหารถ|เริ่มหารถ)|5\s*คำถาม/;
 /* ------------------------------------------------------------------- page */
 export default function Advisor() {
   const { cars } = useCatalogue();
@@ -109,6 +129,7 @@ export default function Advisor() {
     if (m === "manual") setMode("manual");
   }, []);
   const [chatMsgs, setChatMsgs] = useState<{ role: "user" | "assistant"; content: string }[]>([]);
+  const [chatIntent, setChatIntent] = useState<"welcome" | "consult" | "recommend">("welcome");
   const [asked, setAsked] = useState<string[]>([]);
   const [quick, setQuick] = useState<string[]>([]);
   // last chat step: score each card 1-3 in the chat instead of typing a ranking
@@ -179,9 +200,56 @@ export default function Advisor() {
     if (c.priorities) { setZones({ powertrain: 2, brand: 1, ...c.priorities }); setZonesSet(true); }
   };
 
-  const sendChat = async (text: string | null, override: Record<string, unknown> = {}) => {
-    const msgs = text ? [...chatMsgs, { role: "user" as const, content: text }] : chatMsgs;
-    if (text) setChatMsgs(msgs);
+  const sendChat = async (text: string | null, override: Record<string, unknown> = {}, forceIntent?: "consult" | "recommend") => {
+    const trimmed = text ? text.trim() : null;
+
+    // Instant warm transitions for the 3 welcome choices (no unnecessary API lag)
+    if (trimmed === "💬 ถาม-คุยเรื่องรถทั่วไป") {
+      setChatIntent("consult");
+      setChatMsgs((prev) => [
+        ...prev,
+        { role: "user", content: trimmed },
+        {
+          role: "assistant",
+          content:
+            "ได้เลยครับ คุยกันสบายๆ เลย! พิมพ์ถามเรื่องรถที่อยากรู้ หรือเลือกหัวข้อด้านล่างได้เลยครับ ถ้าพร้อมให้รูมช่วยคัดรถที่ใช่จาก 263 รุ่นเมื่อไหร่บอกได้ตลอดเลยครับ",
+        },
+      ]);
+      setChatInput("");
+      setQuick(CONSULT_GENERAL_CHIPS);
+      return;
+    }
+    if (trimmed === "🔍 ถามราคา / เทียบรุ่นที่เล็งไว้") {
+      setChatIntent("consult");
+      setChatMsgs((prev) => [
+        ...prev,
+        { role: "user", content: trimmed },
+        {
+          role: "assistant",
+          content:
+            "จัดไปครับ! รูมมีข้อมูลราคาและสเปกรถใหม่ในไทยครบ 263 รุ่น พิมพ์ชื่อรุ่นที่อยากเช็กราคาหรืออยากให้เทียบได้เลยครับ เช่น \"Corolla Cross กับ HR-V ต่างกันยังไง?\" หรือ \"Subaru WRX ราคาเท่าไร?\"",
+        },
+      ]);
+      setChatInput("");
+      setQuick(CONSULT_LOOKUP_CHIPS);
+      return;
+    }
+
+    const startingRecommend =
+      forceIntent === "recommend" ||
+      (chatIntent !== "recommend" && !!trimmed && START_RECOMMEND_CHIP_RE.test(trimmed));
+
+    const effectiveIntent: "consult" | "recommend" =
+      forceIntent || (startingRecommend || chatIntent === "recommend" ? "recommend" : "consult");
+
+    if (startingRecommend) {
+      setChatIntent("recommend");
+    } else if (chatIntent === "welcome" && trimmed) {
+      setChatIntent("consult");
+    }
+
+    const msgs = trimmed ? [...chatMsgs, { role: "user" as const, content: trimmed }] : chatMsgs;
+    if (trimmed) setChatMsgs(msgs);
     setChatInput("");
     setQuick([]);
     setChatBusy(true);
@@ -190,11 +258,17 @@ export default function Advisor() {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       // defaults the visitor never chose are sent as null, so the advisor still asks about them
       const sent = { ...criteria, payment, monthly_income: payment === "finance" ? income : null, budget: budgetSet ? criteria.budget : null, budget_stretch: stretchSet ? stretch : null, priorities: zonesSet ? zones : null, ...override };
-      const r: any = await postJSON("/api/chat", { messages: msgs, criteria: sent, asked });
+      // When entering 5-step recommend mode via the pure starter button, send empty messages so backend cleanly launches Step 1/5;
+      // if the user typed criteria inline (e.g. "ช่วยหารถงบ 8 แสน มีลูกเล็ก"), forward that message so it is extracted immediately.
+      const isPureStarter = startingRecommend && (!trimmed || trimmed.startsWith("🎯") || forceIntent === "recommend");
+      const apiMessages = isPureStarter ? [] : startingRecommend && trimmed ? [{ role: "user" as const, content: trimmed }] : msgs;
+      const apiAsked = startingRecommend ? [] : asked;
+      const r: any = await postJSON("/api/chat", { messages: apiMessages, criteria: sent, asked: apiAsked, intent: effectiveIntent });
       setChatMsgs([...msgs, { role: "assistant", content: r.reply }]);
       setAsked(r.asked);
       setQuick(r.quick_replies || []);
       setChatEngine(r.engine);
+      if (r.next_topic || r.done) setChatIntent("recommend");
       if (r.done) { setChatDone(true); setRevealed(true); }
       applyChatCriteria(r.criteria);
     } catch {
@@ -207,6 +281,7 @@ export default function Advisor() {
   const restartChat = () => {
     clearLastCriteria();
     setChatMsgs([]);
+    setChatIntent("welcome");
     setAsked([]);
     setQuick([]);
     setPickScores(null);
@@ -242,9 +317,13 @@ export default function Advisor() {
     setChatSession((n) => n + 1);
   };
 
-  // greet once when the chat tab first opens or restarts
+  // show warm welcome chooser when the chat tab first opens or restarts (never interrogate on turn 0)
   useEffect(() => {
-    if (mode === "chat" && chatMsgs.length === 0 && !chatBusy) sendChat(null);
+    if (mode === "chat" && chatMsgs.length === 0 && !chatBusy) {
+      setChatIntent("welcome");
+      setChatMsgs([{ role: "assistant", content: WELCOME_MSG }]);
+      setQuick(WELCOME_CHIPS);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, chatSession]);
 
@@ -412,38 +491,64 @@ export default function Advisor() {
 
           {mode === "chat" && (
             <div className="chat" ref={chatTop}>
-              <div className="chat-bar" aria-label="ความคืบหน้าการสนทนา">
-                <div className="chat-bar-top">
-                  <span className="chat-step-lbl">
-                    {chatDone
-                      ? "✓ ครบ 5 คำถาม + จัดน้ำหนักแล้ว"
-                      : nowTopic === "priorities" || chatStepDoneCount >= 5
-                        ? "ขั้นสุดท้าย · จัดน้ำหนัก 5 ด้าน"
-                        : `คำถามที่ ${Math.min(chatStepDoneCount + 1, 5)} / 5`}
-                    <small className="chat-step-sub"> (5 คำถาม + 1 ขั้นจัดน้ำหนัก)</small>
-                  </span>
-                  <button type="button" className="restart" onClick={restartChat} disabled={chatBusy} title="เริ่มบทสนทนาใหม่ตั้งแต่ต้น">
-                    ↺ เริ่มคุยใหม่
-                  </button>
-                </div>
-                <div className="cprog" role="progressbar" aria-valuenow={chatProgressPct} aria-valuemin={0} aria-valuemax={100}>
-                  <span style={{ width: `${Math.max(chatProgressPct, chatMsgs.length ? 8 : 0)}%` }} />
-                </div>
-                <div className="csteps">
-                  {CHAT_STEPS.map((s) => {
-                    const done = answered.includes(s.key);
-                    const now = !chatDone && nowTopic === s.key;
-                    return (
-                      <span key={s.key} className={`cstep ${done ? "ok" : now ? "now" : ""}`}>
-                        {done ? "✓ " : ""}{s.short}
-                      </span>
-                    );
-                  })}
-                </div>
-                {summaryPills.length > 0 && (
-                  <div className="csum" aria-label="เงื่อนไขที่น้องรูมเก็บได้แล้ว">
-                    {summaryPills.map((p) => <span key={p} className="csum-pill">{p}</span>)}
+              <div className="chat-bar" aria-label={chatIntent === "recommend" ? "ความคืบหน้าการสนทนา" : "โหมดคุยกับน้องรูม"}>
+                {chatIntent !== "recommend" ? (
+                  <div className="chat-bar-top">
+                    <span className="chat-step-lbl">
+                      💬 โหมดคุยปรึกษากับน้องรูม
+                      <small className="chat-step-sub"> · ถามเรื่องรถ เช็กราคา หรือเริ่มหารถได้เลย</small>
+                    </span>
+                    <div className="chat-bar-acts">
+                      <button
+                        type="button"
+                        className="start-rec-btn"
+                        onClick={() => sendChat("🎯 ช่วยหารถที่ใช่ให้หน่อย (5 คำถามสั้นๆ)", {}, "recommend")}
+                        disabled={chatBusy}
+                      >
+                        🎯 เข้าโหมดหารถ 5 ข้อ
+                      </button>
+                      {chatMsgs.length > 1 && (
+                        <button type="button" className="restart" onClick={restartChat} disabled={chatBusy} title="เริ่มบทสนทนาใหม่ตั้งแต่ต้น">
+                          ↺ เริ่มใหม่
+                        </button>
+                      )}
+                    </div>
                   </div>
+                ) : (
+                  <>
+                    <div className="chat-bar-top">
+                      <span className="chat-step-lbl">
+                        {chatDone
+                          ? "✓ ครบ 5 คำถาม + จัดน้ำหนักแล้ว"
+                          : nowTopic === "priorities" || chatStepDoneCount >= 5
+                            ? "ขั้นสุดท้าย · จัดน้ำหนัก 5 ด้าน"
+                            : `คำถามที่ ${Math.min(chatStepDoneCount + 1, 5)} / 5`}
+                        <small className="chat-step-sub"> (5 คำถาม + 1 ขั้นจัดน้ำหนัก)</small>
+                      </span>
+                      <button type="button" className="restart" onClick={restartChat} disabled={chatBusy} title="เริ่มบทสนทนาใหม่ตั้งแต่ต้น">
+                        ↺ เริ่มคุยใหม่
+                      </button>
+                    </div>
+                    <div className="cprog" role="progressbar" aria-valuenow={chatProgressPct} aria-valuemin={0} aria-valuemax={100}>
+                      <span style={{ width: `${Math.max(chatProgressPct, chatMsgs.length ? 8 : 0)}%` }} />
+                    </div>
+                    <div className="csteps">
+                      {CHAT_STEPS.map((s) => {
+                        const done = answered.includes(s.key);
+                        const now = !chatDone && nowTopic === s.key;
+                        return (
+                          <span key={s.key} className={`cstep ${done ? "ok" : now ? "now" : ""}`}>
+                            {done ? "✓ " : ""}{s.short}
+                          </span>
+                        );
+                      })}
+                    </div>
+                    {summaryPills.length > 0 && (
+                      <div className="csum" aria-label="เงื่อนไขที่น้องรูมเก็บได้แล้ว">
+                        {summaryPills.map((p) => <span key={p} className="csum-pill">{p}</span>)}
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
               <div className="msgs" aria-live="polite">
@@ -514,16 +619,31 @@ export default function Advisor() {
                   </div>
                 );
               })()}
-              {quick.length > 0 && !chatBusy && (chatDone || asked[asked.length - 1] !== "priorities") && (
+              {quick.length > 0 && !chatBusy && (chatDone || chatIntent !== "recommend" || asked[asked.length - 1] !== "priorities") && (
                 <div className="chips quick">
-                  {quick.map((q) => <button key={q} className="chip" onClick={() => sendChat(q)}>{q}</button>)}
+                  {quick.map((q) => <button key={q} className={`chip ${q.startsWith("🎯") ? "chip-rec" : ""}`} onClick={() => sendChat(q)}>{q}</button>)}
                 </div>
               )}
               <form className="ask" onSubmit={(e) => { e.preventDefault(); if (chatInput.trim() && !chatBusy) sendChat(chatInput.trim()); }}>
-                <input value={chatInput} onChange={(e) => setChatInput(e.target.value)} placeholder="พิมพ์เล่าได้เลย เช่น มีลูก 2 คน งบ 9 แสน" maxLength={500} aria-label="ข้อความถึงที่ปรึกษา" enterKeyHint="send" autoComplete="off" />
+                <input
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  placeholder={chatIntent === "recommend" ? "พิมพ์เล่าได้เลย เช่น มีลูก 2 คน งบ 9 แสน" : "พิมพ์ถามเรื่องรถ เช็กราคา หรือบอกงบให้รูมช่วยหารถได้เลย…"}
+                  maxLength={500}
+                  aria-label="ข้อความถึงที่ปรึกษา"
+                  enterKeyHint="send"
+                  autoComplete="off"
+                />
                 <button type="submit" disabled={chatBusy || !chatInput.trim()}>ส่ง</button>
               </form>
-              <p className="hint">{revealed ? "อยากปรับอะไร พิมพ์บอกได้เลย อันดับจะเปลี่ยนตาม" : "ตอบครบแล้วรถที่เหมาะกับคุณจะขึ้นทันที"} {chatEngine === "rules" && chatMsgs.some((m) => m.role === "user") && "· โหมดอ่านคำสำคัญ (ยังไม่ได้เชื่อม AI)"}</p>
+              <p className="hint">
+                {revealed
+                  ? "อยากปรับอะไร พิมพ์บอกได้เลย อันดับจะเปลี่ยนตาม"
+                  : chatIntent === "recommend"
+                    ? "ตอบครบแล้วรถที่เหมาะกับคุณจะขึ้นทันที"
+                    : "คุยปรึกษาเรื่องรถได้อิสระ หรือกด 🎯 เพื่อให้น้องรูมช่วยหารถที่ใช่จาก 263 รุ่น"}
+                {chatEngine === "rules" && chatMsgs.some((m) => m.role === "user") && " · โหมดอ่านคำสำคัญ (ยังไม่ได้เชื่อม AI)"}
+              </p>
               {(zonesSet || revealed) && <div className="mini">
                 <div className="wbar" aria-label="น้ำหนักแต่ละเกณฑ์">
                   {CARDS.map((c) => (
@@ -1047,7 +1167,13 @@ export default function Advisor() {
         .brand-search:focus { outline: 2px solid var(--accent); border-color: transparent; }
         .chip-more { border-style: dashed; color: var(--accent); border-color: var(--accent); font-weight: 600; }
         .chat-bar { display: grid; gap: 8px; padding: 10px 12px; border-radius: 14px; background: #F7F9FB; border: 1px solid var(--line-soft); }
-        .chat-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .chat-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .chat-bar-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .start-rec-btn { border: 0; background: var(--kc-gradient-brand, linear-gradient(135deg, #5A00D6 0%, #8B3DFF 100%)); color: #fff; border-radius: 999px; padding: 5px 12px; min-height: 32px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(90, 0, 214, .22); }
+        .start-rec-btn:hover { filter: brightness(1.06); }
+        .start-rec-btn:disabled { opacity: .5; cursor: default; }
+        .chip-rec { border-color: var(--accent); background: var(--accent-wash); color: var(--accent-ink); font-weight: 700; }
+        .chip-rec:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
         .chat-step-lbl { font-size: 13px; font-weight: 700; color: var(--ink); }
         .chat-step-sub { font-weight: 500; color: var(--muted); font-size: 12px; }
         .cstep-btn { cursor: pointer; font: inherit; }

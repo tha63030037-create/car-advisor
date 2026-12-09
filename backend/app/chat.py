@@ -59,6 +59,7 @@ class ChatRequest(BaseModel):
     messages: List[ChatMessage]
     criteria: Dict[str, Any] = {}
     asked: List[str] = []   # topics already asked, so the bot never repeats itself
+    intent: Optional[str] = None   # None/"recommend" = 5-step advisor; "consult" = free Q&A & car lookup
 
 
 class ChatResponse(BaseModel):
@@ -926,11 +927,173 @@ def guard_brand_only(req, crit):
     return crit
 
 
+START_RECOMMEND_RE = re.compile(
+    r"ช่วยหารถ|แนะนำรถที่เหมาะ|เริ่มหารถ|เข้าโหมดหารถ|5\s*คำถาม|หาคันที่ใช่ให้หน่อย|อยากให้แนะนำรถ|ช่วยเลือกรถให้"
+)
+
+
+def _wants_recommend_mode(text, req_criteria):
+    """True when a user in consult mode explicitly asks to start the 5-step car finder
+    (or provides a personal budget + buying preference like 'มีงบ 8 แสน มีลูกเล็ก')."""
+    if START_RECOMMEND_RE.search(text):
+        return True
+    # Asking a specific question like "WRX ราคาเท่าไร" or "EV ไม่เกิน 6 แสนมีรุ่นไหนบ้าง" stays in consult Q&A!
+    if re.search(r"ราคาเท่าไร|ราคาเท่าไหร่|ต่างกันยังไง|ดีไหม|ดีมั้ย|มีรุ่นไหนบ้าง|สเปก|กี่แรงม้า|กี่บาท", text):
+        return False
+    rc = rules_extract(text, {})
+    if rc.get("budget") and (rc.get("lifestyles") or rc.get("payment") or rc.get("body_preferred")):
+        return True
+    return False
+
+
+def _consult_car_context(messages):
+    """Look up real cars in CARS_V2 matching the user's question (by model name, brand, or
+    budget/fuel/body query like 'EV ไม่เกิน 6 แสน') so consult mode answers with 100% real Thailand data.
+    Checks the latest user message first so previous topics do not bleed into a fresh question."""
+    try:
+        from app.matching import CARS_V2
+        user_msgs = [m.content for m in messages if m.role == "user"]
+        if not user_msgs:
+            return "", []
+
+        _SUFFIX_RE = re.compile(r"\b(?:e:hev|hev|hybrid|phev|dm-i|ev|turbo|4matic\+|awd|2wd|4wd)\b")
+        _GENERIC_MODEL = {"ev", "hev", "hybrid", "phev", "gt", "rs", "pro", "max", "plus", "mini", "s", "x", "e"}
+
+        def _search(text):
+            low = re.sub(r"[\u00a0\u202f]+", " ", text.lower())
+            scored = []
+            for c in CARS_V2:
+                nm = c["name"].lower()
+                model = c.get("model", "").lower().strip()
+                brand = c.get("brand", "").lower().strip()
+                core = re.sub(r"\s+", " ", _SUFFIX_RE.sub("", model)).strip()
+                score = 0
+                if nm in low:
+                    score += 12
+                elif model and len(model) >= 2 and model not in _GENERIC_MODEL and not model.isdigit() and re.search(r"(?<![a-z0-9])" + re.escape(model) + r"(?![a-z0-9])", low):
+                    score += 10
+                elif core and len(core) >= 2 and core not in _GENERIC_MODEL and not core.isdigit() and re.search(r"(?<![a-z0-9])" + re.escape(core) + r"(?![a-z0-9])", low):
+                    score += 9
+                elif brand and re.search(r"(?<![a-z])" + re.escape(brand) + r"(?![a-z])", low):
+                    # Brand mentioned: boost models whose distinctive token also appears
+                    toks = [t for t in core.split() if len(t) >= 2 and t not in _GENERIC_MODEL]
+                    if toks and any(re.search(r"(?<![a-z0-9])" + re.escape(t) + r"(?![a-z0-9])", low) for t in toks):
+                        score += 8
+                    else:
+                        score += 3
+                if score > 0:
+                    scored.append((score, c["price"], c))
+
+            # Category/budget browse questions like "EV ไม่เกิน 6 แสนมีรุ่นไหนบ้าง"
+            b = parse_budget(text)
+            wants_ev = any(w in low for w in ("ev", "ไฟฟ้า"))
+            wants_hev = any(w in low for w in ("ไฮบริด", "hybrid", "hev"))
+            wants_suv = "suv" in low
+            wants_pickup = any(w in low for w in ("กระบะ", "pickup"))
+            wants_sedan = any(w in low for w in ("เก๋ง", "ซีดาน", "sedan"))
+            if not scored and (b or wants_ev or wants_hev or wants_suv or wants_pickup or wants_sedan):
+                for c in CARS_V2:
+                    if wants_ev and c["fuelType"] != "ev":
+                        continue
+                    if wants_hev and c["fuelType"] != "hybrid":
+                        continue
+                    if wants_suv and c["bodyType"] != "suv":
+                        continue
+                    if wants_pickup and c["bodyType"] != "pickup":
+                        continue
+                    if wants_sedan and c["bodyType"] != "sedan":
+                        continue
+                    if b and c["price"] > b * 1.1:
+                        continue
+                    scored.append((2, c["price"], c))
+            return scored
+
+        scored = _search(user_msgs[-1])
+        if not scored and len(user_msgs) > 1:
+            scored = _search(" ".join(user_msgs[-3:]))
+
+        scored.sort(key=lambda x: (-x[0], x[1]))
+        picked = [x[2] for x in scored[:8]]
+        if not picked:
+            return "", []
+        allowed = []
+        lines = ["ข้อมูลรถจริงจากฐานข้อมูล KUI CAR ประเทศไทย (263 รุ่น — อ้างอิงเฉพาะราคาและสเปกจริงด้านล่าง):"]
+        for c in picked:
+            allowed.append((c["name"], c["price"]))
+            ncap = f" · NCAP {c['crash_stars']} ดาว ({c['crash_test']['program']})" if c.get("crash_stars") and c.get("crash_test") else ""
+            lines.append(
+                f"  - {c['name']}: ราคา {format(c['price'], ',')} บาท · "
+                f"{BODY_TH_CHAT.get(c['bodyType'], c['bodyType'])} · {cfg.FUEL_TH.get(c['fuelType'], c['fuelType'])} · "
+                f"{c['horsepower']} แรงม้า · {c['consumption']} · {c['seats']} ที่นั่ง · "
+                f"ถุงลม {c['airbags']} ใบ · ประกัน {c['warrantyYears']} ปี{ncap}"
+            )
+        return "\n".join(lines), allowed
+    except Exception as e:
+        print("[chat] consult_car_context error:", repr(e)[:200])
+        return "", []
+
+
+def consult_turn(req):
+    """Friendly free-form Q&A / car lookup mode before the user commits to the 5-step advisor."""
+    provider, api_key = pick_provider()
+    last_user = next((m.content for m in reversed(req.messages) if m.role == "user"), "").strip()
+    ctx_txt, allowed_cars = _consult_car_context(req.messages)
+    default_quick = [
+        "🎯 ช่วยหารถที่ใช่ให้หน่อย (5 คำถาม)",
+        "EV กับไฮบริดเลือกอะไรดี?",
+        "รถคันแรกควรดูอะไรบ้าง?",
+    ]
+    if provider and last_user:
+        history = [{"role": m.role, "content": m.content} for m in req.messages[-MAX_HISTORY:]]
+        system = (
+            PERSONA
+            + "\n\n=== โหมดคุยปรึกษาเรื่องรถอิสระ (ยังไม่เริ่มทำแบบสอบถาม 5 ข้อ) ===\n"
+            "- คุณกำลังคุยกับผู้ใช้แบบเพื่อนซี้ด้านรถยนต์ ตอบคำถามให้เข้าใจง่าย เป็นกันเอง อบอุ่น ลงท้าย 'ครับ' ความยาวกระชับ 3-6 บรรทัด\n"
+            "- ไม่ต้องบังคับถามงบหรือเริ่ม 5 คำถามเอง รอให้ลูกค้าอยากเริ่มค่อยเริ่ม แต่ตอนท้ายชวนเบาๆ ได้ว่าถ้าอยากให้ช่วยคัดรถที่ใช่บอกได้เลย\n"
+            "- กฎเหล็กเรื่องข้อมูล: ห้ามเดาราคาหรือแต่งชื่อรุ่นรถเอง! ถ้ามีข้อมูลรถจริงจากฐานข้อมูล KUI CAR ด้านล่าง ให้ใช้ตัวเลขและชื่อรุ่นจากด้านล่างเท่านั้น ถ้าไม่มีรุ่นที่ถามในรายการด้านล่าง ให้บอกตรงๆ ว่าขอเช็กในหน้ารถทั้งหมด 263 รุ่น\n"
+            "- ตอบเป็น JSON เดียวเท่านั้น: {\"reply\": \"คำตอบภาษาไทย\", \"quick_replies\": [\"คำถามต่อสั้นๆ 1\", \"คำถามต่อสั้นๆ 2\"]}\n"
+            + ("\n\n" + ctx_txt if ctx_txt else "")
+        )
+        try:
+            raw = _call_llm(provider, api_key, system, history, json_mode=True)
+            data = _extract_json(raw)
+            clean = lambda x: re.sub(r"[^\u0000-\u024F\u0E00-\u0E7F\u2000-\u206F\u0E3F]", "", str(x or "")).strip()[:1500]
+            reply = clean(data.get("reply") or data.get("ack"))
+            qrs = [str(q)[:42] for q in (data.get("quick_replies") or []) if str(q).strip()][:2]
+            if reply and (not allowed_cars or not _has_hallucinated_car(reply, allowed_cars)):
+                quick = ["🎯 ช่วยหารถที่ใช่ให้หน่อย (5 คำถาม)"] + qrs
+                return ChatResponse(
+                    reply=reply, criteria=dict(req.criteria), missing=[], ready=False,
+                    next_topic=None, asked=list(req.asked), quick_replies=quick[:4],
+                    engine="llm:" + provider, done=False,
+                )
+        except Exception as e:
+            print("[chat] consult LLM failed, using rules:", repr(e)[:250])
+
+    # Factual rules fallback for consult mode
+    if allowed_cars and ctx_txt:
+        lines = ctx_txt.splitlines()[1:6]
+        reply = "รูมดึงข้อมูลจริงจากฐานข้อมูล KUI CAR (263 รุ่นในไทย) มาให้แล้วครับ:\n" + "\n".join(lines) + "\n\nอยากถามเทียบจุดไหนเพิ่ม หรือให้รูมช่วยจัดอันดับรถที่เหมาะกับไลฟ์สไตล์คุณ กดปุ่มด้านล่างได้เลยครับ!"
+    elif any(w in last_user.lower() for w in ("ev", "ไฟฟ้า", "ไฮบริด", "hybrid")):
+        reply = "สรุปสั้นๆ แบบเพื่อนซี้ครับ: รถไฟฟ้าล้วน (EV) ค่าไฟถูกมากและเงียบสุด เหมาะกับคนมีที่ชาร์จที่บ้านหรือขับในเมืองเป็นหลัก ส่วนไฮบริด (HEV) เติมน้ำมันวิ่งทางไกลสบายไม่ต้องรอชาร์จและยังประหยัดมากครับ ถ้าอยากรู้ว่าคันไหนเหมาะกับชีวิตคุณ กดให้รูมช่วยหารถได้เลยครับ!"
+    elif any(w in last_user for w in ("คันแรก", "มือใหม่", "เริ่มดู")):
+        reply = "สำหรับรถคันแรก รูมแนะนำดู 3 เรื่องหลักครับ: 1) ค่างวดต่อเดือนไม่ควรเกิน 30% ของรายได้ 2) ค่าบำรุงรักษา+ค่าน้ำมัน/ค่าไฟต่อปี และ 3) ความปลอดภัย (ถุงลม 6 ใบ + AEB + ผลทดสอบชน NCAP) ถ้าพร้อมให้รูมช่วยคัดจาก 263 รุ่นในไทย กดปุ่มด้านล่างได้เลยครับ!"
+    else:
+        reply = "ถามรูมเรื่องรถได้ทุกอย่างเลยครับ เช่น เทียบสเปก 2 รุ่น เช็กราคารถในไทย หรือถามความต่าง EV กับไฮบริด แต่ถ้าอยากให้รูมช่วยคัดรถที่เหมาะกับงบและไลฟ์สไตล์คุณ กดปุ่ม 'ช่วยหารถที่ใช่ให้หน่อย' ด้านล่างได้เลยครับ!"
+    return ChatResponse(
+        reply=reply, criteria=dict(req.criteria), missing=[], ready=False,
+        next_topic=None, asked=list(req.asked), quick_replies=default_quick,
+        engine="rules", done=False,
+    )
+
+
 # --------------------------------------------------------------------- API
 def chat_turn(req):
     provider, api_key = pick_provider()
     engine = "rules"
     last_user = next((m.content for m in reversed(req.messages) if m.role == "user"), "")
+    if req.intent == "consult" and last_user and not _wants_recommend_mode(last_user, req.criteria):
+        return consult_turn(req)
     was_done = bool(req.criteria.get("budget")) and next_topic(req.criteria, req.asked) is None
     asked = mark_no_preference(last_user, req.asked)
     if provider and last_user:
@@ -954,7 +1117,12 @@ def chat_turn(req):
         crit, reply, nt, asked, quick = rules_turn(req)
 
     if not last_user and not req.messages:
-        reply = GREETING + "\n\n" + reply
+        intro = (
+            "จัดไปเลยครับ! เดี๋ยวรูมช่วยคัดรถที่ใช่จาก 263 รุ่นในไทยให้ — ตอบสั้นๆ 5 คำถาม แล้วจัดน้ำหนัก 5 ด้านครับ"
+            if req.intent == "recommend"
+            else GREETING
+        )
+        reply = intro + "\n\n" + reply
     if not (reply or "").strip():  # the model occasionally returns an empty reply
         reply = ("ได้ข้อมูลครบแล้วครับ สรุปที่เข้าใจคือ %s กำลังจัดอันดับรถให้นะครับ" % summarize(crit)) if nt is None and crit.get("budget") \
             else (QUESTIONS[nt][0] if nt in QUESTIONS else "ขอข้อมูลเพิ่มอีกนิดนะครับ")
