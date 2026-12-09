@@ -772,6 +772,15 @@ def guard_brand_only(req, crit):
     if liked:
         crit = dict(crit)
         crit["brand_preferred"] = sorted(set(crit.get("brand_preferred") or []) | set(liked))
+    # Prevent LLM from prematurely filling fuel_preferred=["any"] before "fuel" (ข้อ 4/5) is even asked
+    if (
+        crit.get("fuel_preferred") == ["any"]
+        and not req.criteria.get("fuel_preferred")
+        and "fuel" not in req.asked
+        and not re.search(r"ไม่สนใจ|อะไรก็ได้|แบบไหนก็ได้|เชื้อเพลิง|ขุมพลัง|น้ำมัน|ไฮบริด|ไฟฟ้า|ดีเซล", last_user)
+    ):
+        crit = dict(crit)
+        crit.pop("fuel_preferred", None)
     return crit
 
 
