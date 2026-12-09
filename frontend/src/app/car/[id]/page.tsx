@@ -6,7 +6,7 @@ import { OwnerVoices, ShowroomPrep } from "../../components/CarExtras";
 import { CarGallery } from "../../components/CarGallery";
 import { CompareButton, crashLabel, Stars } from "../../components/Site";
 import {
-  ADAS_TH, baht, BODY_TH, CarDetail, CARDS, clearLastCriteria, CRIT_COLOR, FUEL_TH, getJSON, loadLastCriteria, parseCredit, postJSON,
+  ADAS_TH, baht, BODY_TH, CarDetail, CARDS, clearLastCriteria, CRIT_COLOR, formatMissingFeature, FUEL_TH, getJSON, loadLastCriteria, parseCredit, postJSON,
   RecommendResponse, Result,
 } from "../../lib/api";
 import { recommendationReason } from "../../lib/recommendationReason";
@@ -182,7 +182,7 @@ export default function CarPage({ params }: { params: { id: string } }) {
               <div className="panel">
                 <h3 className="h3">เรื่องที่ควรเช็กก่อนซื้อ</h3>
                 <ul>
-                  {car.features_missing.slice(0, 2).map((feature) => <li key={feature}>ไม่มี{feature}ตามข้อมูลที่มี</li>)}
+                  {car.features_missing.slice(0, 2).map((feature) => <li key={feature}>{formatMissingFeature(feature)}</li>)}
                   {!car.crash_test && <li>ยังไม่มีผลทดสอบชนสำหรับรุ่นนี้ในฐานข้อมูล</li>}
                   {est.size > 0 && <li><a className="link" href="#sources">ดูรายการสเปกที่ควรยืนยันกับผู้จำหน่าย</a></li>}
                 </ul>
@@ -239,7 +239,7 @@ export default function CarPage({ params }: { params: { id: string } }) {
                 <p className="note">ผ่อนราว <b>{baht(fit.r.monthly.installment)}</b> บาท/เดือน ({fit.r.monthly.pct_of_income}% ของรายได้ · {fit.r.monthly.label}) รวมค่าน้ำมันหรือค่าไฟและบำรุงรักษาราว {baht(fit.r.monthly.total_per_month)} บาท/เดือน <span className="muted small">(สมมติดาวน์ 25% ผ่อน 5 ปี ดอกเบี้ย 3% ต่อปี)</span></p>
               )}
               {fit.r.lifestyle_detail.map((l) => (
-                <p key={l.lifestyle} className="small"><b>{l.label}</b>{l.has.length > 0 && <> มี {l.has.join(", ")}</>}{l.missing.length > 0 && <><span className="muted"> · ไม่มี {l.missing.join(", ")}</span></>}</p>
+                <p key={l.lifestyle} className="small"><b>{l.label}</b>{l.has.length > 0 && <> · จุดเด่น: {l.has.join(", ")}</>}{l.missing.length > 0 && <><span className="muted"> · ข้อจำกัด: {l.missing.map(formatMissingFeature).join(", ")}</span></>}</p>
               ))}
             </>
           )}
@@ -360,8 +360,8 @@ export default function CarPage({ params }: { params: { id: string } }) {
             <div><dt>เกียร์</dt><dd>{car.transmission === "auto" ? "อัตโนมัติ" : car.transmission === "manual" ? "ธรรมดา" : car.transmission || "ไม่มีข้อมูล"}</dd></div>
             <div><dt>รับประกัน</dt><dd className="num">{car.warrantyYears} ปี{car.warrantyKm && car.warrantyKm < 999999 ? ` / ${baht(car.warrantyKm)} กม.` : " ไม่จำกัดระยะทาง"}</dd></div>
           </dl>
-          {car.features_has.length > 0 && <p className="small"><b>มี</b> {car.features_has.join(" · ")}</p>}
-          {car.features_missing.length > 0 && <p className="small muted"><b>ไม่มี</b> {car.features_missing.join(" · ")}</p>}
+          {car.features_has.length > 0 && <p className="small"><b>จุดเด่นที่มี</b> {car.features_has.join(" · ")}</p>}
+          {car.features_missing.length > 0 && <p className="small muted"><b>ข้อจำกัดที่ควรรู้</b> {car.features_missing.map(formatMissingFeature).join(" · ")}</p>}
         </section>
       </div>
 

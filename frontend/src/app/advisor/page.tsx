@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import Link from "next/link";
 import { CarPhoto, CompareButton, PhotoCredit, useCatalogue } from "../components/Site";
-import { baht, CARDS, clearLastCriteria, CRIT_COLOR, FUEL_TH, Key, postJSON, RecommendResponse as Resp, saveLastCriteria, Zone } from "../lib/api";
+import { baht, CARDS, clearLastCriteria, CRIT_COLOR, formatMissingFeature, FUEL_TH, Key, postJSON, RecommendResponse as Resp, saveLastCriteria, Zone } from "../lib/api";
 import { recommendationReason } from "../lib/recommendationReason";
 
 /** Post-test SUS questionnaire (Google Form, owner: Thanaree) */
@@ -819,8 +819,8 @@ export default function Advisor() {
                       )}
                       {r.lifestyle_detail.map((l) => (
                         <p key={l.lifestyle}>
-                          <b>{l.label}</b>: {l.has.length > 0 && <>มี {l.has.join(", ")}</>}
-                          {l.missing.length > 0 && <> · ไม่มี {l.missing.join(", ")}</>}
+                          <b>{l.label}</b>: {l.has.length > 0 && <>จุดเด่น: {l.has.join(", ")}</>}
+                          {l.missing.length > 0 && <> · ข้อจำกัด: {l.missing.map(formatMissingFeature).join(", ")}</>}
                         </p>
                       ))}
                       {r.estimated_fields.length > 0 && <p className="est">* ข้อมูลบางส่วนของรถคันนี้เป็นค่าประมาณ ยังไม่ได้ยืนยันกับสเปกผู้ผลิต</p>}
