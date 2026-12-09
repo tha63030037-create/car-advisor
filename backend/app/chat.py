@@ -757,19 +757,30 @@ def _followup_context(crit):
 
 
 def _has_hallucinated_car(reply, allowed_cars):
-    """Return True if reply mentions a known database car that is NOT in allowed_cars,
-    or pairs a known car name with a wrong price."""
+    """Return True if reply mentions a known database car (full name or brand+model stem)
+    that is NOT in allowed_cars, or pairs an allowed car name with a wrong price."""
     try:
         from app.matching import CARS_V2
-        low = (reply or "").lower()
+        # Normalize non-breaking spaces / narrow spaces / non-breaking hyphens from LLM output
+        low = re.sub(r"[\u00a0\u202f\u2009]+", " ", (reply or "").lower()).replace("\u2011", "-")
         allowed_names = {name.lower() for name, _ in allowed_cars}
         allowed_prices = {name.lower(): price for name, price in allowed_cars}
-        # 1. Check if reply mentions a car from CARS_V2 outside allowed_cars
+        allowed_stems = set()
+        for nm in allowed_names:
+            toks = nm.split()
+            allowed_stems.add(nm)
+            if len(toks) >= 2:
+                allowed_stems.add(" ".join(toks[:2]))
+        # 1. Check if reply mentions any car from CARS_V2 outside allowed_cars (full name or 2-word stem)
         for c in CARS_V2:
             nm = c["name"].lower()
+            toks = nm.split()
+            stem = " ".join(toks[:2]) if len(toks) >= 2 else nm
             if nm in low and nm not in allowed_names:
                 return True
-        # 2. Check if an allowed car is mentioned right next to a fabricated price (e.g. >15% off real price)
+            if len(stem) >= 6 and stem in low and stem not in allowed_stems:
+                return True
+        # 2. Check if an allowed car is mentioned right next to a fabricated price (>10,000 THB off)
         for nm, real_price in allowed_prices.items():
             idx = low.find(nm)
             if idx != -1:
