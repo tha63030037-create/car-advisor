@@ -307,7 +307,6 @@ export default function Advisor() {
     !budgetSet && "กรอกงบซื้อรถ",
     lifestyles.length === 0 && "เลือกการใช้งานอย่างน้อย 1 ข้อ",
     fuelPref.length === 0 && "เลือกขุมพลังที่อยากได้ (หรือไม่สนใจ)",
-    bodies.length === 0 && "เลือกทรงรถที่ชอบอย่างน้อย 1 แบบ",
   ].filter(Boolean) as string[];
   // same estimate as the backend: 25% down, 5 years, 3% flat — shown live under the budget box
   const inst = (price: number) => (price * (1 - down) * (1 + 0.03 * years)) / (12 * years);
@@ -594,7 +593,7 @@ export default function Advisor() {
             ))}
           </div>
 
-          <h2>3. ทรงรถที่ชอบ <b className="req">จำเป็น</b> <small>(ใช้กับการ์ดดีไซน์ ไม่ตัดรถคันอื่น)</small></h2>
+          <h2>3. ทรงรถที่ชอบ <small>(ไม่เลือกก็ได้ · ถ้ายังไม่มีในใจ ทุกทรงจะได้คะแนนดีไซน์เท่ากัน)</small></h2>
           <div className="chips">
             {BODIES.map((b) => (
               <button key={b.key} className={`chip ${bodies.includes(b.key) ? "on" : ""}`} onClick={() => toggle(bodies, b.key, setBodies)}>{b.label}</button>
@@ -680,7 +679,7 @@ export default function Advisor() {
           {!revealed && (
             <div className="submit">
               <button className="go" disabled={manualMissing.length > 0} onClick={reveal}>ดูรถที่เหมาะกับคุณ</button>
-              <p className="hint">{manualMissing.length > 0 ? `ยังขาด: ${manualMissing.join(" และ ")}` : "พร้อมแล้ว! แบรนด์ที่ชอบไม่เลือกก็ได้ ข้อ 5 ใช้ค่าตั้งต้นหรือปรับได้ทันที"}</p>
+              <p className="hint">{manualMissing.length > 0 ? `ยังขาด: ${manualMissing.join(" และ ")}` : "พร้อมแล้ว! ทรงรถและแบรนด์ไม่เลือกก็ได้ ข้อ 5 ใช้ค่าตั้งต้นหรือปรับได้ทันที"}</p>
             </div>
           )}
           </>)}
@@ -711,14 +710,14 @@ export default function Advisor() {
                 </>
               ) : (
                 <>
-                  <p className="muted">กรอกงบ เลือกเงินสดหรือผ่อน เลือกการใช้งาน ขุมพลัง และทรงหรือแบรนด์ที่ชอบทางซ้าย แล้วกด &quot;ดูรถที่เหมาะกับคุณ&quot;</p>
+                  <p className="muted">กรอกงบ เลือกเงินสดหรือผ่อน เลือกการใช้งาน และขุมพลังทางซ้าย (ทรงรถกับแบรนด์ไม่เลือกก็ได้) แล้วกด &quot;ดูรถที่เหมาะกับคุณ&quot;</p>
                   <ul className="todo">
                     <li className="ok"><span aria-hidden>✓</span>ลำดับการ์ด (ใช้ตั้งต้นได้)</li>
                     <li className={payment && (payment === "cash" || income) ? "ok" : ""}><span aria-hidden>{payment && (payment === "cash" || income) ? "✓" : ""}</span>ซื้อเงินสดหรือผ่อน (ถ้าผ่อน กรอกรายได้)</li>
                     <li className={budgetSet ? "ok" : ""}><span aria-hidden>{budgetSet ? "✓" : ""}</span>งบประมาณ</li>
                     <li className={lifestyles.length ? "ok" : ""}><span aria-hidden>{lifestyles.length ? "✓" : ""}</span>การใช้งาน</li>
                     <li className={fuelPref.length ? "ok" : ""}><span aria-hidden>{fuelPref.length ? "✓" : ""}</span>ขุมพลังที่อยากได้</li>
-                    <li className={bodies.length ? "ok" : ""}><span aria-hidden>{bodies.length ? "✓" : ""}</span>ทรงรถที่ชอบ</li>
+                    <li className="ok"><span aria-hidden>✓</span>ทรงรถและแบรนด์ (ไม่เลือกก็ได้)</li>
                   </ul>
                 </>
               )}
