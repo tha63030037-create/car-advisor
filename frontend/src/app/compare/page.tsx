@@ -117,16 +117,29 @@ const ROWS: GroupDef[] = [
     group: "ความปลอดภัยและระบบช่วยขับ (ADAS)",
     rows: [
       {
-        label: "ผลทดสอบชน NCAP",
-        get: (c) => (
-          <span className="ncap-cell">
-            <Stars n={c.crash_stars} program={c.crash_test?.program} />
-            {c.crash_test && <span className="muted small">{crashLabel(c.crash_test)}</span>}
-          </span>
-        ),
-        best: "max",
-        value: (c) => c.crash_stars,
-        differenceKey: (c) => `${c.crash_stars ?? ""} ${crashLabel(c.crash_test)}`,
+        label: "ผลทดสอบชน NCAP / IIHS",
+        get: (c) => {
+          const list = c.crash_tests && c.crash_tests.length > 0 ? c.crash_tests : c.crash_test ? [c.crash_test] : [];
+          if (list.length === 0) return <Stars n={null} />;
+          return (
+            <div className="ncap-cell">
+              {list.map((t, idx) => (
+                <div key={`${t.program}-${t.year ?? idx}`} className="ncap-entry">
+                  {t.stars !== null && t.stars !== undefined ? (
+                    <Stars n={t.stars} program={t.program} />
+                  ) : t.rating ? (
+                    <span className="award-pill">🏆 {t.rating}</span>
+                  ) : null}
+                  <span className="muted small">{crashLabel(t)}</span>
+                </div>
+              ))}
+            </div>
+          );
+        },
+        differenceKey: (c) => {
+          const list = c.crash_tests && c.crash_tests.length > 0 ? c.crash_tests : c.crash_test ? [c.crash_test] : [];
+          return list.map((t) => `${t.program}:${t.stars ?? t.rating ?? ""}:${t.year ?? ""}`).join("|");
+        },
       },
       { label: "ถุงลมนิรภัย", get: (c) => `${c.airbags} ใบ`, best: "max", value: (c) => c.airbags },
       ...Object.entries(ADAS_TH).map(([k, label]): Row => ({
@@ -817,7 +830,9 @@ export default function Compare() {
         .sr-bar { height: 5px; border-radius: 999px; background: var(--line-soft); overflow: hidden; max-width: 180px; }
         .sr-bar span { display: block; height: 100%; border-radius: 999px; background: #94A3B8; transition: width .3s ease; }
         .sr-bar span.best { background: linear-gradient(90deg, var(--kc-royal-purple, #5A00D6), var(--kc-electric-violet, #8B3DFF)); }
-        .ncap-cell { display: inline-flex; flex-direction: column; gap: 1px; }
+        .ncap-cell { display: flex; flex-direction: column; gap: 6px; }
+        .ncap-entry { display: flex; flex-direction: column; gap: 1px; }
+        .award-pill { display: inline-flex; align-items: center; align-self: flex-start; gap: 4px; padding: 2px 9px; border-radius: 999px; background: #F4EEFF; color: #5A00D6; border: 1px solid rgba(90, 0, 214, .22); font-size: 12px; font-weight: 700; }
         .adas-yes { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: #E3F7ED; color: #116A43; font-size: 13px; font-weight: 700; }
         .adas-no { color: var(--muted); font-size: 13.5px; font-weight: 500; }
         .empty-diff { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }

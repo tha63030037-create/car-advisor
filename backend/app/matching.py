@@ -110,15 +110,25 @@ def _load_cars():
         dims = json.load(f)
     lengths, verified_len = dims["length_mm"], dims.get("verified", {})
     with open(CRASH_PATH, encoding="utf-8") as f:
-        crash = json.load(f)["results"]
+        crash_raw = json.load(f)
+    crash = crash_raw["results"]
+    extra_crash = crash_raw.get("additional", {})
     for car in merged:
-        # one crash-test result per car: ASEAN NCAP first, then ANCAP / Euro NCAP (see crash_tests.json)
+        # primary crash-test result per car: ASEAN NCAP first, then crash_tests.json (see crash_tests.json)
         if car.get("asean_ncap_stars") is not None:
             car["crash_test"] = {"program": "ASEAN NCAP", "stars": car["asean_ncap_stars"], "year": None,
                                  "url": "https://www.aseancap.org/x/results.php", "note": None}
         else:
             car["crash_test"] = crash.get(str(car["id"]))
         car["crash_stars"] = car["crash_test"]["stars"] if car["crash_test"] else None
+        tests = [dict(car["crash_test"])] if car["crash_test"] else []
+        seen = {(t["program"], t.get("year")) for t in tests}
+        for ex in extra_crash.get(str(car["id"]), []):
+            key = (ex["program"], ex.get("year"))
+            if key not in seen:
+                tests.append(dict(ex))
+                seen.add(key)
+        car["crash_tests"] = tests
     for car in merged:
         car["length_mm"] = lengths.get(str(car["id"]))
         if car["length_mm"] is not None and not verified_len.get(str(car["id"])):
@@ -406,6 +416,11 @@ def score_safety(car):
 
 
 def safety_warning(car):
+    for t in car.get("crash_tests") or []:
+        if t.get("program") == "IIHS" and "Top Safety Pick" in (t.get("rating") or ""):
+            return None
+        if t.get("stars") is not None and t["stars"] >= 4:
+            return None
     stars = car.get("crash_stars")
     if stars is not None and stars <= cfg.NCAP_WARN_MAX_STARS:
         return "ผลทดสอบชน %s %d ดาว (เต็ม 5)" % (car["crash_test"]["program"], stars)
@@ -551,6 +566,7 @@ def recommend(c, cars=None):
             "asean_ncap_stars": car.get("asean_ncap_stars"),
             "crash_stars": car.get("crash_stars"),
             "crash_test": car.get("crash_test"),
+            "crash_tests": car.get("crash_tests", []),
             "safety_warning": safety_warning(car),
             "annual_cost": cost,
             "monthly": None if c.payment == "cash" else affordability(car["price"], c.monthly_income, cost["total"] if cost else None, c.down_payment_pct, c.loan_years),
@@ -599,8 +615,8 @@ def car_public(car, full=True):
     """One car for the catalogue / detail / compare screens (no scoring)."""
     base = {k: car.get(k) for k in ("id", "name", "brand", "model", "brand_group", "bodyType", "fuelType", "price",
                                      "seats", "horsepower", "airbags", "warrantyYears", "warrantyKm", "photo",
-                                     "asean_ncap_stars", "crash_stars", "crash_test", "photo_is_ai_generated",
-                                     "official_url", "official_url_scope")}
+                                     "asean_ncap_stars", "crash_stars", "crash_test", "crash_tests",
+                                     "photo_is_ai_generated", "official_url", "official_url_scope")}
     if not full:
         return base
     feats = car["_features"]

@@ -435,7 +435,7 @@ export default function Home() {
         <div className="trust">
           <div><b className="num">{cars ? cars.length : "–"}</b><span>รุ่นที่ยังขายในไทย จาก {brands || "–"} แบรนด์</span></div>
           <div><b>ธ.ค. 2569</b><span>ราคาขายปกติจากรายการราคาทางการ</span></div>
-          <div><b className="num">{cars?.filter((c) => c.crash_test).length ?? "–"}</b><span>รุ่นมีผลทดสอบชนจริงจาก ASEAN NCAP, ANCAP, Euro NCAP, JNCAP, C-NCAP และ NHTSA</span></div>
+          <div><b className="num">{cars?.filter((c) => c.crash_test).length ?? "–"}</b><span>รุ่นมีผลทดสอบชนจริงจาก ASEAN NCAP, ANCAP, Euro NCAP, IIHS, JNCAP, C-NCAP และ NHTSA</span></div>
           <div><b className="num">{studioCount || cars?.length || "–"}</b><span>รุ่นครบภาพสตูดิโอ 3 มุม (หน้า 3/4 · ข้าง · ท้าย) อ้างอิงจากรุ่นขายจริง</span></div>
         </div>
         <p className="muted small" style={{ marginTop: 14 }}>

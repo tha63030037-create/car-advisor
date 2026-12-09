@@ -13,6 +13,15 @@ export interface PhotoAngles {
 }
 export interface Photo { file: string; credit?: string | null; angles?: PhotoAngles | null }
 
+export interface CrashTest {
+  program: string;
+  stars?: number | null;
+  rating?: string | null;
+  year: number | null;
+  url: string;
+  note?: string | null;
+}
+
 export interface LifestyleDetail {
   lifestyle: string;
   label: string;
@@ -79,7 +88,8 @@ export interface CarSummary {
   photo: Photo;
   asean_ncap_stars: number | null;
   crash_stars?: number | null;
-  crash_test?: { program: string; stars: number; year: number | null; url: string; note: string | null } | null;
+  crash_test?: CrashTest | null;
+  crash_tests?: CrashTest[];
   photo_is_ai_generated: boolean;
   official_url?: string | null;
   official_url_scope?: "model" | "brand" | null;

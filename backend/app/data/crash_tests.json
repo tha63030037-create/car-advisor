@@ -1,5 +1,5 @@
 {
- "_note": "Crash-test results from 7 official global safety assessment programmes: ASEAN NCAP, ANCAP, Euro NCAP, JNCAP (Japan), C-NCAP (China), NHTSA (USA), and Bharat NCAP (India). ASEAN NCAP (in car_specs) takes priority when present; otherwise ASEAN NCAP / ANCAP / Euro NCAP, followed by JNCAP / C-NCAP / NHTSA / Bharat NCAP. Multi-agency expansion completed 9 Dec 2026: added 68 verified ratings (covering Group A current ASEAN/ANCAP/Euro NCAP, Group B historical pre-2020 official ratings with explicit year & 6-year expiry notes, and Group C JNCAP/C-NCAP/NHTSA/Bharat NCAP). Models with no public star rating anywhere in the world remain null rather than fabricated.",
+ "_note": "Crash-test results from official global safety assessment programmes: ASEAN NCAP, ANCAP, Euro NCAP, JNCAP (Japan), C-NCAP (China), NHTSA (USA), Bharat NCAP (India), Latin NCAP, and IIHS (Top Safety Pick / Top Safety Pick+). Primary result per car lives in `results` (or `asean_ncap_stars` in car_specs.json); verified secondary results across other global institutes live in `additional` so multi-institute cars (e.g. GR86/BRZ JNCAP 2* vs IIHS TSP+, BMW X5 Euro NCAP/IIHS/NHTSA) display every verified source transparently.",
  "results": {
   "2": {
    "program": "ASEAN NCAP",
@@ -1338,5 +1338,617 @@
    "url": "https://www.nhtsa.gov/ratings",
    "note": "Ford Mustang โฉม S650 ปี 2024-2025 ได้ NHTSA 5 ดาวทุกด้าน (โฉมเก่า Euro NCAP 2017 ได้ 3 ดาว)"
   }
+ },
+ "additional": {
+  "6": [
+   {
+    "program": "ANCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2022,
+    "url": "https://www.ancap.com.au/safety-ratings/toyota/corolla-cross",
+    "note": null
+   },
+   {
+    "program": "Euro NCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2022,
+    "url": "https://www.euroncap.com/en/results/toyota/corolla-cross/47765",
+    "note": null
+   }
+  ],
+  "7": [
+   {
+    "program": "IIHS",
+    "stars": null,
+    "rating": "Top Safety Pick+",
+    "year": 2024,
+    "url": "https://www.iihs.org/ratings/vehicle/toyota/camry-4-door-sedan/2025",
+    "note": "รางวัลสูงสุด IIHS สหรัฐฯ"
+   },
+   {
+    "program": "NHTSA",
+    "stars": 5,
+    "rating": null,
+    "year": 2025,
+    "url": "https://www.nhtsa.gov/ratings",
+    "note": "NHTSA สหรัฐฯ 5 ดาว"
+   }
+  ],
+  "9": [
+   {
+    "program": "ANCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2025,
+    "url": "https://www.ancap.com.au/safety-ratings/tesla/model-3",
+    "note": null
+   },
+   {
+    "program": "NHTSA",
+    "stars": 5,
+    "rating": null,
+    "year": 2024,
+    "url": "https://www.nhtsa.gov/ratings",
+    "note": null
+   }
+  ],
+  "18": [
+   {
+    "program": "IIHS",
+    "stars": null,
+    "rating": "Top Safety Pick+",
+    "year": 2023,
+    "url": "https://www.iihs.org/ratings/vehicle/toyota/gr86-2-door-coupe/2023",
+    "note": "โครงสร้างชนได้ Good ครบทุกด้าน · รุ่นมี EyeSight/AEB ได้ระดับสูงสุดของสหรัฐฯ"
+   }
+  ],
+  "20": [
+   {
+    "program": "Euro NCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2025,
+    "url": "https://www.euroncap.com/en/ratings-rewards/latest-safety-ratings/",
+    "note": null
+   },
+   {
+    "program": "IIHS",
+    "stars": null,
+    "rating": "Top Safety Pick+",
+    "year": 2024,
+    "url": "https://www.iihs.org/ratings/vehicle/tesla/model-y-4-door-suv/2024",
+    "note": null
+   }
+  ],
+  "25": [
+   {
+    "program": "Euro NCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2022,
+    "url": "https://www.euroncap.com/en/results/honda/civic/47743",
+    "note": null
+   },
+   {
+    "program": "IIHS",
+    "stars": null,
+    "rating": "Top Safety Pick+",
+    "year": 2024,
+    "url": "https://www.iihs.org/ratings/vehicle/honda/civic-4-door-sedan/2024",
+    "note": null
+   }
+  ],
+  "31": [
+   {
+    "program": "IIHS",
+    "stars": null,
+    "rating": "Top Safety Pick",
+    "year": 2024,
+    "url": "https://www.iihs.org/ratings/vehicle/honda/cr-v-4-door-suv/2024",
+    "note": null
+   },
+   {
+    "program": "NHTSA",
+    "stars": 5,
+    "rating": null,
+    "year": 2024,
+    "url": "https://www.nhtsa.gov/ratings",
+    "note": null
+   }
+  ],
+  "36": [
+   {
+    "program": "Euro NCAP",
+    "stars": 4,
+    "rating": null,
+    "year": 2015,
+    "url": "https://www.euroncap.com/en/results/mazda/2/19200",
+    "note": "ผลทดสอบ Euro NCAP ปี 2015"
+   }
+  ],
+  "37": [
+   {
+    "program": "Euro NCAP",
+    "stars": 4,
+    "rating": null,
+    "year": 2015,
+    "url": "https://www.euroncap.com/en/results/mazda/2/19200",
+    "note": "ผลทดสอบ Euro NCAP ปี 2015"
+   }
+  ],
+  "38": [
+   {
+    "program": "ANCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2019,
+    "url": "https://www.ancap.com.au/safety-ratings/mazda/3",
+    "note": null
+   },
+   {
+    "program": "IIHS",
+    "stars": null,
+    "rating": "Top Safety Pick+",
+    "year": 2024,
+    "url": "https://www.iihs.org/ratings/vehicle/mazda/3-4-door-sedan/2024",
+    "note": null
+   }
+  ],
+  "39": [
+   {
+    "program": "Euro NCAP",
+    "stars": 4,
+    "rating": null,
+    "year": 2015,
+    "url": "https://www.euroncap.com/en/results/mazda/cx-3/20856",
+    "note": "ผลทดสอบ Euro NCAP ปี 2015"
+   }
+  ],
+  "40": [
+   {
+    "program": "ANCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2019,
+    "url": "https://www.ancap.com.au/safety-ratings/mazda/cx-30",
+    "note": null
+   },
+   {
+    "program": "IIHS",
+    "stars": null,
+    "rating": "Top Safety Pick+",
+    "year": 2024,
+    "url": "https://www.iihs.org/ratings/vehicle/mazda/cx-30-4-door-suv/2024",
+    "note": null
+   }
+  ],
+  "41": [
+   {
+    "program": "ANCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2017,
+    "url": "https://www.ancap.com.au/safety-ratings/mazda/cx-5",
+    "note": null
+   },
+   {
+    "program": "NHTSA",
+    "stars": 5,
+    "rating": null,
+    "year": 2024,
+    "url": "https://www.nhtsa.gov/ratings",
+    "note": null
+   }
+  ],
+  "45": [
+   {
+    "program": "Euro NCAP",
+    "stars": 4,
+    "rating": null,
+    "year": 2015,
+    "url": "https://www.euroncap.com/en/results/mazda/mx-5/21394",
+    "note": "ผลทดสอบ Euro NCAP ปี 2015"
+   }
+  ],
+  "49": [
+   {
+    "program": "ASEAN NCAP",
+    "stars": 4,
+    "rating": null,
+    "year": 2016,
+    "url": "https://www.aseancap.org/x/results.php",
+    "note": "รุ่นไม่มี ESC ได้ 4 ดาว · รุ่นมี ESC ได้ 5 ดาว"
+   }
+  ],
+  "53": [
+   {
+    "program": "Euro NCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2022,
+    "url": "https://www.euroncap.com/en/results/isuzu/d-max/41398",
+    "note": null
+   },
+   {
+    "program": "ASEAN NCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2020,
+    "url": "https://www.aseancap.org/x/results.php",
+    "note": null
+   }
+  ],
+  "54": [
+   {
+    "program": "Euro NCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2022,
+    "url": "https://www.euroncap.com/en/results/isuzu/d-max/41398",
+    "note": null
+   },
+   {
+    "program": "ASEAN NCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2020,
+    "url": "https://www.aseancap.org/x/results.php",
+    "note": null
+   }
+  ],
+  "68": [
+   {
+    "program": "NHTSA",
+    "stars": 5,
+    "rating": null,
+    "year": 2025,
+    "url": "https://www.nhtsa.gov/ratings",
+    "note": null
+   }
+  ],
+  "72": [
+   {
+    "program": "ANCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2023,
+    "url": "https://www.ancap.com.au/safety-ratings/kia/ev9",
+    "note": null
+   },
+   {
+    "program": "IIHS",
+    "stars": null,
+    "rating": "Top Safety Pick+",
+    "year": 2024,
+    "url": "https://www.iihs.org/ratings/vehicle/kia/ev9-4-door-suv/2024",
+    "note": null
+   }
+  ],
+  "74": [
+   {
+    "program": "Euro NCAP",
+    "stars": 4,
+    "rating": null,
+    "year": 2025,
+    "url": "https://www.euroncap.com/en/ratings-rewards/latest-safety-ratings/",
+    "note": "ได้ 4 ดาวเช่นเดียวกับ ANCAP"
+   }
+  ],
+  "76": [
+   {
+    "program": "Euro NCAP",
+    "stars": 3,
+    "rating": null,
+    "year": 2017,
+    "url": "https://www.euroncap.com/en/results/mg/zs/29901",
+    "note": "รุ่นเบนซินโฉมเดิมก่อน Hybrid+"
+   }
+  ],
+  "78": [
+   {
+    "program": "ANCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2022,
+    "url": "https://www.ancap.com.au/safety-ratings/mg/4",
+    "note": null
+   }
+  ],
+  "82": [
+   {
+    "program": "ANCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2023,
+    "url": "https://www.ancap.com.au/safety-ratings/byd/dolphin",
+    "note": null
+   },
+   {
+    "program": "Latin NCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2024,
+    "url": "https://www.latinncap.com/en/results",
+    "note": null
+   }
+  ],
+  "83": [
+   {
+    "program": "ANCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2022,
+    "url": "https://www.ancap.com.au/safety-ratings/byd/atto-3",
+    "note": null
+   }
+  ],
+  "84": [
+   {
+    "program": "Euro NCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2023,
+    "url": "https://www.euroncap.com/en/results/byd/seal/50012",
+    "note": null
+   },
+   {
+    "program": "ANCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2023,
+    "url": "https://www.ancap.com.au/safety-ratings/byd/seal",
+    "note": null
+   }
+  ],
+  "85": [
+   {
+    "program": "ANCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2024,
+    "url": "https://www.ancap.com.au/safety-ratings/byd/sealion-6",
+    "note": null
+   }
+  ],
+  "92": [
+   {
+    "program": "Euro NCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2024,
+    "url": "https://www.euroncap.com/en/results/deepal/s07/53408",
+    "note": null
+   }
+  ],
+  "99": [
+   {
+    "program": "Euro NCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2022,
+    "url": "https://www.euroncap.com/en/results/ford/ranger/48752",
+    "note": null
+   }
+  ],
+  "105": [
+   {
+    "program": "IIHS",
+    "stars": null,
+    "rating": "Top Safety Pick+",
+    "year": 2023,
+    "url": "https://www.iihs.org/ratings/vehicle/subaru/brz-2-door-coupe/2023",
+    "note": "โครงสร้างชนได้ Good ครบทุกด้าน · รุ่นมี EyeSight ได้ระดับสูงสุดของสหรัฐฯ"
+   }
+  ],
+  "110": [
+   {
+    "program": "ANCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2021,
+    "url": "https://www.ancap.com.au/safety-ratings/hyundai/ioniq-5",
+    "note": null
+   },
+   {
+    "program": "IIHS",
+    "stars": null,
+    "rating": "Top Safety Pick+",
+    "year": 2024,
+    "url": "https://www.iihs.org/ratings/vehicle/hyundai/ioniq-5-4-door-suv/2024",
+    "note": null
+   }
+  ],
+  "112": [
+   {
+    "program": "Euro NCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2024,
+    "url": "https://www.euroncap.com/en/results/subaru/crosstrek/51910",
+    "note": null
+   },
+   {
+    "program": "NHTSA",
+    "stars": 5,
+    "rating": null,
+    "year": 2024,
+    "url": "https://www.nhtsa.gov/ratings",
+    "note": null
+   }
+  ],
+  "114": [
+   {
+    "program": "ANCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2025,
+    "url": "https://www.ancap.com.au/safety-ratings/byd/sealion-7",
+    "note": null
+   }
+  ],
+  "125": [
+   {
+    "program": "Euro NCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2024,
+    "url": "https://www.euroncap.com/en/results/volvo/ex30/53414",
+    "note": null
+   }
+  ],
+  "146": [
+   {
+    "program": "ANCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2025,
+    "url": "https://www.ancap.com.au/safety-ratings/mg/4",
+    "note": null
+   }
+  ],
+  "152": [
+   {
+    "program": "ANCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2025,
+    "url": "https://www.ancap.com.au/safety-ratings/geely/ex5",
+    "note": null
+   }
+  ],
+  "162": [
+   {
+    "program": "IIHS",
+    "stars": null,
+    "rating": "Top Safety Pick+",
+    "year": 2024,
+    "url": "https://www.iihs.org/ratings/vehicle/mercedes-benz/gle-class-4-door-suv/2024",
+    "note": "รางวัลสูงสุด IIHS สหรัฐฯ"
+   }
+  ],
+  "169": [
+   {
+    "program": "IIHS",
+    "stars": null,
+    "rating": "Top Safety Pick+",
+    "year": 2024,
+    "url": "https://www.iihs.org/ratings/vehicle/bmw/x5-4-door-suv/2024",
+    "note": "รางวัลสูงสุด IIHS สหรัฐฯ"
+   },
+   {
+    "program": "NHTSA",
+    "stars": 4,
+    "rating": null,
+    "year": 2024,
+    "url": "https://www.nhtsa.gov/ratings",
+    "note": "ชนข้าง 5 ดาว · ชนหน้า/พลิกคว่ำ 4 ดาว"
+   }
+  ],
+  "204": [
+   {
+    "program": "Euro NCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2025,
+    "url": "https://www.euroncap.com/en/ratings-rewards/latest-safety-ratings/",
+    "note": null
+   }
+  ],
+  "205": [
+   {
+    "program": "Euro NCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2022,
+    "url": "https://www.euroncap.com/en/results/isuzu/d-max/41398",
+    "note": null
+   },
+   {
+    "program": "ASEAN NCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2020,
+    "url": "https://www.aseancap.org/x/results.php",
+    "note": null
+   }
+  ],
+  "206": [
+   {
+    "program": "Euro NCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2022,
+    "url": "https://www.euroncap.com/en/results/isuzu/d-max/41398",
+    "note": null
+   },
+   {
+    "program": "ASEAN NCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2020,
+    "url": "https://www.aseancap.org/x/results.php",
+    "note": null
+   }
+  ],
+  "223": [
+   {
+    "program": "NHTSA",
+    "stars": 5,
+    "rating": null,
+    "year": 2024,
+    "url": "https://www.nhtsa.gov/ratings",
+    "note": null
+   }
+  ],
+  "258": [
+   {
+    "program": "Euro NCAP",
+    "stars": 1,
+    "rating": null,
+    "year": 2018,
+    "url": "https://www.euroncap.com/en/results/jeep/wrangler/34192",
+    "note": "รุ่นแรกปี 2018 ที่ยังไม่มี AEB มาตรฐาน"
+   }
+  ],
+  "270": [
+   {
+    "program": "ANCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2022,
+    "url": "https://www.ancap.com.au/safety-ratings/isuzu/d-max",
+    "note": null
+   },
+   {
+    "program": "Euro NCAP",
+    "stars": 5,
+    "rating": null,
+    "year": 2022,
+    "url": "https://www.euroncap.com/en/results/isuzu/d-max/41398",
+    "note": null
+   }
+  ],
+  "272": [
+   {
+    "program": "IIHS",
+    "stars": null,
+    "rating": "Top Safety Pick+",
+    "year": 2023,
+    "url": "https://www.iihs.org/ratings/vehicle/subaru/wrx-4-door-sedan/2023",
+    "note": "รางวัลสูงสุด IIHS สหรัฐฯ (รุ่นมี EyeSight)"
+   }
+  ],
+  "277": [
+   {
+    "program": "Euro NCAP",
+    "stars": 3,
+    "rating": null,
+    "year": 2017,
+    "url": "https://www.euroncap.com/en/results/ford/mustang/26063",
+    "note": "โฉมก่อนหน้า S550 หลังเพิ่ม AEB ปี 2017"
+   }
+  ]
  }
 }

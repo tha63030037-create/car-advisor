@@ -321,9 +321,38 @@ export default function CarPage({ params }: { params: { id: string } }) {
         {/* ------------------------------------------------------ safety */}
         <section className="panel" id="safety">
           <h2 className="h2">ความปลอดภัย</h2>
-          <div className="cost-row"><span>ผลทดสอบชน {car.crash_test && <a href={car.crash_test.url} target="_blank" rel="noreferrer" className="small">{crashLabel(car.crash_test)}</a>}</span><span><Stars n={car.crash_stars} program={car.crash_test?.program} /></span></div>
-          {car.crash_test?.note && <p className="muted small" style={{ margin: "4px 0 0" }}>{car.crash_test.note}</p>}
-          {!car.crash_test && <p className="muted small" style={{ margin: "4px 0 0" }}>รุ่นนี้ยังไม่เคยมีผลทดสอบการชนแบบให้ดาวเผยแพร่จากสถาบัน NCAP สาธารณะ (ASEAN NCAP, ANCAP, Euro NCAP, JNCAP, C-NCAP, NHTSA)</p>}
+          {(() => {
+            const crashTests = car.crash_tests && car.crash_tests.length > 0 ? car.crash_tests : car.crash_test ? [car.crash_test] : [];
+            if (crashTests.length === 0) {
+              return (
+                <>
+                  <div className="cost-row"><span>ผลทดสอบชน</span><span><Stars n={null} /></span></div>
+                  <p className="muted small" style={{ margin: "4px 0 8px" }}>รุ่นนี้ยังไม่เคยมีผลทดสอบการชนแบบให้ดาวเผยแพร่จากสถาบัน NCAP / IIHS สาธารณะ (ASEAN NCAP, ANCAP, Euro NCAP, IIHS, JNCAP, C-NCAP, NHTSA)</p>
+                </>
+              );
+            }
+            return (
+              <div className="crash-list" aria-label="ผลทดสอบการชนจากสถาบันสากล">
+                {crashTests.map((t, idx) => (
+                  <div key={`${t.program}-${t.year ?? idx}`} className="crash-item">
+                    <div className="crash-row">
+                      <a href={t.url} target="_blank" rel="noreferrer" className="crash-prog">
+                        {crashLabel(t)} ↗
+                      </a>
+                      <span>
+                        {t.stars !== null && t.stars !== undefined ? (
+                          <Stars n={t.stars} program={t.program} />
+                        ) : t.rating ? (
+                          <span className="award-badge">🏆 {t.rating}</span>
+                        ) : null}
+                      </span>
+                    </div>
+                    {t.note && <p className="muted small crash-note">{t.note}</p>}
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
           <div className="cost-row"><span>ถุงลมนิรภัย</span><b className="num">{car.airbags} ใบ</b></div>
           <ul className="checks">
             {adas.map(([k, v]) => (
@@ -463,6 +492,14 @@ export default function CarPage({ params }: { params: { id: string } }) {
         .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } }
         .cost-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); }
+        .crash-list { display: grid; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); }
+        .crash-item { display: grid; gap: 2px; padding: 6px 0; border-bottom: 1px dashed var(--line-soft); }
+        .crash-item:last-child { border-bottom: 0; padding-bottom: 2px; }
+        .crash-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .crash-prog { font-size: 14px; font-weight: 600; color: var(--accent-ink); text-decoration: none; }
+        .crash-prog:hover { text-decoration: underline; }
+        .crash-note { margin: 0; }
+        .award-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; background: #F4EEFF; color: #5A00D6; border: 1px solid rgba(90, 0, 214, .22); font-size: 12.5px; font-weight: 700; }
         .cost-row.total { font-size: 17px; }
         .cost-row.total b { color: var(--accent); }
         .calc { margin-top: 16px; padding: 14px; border-radius: 14px; background: #F7F9FB; border: 1px solid var(--line-soft); display: grid; gap: 10px; }

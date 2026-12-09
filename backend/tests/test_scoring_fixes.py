@@ -265,3 +265,18 @@ def test_plug_in_hybrid_rated_on_electricity_costs_like_an_ev():
     car = BY_NAME["BMW 530e"]
     assert car["economy_unit"] == "km/kWh"
     assert abs(matching.energy_cost_per_km(car) - 6.0 / car["economy"]) < 1e-9
+
+
+def test_multi_institute_crash_tests_and_iihs_fair_warning():
+    from app.matching import CARS_V2, safety_warning
+    multi = [c for c in CARS_V2 if len(c.get("crash_tests") or []) >= 2]
+    assert len(multi) >= 40
+    by_id = {c["id"]: c for c in CARS_V2}
+    for cid in (18, 105):  # Toyota GR86 & Subaru BRZ
+        car = by_id[cid]
+        progs = {t["program"] for t in car["crash_tests"]}
+        assert {"JNCAP", "IIHS"} <= progs
+        assert any(t.get("rating") == "Top Safety Pick+" for t in car["crash_tests"])
+        assert safety_warning(car) is None
+    x5_progs = {t["program"] for t in by_id[169]["crash_tests"]}
+    assert {"Euro NCAP", "IIHS", "NHTSA"} <= x5_progs
