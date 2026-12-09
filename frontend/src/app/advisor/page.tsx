@@ -29,7 +29,7 @@ const LIFESTYLES: { key: string; label: string; icon: string }[] = [
 ];
 const LEGACY: Record<string, string[]> = { school_run: ["kids", "city"], camping: ["offroad", "bulky"], merit_family: ["people"], pets: ["bulky"], work_cargo: ["cargo"] };
 const FUELS: { key: string; label: string }[] = [
-  { key: "petrol", label: "น้ำมัน" }, { key: "diesel", label: "ดีเซล" }, { key: "hybrid", label: "ไฮบริด" }, { key: "ev", label: "ไฟฟ้า" }, { key: "any", label: "ไม่สนใจ" },
+  { key: "petrol", label: "น้ำมัน" }, { key: "diesel", label: "ดีเซล" }, { key: "hybrid", label: "ไฮบริด" }, { key: "ev", label: "ไฟฟ้า" }, { key: "any", label: "อะไรก็ได้ / ยังไม่แน่ใจ" },
 ];
 const STRETCH = [
   { v: 0, label: "ไม่ยืดเลย" },
@@ -306,7 +306,7 @@ export default function Advisor() {
     payment === "finance" && !income && "กรอกรายได้ต่อเดือน",
     !budgetSet && "กรอกงบซื้อรถ",
     lifestyles.length === 0 && "เลือกการใช้งานอย่างน้อย 1 ข้อ",
-    fuelPref.length === 0 && "เลือกขุมพลังที่อยากได้ (หรือไม่สนใจ)",
+    fuelPref.length === 0 && "เลือกขุมพลังที่อยากได้ (หรือกด อะไรก็ได้ / ยังไม่แน่ใจ)",
   ].filter(Boolean) as string[];
   // same estimate as the backend: 25% down, 5 years, 3% flat — shown live under the budget box
   const inst = (price: number) => (price * (1 - down) * (1 + 0.03 * years)) / (12 * years);
@@ -593,13 +593,14 @@ export default function Advisor() {
             ))}
           </div>
 
-          <h2>3. ทรงรถที่ชอบ <small>(ไม่เลือกก็ได้ · ถ้ายังไม่มีในใจ ทุกทรงจะได้คะแนนดีไซน์เท่ากัน)</small></h2>
+          <h2>3. ทรงรถที่ชอบ <small>(เลือกได้หลายแบบ หรือกด ทรงไหนก็ได้)</small></h2>
           <div className="chips">
+            <button type="button" className={`chip ${bodies.length === 0 ? "on" : ""}`} onClick={() => setBodies([])}>ทรงไหนก็ได้ / ยังไม่แน่ใจ</button>
             {BODIES.map((b) => (
-              <button key={b.key} className={`chip ${bodies.includes(b.key) ? "on" : ""}`} onClick={() => toggle(bodies, b.key, setBodies)}>{b.label}</button>
+              <button key={b.key} type="button" className={`chip ${bodies.includes(b.key) ? "on" : ""}`} onClick={() => toggle(bodies, b.key, setBodies)}>{b.label}</button>
             ))}
           </div>
-          <label className="sub">แบรนด์ที่ชอบ <small>(ไม่เลือกก็ได้ · ใช้กับการ์ดแบรนด์รถ ไม่ตัดแบรนด์อื่น ถ้าไม่เลือก ทุกคันได้คะแนนแบรนด์เท่ากัน)</small></label>
+          <label className="sub">แบรนด์ที่ชอบ <small>(เลือกได้หลายแบรนด์ หรือกด แบรนด์ไหนก็ได้ · ไม่ตัดแบรนด์อื่น)</small></label>
           {showAllBrands && (
             <input
               type="search"
@@ -611,6 +612,7 @@ export default function Advisor() {
             />
           )}
           <div className="chips small">
+            <button type="button" className={`chip ${brandPref.length === 0 ? "on" : ""}`} onClick={() => setBrandPref([])}>แบรนด์ไหนก็ได้ / ยังไม่แน่ใจ</button>
             {visibleBrands.map((b) => (
               <button key={b} type="button" className={`chip ${brandPref.includes(b) ? "on" : ""}`} onClick={() => toggle(brandPref, b, setBrandPref)}>{b}</button>
             ))}
@@ -625,13 +627,13 @@ export default function Advisor() {
               </button>
             )}
           </div>
-          <h2>4. ขุมพลังที่อยากได้ <b className="req">จำเป็น</b> <small>(ใช้กับการ์ดขุมพลัง ไม่ตัดรถคันอื่น)</small></h2>
+          <h2>4. ขุมพลังที่อยากได้ <b className="req">จำเป็น</b> <small>(เลือกได้หลายแบบ หรือกด อะไรก็ได้)</small></h2>
           <div className="chips">
             {FUELS.map((f) => (
               <button key={f.key} className={`chip ${fuelPref.includes(f.key) ? "on" : ""}`} onClick={() => toggleFuel(f.key)}>{f.label}</button>
             ))}
           </div>
-          <p className="muted small" style={{ margin: "6px 0 0" }}>ตรงที่เลือกได้เต็ม · แบบใกล้เคียงได้ครึ่ง (ไฮบริดใกล้กับน้ำมันและไฟฟ้า, น้ำมันใกล้กับดีเซล) · ไม่สนใจ = ทุกคันได้เท่ากัน</p>
+          <p className="muted small" style={{ margin: "6px 0 0" }}>ตรงที่เลือกได้เต็ม · แบบใกล้เคียงได้ครึ่ง (ไฮบริดใกล้กับน้ำมันและไฟฟ้า, น้ำมันใกล้กับดีเซล) · อะไรก็ได้ / ยังไม่แน่ใจ = ทุกคันได้คะแนนขุมพลังเท่ากัน</p>
           <h2>5. น้ำหนักความสำคัญ 5 ด้าน <small>(แตะ 1–3 ปรับได้ทันที ใช้ค่าตั้งต้นก็ได้)</small></h2>
           <div className="mpicker" aria-label="กำหนดระดับความสำคัญ 5 ด้าน">
             <div className="mpicker-legend">
