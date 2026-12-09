@@ -6,7 +6,7 @@ import { OwnerVoices, ShowroomPrep } from "../../components/CarExtras";
 import { CarGallery } from "../../components/CarGallery";
 import { CompareButton, crashLabel, Stars } from "../../components/Site";
 import {
-  ADAS_TH, baht, BODY_TH, CarDetail, CARDS, CRIT_COLOR, FUEL_TH, getJSON, loadLastCriteria, parseCredit, postJSON,
+  ADAS_TH, baht, BODY_TH, CarDetail, CARDS, clearLastCriteria, CRIT_COLOR, FUEL_TH, getJSON, loadLastCriteria, parseCredit, postJSON,
   RecommendResponse, Result,
 } from "../../lib/api";
 import { recommendationReason } from "../../lib/recommendationReason";
@@ -59,6 +59,13 @@ export default function CarPage({ params }: { params: { id: string } }) {
       .catch(() => setFitState("none"));
   }, [id]);
 
+  const clearFit = () => {
+    clearLastCriteria();
+    setFit(null);
+    setFitState("none");
+    setLastBudget(null);
+  };
+
   if (err) return (
     <div className="wrap page">
       <p className="alert">{err}</p>
@@ -110,19 +117,28 @@ export default function CarPage({ params }: { params: { id: string } }) {
             {car.drivetrain && <span className="badge">{car.drivetrain}</span>}
             {car.safety_warning && <span className="badge danger">{car.safety_warning}</span>}
           </div>
-          {fit?.r && (
+          {fit?.r ? (
             <div className="price-fit">
               <div className="pf-head">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/mascot/room-avatar.png" alt="น้องรูม" className="pf-av" />
                 <div>
                   <strong>เข้ากัน {Math.round(fit.r.score)}%</strong>
-                  <span>ทำไมรูมเลือกคันนี้ให้คุณ</span>
+                  <span>จากเงื่อนไขที่คุณเพิ่งตอบไว้{lastBudget ? ` · งบ ${baht(lastBudget)} บ.` : ""}</span>
                 </div>
               </div>
               <p>{recommendationReason(fit.r)}</p>
+              <div className="pf-acts">
+                <Link href="/advisor?mode=chat" className="pf-link">ปรับเงื่อนไขใหม่ ↗</Link>
+                <button type="button" className="pf-clear" onClick={clearFit}>ล้างเงื่อนไข</button>
+              </div>
             </div>
-          )}
+          ) : fitState === "none" ? (
+            <div className="price-fit-cta">
+              <span>อยากรู้ว่าคันนี้เข้ากับไลฟ์สไตล์และงบคุณแค่ไหน?</span>
+              <Link href="/advisor?mode=chat" className="pf-link">เช็กกับน้องรูม (ตอบสั้นๆ 1 นาที) ↗</Link>
+            </div>
+          ) : null}
           <div className="top-acts">
             {car.official_url && (
               <a
@@ -178,7 +194,16 @@ export default function CarPage({ params }: { params: { id: string } }) {
       {/* ---------------------------------------------------- personal fit */}
       {fitState !== "none" && (
         <section className="block panel fit">
-          <h2 className="h2">เข้ากับสิ่งที่คุณเลือกไว้แค่ไหน</h2>
+          <div className="fit-top">
+            <div>
+              <h2 className="h2" style={{ marginBottom: 2 }}>เข้ากับเงื่อนไขที่คุณเพิ่งตอบไว้แค่ไหน</h2>
+              {lastBudget && <p className="muted small" style={{ margin: 0 }}>คำนวณจากรอบที่คุณเพิ่งตอบไว้ (งบ {baht(lastBudget)} บาท)</p>}
+            </div>
+            <div className="fit-top-acts">
+              <Link href="/advisor?mode=chat" className="btn btn-s btn-ghost">ตอบใหม่</Link>
+              <button type="button" className="btn btn-s btn-ghost" onClick={clearFit}>ล้างเงื่อนไข</button>
+            </div>
+          </div>
           {fitState === "loading" && <div className="skeleton" style={{ height: 80 }} />}
           {fitState === "filtered" && (
             <p className="muted">รถคันนี้ไม่ผ่านเงื่อนไขที่คุณตั้งไว้ล่าสุด เช่น เกินเพดานงบ แบรนด์ หรือจำนวนที่นั่ง จึงไม่ถูกนำมาจัดอันดับ</p>
@@ -394,6 +419,14 @@ export default function CarPage({ params }: { params: { id: string } }) {
         .price-fit strong { font-size: 19px; color: #E7DCFF; }
         .price-fit span { font-weight: 600; }
         .price-fit p { margin: 0; color: #E4EAF7; }
+        .pf-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 2px; }
+        .pf-link { color: #D7C2FF; font-size: 13px; font-weight: 600; text-decoration: none; }
+        .pf-link:hover { color: #fff; text-decoration: underline; }
+        .pf-clear { border: 0; background: none; padding: 0; color: rgba(255, 255, 255, .68); font: inherit; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+        .pf-clear:hover { color: #fff; }
+        .price-fit-cta { display: grid; gap: 4px; padding: 12px 0 14px; border-top: 1px solid rgba(255, 255, 255, .16); font-size: 13.5px; color: #D5E0F2; }
+        .fit-top { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+        .fit-top-acts { display: flex; gap: 6px; }
         .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
         .top-acts :global(.btn) { min-height: 44px; }
         .btn-official { width: 100%; background: linear-gradient(110deg, var(--kc-royal-purple, #5A00D6) 0%, var(--kc-electric-violet, #8B3DFF) 100%); color: #fff !important; border-color: transparent; font-weight: 700; box-shadow: 0 6px 18px rgba(90, 0, 214, .32); }

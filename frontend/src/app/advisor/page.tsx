@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import Link from "next/link";
 import { CarPhoto, CompareButton, PhotoCredit, useCatalogue } from "../components/Site";
-import { baht, CARDS, CRIT_COLOR, FUEL_TH, Key, postJSON, RecommendResponse as Resp, saveLastCriteria, Zone } from "../lib/api";
+import { baht, CARDS, clearLastCriteria, CRIT_COLOR, FUEL_TH, Key, postJSON, RecommendResponse as Resp, saveLastCriteria, Zone } from "../lib/api";
 import { recommendationReason } from "../lib/recommendationReason";
 
 /** Post-test SUS questionnaire (Google Form, owner: Thanaree) */
@@ -197,13 +197,14 @@ export default function Advisor() {
       if (r.done) { setChatDone(true); setRevealed(true); }
       applyChatCriteria(r.criteria);
     } catch {
-      setChatMsgs([...msgs, { role: "assistant", content: "ขอโทษครับ ตอนนี้ที่ปรึกษาตอบไม่ได้ ลองพิมพ์ใหม่ หรือสลับไปแท็บ \"ตั้งค่าเอง\" ได้เลยครับ" }]);
+      setChatMsgs([...msgs, { role: "assistant", content: "ขอโทษครับ ตอนนี้ที่ปรึกษาตอบไม่ได้ ลองพิมพ์ใหม่ หรือสลับไปแท็บ \"ตอบคำถามสั้นๆ\" ได้เลยครับ" }]);
     } finally {
       setChatBusy(false);
     }
   };
 
   const restartChat = () => {
+    clearLastCriteria();
     setChatMsgs([]);
     setAsked([]);
     setQuick([]);
@@ -406,7 +407,7 @@ export default function Advisor() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/mascot/room-avatar.png" alt="" className="tab-av" /> คุยกับน้องรูม
             </button>
-            <button role="tab" aria-selected={mode === "manual"} className={mode === "manual" ? "on" : ""} onClick={() => setMode("manual")}>🎛️ ตั้งค่าเอง</button>
+            <button role="tab" aria-selected={mode === "manual"} className={mode === "manual" ? "on" : ""} onClick={() => setMode("manual")}>📝 ตอบคำถามสั้นๆ</button>
           </div>
 
           {mode === "chat" && (

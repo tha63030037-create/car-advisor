@@ -204,9 +204,30 @@ export function useCompare() {
 }
 
 const CRITERIA_KEY = "car-advisor:last-criteria";
-export const saveLastCriteria = (c: unknown) => writeStore(CRITERIA_KEY, c);
+export const saveLastCriteria = (c: unknown) => {
+  try {
+    window.sessionStorage.setItem(CRITERIA_KEY, JSON.stringify(c));
+    window.localStorage.removeItem(CRITERIA_KEY);
+  } catch { /* storage unavailable */ }
+};
+export const clearLastCriteria = () => {
+  try {
+    window.sessionStorage.removeItem(CRITERIA_KEY);
+    window.localStorage.removeItem(CRITERIA_KEY);
+  } catch { /* storage unavailable */ }
+};
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const loadLastCriteria = (): any | null => (typeof window === "undefined" ? null : readStore(CRITERIA_KEY, null));
+export const loadLastCriteria = (): any | null => {
+  if (typeof window === "undefined") return null;
+  try {
+    // remove stale cross-session criteria left in localStorage by older builds
+    window.localStorage.removeItem(CRITERIA_KEY);
+    const raw = window.sessionStorage.getItem(CRITERIA_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
 
 /** Short, one-line photo credit from the stored "ภาพ: <author> / Wikimedia Commons (<licence>) · …|<url>" string. */
 export function parseCredit(credit?: string | null): { text: string; full: string; url?: string; ai: boolean } {

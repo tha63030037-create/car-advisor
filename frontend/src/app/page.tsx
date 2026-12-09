@@ -219,7 +219,7 @@ export default function Home() {
                   <img src="/mascot/room-avatar.png" alt="" className="cw-room-mini" />
                   คุยกับน้องรูม ↗
                 </Link>
-                <Link href="/advisor?mode=manual" className="cw-ghost-link">กรอกเงื่อนไขเอง</Link>
+                <Link href="/advisor?mode=manual" className="cw-ghost-link">ตอบคำถามสั้นๆ</Link>
               </div>
             </div>
           )}
@@ -233,7 +233,7 @@ export default function Home() {
                   <p className="cw-ai-copy">เล่าให้ &quot;น้องรูม (VROOMI)&quot; เพื่อนซี้ด้านรถของ KUI CAR ฟังเป็นภาษาพูดได้เลย เช่น มีลูก 2 คน งบ 9 แสน ขับในเมือง เราเข้าใจคุณก่อนจับคู่รถจาก {cars ? cars.length : 255} รุ่นให้ทันที</p>
                   <div className="cw-ai-actions">
                     <Link href="/advisor?mode=chat" className="cw-cta-mint">เริ่มคุยกับน้องรูม (VROOMI) ↗</Link>
-                    <Link href="/advisor?mode=manual" className="cw-outline-btn">ตั้งค่าเงื่อนไขเอง</Link>
+                    <Link href="/advisor?mode=manual" className="cw-outline-btn">ตอบคำถามสั้นๆ</Link>
                   </div>
                 </div>
               </div>
@@ -313,18 +313,18 @@ export default function Home() {
 
           {lead && (
             <div className="verdict" key={persona.key}>
-              <p className="v-brief">{persona.brief}</p>
-              <p className="v-rank">อันดับ 1</p>
+              <p className="v-brief">โจทย์ตัวอย่าง: {persona.brief}</p>
+              <p className="v-rank">ตัวอย่างผลลัพธ์ · อันดับ 1</p>
               <h3 className="v-name">{lead.name}</h3>
               <p className="v-meta">
                 <span className="num">{baht(lead.price)} บาท</span>
-                <span className="v-match num">เข้ากัน {Math.round(lead.score)}%</span>
+                <span className="v-match num">เข้ากับโจทย์นี้ {Math.round(lead.score)}%</span>
                 {lead.over_budget && <span className="badge warn">{lead.over_budget.label}</span>}
               </p>
               <div className="home-result-reason">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/mascot/room-avatar.png" alt="" className="reason-av" />
-                <div><strong>ทำไมรูมเลือกคันนี้ให้คุณ</strong>{recommendationReason(lead)}</div>
+                <div><strong>ทำไมรูมเลือกคันนี้ให้โจทย์ตัวอย่างนี้</strong>{recommendationReason(lead)}</div>
               </div>
               <ScoreBar r={lead} />
               <ul className="legend">
@@ -395,7 +395,7 @@ export default function Home() {
         <ol className="steps">
           <li>
             <b>เข้าใจไลฟ์สไตล์คุณ · Know Your Vibe</b>
-            <span>พิมพ์คุยกับน้องรูมแบบเล่าให้เพื่อนฟัง เช่น &quot;มีลูก 2 คน งบ 9 แสน ขับในเมือง&quot; ไม่ต้องมีความรู้เรื่องรถมาก่อน หรือตั้งค่าเองก็ได้</span>
+            <span>พิมพ์คุยกับน้องรูมแบบเล่าให้เพื่อนฟัง เช่น &quot;มีลูก 2 คน งบ 9 แสน ขับในเมือง&quot; ไม่ต้องมีความรู้เรื่องรถมาก่อน หรือตอบคำถามสั้นๆ ก็ได้</span>
           </li>
           <li>
             <b>จับคู่รถในแบบคุณ · Find Your Match</b>
