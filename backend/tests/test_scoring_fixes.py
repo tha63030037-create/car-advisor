@@ -111,10 +111,13 @@ def test_income_is_parsed_apart_from_the_budget():
 
 def test_crash_tests_come_from_several_programmes_with_a_source():
     tested = [c for c in CARS_V2 if c.get("crash_test")]
-    assert len(tested) >= 90
-    assert {c["crash_test"]["program"] for c in tested} == {"ASEAN NCAP", "ANCAP", "Euro NCAP"}
+    assert len(tested) >= 200
+    progs = {c["crash_test"]["program"] for c in tested}
+    assert {"ASEAN NCAP", "ANCAP", "Euro NCAP"} <= progs
+    assert progs <= {"ASEAN NCAP", "ANCAP", "Euro NCAP", "JNCAP", "C-NCAP", "NHTSA", "Bharat NCAP"}
     assert all(c["crash_test"]["url"].startswith("https://") for c in tested)
-    assert all((c["crash_test"]["year"] or 2020) >= 2018 for c in tested)
+    assert all((c["crash_test"]["year"] or 2020) >= 2013 for c in tested)
+    assert all(c["crash_test"].get("note") for c in tested if c["crash_test"]["year"] and c["crash_test"]["year"] < 2018)
 
 
 def test_chat_asks_body_type_and_never_leaves_a_card_out():

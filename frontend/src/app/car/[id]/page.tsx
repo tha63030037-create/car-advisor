@@ -323,7 +323,7 @@ export default function CarPage({ params }: { params: { id: string } }) {
           <h2 className="h2">ความปลอดภัย</h2>
           <div className="cost-row"><span>ผลทดสอบชน {car.crash_test && <a href={car.crash_test.url} target="_blank" rel="noreferrer" className="small">{crashLabel(car.crash_test)}</a>}</span><span><Stars n={car.crash_stars} program={car.crash_test?.program} /></span></div>
           {car.crash_test?.note && <p className="muted small" style={{ margin: "4px 0 0" }}>{car.crash_test.note}</p>}
-          {!car.crash_test && <p className="muted small" style={{ margin: "4px 0 0" }}>ยังไม่พบผลทดสอบของรุ่นนี้จาก ASEAN NCAP, ANCAP หรือ Euro NCAP</p>}
+          {!car.crash_test && <p className="muted small" style={{ margin: "4px 0 0" }}>รุ่นนี้ยังไม่เคยมีผลทดสอบการชนแบบให้ดาวเผยแพร่จากสถาบัน NCAP สาธารณะ (ASEAN NCAP, ANCAP, Euro NCAP, JNCAP, C-NCAP, NHTSA)</p>}
           <div className="cost-row"><span>ถุงลมนิรภัย</span><b className="num">{car.airbags} ใบ</b></div>
           <ul className="checks">
             {adas.map(([k, v]) => (

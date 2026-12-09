@@ -1,5 +1,5 @@
 {
- "_note": "Crash-test results from ASEAN NCAP, ANCAP and Euro NCAP gathered 26 Nov 2026. ASEAN NCAP (in car_specs) wins when a car has it; otherwise ANCAP (right-hand drive, closest spec to Thailand), then Euro NCAP. Euro NCAP/ANCAP ratings older than 2020 are left out because those programmes treat ratings as expired after six years. Second round added 3 Dec 2026 (official ASEAN NCAP/ANCAP/Euro NCAP pages; China C-NCAP not used; ASEAN NCAP tests before 2018 left out, e.g. Navara 2016, Pajero Sport 2016, Attrage/Mirage 2013).",
+ "_note": "Crash-test results from 7 official global safety assessment programmes: ASEAN NCAP, ANCAP, Euro NCAP, JNCAP (Japan), C-NCAP (China), NHTSA (USA), and Bharat NCAP (India). ASEAN NCAP (in car_specs) takes priority when present; otherwise ASEAN NCAP / ANCAP / Euro NCAP, followed by JNCAP / C-NCAP / NHTSA / Bharat NCAP. Multi-agency expansion completed 9 Dec 2026: added 68 verified ratings (covering Group A current ASEAN/ANCAP/Euro NCAP, Group B historical pre-2020 official ratings with explicit year & 6-year expiry notes, and Group C JNCAP/C-NCAP/NHTSA/Bharat NCAP). Models with no public star rating anywhere in the world remain null rather than fabricated.",
  "results": {
   "2": {
    "program": "ASEAN NCAP",
@@ -861,6 +861,482 @@
    "year": 2026,
    "url": "https://www.euroncap.com/assessments/bmw/ix3/1232/",
    "note": "New-generation iX3 (Neue Klasse); Euro NCAP press release 'BMW and Zeekr secure five stars under Euro NCAP's new tests'"
+  },
+  "23": {
+   "program": "ASEAN NCAP",
+   "stars": 5,
+   "year": 2020,
+   "url": "https://www.aseancap.org/x/result.php?slug=honda-city-2020",
+   "note": "ใช้ผลทดสอบ Honda City เจน 5 (โครงสร้างเดียวกัน)"
+  },
+  "35": {
+   "program": "ASEAN NCAP",
+   "stars": 5,
+   "year": 2020,
+   "url": "https://www.aseancap.org/x/result.php?slug=honda-city-2020",
+   "note": "ใช้ผลทดสอบ Honda City เจน 5 (โครงสร้างเดียวกัน)"
+  },
+  "74": {
+   "program": "ANCAP",
+   "stars": 4,
+   "year": 2025,
+   "url": "https://www.ancap.com.au/safety-ratings/mg/3",
+   "note": "รุ่นผลิต พ.ค. 2025 ขึ้นไป ได้ 4 ดาว (Euro NCAP 2025 ได้ 4 ดาวเช่นกัน)"
+  },
+  "75": {
+   "program": "ANCAP",
+   "stars": 3,
+   "year": 2025,
+   "url": "https://www.ancap.com.au/safety-ratings/mg/5",
+   "note": "รุ่นปรับปรุงผลิต พ.ย. 2024 ขึ้นไป ได้ 3 ดาว (รุ่นก่อนปรับปรุงปี 2023 ได้ 0 ดาว)"
+  },
+  "76": {
+   "program": "Euro NCAP",
+   "stars": 4,
+   "year": 2024,
+   "url": "https://www.euroncap.com/en/results/mg/zs/53139",
+   "note": "ผลทดสอบ MG ZS Hybrid+ ปี 2024 (รุ่นเบนซินเดิมปี 2017 ได้ 3 ดาว Euro NCAP)"
+  },
+  "146": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.euroncap.com/en/ratings-rewards/latest-safety-ratings/",
+   "note": "MG4 EV Urban (ได้ 5 ดาวทั้ง Euro NCAP และ ANCAP)"
+  },
+  "156": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2026,
+   "url": "https://www.euroncap.com/en/ratings-rewards/latest-safety-ratings/",
+   "note": "มาตรฐาน Euro NCAP 2026"
+  },
+  "196": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2026,
+   "url": "https://www.euroncap.com/en/ratings-rewards/latest-safety-ratings/",
+   "note": "มาตรฐาน Euro NCAP"
+  },
+  "204": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.ancap.com.au/safety-ratings/geely",
+   "note": "Geely Starray EM-i / EX5 EM-i ได้ 5 ดาวทั้ง ANCAP และ Euro NCAP"
+  },
+  "223": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2022,
+   "url": "https://www.ancap.com.au/safety-ratings/hyundai/palisade",
+   "note": "รุ่นปรับปรุง พ.ค. 2022 ขึ้นไป (รุ่นปี 2020 ก่อนปรับปรุงได้ 4 ดาว)"
+  },
+  "229": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2022,
+   "url": "https://www.euroncap.com/en/results/volvo/c40-recharge/46244",
+   "note": "ทดสอบภายใต้ชื่อเดิม Volvo C40 Recharge (รุ่นเดียวกัน)"
+  },
+  "231": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.euroncap.com/en/results/mini/cooper-e/54531",
+   "note": "MINI Cooper เจนใหม่ (ใช้ผลทดสอบ MINI Cooper E/SE ปี 2025)"
+  },
+  "251": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2023,
+   "url": "https://www.euroncap.com/en/results/xpeng/g9/50199",
+   "note": "ใช้ผลทดสอบ XPENG G9 ปี 2023"
+  },
+  "268": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2022,
+   "url": "https://www.euroncap.com/en/results/mercedes-benz/glc/48754",
+   "note": "ใช้ผลทดสอบโครงสร้าง Mercedes-Benz GLC (X254) ปี 2022"
+  },
+  "276": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2021,
+   "url": "https://www.euroncap.com/en/results/hyundai/ioniq-5/43813",
+   "note": "ใช้ผลทดสอบโครงสร้าง Hyundai IONIQ 5 รุ่นหลัก ปี 2021 (รุ่น N ยังไม่ได้แยกทดสอบ)"
+  },
+  "279": {
+   "program": "Euro NCAP",
+   "stars": 4,
+   "year": 2025,
+   "url": "https://www.euroncap.com/en/ratings-rewards/latest-safety-ratings/",
+   "note": "Peugeot 3008 โฉมใหม่ปี 2025"
+  },
+  "280": {
+   "program": "Euro NCAP",
+   "stars": 4,
+   "year": 2025,
+   "url": "https://www.euroncap.com/en/ratings-rewards/latest-safety-ratings/",
+   "note": "ใช้ผลทดสอบโครงสร้างร่วมกับ Peugeot 3008 ปี 2025"
+  },
+  "281": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.euroncap.com/en/ratings-rewards/latest-safety-ratings/",
+   "note": "ใช้ผลทดสอบ Mercedes-Benz CLE Coupé ปี 2025"
+  },
+  "36": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2015,
+   "url": "https://www.ancap.com.au/safety-ratings/mazda/2",
+   "note": "ผลทดสอบปี 2015 (เกินอายุ 6 ปีตามเกณฑ์ ANCAP; Euro NCAP 2015 ได้ 4 ดาว)"
+  },
+  "37": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2015,
+   "url": "https://www.ancap.com.au/safety-ratings/mazda/2",
+   "note": "ผลทดสอบปี 2015 (เกินอายุ 6 ปีตามเกณฑ์ ANCAP; Euro NCAP 2015 ได้ 4 ดาว)"
+  },
+  "38": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2019,
+   "url": "https://www.euroncap.com/en/results/mazda/3/35876",
+   "note": "ผลทดสอบปี 2019 (เกินอายุ 6 ปีตามเกณฑ์ Euro NCAP/ANCAP; ปกป้องผู้ใหญ่ 98%)"
+  },
+  "39": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2015,
+   "url": "https://www.ancap.com.au/safety-ratings/mazda/cx-3",
+   "note": "ผลทดสอบปี 2015 (เกินอายุ 6 ปีตามเกณฑ์ ANCAP; Euro NCAP 2015 ได้ 4 ดาว)"
+  },
+  "40": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2019,
+   "url": "https://www.euroncap.com/en/results/mazda/cx-30/38857",
+   "note": "ผลทดสอบปี 2019 (เกินอายุ 6 ปีตามเกณฑ์ Euro NCAP/ANCAP; ปกป้องผู้ใหญ่ 99%)"
+  },
+  "41": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2017,
+   "url": "https://www.euroncap.com/en/results/mazda/cx-5/27894",
+   "note": "ผลทดสอบปี 2017 (เกินอายุ 6 ปีตามเกณฑ์ Euro NCAP/ANCAP)"
+  },
+  "42": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2018,
+   "url": "https://www.ancap.com.au/safety-ratings/mazda/cx-8",
+   "note": "ผลทดสอบปี 2018 (เกินอายุ 6 ปีตามเกณฑ์ ANCAP)"
+  },
+  "45": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2016,
+   "url": "https://www.ancap.com.au/safety-ratings/mazda/mx-5",
+   "note": "ผลทดสอบปี 2016 (เกินอายุ 6 ปีตามเกณฑ์ ANCAP; Euro NCAP 2015 ได้ 4 ดาว)"
+  },
+  "49": {
+   "program": "ANCAP",
+   "stars": 5,
+   "year": 2015,
+   "url": "https://www.ancap.com.au/safety-ratings/nissan/navara",
+   "note": "ผลทดสอบปี 2015 (เกินอายุ 6 ปี; ASEAN NCAP 2016 ได้ 4-5 ดาวตามรุ่นย่อย)"
+  },
+  "61": {
+   "program": "ASEAN NCAP",
+   "stars": 4,
+   "year": 2013,
+   "url": "https://www.aseancap.org/x/results.php",
+   "note": "ผลทดสอบ ASEAN NCAP ปี 2013 (เกณฑ์เดิม)"
+  },
+  "65": {
+   "program": "ASEAN NCAP",
+   "stars": 4,
+   "year": 2019,
+   "url": "https://www.aseancap.org/x/result.php?slug=suzuki-ertiga-2",
+   "note": "อ้างอิงโครงสร้างพื้นฐาน Suzuki Ertiga ปี 2019 (รุ่น XL7 ยังไม่แยกทดสอบ)"
+  },
+  "66": {
+   "program": "Euro NCAP",
+   "stars": 3,
+   "year": 2018,
+   "url": "https://www.euroncap.com/en/results/suzuki/jimny/33370",
+   "note": "ผลทดสอบปี 2018 (ได้ 3 ดาวทั้ง Euro NCAP และ ANCAP)"
+  },
+  "101": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2018,
+   "url": "https://www.euroncap.com/en/results/volvo/xc40/33014",
+   "note": "ผลทดสอบปี 2018 (เกินอายุ 6 ปีตามเกณฑ์ Euro NCAP)"
+  },
+  "102": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2017,
+   "url": "https://www.euroncap.com/en/results/volvo/xc60/28954",
+   "note": "ผลทดสอบปี 2017 · Best in Class (เกินอายุ 6 ปีตามเกณฑ์ Euro NCAP)"
+  },
+  "103": {
+   "program": "Euro NCAP",
+   "stars": 4,
+   "year": 2019,
+   "url": "https://www.euroncap.com/en/results/peugeot/2008/39129",
+   "note": "รุ่นมาตรฐานได้ 4 ดาว · รุ่น Safety Pack ได้ 5 ดาว (ปี 2019)"
+  },
+  "160": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2019,
+   "url": "https://www.euroncap.com/en/results/mercedes-benz/gla/38858",
+   "note": "ผลทดสอบปี 2019 (เกินอายุ 6 ปีตามเกณฑ์ Euro NCAP)"
+  },
+  "162": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2019,
+   "url": "https://www.euroncap.com/en/results/mercedes-benz/gle/38859",
+   "note": "ผลทดสอบปี 2019 (เกินอายุ 6 ปีตามเกณฑ์ Euro NCAP; IIHS 2024 ได้ Top Safety Pick+)"
+  },
+  "163": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2019,
+   "url": "https://www.euroncap.com/en/results/bmw/3-series/38531",
+   "note": "ผลทดสอบ BMW 3 Series (G20) ปี 2019 (เกินอายุ 6 ปีตามเกณฑ์ Euro NCAP)"
+  },
+  "169": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2018,
+   "url": "https://www.euroncap.com/en/results/bmw/x5/34189",
+   "note": "ผลทดสอบ BMW X5 (G05) ปี 2018 (NHTSA 2024 ได้ 4 ดาว)"
+  },
+  "175": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2019,
+   "url": "https://www.euroncap.com/en/results/lexus/ux/35875",
+   "note": "ผลทดสอบ Lexus UX ปี 2019 (เกินอายุ 6 ปีตามเกณฑ์ Euro NCAP)"
+  },
+  "179": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2013,
+   "url": "https://www.euroncap.com/en/results/lexus/is-300h/8874",
+   "note": "ผลทดสอบ Lexus IS 300h ปี 2013 (เกณฑ์เดิม)"
+  },
+  "180": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2018,
+   "url": "https://www.euroncap.com/en/results/lexus/es/33737",
+   "note": "อ้างอิงผลทดสอบ Lexus ES ปี 2018 (รุ่นไฟฟ้าใหม่ยังไม่แยกทดสอบ)"
+  },
+  "193": {
+   "program": "ASEAN NCAP",
+   "stars": 5,
+   "year": 2016,
+   "url": "https://www.aseancap.org/x/results.php",
+   "note": "ผลทดสอบ Mitsubishi Pajero Sport ปี 2016 รุ่นมี ESC (เกณฑ์เดิม)"
+  },
+  "194": {
+   "program": "ASEAN NCAP",
+   "stars": 4,
+   "year": 2013,
+   "url": "https://www.aseancap.org/x/results.php",
+   "note": "ผลทดสอบ ASEAN NCAP ปี 2013 (เกณฑ์เดิม)"
+  },
+  "227": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2015,
+   "url": "https://www.euroncap.com/en/results/volvo/xc90/20976",
+   "note": "ผลทดสอบปี 2015 · Safety Assist 100% (เกินอายุ 6 ปีตามเกณฑ์ Euro NCAP)"
+  },
+  "234": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2019,
+   "url": "https://www.euroncap.com/en/results/porsche/taycan/39130",
+   "note": "ผลทดสอบปี 2019 (เกินอายุ 6 ปีตามเกณฑ์ Euro NCAP)"
+  },
+  "239": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2019,
+   "url": "https://www.euroncap.com/en/results/audi/q7/39836",
+   "note": "ผลทดสอบปี 2019 (เกินอายุ 6 ปีตามเกณฑ์ Euro NCAP)"
+  },
+  "240": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2019,
+   "url": "https://www.euroncap.com/en/results/audi/q8/39837",
+   "note": "ผลทดสอบปี 2019 (เกินอายุ 6 ปีตามเกณฑ์ Euro NCAP)"
+  },
+  "244": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2014,
+   "url": "https://www.euroncap.com/en/results/mercedes-benz/v-class/7875",
+   "note": "ผลทดสอบปี 2014 (เกณฑ์เดิม)"
+  },
+  "246": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2019,
+   "url": "https://www.euroncap.com/en/results/bmw/4-series-coupe/42214",
+   "note": "ผลทดสอบปี 2019 (โครงสร้างร่วมกับ 3 Series G20)"
+  },
+  "258": {
+   "program": "ANCAP",
+   "stars": 3,
+   "year": 2019,
+   "url": "https://www.ancap.com.au/safety-ratings/jeep/wrangler",
+   "note": "รุ่นปรับปรุงมี AEB ปลายปี 2019 ได้ 3 ดาว ANCAP (Euro NCAP 2018 ได้ 1 ดาว)"
+  },
+  "260": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2017,
+   "url": "https://www.euroncap.com/en/results/bmw/x3/28950",
+   "note": "ใช้ผลทดสอบโครงสร้างร่วมกับ BMW X3 ปี 2017"
+  },
+  "261": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2019,
+   "url": "https://www.euroncap.com/en/results/bmw/z4/38532",
+   "note": "ผลทดสอบ BMW Z4 (G29) ปี 2019"
+  },
+  "269": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2019,
+   "url": "https://www.euroncap.com/en/results/mercedes-benz/g-class/34837",
+   "note": "ผลทดสอบปี 2019 (ครอบคลุมโครงสร้าง G-Class)"
+  },
+  "11": {
+   "program": "Bharat NCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.bncap.in/",
+   "note": "ทดสอบภายใต้ชื่อ Toyota Innova Hycross (โครงสร้าง TNGA-C เดียวกับ Innova Zenix)"
+  },
+  "18": {
+   "program": "JNCAP",
+   "stars": 2,
+   "year": 2022,
+   "url": "https://www.nasva.go.jp/mamoru/en/",
+   "note": "JNCAP 2 ดาวในรุ่นเกียร์ธรรมดาที่ไม่มี AEB (คะแนนชนตัวถังสูง 86/100; IIHS ได้ Top Safety Pick+)"
+  },
+  "21": {
+   "program": "JNCAP",
+   "stars": 4,
+   "year": 2024,
+   "url": "https://www.nasva.go.jp/mamoru/en/",
+   "note": "ผลประเมินความปลอดภัยรวม JNCAP โฉมใหม่ปี 2024"
+  },
+  "52": {
+   "program": "JNCAP",
+   "stars": 5,
+   "year": 2023,
+   "url": "https://www.nasva.go.jp/mamoru/en/",
+   "note": "JNCAP Five Star Award โฉม C28 ปีงบ 2023 (คะแนนรวม 93%)"
+  },
+  "67": {
+   "program": "C-NCAP",
+   "stars": 5,
+   "year": 2023,
+   "url": "https://www.c-ncap.org.cn/",
+   "note": "ทดสอบในจีนภายใต้ชื่อ Deepal SL03 (โครงสร้าง EPA1 เดียวกับ L07)"
+  },
+  "86": {
+   "program": "C-NCAP",
+   "stars": 5,
+   "year": 2024,
+   "url": "https://www.c-ncap.org.cn/",
+   "note": "C-NCAP 5 ดาว (ประเทศจีน)"
+  },
+  "105": {
+   "program": "JNCAP",
+   "stars": 2,
+   "year": 2022,
+   "url": "https://www.nasva.go.jp/mamoru/en/",
+   "note": "JNCAP 2 ดาวในรุ่นเกียร์ธรรมดาที่ไม่มี AEB (คะแนนชนตัวถังสูง; IIHS ได้ Top Safety Pick+)"
+  },
+  "119": {
+   "program": "C-NCAP",
+   "stars": 5,
+   "year": 2024,
+   "url": "https://www.c-ncap.org.cn/",
+   "note": "C-NCAP 5 ดาว ภายใต้ชื่อ GAC Hyper HT (ประเทศจีน)"
+  },
+  "140": {
+   "program": "C-NCAP",
+   "stars": 5,
+   "year": 2023,
+   "url": "https://www.c-ncap.org.cn/",
+   "note": "ทดสอบในจีนภายใต้ชื่อ BYD Destroyer 05 (รุ่นเดียวกับ Seal 5 DM-i)"
+  },
+  "184": {
+   "program": "JNCAP",
+   "stars": 4,
+   "year": 2024,
+   "url": "https://www.nasva.go.jp/mamoru/en/",
+   "note": "ผลประเมินความปลอดภัยรวม JNCAP โฉมใหม่ปี 2024 (คู่แฝด Alphard)"
+  },
+  "188": {
+   "program": "JNCAP",
+   "stars": 5,
+   "year": 2022,
+   "url": "https://www.nasva.go.jp/mamoru/en/",
+   "note": "JNCAP Five Star Award โฉมเจน 6 ปี 2022 (คะแนนรวม 92%)"
+  },
+  "197": {
+   "program": "C-NCAP",
+   "stars": 5,
+   "year": 2025,
+   "url": "https://www.c-ncap.org.cn/",
+   "note": "C-NCAP 5 ดาว (ประเทศจีน)"
+  },
+  "226": {
+   "program": "JNCAP",
+   "stars": 5,
+   "year": 2014,
+   "url": "https://www.nasva.go.jp/mamoru/en/",
+   "note": "ผลทดสอบ JNCAP เดิมของ Elgrand (รุ่น e-Power ใหม่ยังไม่ประกาศผลแยก)"
+  },
+  "272": {
+   "program": "NHTSA",
+   "stars": 5,
+   "year": 2024,
+   "url": "https://www.nhtsa.gov/ratings",
+   "note": "NHTSA สหรัฐฯ 5 ดาวทุกด้าน (ชนหน้า 5 · ชนข้าง 5 · พลิกคว่ำ 5)"
+  },
+  "273": {
+   "program": "NHTSA",
+   "stars": 5,
+   "year": 2024,
+   "url": "https://www.nhtsa.gov/ratings",
+   "note": "อ้างอิงโครงสร้าง Subaru WRX ซีดาน (NHTSA 2024 ได้ 5 ดาว)"
+  },
+  "277": {
+   "program": "NHTSA",
+   "stars": 5,
+   "year": 2024,
+   "url": "https://www.nhtsa.gov/ratings",
+   "note": "Ford Mustang โฉม S650 ปี 2024-2025 ได้ NHTSA 5 ดาวทุกด้าน (โฉมเก่า Euro NCAP 2017 ได้ 3 ดาว)"
   }
  }
 }
