@@ -3,10 +3,12 @@ import datetime
 import os
 from collections import Counter
 from typing import Optional, List, Dict, Any
-from fastapi import APIRouter, Depends, HTTPException, Header, Body, status
+from fastapi import APIRouter, Depends, HTTPException, Header, Body, Query, status
+from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
-from app.feedback_db import get_db, FeedbackModel
+from app.feedback_db import get_db, FeedbackModel, SearchLogModel
+from app import search_log
 from app.feedback_schemas import (
     FeedbackPayload,
     RatingFeedbackPayload,
@@ -21,8 +23,17 @@ from app.feedback_schemas import (
 router = APIRouter(tags=["feedback"])
 
 def _admin_key():
-    """Read at request time so a changed FEEDBACK_ADMIN_KEY takes effect without a code change."""
-    return os.getenv("FEEDBACK_ADMIN_KEY", "car-advisor-admin-secret")
+    """
+    Read at request time so a changed FEEDBACK_ADMIN_KEY takes effect without a code change.
+    The old built-in default is public in the repo, so it only works on a local machine:
+    on Vercel the admin endpoints stay locked until FEEDBACK_ADMIN_KEY is set.
+    """
+    key = (os.getenv("FEEDBACK_ADMIN_KEY") or "").strip()
+    if key:
+        return key
+    if os.getenv("VERCEL"):
+        return None
+    return "car-advisor-admin-secret"
 RATE_LIMIT_PER_HOUR = 20
 
 
@@ -106,7 +117,7 @@ def get_feedback_summary(
     Supports X-API-Key header or ?api_key= query parameter.
     """
     token = x_api_key or api_key
-    if not token or token != _admin_key():
+    if not token or not _admin_key() or token != _admin_key():
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Unauthorized: Missing or invalid X-API-Key.",
@@ -229,7 +240,7 @@ def list_feedback(
     Supports ?api_key= query parameter or X-API-Key header.
     """
     token = x_api_key or api_key
-    if not token or token != _admin_key():
+    if not token or not _admin_key() or token != _admin_key():
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Unauthorized: Missing or invalid API key.",
@@ -264,3 +275,40 @@ def list_feedback(
 
     return results
 
+
+
+def _require_admin(token: Optional[str]):
+    if not token or not _admin_key() or token != _admin_key():
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or missing API key.")
+
+
+@router.get("/search-log")
+def list_search_log(
+    api_key: Optional[str] = None,
+    x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
+    limit: int = Query(200, ge=1, le=5000),
+    format: str = Query("json"),
+    db: Session = Depends(get_db),
+):
+    """Anonymous search log (admin only). ?format=csv downloads every row for Excel."""
+    _require_admin(x_api_key or api_key)
+    q = db.query(SearchLogModel).order_by(SearchLogModel.created_at.desc())
+    if format == "csv":
+        rows = q.all()
+        return Response(
+            content=search_log.to_csv(rows),
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": "attachment; filename=kuicar_search_log.csv"},
+        )
+    return [search_log.row_dict(r) for r in q.limit(limit).all()]
+
+
+@router.get("/search-log/summary")
+def search_log_summary(
+    api_key: Optional[str] = None,
+    x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
+    db: Session = Depends(get_db),
+):
+    """Counts for the report: searches, sessions, budgets, uses, top cards, most-ranked cars."""
+    _require_admin(x_api_key or api_key)
+    return search_log.summarize(db.query(SearchLogModel).all())

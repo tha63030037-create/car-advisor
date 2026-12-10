@@ -87,7 +87,7 @@ To continually refine recommendation scoring and detect confusing quiz steps, AI
 Inspect feedback metrics, top dissatisfaction reasons, and model accuracy via `GET /api/feedback/summary`.
 
 ### Admin Authentication Header
-Protected by header `X-API-Key` (defaults to `car-advisor-admin-secret` or custom via `FEEDBACK_ADMIN_KEY` environment variable).
+Protected by header `X-API-Key` (set `FEEDBACK_ADMIN_KEY` as a Sensitive env var on Vercel; the built-in default `car-advisor-admin-secret` works only locally, the admin endpoints stay locked on Vercel without it).
 
 ### Querying with cURL
 

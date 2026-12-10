@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import Link from "next/link";
 import { CarPhoto, CompareButton, PhotoCredit, useCatalogue } from "../components/Site";
-import { baht, CARDS, clearLastCriteria, CRIT_COLOR, formatMissingFeature, FUEL_TH, Key, postJSON, RecommendResponse as Resp, saveLastCriteria, Zone } from "../lib/api";
+import { baht, CARDS, clearLastCriteria, CRIT_COLOR, formatMissingFeature, FUEL_TH, Key, postJSON, RecommendResponse as Resp, saveLastCriteria, searchLogHeaders, Zone } from "../lib/api";
 import { recommendationReason } from "../lib/recommendationReason";
 
 /** Post-test SUS questionnaire (Google Form, owner: Thanaree) */
@@ -123,6 +123,8 @@ export default function Advisor() {
 
   // chat (spec 5): the bot fills these same controls, so both modes drive one engine
   const [mode, setMode] = useState<"chat" | "manual">("chat");
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
   const [quizStep, setQuizStep] = useState<number>(1);
   useEffect(() => {
     const m = new URLSearchParams(window.location.search).get("mode");
@@ -373,7 +375,7 @@ export default function Advisor() {
       setLoading(true);
       setErr(null);
       try {
-        const json = await postJSON<Resp>("/api/v2/recommend", criteria);
+        const json = await postJSON<Resp>("/api/v2/recommend", criteria, searchLogHeaders(modeRef.current === "manual" ? "form" : "chat"));
         saveLastCriteria(criteria);
         setPrevRank(lastRanks.current);
         lastRanks.current = Object.fromEntries(json.results.map((r) => [r.id, r.rank]));

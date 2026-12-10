@@ -13,13 +13,55 @@ from sqlalchemy import (
     JSON,
 )
 from sqlalchemy.orm import declarative_base, sessionmaker
+from sqlalchemy.pool import NullPool
 
-DATABASE_URL = os.getenv("FEEDBACK_DATABASE_URL", "sqlite:///./feedback.db")
 
-engine = create_engine(
-    DATABASE_URL,
-    connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {},
-)
+def resolve_database_url(env=None):
+    """
+    Where feedback and search logs are stored.
+    1. FEEDBACK_DATABASE_URL (explicit override)
+    2. DATABASE_URL / POSTGRES_URL (set automatically when a Neon or Supabase
+       Postgres database is connected to the Vercel project)
+    3. local SQLite file (development; on Vercel /tmp is wiped when the instance recycles)
+    """
+    env = os.environ if env is None else env
+    url = ""
+    for name in ("FEEDBACK_DATABASE_URL", "DATABASE_URL", "POSTGRES_URL"):
+        url = (env.get(name) or "").strip()
+        if url:
+            break
+    if not url:
+        return "sqlite:///./feedback.db"
+    # a /tmp SQLite override loses data on Vercel: prefer a connected Postgres if there is one
+    if url.startswith("sqlite") and "/tmp/" in url:
+        for name in ("DATABASE_URL", "POSTGRES_URL"):
+            pg = (env.get(name) or "").strip()
+            if pg.startswith(("postgres://", "postgresql://", "postgresql+")):
+                url = pg
+                break
+    if url.startswith("postgres://"):
+        url = "postgresql+psycopg://" + url[len("postgres://"):]
+    elif url.startswith("postgresql://"):
+        url = "postgresql+psycopg://" + url[len("postgresql://"):]
+    return url
+
+
+DATABASE_URL = resolve_database_url()
+IS_SQLITE = DATABASE_URL.startswith("sqlite")
+
+
+def db_backend():
+    """Short, secret-free description for health checks."""
+    if IS_SQLITE:
+        return "sqlite-tmp" if "/tmp/" in DATABASE_URL else "sqlite"
+    return "postgres"
+
+
+if IS_SQLITE:
+    engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+else:
+    # serverless: no pooled connections kept between invocations
+    engine = create_engine(DATABASE_URL, poolclass=NullPool, pool_pre_ping=True)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
@@ -47,8 +89,40 @@ class FeedbackModel(Base):
     category_ratings = Column(JSON, nullable=True)  # Dict[str, int] e.g. {"accuracy": 5, "tco": 4, "quiz": 5, "checklist": 4, "overall": 5}
 
 
+class SearchLogModel(Base):
+    """
+    One row per ranking a user asked for (anonymous: random browser id, no name/email/IP).
+    Used for the IS report: what budgets, uses and card weights people chose, and what came first.
+    """
+    __tablename__ = "search_log"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False, index=True)
+    session_id = Column(String(64), nullable=True, index=True)
+    source = Column(String(30), nullable=True)  # "form" | "chat" | ...
+    budget = Column(Integer, nullable=True)
+    budget_stretch = Column(Float, nullable=True)
+    payment = Column(String(20), nullable=True)
+    monthly_income = Column(Integer, nullable=True)
+    lifestyles = Column(JSON, nullable=True)
+    body_preferred = Column(JSON, nullable=True)
+    fuel_preferred = Column(JSON, nullable=True)
+    filters = Column(JSON, nullable=True)  # brand_only / brand_exclude / seats_min / fuel_only ...
+    priorities = Column(JSON, nullable=True)
+    passed_filters = Column(Integer, nullable=True)
+    top1_id = Column(Integer, nullable=True)
+    top1_name = Column(String(255), nullable=True)
+    top1_score = Column(Float, nullable=True)
+    top3 = Column(JSON, nullable=True)
+    app_version = Column(String(30), default="1.0.0")
+
+
 def init_db():
-    Base.metadata.create_all(bind=engine)
+    try:
+        Base.metadata.create_all(bind=engine)
+    except Exception as e:  # a DB outage must not stop the car API from starting
+        print(f"[feedback_db] create_all failed: {type(e).__name__}")
+        return
     # Ensure backward-compatible column addition for SQLite
     try:
         with engine.connect() as conn:

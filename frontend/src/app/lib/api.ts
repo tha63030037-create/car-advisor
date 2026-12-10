@@ -183,8 +183,25 @@ export async function getJSON<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json();
 }
 
-export const postJSON = <T,>(path: string, body: unknown) =>
-  getJSON<T>(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+export const postJSON = <T,>(path: string, body: unknown, extraHeaders?: Record<string, string>) =>
+  getJSON<T>(path, { method: "POST", headers: { "Content-Type": "application/json", ...(extraHeaders || {}) }, body: JSON.stringify(body) });
+
+/** Marks a ranking call as a real user search so the backend logs it anonymously (random browser id only). */
+export function searchLogHeaders(source: "form" | "chat"): Record<string, string> {
+  try {
+    const KEY = "car_advisor_session_id"; // same id as the feedback buttons use
+    let id = window.localStorage.getItem(KEY);
+    if (!id) {
+      id = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : "sess-" + Math.random().toString(36).slice(2, 15) + "-" + Date.now();
+      window.localStorage.setItem(KEY, id);
+    }
+    return { "X-Session-Id": id, "X-Source": source };
+  } catch {
+    return { "X-Source": source };
+  }
+}
 
 /* ------------------------------------------------- per-viewer browser state */
 function readStore<T>(k: string, fallback: T): T {

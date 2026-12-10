@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from fastapi import FastAPI
+from fastapi import FastAPI, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from typing import List, Optional
@@ -11,7 +11,8 @@ from app.matching import Criteria, recommend as recommend_v2
 from app.explain import explain as explain_top3
 from app.chat import pick_provider
 from app.chat import ChatRequest, ChatResponse, chat_turn
-from app.feedback_db import init_db
+from app.feedback_db import init_db, db_backend
+from app.search_log import log_search
 from app.feedback_router import router as feedback_router
 
 app = FastAPI(
@@ -115,7 +116,8 @@ def root():
 def health_check():
     provider, _ = pick_provider()
     # shows WHICH AI provider is configured (never the key) so a deploy can be checked from a phone
-    return {"status": "ok", "message": "KUI CAR (คุยคาร์) API is up and running.", "llm": provider or "none (rules mode)"}
+    return {"status": "ok", "message": "KUI CAR (คุยคาร์) API is up and running.", "llm": provider or "none (rules mode)",
+            "feedback_db": db_backend()}
 
 @app.get("/api/cars", response_model=List[Car])
 def get_all_cars():
@@ -159,14 +161,21 @@ def get_recommendations(state: QuizState):
 
 # ---------------------------------------------------------------- v2 engine
 @app.post("/api/v2/recommend")
-def get_recommendations_v2(criteria: Criteria):
+def get_recommendations_v2(
+    criteria: Criteria,
+    x_session_id: Optional[str] = Header(None),
+    x_source: Optional[str] = Header(None),
+):
     """
     v2 matching engine (IS spec section 4): filters first (brand / seats / fuel /
     budget ceiling), then a personal weighted score from the 5-card ranking.
     Deterministic: same criteria -> same ranking. The old /api/recommend stays
     available as the comparison baseline.
+    Calls marked with an X-Source header (real user searches) are logged anonymously.
     """
-    return recommend_v2(criteria)
+    result = recommend_v2(criteria)
+    log_search(criteria, result, x_session_id, x_source)
+    return result
 
 
 @app.get("/api/v2/options")
