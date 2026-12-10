@@ -39,6 +39,14 @@ def resolve_database_url(env=None):
             if pg.startswith(("postgres://", "postgresql://", "postgresql+")):
                 url = pg
                 break
+    if url.startswith(("postgres://", "postgresql://")) and "?" in url:
+        # drop query params libpq does not know (Vercel's Supabase URL adds supa=base-pooler.x)
+        from urllib.parse import parse_qsl, urlencode
+        base, _, query = url.partition("?")
+        known = {"sslmode", "sslrootcert", "sslcert", "sslkey", "connect_timeout",
+                 "application_name", "options", "target_session_attrs", "channel_binding"}
+        kept = [(k, v) for k, v in parse_qsl(query) if k in known]
+        url = base + ("?" + urlencode(kept) if kept else "")
     if url.startswith("postgres://"):
         url = "postgresql+psycopg://" + url[len("postgres://"):]
     elif url.startswith("postgresql://"):
@@ -61,7 +69,9 @@ if IS_SQLITE:
     engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 else:
     # serverless: no pooled connections kept between invocations
-    engine = create_engine(DATABASE_URL, poolclass=NullPool, pool_pre_ping=True)
+    # prepare_threshold=None: safe behind Supabase/Neon poolers (pgbouncer transaction mode)
+    engine = create_engine(DATABASE_URL, poolclass=NullPool, pool_pre_ping=True,
+                           connect_args={"prepare_threshold": None})
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()

@@ -36,6 +36,9 @@ def test_url_resolution():
     assert resolve_database_url({"FEEDBACK_DATABASE_URL": "sqlite:////tmp/feedback.db",
                                  "DATABASE_URL": "postgresql://h/db"}) == "postgresql+psycopg://h/db"
     assert resolve_database_url({"FEEDBACK_DATABASE_URL": "sqlite:////tmp/feedback.db"}) == "sqlite:////tmp/feedback.db"
+    # Vercel's Supabase integration URL
+    assert resolve_database_url({"POSTGRES_URL": "postgres://u:p@aws-0.pooler.supabase.com:6543/postgres?sslmode=require&supa=base-pooler.x"}) == \
+        "postgresql+psycopg://u:p@aws-0.pooler.supabase.com:6543/postgres?sslmode=require"
 
 
 def test_unmarked_calls_are_not_logged():
