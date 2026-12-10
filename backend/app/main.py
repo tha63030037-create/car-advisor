@@ -174,7 +174,9 @@ def get_recommendations_v2(
     Calls marked with an X-Source header (real user searches) are logged anonymously.
     """
     result = recommend_v2(criteria)
-    log_search(criteria, result, x_session_id, x_source)
+    search_id = log_search(criteria, result, x_session_id, x_source)
+    if search_id:
+        result = {**result, "search_id": search_id}
     return result
 
 

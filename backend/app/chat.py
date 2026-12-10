@@ -59,7 +59,8 @@ class ChatRequest(BaseModel):
     messages: List[ChatMessage]
     criteria: Dict[str, Any] = {}
     asked: List[str] = []   # topics already asked, so the bot never repeats itself
-    intent: Optional[str] = None   # None/"recommend" = 5-step advisor; "consult" = free Q&A & car lookup
+    intent: Optional[str] = None   # None/"recommend" = 5-step advisor; "consult" = free Q&A & car lookup;
+    # "refine" = follow-up chat after the 5 tap questions were answered on the form (criteria are complete)
 
 
 class ChatResponse(BaseModel):
@@ -1245,7 +1246,8 @@ def chat_turn(req):
             else (QUESTIONS[nt][0] if nt in QUESTIONS else "ขอข้อมูลเพิ่มอีกนิดนะครับ")
     paid = True  # income is asked once; a cash buyer or someone who skips it still gets results
     if nt is None and crit.get("budget") and paid:
-        crit, notes = fill_required(crit)
+        # after the tap form, an empty body/fuel choice means "any": keep it as the user chose
+        crit, notes = (crit, []) if req.intent == "refine" else fill_required(crit)
         if not was_done:
             if engine.startswith("llm"):
                 # first time every topic is answered: clean completion summary

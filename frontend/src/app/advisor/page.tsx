@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import Link from "next/link";
 import { CarPhoto, CompareButton, PhotoCredit, useCatalogue } from "../components/Site";
-import { baht, CARDS, clearLastCriteria, CRIT_COLOR, formatMissingFeature, FUEL_TH, Key, postJSON, RecommendResponse as Resp, saveLastCriteria, searchLogHeaders, Zone } from "../lib/api";
+import { baht, CARDS, clearLastCriteria, CRIT_COLOR, formatMissingFeature, FUEL_TH, Key, logResultClick, postJSON, RecommendResponse as Resp, ResultClickAction, saveLastCriteria, SearchSource, searchLogHeaders, Zone } from "../lib/api";
 import { recommendationReason } from "../lib/recommendationReason";
 
 /** Post-test SUS questionnaire (Google Form, owner: Thanaree) */
@@ -74,6 +74,9 @@ const CONSULT_LOOKUP_CHIPS = [
   "EV ไม่เกิน 6 แสนมีรุ่นไหนบ้าง?",
   "🎯 ช่วยหารถที่ใช่ให้หน่อย (5 คำถามสั้นๆ)",
 ];
+/** every chat topic, asked twice: tells the advisor the 5 questions are already answered (tap form) */
+const ALL_TOPICS_ASKED = ["budget", "income", "stretch", "usage", "design", "fuel", "brand", "priorities"].flatMap((t) => [t, t]);
+const REFINE_CHIPS = ["อันดับ 1 กับ 2 ต่างกันยังไง?", "ขอถูกกว่านี้หน่อย", "มีรุ่นอื่นแนะนำเพิ่มไหม", "ยอมเกินงบได้ 20%"];
 const START_RECOMMEND_CHIP_RE = /^(🎯|ช่วยหารถ|เข้าโหมดหารถ|เริ่มหารถ)|5\s*คำถาม/;
 /* ------------------------------------------------------------------- page */
 export default function Advisor() {
@@ -122,13 +125,20 @@ export default function Advisor() {
   const [brandExclude, setBrandExclude] = useState<string[]>([]);
 
   // chat (spec 5): the bot fills these same controls, so both modes drive one engine
-  const [mode, setMode] = useState<"chat" | "manual">("chat");
+  // questions first (advisor feedback 10 Dec 2026): tap 5 questions -> SAW ranking -> chat about the results.
+  // "คุยกับน้องรูมเลย" skips straight to free chat for people who just want to talk.
+  const [mode, setMode] = useState<"chat" | "manual">("manual");
   const modeRef = useRef(mode);
   modeRef.current = mode;
   const [quizStep, setQuizStep] = useState<number>(1);
+  // which flow produced the ranking, for the anonymous logs: form = 5 tap questions,
+  // refine = chat after the form's results, chat = the chat-only flow
+  const [refining, setRefining] = useState(false);
+  const srcRef = useRef<SearchSource | null>(null);
+  const logSource = (): SearchSource => srcRef.current || (modeRef.current === "manual" ? "form" : "chat");
   useEffect(() => {
     const m = new URLSearchParams(window.location.search).get("mode");
-    if (m === "manual") setMode("manual");
+    if (m === "chat") setMode("chat");
   }, []);
   type ChatLink = { label: string; url: string; kind?: "internal" | "external" };
   const [chatMsgs, setChatMsgs] = useState<{ role: "user" | "assistant"; content: string; links?: ChatLink[] }[]>([]);
@@ -141,10 +151,12 @@ export default function Advisor() {
   const [chatBusy, setChatBusy] = useState(false);
   const [chatEngine, setChatEngine] = useState<string>("");
   const [chatDone, setChatDone] = useState(false);
+  const [picksAt, setPicksAt] = useState<number | null>(null);
   const [explainText, setExplainText] = useState<string>("");
   const [explainBusy, setExplainBusy] = useState(false);
   const chatEnd = useRef<HTMLDivElement | null>(null);
   const chatTop = useRef<HTMLDivElement | null>(null);
+  const panelTop = useRef<HTMLElement | null>(null);
   const resultsTop = useRef<HTMLElement | null>(null);
 
   const [data, setData] = useState<Resp | null>(null);
@@ -206,6 +218,14 @@ export default function Advisor() {
   const sendChat = async (text: string | null, override: Record<string, unknown> = {}, forceIntent?: "consult" | "recommend") => {
     const trimmed = text ? text.trim() : null;
 
+    // "หารถ 5 ข้อ" opens the tap-to-choose questions (faster and steadier than typing answers)
+    if (!refining && (trimmed?.startsWith("🎯") || (forceIntent === "recommend" && !trimmed))) {
+      setMode("manual");
+      setQuizStep(1);
+      setTimeout(() => scrollTo(panelTop.current), 50);
+      return;
+    }
+
     // Instant warm transitions for the 3 welcome choices (no unnecessary API lag)
     if (trimmed === "💬 ถาม-คุยเรื่องรถทั่วไป") {
       setChatIntent("consult");
@@ -242,8 +262,9 @@ export default function Advisor() {
       forceIntent === "recommend" ||
       (chatIntent !== "recommend" && !!trimmed && START_RECOMMEND_CHIP_RE.test(trimmed));
 
-    const effectiveIntent: "consult" | "recommend" =
-      forceIntent || (startingRecommend || chatIntent === "recommend" ? "recommend" : "consult");
+    const effectiveIntent: "consult" | "recommend" | "refine" = refining
+      ? "refine"
+      : forceIntent || (startingRecommend || chatIntent === "recommend" ? "recommend" : "consult");
 
     if (startingRecommend) {
       setChatIntent("recommend");
@@ -269,7 +290,7 @@ export default function Advisor() {
         : startingRecommend && trimmed
           ? [{ role: "user" as const, content: trimmed }]
           : msgs.map(({ role, content }) => ({ role, content }));
-      const apiAsked = startingRecommend ? [] : asked;
+      const apiAsked = refining ? ALL_TOPICS_ASKED : startingRecommend ? [] : asked;
       const r: any = await postJSON("/api/chat", { messages: apiMessages, criteria: sent, asked: apiAsked, intent: effectiveIntent });
       const links: ChatLink[] | undefined = Array.isArray(r.links) && r.links.length ? r.links : undefined;
       setChatMsgs([...msgs, { role: "assistant", content: r.reply, links }]);
@@ -277,10 +298,11 @@ export default function Advisor() {
       setQuick(r.quick_replies || []);
       setChatEngine(r.engine);
       if (r.next_topic || r.done) setChatIntent("recommend");
-      if (r.done) { setChatDone(true); setRevealed(true); }
+      if (r.done) { setChatDone(true); setRevealed(true); if (!chatDone) setPicksAt(msgs.length + 1); }
+      if (refining) srcRef.current = "refine";
       applyChatCriteria(r.criteria);
     } catch {
-      setChatMsgs([...msgs, { role: "assistant", content: "ขอโทษครับ ตอนนี้ที่ปรึกษาตอบไม่ได้ ลองพิมพ์ใหม่ หรือสลับไปแท็บ \"ตอบคำถามสั้นๆ\" ได้เลยครับ" }]);
+      setChatMsgs([...msgs, { role: "assistant", content: "ขอโทษครับ ตอนนี้ที่ปรึกษาตอบไม่ได้ ลองพิมพ์ใหม่ หรือสลับไปแท็บ \"ตอบ 5 ข้อหารถ\" ได้เลยครับ" }]);
     } finally {
       setChatBusy(false);
     }
@@ -288,6 +310,8 @@ export default function Advisor() {
 
   const restartChat = () => {
     clearLastCriteria();
+    setRefining(false);
+    srcRef.current = null;
     setChatMsgs([]);
     setChatIntent("welcome");
     setAsked([]);
@@ -295,6 +319,7 @@ export default function Advisor() {
     setPickScores(null);
     setChatInput("");
     setChatDone(false);
+    setPicksAt(null);
     setExplainText("");
     setExplainBusy(false);
     setRevealed(false);
@@ -375,7 +400,7 @@ export default function Advisor() {
       setLoading(true);
       setErr(null);
       try {
-        const json = await postJSON<Resp>("/api/v2/recommend", criteria, searchLogHeaders(modeRef.current === "manual" ? "form" : "chat"));
+        const json = await postJSON<Resp>("/api/v2/recommend", criteria, searchLogHeaders(logSource()));
         saveLastCriteria(criteria);
         setPrevRank(lastRanks.current);
         lastRanks.current = Object.fromEntries(json.results.map((r) => [r.id, r.rank]));
@@ -404,7 +429,32 @@ export default function Advisor() {
     comfortable: Math.round((income * 0.3 * 12 * years) / ((1 - down) * (1 + 0.03 * years)) / 1000) * 1000,
     level: inst(budgetK * 1000) / income <= 0.3 ? "ok" : inst(budgetK * 1000) / income <= 0.5 ? "tight" : "over",
   } : null;
-  const reveal = () => { setRevealed(true); setTimeout(() => scrollTo(resultsTop.current), 350); };
+  // after the 5 tap questions: show the SAW ranking and open the chat about these results.
+  // The chat starts with every topic answered, so it never re-asks and the advisor's model
+  // sees the user's own picks plus the real ranked list (backend intent "refine").
+  const reveal = () => {
+    setRevealed(true);
+    if (mode === "manual") {
+      srcRef.current = "form";
+      setStretchSet(true);
+      setZonesSet(true);
+      setRefining(true);
+      setChatIntent("recommend");
+      setAsked(ALL_TOPICS_ASKED);
+      setChatDone(true);
+      setPicksAt(1);
+      setChatMsgs([{
+        role: "assistant",
+        content: "ได้คำตอบครบ 5 ข้อแล้วครับ 🎉 รูมจัดอันดับรถจากคำตอบของคุณให้แล้ว (คะแนนมาจากสูตรเดียวกันทุกคัน ไม่ใช่ AI เดา) อยากให้เทียบคันไหน ขอถูกกว่านี้ หรือถามอะไรเกี่ยวกับผลนี้ พิมพ์บอกรูมได้เลยครับ",
+      }]);
+      setQuick(REFINE_CHIPS);
+      setMode("chat");
+    }
+    setTimeout(() => scrollTo(resultsTop.current), 350);
+  };
+  // which car the user opens after seeing the ranking (anonymous validation log)
+  const clickResult = (r: { id: number; rank: number; name: string }, action: ResultClickAction) =>
+    logResultClick({ car_id: r.id, rank: r.rank, action, source: logSource(), car_name: r.name, search_id: data?.search_id });
   const TOPIC_TH: Record<string, string> = { money: "1. การเงิน: งบ เกินงบได้แค่ไหน รายได้", usage: "2. ใช้รถทำอะไร", design: "3. ทรงรถที่ชอบ", fuel: "4. ขุมพลังที่อยากได้", brand: "5. ยี่ห้อ", priorities: "เรียงลำดับเรื่องที่สำคัญ" };
   // budget, income and stretch are asked as one finance question
   const topicOf = (k: string) => (["budget", "income", "stretch"].includes(k) ? "money" : k);
@@ -479,22 +529,25 @@ export default function Advisor() {
           <img src="/mascot/room-34.png" alt="น้องรูม (VROOMI) เพื่อนซี้ AI ด้านรถยนต์ของ KUI CAR" className="hero-mascot" />
           <div>
             <h1>หาคันที่ใช่กับน้องรูม (VROOMI)</h1>
-            <p>{mode === "chat"
-              ? "KUI CAR (คุยคาร์) เข้าใจคนก่อนแนะนำรถ — ตอบคำถามน้องรูมแค่ 5 ข้อสั้น ๆ แล้วดูอันดับรถที่เข้ากับไลฟ์สไตล์และงบของคุณพร้อมเหตุผลทุกคะแนน"
-              : "ตั้งงบ การใช้งาน ทรงรถ และให้น้ำหนักความสำคัญ 1–3 แล้วกดดูรถที่เหมาะกับคุณ หลังจากนั้นอันดับจะเปลี่ยนตามทุกครั้งที่คุณขยับ"}</p>
+            <p>{mode === "chat" && !refining
+              ? "คุยเรื่องรถกับน้องรูมได้อิสระ ถามราคา เทียบรุ่น หรือกด 🎯 เพื่อตอบ 5 ข้อแล้วให้รูมจัดอันดับรถที่ใช่ให้"
+              : "KUI CAR (คุยคาร์) เข้าใจคนก่อนแนะนำรถ: แตะตอบ 5 ข้อสั้นๆ ดูอันดับรถที่เข้ากับงบและการใช้งานพร้อมที่มาทุกคะแนน แล้วคุยกับน้องรูมต่อเพื่อถามหรือปรับผลได้"}</p>
           </div>
         </div>
       </header>
 
       <div className="layout">
         {/* ------------------------------------------------ left: controls */}
-        <section className="panel">
+        <section className="panel" ref={panelTop}>
           <div className="tabs" role="tablist">
+            <button role="tab" aria-selected={mode === "manual"} className={mode === "manual" ? "on" : ""}
+              onClick={() => { if (srcRef.current === "refine") srcRef.current = "form"; setMode("manual"); }}>
+              🎯 ตอบ 5 ข้อหารถ
+            </button>
             <button role="tab" aria-selected={mode === "chat"} className={mode === "chat" ? "on" : ""} onClick={() => setMode("chat")}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/mascot/room-avatar.png" alt="" className="tab-av" /> คุยกับน้องรูม
+              <img src="/mascot/room-avatar.png" alt="" className="tab-av" /> {refining ? "คุยต่อเรื่องผลนี้" : "คุยกับน้องรูม"}
             </button>
-            <button role="tab" aria-selected={mode === "manual"} className={mode === "manual" ? "on" : ""} onClick={() => setMode("manual")}>📝 ตอบคำถามสั้นๆ</button>
           </div>
 
           {mode === "chat" && (
@@ -533,8 +586,9 @@ export default function Advisor() {
                             : `คำถามที่ ${Math.min(chatStepDoneCount + 1, 5)} / 5`}
                         <small className="chat-step-sub"> (5 คำถาม + 1 ขั้นจัดน้ำหนัก)</small>
                       </span>
-                      <button type="button" className="restart" onClick={restartChat} disabled={chatBusy} title="เริ่มบทสนทนาใหม่ตั้งแต่ต้น">
-                        ↺ เริ่มคุยใหม่
+                      <button type="button" className="restart" disabled={chatBusy} title="เริ่มใหม่ตั้งแต่ต้น"
+                        onClick={() => { const wasRefining = refining; restartChat(); if (wasRefining) { setMode("manual"); setQuizStep(1); } }}>
+                        ↺ {refining ? "เริ่มตอบใหม่" : "เริ่มคุยใหม่"}
                       </button>
                     </div>
                     <div className="cprog" role="progressbar" aria-valuenow={chatProgressPct} aria-valuemin={0} aria-valuemax={100}>
@@ -560,46 +614,15 @@ export default function Advisor() {
                 )}
               </div>
               <div className="msgs" aria-live="polite">
-                {chatMsgs.map((m, i) => (
-                  m.role === "assistant" ? (
-                    <div key={i} className="msg-row">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src="/mascot/room-avatar.png" alt="น้องรูม" className="msg-av" />
-                      <div className="bubble assistant">
-                        <div>{m.content}</div>
-                        {m.links && m.links.length > 0 && (
-                          <div className="chat-links" aria-label="ลิงก์รถที่เกี่ยวข้อง">
-                            {m.links.map((lk, idx) =>
-                              lk.kind === "external" || lk.url.startsWith("http") ? (
-                                <a key={idx} href={lk.url} target="_blank" rel="noopener noreferrer" className="chat-link ext">
-                                  🌐 {lk.label}
-                                </a>
-                              ) : (
-                                <Link key={idx} href={lk.url} className="chat-link int">
-                                  📄 {lk.label}
-                                </Link>
-                              )
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <div key={i} className="bubble user">{m.content}</div>
-                  )
-                ))}
-                {chatBusy && (
-                  <div className="msg-row">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/mascot/room-avatar.png" alt="น้องรูมกำลังพิมพ์" className="msg-av bob" />
-                    <div className="bubble assistant typing"><span /><span /><span /></div>
-                  </div>
-                )}
-                {chatDone && data && data.results.length > 0 && (
+                {/* the top-10 list sits right after the message that finished the questions; follow-up
+                    questions and answers come below it, so the newest reply is always at the bottom */}
+                {[...chatMsgs.slice(0, picksAt ?? chatMsgs.length), null, ...chatMsgs.slice(picksAt ?? chatMsgs.length)].map((m, i) => (
+                  m === null ? (
+                    <React.Fragment key="picks">{chatDone && data && data.results.length > 0 && (
                   <div className="picks" aria-label="รถ 10 อันดับที่แนะนำ">
                     <div className="picks-head">รถ {Math.min(10, data.results.length)} คันที่แนะนำสำหรับคุณ</div>
                     {data.results.slice(0, 10).map((r) => (
-                      <button key={r.id} className="pick" onClick={() => { setOpen(r.id); scrollTo(resultsTop.current); }}>
+                      <button key={r.id} className="pick" onClick={() => { clickResult(r, "chat_pick"); setOpen(r.id); scrollTo(resultsTop.current); }}>
                         <span className="pr">{r.rank}</span>
                         <span className="pn">
                           {r.name}
@@ -612,6 +635,42 @@ export default function Advisor() {
                     {explainBusy && !explainText && <div className="bubble assistant typing"><span /><span /><span /></div>}
                     {explainText && <div className="bubble assistant explain">{explainText}</div>}
                     <button className="see-all" onClick={() => scrollTo(resultsTop.current)}>ดูที่มาคะแนนของแต่ละคัน ↓</button>
+                  </div>
+                )}</React.Fragment>
+                  ) : (
+            m.role === "assistant" ? (
+              <div key={i} className="msg-row">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/mascot/room-avatar.png" alt="น้องรูม" className="msg-av" />
+                <div className="bubble assistant">
+                  <div>{m.content}</div>
+                  {m.links && m.links.length > 0 && (
+                    <div className="chat-links" aria-label="ลิงก์รถที่เกี่ยวข้อง">
+                      {m.links.map((lk, idx) =>
+                        lk.kind === "external" || lk.url.startsWith("http") ? (
+                          <a key={idx} href={lk.url} target="_blank" rel="noopener noreferrer" className="chat-link ext">
+                            🌐 {lk.label}
+                          </a>
+                        ) : (
+                          <Link key={idx} href={lk.url} className="chat-link int">
+                            📄 {lk.label}
+                          </Link>
+                        )
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div key={i} className="bubble user">{m.content}</div>
+            )
+                  )
+                ))}
+                {chatBusy && (
+                  <div className="msg-row">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/mascot/room-avatar.png" alt="น้องรูมกำลังพิมพ์" className="msg-av bob" />
+                    <div className="bubble assistant typing"><span /><span /><span /></div>
                   </div>
                 )}
                 <div ref={chatEnd} />
@@ -663,10 +722,12 @@ export default function Advisor() {
               </form>
               <p className="hint">
                 {revealed
-                  ? "อยากปรับอะไร พิมพ์บอกได้เลย อันดับจะเปลี่ยนตาม"
+                  ? refining
+                    ? "ถามเทียบ ขอถูกกว่านี้ หรือปรับงบ พิมพ์ได้เลย อันดับจะเปลี่ยนตาม · แก้คำตอบ 5 ข้อได้ที่แท็บ 🎯"
+                    : "อยากปรับอะไร พิมพ์บอกได้เลย อันดับจะเปลี่ยนตาม"
                   : chatIntent === "recommend"
                     ? "ตอบครบแล้วรถที่เหมาะกับคุณจะขึ้นทันที"
-                    : "คุยปรึกษาเรื่องรถได้อิสระ หรือกด 🎯 เพื่อให้น้องรูมช่วยหารถที่ใช่จาก 263 รุ่น"}
+                    : "คุยปรึกษาเรื่องรถได้อิสระ หรือกด 🎯 เพื่อแตะตอบ 5 ข้อ แล้วให้น้องรูมจัดอันดับรถที่ใช่จาก 263 รุ่น"}
                 {chatEngine === "rules" && chatMsgs.some((m) => m.role === "user") && " · โหมดอ่านคำสำคัญ (ยังไม่ได้เชื่อม AI)"}
               </p>
               {(zonesSet || revealed) && <div className="mini">
@@ -900,6 +961,15 @@ export default function Advisor() {
                 {!revealed && manualMissing.length > 0 && quizStep === 5 && (
                   <p className="hint" style={{ marginTop: 8 }}>ยังขาด: {manualMissing.join(" และ ")}</p>
                 )}
+                {!revealed && (
+                  <p className="skip-chat">
+                    แค่อยากคุยเล่นหรือถามเรื่องรถก่อน?{" "}
+                    <button type="button" onClick={() => setMode("chat")}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src="/mascot/room-avatar.png" alt="" /> คุยกับน้องรูมเลย →
+                    </button>
+                  </p>
+                )}
               </div>
             );
           })()}
@@ -1046,12 +1116,12 @@ export default function Advisor() {
                   {delta !== null && delta !== 0 && <span className={delta > 0 ? "up" : "down"}>{delta > 0 ? `▲${delta}` : `▼${-delta}`}</span>}
                   {delta === null && Object.keys(prevRank).length > 0 && <span className="new">ใหม่</span>}
                 </div>
-                <Link href={`/car/${r.id}`} className="res-img" aria-label={`ดูรายละเอียด ${r.name}`}>
+                <Link href={`/car/${r.id}`} className="res-img" aria-label={`ดูรายละเอียด ${r.name}`} onClick={() => clickResult(r, "detail")}>
                   <CarPhoto photo={r.photo} alt={r.name} className="res-photo" />
                   {r.rank === 1 && <span className="lead-crown">★ อันดับ 1 น้องรูมแนะนำ</span>}
                 </Link>
                 <div className="info">
-                  <Link href={`/car/${r.id}`} className="name">{r.name}</Link>
+                  <Link href={`/car/${r.id}`} className="name" onClick={() => clickResult(r, "detail")}>{r.name}</Link>
                   <div className="meta">{baht(r.price)} บาท · {FUEL_TH[r.fuelType] || r.fuelType} · {r.seats} ที่นั่ง</div>
                   <div className="result-reason">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1074,13 +1144,13 @@ export default function Advisor() {
                     ) : null))}
                   </div>
                   <div className="acts">
-                    <button className="link" onClick={() => setOpen(open === r.id ? null : r.id)} aria-expanded={open === r.id}>{open === r.id ? "ซ่อนที่มาคะแนน" : "ดูที่มาคะแนน"}</button>
-                    <Link href={`/car/${r.id}`} className="link">รายละเอียดรถ</Link>
+                    <button className="link" onClick={() => { if (open !== r.id) clickResult(r, "score"); setOpen(open === r.id ? null : r.id); }} aria-expanded={open === r.id}>{open === r.id ? "ซ่อนที่มาคะแนน" : "ดูที่มาคะแนน"}</button>
+                    <Link href={`/car/${r.id}`} className="link" onClick={() => clickResult(r, "detail")}>รายละเอียดรถ</Link>
                     {r.official_url && (
-                      <a href={r.official_url} target="_blank" rel="noopener noreferrer" className="link">เว็บทางการ ↗</a>
+                      <a href={r.official_url} target="_blank" rel="noopener noreferrer" className="link" onClick={() => clickResult(r, "official")}>เว็บทางการ ↗</a>
                     )}
-                    <Link href={`/car/${r.id}#prep`} className="link">เตรียมตัวไปโชว์รูม</Link>
-                    <CompareButton id={r.id} compact />
+                    <Link href={`/car/${r.id}#prep`} className="link" onClick={() => clickResult(r, "showroom")}>เตรียมตัวไปโชว์รูม</Link>
+                    <span onClickCapture={() => clickResult(r, "compare")}><CompareButton id={r.id} compact /></span>
                   </div>
                   {open === r.id && (
                     <div className="detail">
@@ -1210,6 +1280,10 @@ export default function Advisor() {
         .cstep-btn { cursor: pointer; font: inherit; }
         .quiz-wrap { display: grid; gap: 14px; }
         .qstep { padding-top: 2px; }
+        .skip-chat { margin: 14px 0 0; padding-top: 12px; border-top: 1px dashed var(--line-soft); font-size: 13px; color: var(--muted); }
+        .skip-chat button { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-weight: 700; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; }
+        .skip-chat button:hover { text-decoration: underline; }
+        .skip-chat img { width: 20px; height: 20px; border-radius: 50%; }
         .life-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
         .life-card { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 11px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14.5px; font-weight: 500; cursor: pointer; transition: .14s; }
         .life-card:hover { border-color: var(--accent); background: #FAF7FF; }

@@ -3,12 +3,12 @@ import datetime
 import os
 from collections import Counter
 from typing import Optional, List, Dict, Any
-from fastapi import APIRouter, Depends, HTTPException, Header, Body, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Header, Body, Query, Request, status
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
-from app.feedback_db import get_db, FeedbackModel, SearchLogModel
-from app import search_log
+from app.feedback_db import get_db, FeedbackModel, SearchLogModel, ResultClickModel
+from app import search_log, result_click
 from app.feedback_schemas import (
     FeedbackPayload,
     RatingFeedbackPayload,
@@ -312,3 +312,46 @@ def search_log_summary(
     """Counts for the report: searches, sessions, budgets, uses, top cards, most-ranked cars."""
     _require_admin(x_api_key or api_key)
     return search_log.summarize(db.query(SearchLogModel).all())
+
+
+@router.post("/result-click", status_code=204)
+async def post_result_click(request: Request):
+    """
+    Anonymous: which ranked car the user opened (rank, car, action). Public, no key;
+    bad input is ignored and logging failures never surface (always 204).
+    """
+    data = result_click.parse_body(await request.body())
+    if data:
+        result_click.log_click(data)
+    return Response(status_code=204)
+
+
+@router.get("/result-click")
+def list_result_clicks(
+    api_key: Optional[str] = None,
+    x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
+    limit: int = Query(200, ge=1, le=5000),
+    format: str = Query("json"),
+    db: Session = Depends(get_db),
+):
+    """Result clicks (admin only). ?format=csv downloads every row for Excel."""
+    _require_admin(x_api_key or api_key)
+    q = db.query(ResultClickModel).order_by(ResultClickModel.created_at.desc())
+    if format == "csv":
+        return Response(
+            content=result_click.to_csv(q.all()),
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": "attachment; filename=kuicar_result_clicks.csv"},
+        )
+    return [result_click.row_dict(r) for r in q.limit(limit).all()]
+
+
+@router.get("/result-click/summary")
+def result_click_summary(
+    api_key: Optional[str] = None,
+    x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
+    db: Session = Depends(get_db),
+):
+    """Validation numbers: % of clicks (and of first clicks) on rank 1 / top 3."""
+    _require_admin(x_api_key or api_key)
+    return result_click.summarize(db.query(ResultClickModel).all())

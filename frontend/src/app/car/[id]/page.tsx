@@ -129,14 +129,14 @@ export default function CarPage({ params }: { params: { id: string } }) {
               </div>
               <p>{recommendationReason(fit.r)}</p>
               <div className="pf-acts">
-                <Link href="/advisor?mode=chat" className="pf-link">ปรับเงื่อนไขใหม่ ↗</Link>
+                <Link href="/advisor" className="pf-link">ปรับเงื่อนไขใหม่ ↗</Link>
                 <button type="button" className="pf-clear" onClick={clearFit}>ล้างเงื่อนไข</button>
               </div>
             </div>
           ) : fitState === "none" ? (
             <div className="price-fit-cta">
               <span>อยากรู้ว่าคันนี้เข้ากับไลฟ์สไตล์และงบคุณแค่ไหน?</span>
-              <Link href="/advisor?mode=chat" className="pf-link">เช็กกับน้องรูม (ตอบสั้นๆ 1 นาที) ↗</Link>
+              <Link href="/advisor" className="pf-link">เช็กกับน้องรูม (ตอบสั้นๆ 1 นาที) ↗</Link>
             </div>
           ) : null}
           <div className="top-acts">
@@ -200,7 +200,7 @@ export default function CarPage({ params }: { params: { id: string } }) {
               {lastBudget && <p className="muted small" style={{ margin: 0 }}>คำนวณจากรอบที่คุณเพิ่งตอบไว้ (งบ {baht(lastBudget)} บาท)</p>}
             </div>
             <div className="fit-top-acts">
-              <Link href="/advisor?mode=chat" className="btn btn-s btn-ghost">ตอบใหม่</Link>
+              <Link href="/advisor" className="btn btn-s btn-ghost">ตอบใหม่</Link>
               <button type="button" className="btn btn-s btn-ghost" onClick={clearFit}>ล้างเงื่อนไข</button>
             </div>
           </div>

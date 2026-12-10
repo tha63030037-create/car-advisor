@@ -127,6 +127,26 @@ class SearchLogModel(Base):
     app_version = Column(String(30), default="1.0.0")
 
 
+class ResultClickModel(Base):
+    """
+    One row per click on a recommended car after the ranking was shown (anonymous).
+    Answers the IS validation question "do people open the cars the engine ranks first?"
+    (share of clicks on rank 1 / top 3).
+    """
+    __tablename__ = "result_click"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False, index=True)
+    session_id = Column(String(64), nullable=True, index=True)
+    source = Column(String(30), nullable=True)  # "form" | "chat" | "refine"
+    search_id = Column(Integer, nullable=True, index=True)  # search_log.id of the ranking that was shown
+    car_id = Column(Integer, nullable=False)
+    car_name = Column(String(255), nullable=True)
+    rank = Column(Integer, nullable=False)
+    action = Column(String(30), nullable=False)  # detail | official | score | showroom | compare | chat_pick
+    app_version = Column(String(30), default="1.0.0")
+
+
 def init_db():
     try:
         Base.metadata.create_all(bind=engine)

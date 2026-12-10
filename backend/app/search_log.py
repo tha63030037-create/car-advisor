@@ -13,7 +13,7 @@ from typing import Optional
 
 from app.feedback_db import SessionLocal, SearchLogModel
 
-ALLOWED_SOURCES = {"form", "chat", "advisor"}
+ALLOWED_SOURCES = {"form", "chat", "advisor", "refine"}
 
 
 def _clean(v, n=64):
@@ -23,10 +23,11 @@ def _clean(v, n=64):
     return v or None
 
 
-def log_search(criteria, result, session_id: Optional[str], source: Optional[str]) -> bool:
+def log_search(criteria, result, session_id: Optional[str], source: Optional[str]) -> Optional[int]:
+    """Returns the new row id (so result clicks can point back to this ranking), or None."""
     source = _clean(source, 30)
     if source not in ALLOWED_SOURCES:
-        return False
+        return None
     try:
         rows = result.get("results") or []
         top = rows[0] if rows else {}
@@ -58,12 +59,12 @@ def log_search(criteria, result, session_id: Optional[str], source: Optional[str
         try:
             db.add(row)
             db.commit()
+            return row.id
         finally:
             db.close()
-        return True
     except Exception as e:
         print(f"[search_log] skipped: {type(e).__name__}")
-        return False
+        return None
 
 
 CSV_COLUMNS = ["id", "created_at", "session_id", "source", "budget", "budget_stretch", "payment",

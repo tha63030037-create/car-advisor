@@ -141,7 +141,7 @@ export default function Home() {
               เราไม่ได้แค่รู้เรื่องรถ แต่เราเข้าใจคุณ — ให้รูม (VROOMI) ช่วยค้นหารถที่เหมาะกับไลฟ์สไตล์ ความต้องการ และงบประมาณของคุณจาก {cars ? cars.length : 263} รุ่นในไทย
             </p>
             <div className="cw-hero-acts">
-              <Link href="/advisor?mode=chat" className="cw-hero-primary">
+              <Link href="/advisor" className="cw-hero-primary">
                 <span className="cw-dot" aria-hidden />
                 ให้รูมช่วยเลือกรถ ↗
               </Link>
@@ -349,8 +349,8 @@ export default function Home() {
         <div className="demo-cta">
           <span>อยากรู้ว่าคันไหนเหมาะกับชีวิตและงบของคุณจริงๆ?</span>
           <div className="demo-cta-acts">
-            <Link href="/advisor?mode=chat" className="btn btn-primary btn-s">ให้รูมช่วยเลือกรถของคุณ ↗</Link>
-            <Link href="/advisor?mode=manual" className="btn btn-ghost btn-s">📝 ตอบคำถามสั้นๆ</Link>
+            <Link href="/advisor" className="btn btn-primary btn-s">🎯 ตอบ 5 ข้อ ให้รูมช่วยเลือกรถ ↗</Link>
+            <Link href="/advisor?mode=chat" className="btn btn-ghost btn-s">💬 คุยกับน้องรูมเลย</Link>
           </div>
         </div>
       </section>

@@ -69,6 +69,8 @@ export interface RecommendResponse {
   near_misses?: { id: number; name: string; price: number; bodyType: string; reason: string }[];
   affordability?: { income: number; comfortable_price: number; max_price: number; budget_installment: number; budget_pct_of_income: number; budget_above_income?: boolean; assumptions: string } | null;
   preference_notes?: { kind: "brand" | "body"; key: string; car_id: number; text: string }[];
+  /** id of the anonymous search-log row for this ranking (only on logged /advisor searches) */
+  search_id?: number;
 }
 
 export interface CarSummary {
@@ -186,10 +188,12 @@ export async function getJSON<T>(path: string, init?: RequestInit): Promise<T> {
 export const postJSON = <T,>(path: string, body: unknown, extraHeaders?: Record<string, string>) =>
   getJSON<T>(path, { method: "POST", headers: { "Content-Type": "application/json", ...(extraHeaders || {}) }, body: JSON.stringify(body) });
 
-/** Marks a ranking call as a real user search so the backend logs it anonymously (random browser id only). */
-export function searchLogHeaders(source: "form" | "chat"): Record<string, string> {
+export type SearchSource = "form" | "chat" | "refine";
+
+/** Same anonymous random browser id the feedback buttons use (no name, email or IP). */
+function anonSessionId(): string | null {
   try {
-    const KEY = "car_advisor_session_id"; // same id as the feedback buttons use
+    const KEY = "car_advisor_session_id";
     let id = window.localStorage.getItem(KEY);
     if (!id) {
       id = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
@@ -197,10 +201,33 @@ export function searchLogHeaders(source: "form" | "chat"): Record<string, string
         : "sess-" + Math.random().toString(36).slice(2, 15) + "-" + Date.now();
       window.localStorage.setItem(KEY, id);
     }
-    return { "X-Session-Id": id, "X-Source": source };
+    return id;
   } catch {
-    return { "X-Source": source };
+    return null;
   }
+}
+
+export type ResultClickAction = "detail" | "official" | "score" | "showroom" | "compare" | "chat_pick";
+
+/**
+ * Logs which ranked car the user opened after seeing the results (anonymous), so the report can say
+ * what share of clicks go to rank 1 / the top 3. Sent as a text/plain beacon: no CORS preflight,
+ * survives the page navigating to the car page, and never blocks or breaks the click.
+ */
+export function logResultClick(c: { car_id: number; rank: number; action: ResultClickAction; source: SearchSource; car_name?: string; search_id?: number }) {
+  try {
+    const body = JSON.stringify({ ...c, session_id: anonSessionId() });
+    const url = `${apiBase()}/api/result-click`;
+    const blob = new Blob([body], { type: "text/plain" });
+    if (typeof navigator !== "undefined" && navigator.sendBeacon && navigator.sendBeacon(url, blob)) return;
+    fetch(url, { method: "POST", body, headers: { "Content-Type": "text/plain" }, keepalive: true }).catch(() => {});
+  } catch { /* logging must never break the page */ }
+}
+
+/** Marks a ranking call as a real user search so the backend logs it anonymously (random browser id only). */
+export function searchLogHeaders(source: SearchSource): Record<string, string> {
+  const id = anonSessionId();
+  return id ? { "X-Session-Id": id, "X-Source": source } : { "X-Source": source };
 }
 
 /* ------------------------------------------------- per-viewer browser state */
