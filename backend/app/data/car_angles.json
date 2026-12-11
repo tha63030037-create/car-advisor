@@ -1283,5 +1283,30 @@
     "angle1": "angles/278-angle1.jpg",
     "angle2": "angles/278-angle2.jpg",
     "angle3": "angles/278-angle3.jpg"
+  },
+  "273": {
+    "angle1": "angles/273-angle1.jpg",
+    "angle2": "angles/273-angle2.jpg",
+    "angle3": "angles/273-angle3.jpg"
+  },
+  "275": {
+    "angle1": "angles/275-angle1.jpg",
+    "angle2": "angles/275-angle2.jpg",
+    "angle3": "angles/275-angle3.jpg"
+  },
+  "276": {
+    "angle1": "angles/276-angle1.jpg",
+    "angle2": "angles/276-angle2.jpg",
+    "angle3": "angles/276-angle3.jpg"
+  },
+  "277": {
+    "angle1": "angles/277-angle1.jpg",
+    "angle2": "angles/277-angle2.jpg",
+    "angle3": "angles/277-angle3.jpg"
+  },
+  "279": {
+    "angle1": "angles/279-angle1.jpg",
+    "angle2": "angles/279-angle2.jpg",
+    "angle3": "angles/279-angle3.jpg"
   }
 }
