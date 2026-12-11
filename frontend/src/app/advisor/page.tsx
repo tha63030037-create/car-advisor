@@ -489,7 +489,7 @@ export default function Advisor() {
     const io = new IntersectionObserver(([e]) => setResultsInView(e.isIntersecting), { threshold: 0.05 });
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [revealed]);
 
   const scrollTo = (el: HTMLElement | null) => el?.scrollIntoView({ behavior: "smooth", block: "start" });
 
@@ -1042,105 +1042,9 @@ export default function Advisor() {
           })()}
         </section>
 
-        {/* ------------------------------------------------ right: results / Your Vibe Profile */}
-        <section className={`results ${revealed ? "" : "waiting"}`} ref={resultsTop}>
-          {!revealed ? (
-            <div className="wait">
-              <div className="wait-head">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/mascot/room-34.png" alt="น้องรูม (VROOMI)" className="wait-mascot" />
-                <div>
-                  <span className="vibe-badge">✦ YOUR VIBE PROFILE</span>
-                  <h2>โปรไฟล์รถในแบบของคุณ</h2>
-                  <p className="muted small" style={{ margin: 0 }}>
-                    น้องรูมจะอัปเดตโปรไฟล์นี้สดๆ ตามคำตอบของคุณ แล้วจับคู่จาก {cars?.length || 263} รุ่นในไทยให้ทันที
-                  </p>
-                </div>
-              </div>
-
-              <div className="vibe-list" aria-label="สรุปเงื่อนไขที่เก็บได้แล้ว">
-                <div className={`vibe-row ${budgetSet ? "ok" : ""}`}>
-                  <span className="vibe-ic" aria-hidden>💰</span>
-                  <div className="vibe-body">
-                    <b>งบซื้อรถ</b>
-                    <span>
-                      {budgetSet ? `${baht(Math.round(budgetK * 1000))} บาท · ยืดได้ ${Math.round(stretch * 100)}%` : "ยังไม่ได้ระบุงบ"}
-                    </span>
-                  </div>
-                  <button type="button" className="vibe-edit" onClick={() => { setChatIntent("quiz"); setQuizStep(1); scrollTo(panelTop.current); }}>แก้ไข</button>
-                </div>
-
-                <div className={`vibe-row ${lifestyles.length > 0 ? "ok" : ""}`}>
-                  <span className="vibe-ic" aria-hidden>🧳</span>
-                  <div className="vibe-body">
-                    <b>การใช้งานหลัก</b>
-                    <span>
-                      {lifestyles.length > 0
-                        ? lifestyles.map((k) => LIFESTYLES.find((l) => l.key === k)?.label || k).join(", ")
-                        : "ยังไม่ได้เลือกการใช้งาน"}
-                    </span>
-                  </div>
-                  <button type="button" className="vibe-edit" onClick={() => { setChatIntent("quiz"); setQuizStep(2); scrollTo(panelTop.current); }}>แก้ไข</button>
-                </div>
-
-                <div className={`vibe-row ${bodies.length > 0 || chatIntent === "quiz" ? "ok" : ""}`}>
-                  <span className="vibe-ic" aria-hidden>🚗</span>
-                  <div className="vibe-body">
-                    <b>ทรงรถที่ชอบ</b>
-                    <span>
-                      {bodies.length > 0
-                        ? bodies.map((k) => BODIES.find((b) => b.key === k)?.label || k).join(", ")
-                        : "ทรงไหนก็ได้ / ยังไม่แน่ใจ"}
-                    </span>
-                  </div>
-                  <button type="button" className="vibe-edit" onClick={() => { setChatIntent("quiz"); setQuizStep(3); scrollTo(panelTop.current); }}>แก้ไข</button>
-                </div>
-
-                <div className={`vibe-row ${fuelPref.length > 0 ? "ok" : ""}`}>
-                  <span className="vibe-ic" aria-hidden>⚡</span>
-                  <div className="vibe-body">
-                    <b>ขุมพลังที่อยากได้</b>
-                    <span>
-                      {fuelPref.length > 0
-                        ? fuelPref.includes("any")
-                          ? "อะไรก็ได้ / ยังไม่แน่ใจ"
-                          : fuelPref.map((k) => FUEL_TH[k] || k).join(", ")
-                        : "ยังไม่ได้เลือกขุมพลัง"}
-                    </span>
-                  </div>
-                  <button type="button" className="vibe-edit" onClick={() => { setChatIntent("quiz"); setQuizStep(4); scrollTo(panelTop.current); }}>แก้ไข</button>
-                </div>
-
-                <div className={`vibe-row ${brandPref.length > 0 || chatIntent === "quiz" ? "ok" : ""}`}>
-                  <span className="vibe-ic" aria-hidden>🏷️</span>
-                  <div className="vibe-body">
-                    <b>แบรนด์ที่ชอบ</b>
-                    <span>{brandPref.length > 0 ? brandPref.join(", ") : "แบรนด์ไหนก็ได้ / ยังไม่แน่ใจ"}</span>
-                  </div>
-                  <button type="button" className="vibe-edit" onClick={() => { setChatIntent("quiz"); setQuizStep(3); scrollTo(panelTop.current); }}>แก้ไข</button>
-                </div>
-
-                <div className="vibe-row ok">
-                  <span className="vibe-ic" aria-hidden>⚖️</span>
-                  <div className="vibe-body">
-                    <b>น้ำหนักความสำคัญ 5 ด้าน</b>
-                    <div className="wbar" style={{ marginTop: 6 }}>
-                      {CARDS.map((c) => (
-                        <div key={c.key} style={{ width: `${weights[c.key]}%`, background: CRIT_COLOR[c.key] }} title={`${c.label} ${weights[c.key]}%`} />
-                      ))}
-                    </div>
-                  </div>
-                  <button type="button" className="vibe-edit" onClick={() => { setChatIntent("quiz"); setQuizStep(5); scrollTo(panelTop.current); }}>ปรับ</button>
-                </div>
-              </div>
-
-              {!revealed && manualMissing.length === 0 && (
-                <button type="button" className="go" style={{ marginTop: 16 }} onClick={finishInlineQuiz}>
-                  พร้อมแล้ว · ดูรถที่เหมาะกับโปรไฟล์นี้ ↗
-                </button>
-              )}
-            </div>
-          ) : (<>
+        {/* ------------------------------------------------ right: results */}
+        {revealed && (
+        <section className="results" ref={resultsTop}>
           <div className="rhead">
             <h2>ผลการจับคู่</h2>
             <button className="back-chat" onClick={() => scrollTo(chatTop.current)}>↑ กลับไปคุยต่อ</button>
@@ -1325,8 +1229,8 @@ export default function Advisor() {
             </div>
             <button type="button" className="survey-btn" onClick={() => setSurveyOpen(true)}>ตอบแบบสอบถาม 2 นาที</button>
           </div>
-          </>)}
         </section>
+        )}
       </div>
 
       {revealed && !resultsInView && data && data.results.length > 0 && (
@@ -1375,10 +1279,11 @@ export default function Advisor() {
         h1 { font-size: clamp(26px, 3.2vw, 36px); margin: 0 0 6px; letter-spacing: -.5px; line-height: 1.25; }
         .hero p { color: var(--muted); margin: 0; max-width: 62ch; }
         .layout { display: grid; grid-template-columns: minmax(360px, 470px) 1fr; gap: 22px; align-items: start; }
-        .layout.chat-first { grid-template-columns: minmax(0, 1.35fr) minmax(300px, 390px); }
+        .layout.chat-first { grid-template-columns: minmax(0, 820px); justify-content: center; }
         @media (max-width: 960px) { .layout, .layout.chat-first { grid-template-columns: 1fr; } }
         .panel, .results { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 18px; }
         .panel { position: sticky; top: 80px; max-height: calc(100vh - 96px); overflow: auto; }
+        .layout.chat-first .panel { position: static; max-height: none; }
         @media (max-width: 960px) { .panel { position: static; max-height: none; } }
         h2 { font-size: 16px; margin: 22px 0 10px; font-weight: 700; }
         h2:first-child { margin-top: 0; }
