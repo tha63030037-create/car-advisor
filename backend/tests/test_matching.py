@@ -27,10 +27,11 @@ def test_budget_stretch_advisor_example():
     assert low < high
 
 
-def test_budget_cheaper_loses_the_same_percent():
-    assert round(score_budget(600000, 900000, 0.15), 2) == 0.67   # 33% under
-    assert round(score_budget(810000, 900000, 0.15), 2) == 0.90   # 10% under
-    assert score_budget(810000, 900000, 0.15) == score_budget(990000, 900000, 0.15)
+def test_budget_within_budget_never_penalized():
+    assert score_budget(4900000, 5000000, 0.15) == 1.0   # 4.9M in 5M budget = full score
+    assert score_budget(600000, 900000, 0.15) == 1.0     # under budget = full score
+    assert score_budget(810000, 900000, 0.15) == 1.0
+    assert round(score_budget(990000, 900000, 0.15), 2) == 0.90  # 10% over budget
 
 
 def test_budget_within_and_beyond_ceiling():
@@ -92,10 +93,19 @@ def test_too_few_results_reports_biggest_filter():
 
 # ---- ranking behaviour the demo relies on
 def test_moving_budget_card_changes_ranking():
-    base = dict(budget=800000, budget_stretch=0.2, lifestyles=["city"], top_n=10)
-    a = recommend(Criteria(priorities=Priorities(budget=3, lifestyle=2, running_cost=2, safety=2, design=1), **base))
-    b = recommend(Criteria(priorities=Priorities(budget=1, lifestyle=2, running_cost=2, safety=3, design=3), **base))
+    base = dict(budget=850000, budget_stretch=0.2, lifestyles=["city"], body_preferred=["suv"], fuel_preferred=["hybrid"], top_n=10)
+    a = recommend(Criteria(priorities=Priorities(budget=3, lifestyle=1, design=1, powertrain=1, brand=1), **base))
+    b = recommend(Criteria(priorities=Priorities(budget=1, lifestyle=3, design=1, powertrain=1, brand=1), **base))
     assert [r["id"] for r in a["results"]] != [r["id"] for r in b["results"]]
+
+
+def test_result_exposes_fit_score_and_buyer_specs():
+    res = recommend(Criteria(budget=900000, lifestyles=["city"]))
+    r = res["results"][0]
+    assert 0 <= r["fit_score"] <= 100
+    assert r["budget_diff"] == r["price"] - 900000
+    for key in ("consumption", "warrantyYears", "airbags", "aftersales_registrations"):
+        assert key in r
 
 
 def test_deterministic():

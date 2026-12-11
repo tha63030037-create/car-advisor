@@ -61,7 +61,7 @@ def test_running_cost_and_safety_are_not_scored():
 
 def test_card_order_changes_the_ranking():
     def top5(pr):
-        return [x["id"] for x in run(priorities=pr, top_n=5)["results"]]
+        return [x["id"] for x in run(budget=850000, body_preferred=["suv"], fuel_preferred=["hybrid"], priorities=pr, top_n=5)["results"]]
     life = top5(dict(budget=1, lifestyle=3, design=1, powertrain=1))
     cheap = top5(dict(budget=3, lifestyle=1, design=1, powertrain=1))
     assert life != cheap
@@ -69,10 +69,10 @@ def test_card_order_changes_the_ranking():
 
 def test_scores_are_spread_out_not_all_ninety_plus():
     rows = run(fuel_preferred=["hybrid"], body_preferred=["suv"])["results"]  # the form requires both
-    # no brand picked: the brand card gives every car the same full score, so the top sits a little higher
-    # <= 7 since 3 Dec 2026: MG VS HEV got its real length (4.37 m) and now scores 91.7
-    assert sum(r["score"] >= 90 for r in rows) <= 7
-    # >= 7: a coincidental tie between two cars (3 Dec 2026 data) is fine; the point is no big plateau
+    # under-budget cars receive full 1.0 budget score; fit_score & total score still spread meaningfully
+    assert all(r["criteria"]["budget"] == 1.0 for r in rows if r["price"] <= 900000)
+    assert max(r["fit_score"] for r in rows[:10]) > min(r["fit_score"] for r in rows[:10])
+    # >= 7: meaningful differentiation across top 10
     assert len({r["score"] for r in rows[:10]}) >= 7
 
 

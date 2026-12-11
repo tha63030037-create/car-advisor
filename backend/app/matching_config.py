@@ -34,7 +34,7 @@ LOW_MAINT_5Y_THB = 40000    # below this counts as "low maintenance"
 # from the maker's spec sheet. Driver-assist systems live in the safety card alone (no double count).
 LIFESTYLES = ["city", "long_trips", "offroad", "cargo", "people", "kids", "bulky"]
 LIFESTYLE_TH = {
-    "city": "ขับในเมือง รถติด จอดบ่อย",
+    "city": "ขับในเมือง รถติด จอดในที่แคบ",
     "long_trips": "ขับทางไกล ต่างจังหวัดบ่อย",
     "offroad": "ทางลุย ลูกรัง ขึ้นเขา น้ำท่วม",
     "cargo": "บรรทุกของ ใช้ทำงาน",
@@ -51,7 +51,7 @@ LEGACY_LIFESTYLES = {
     "work_cargo": ["cargo"],
 }
 FEATURE_TH = {
-    "compact": "ตัวรถไม่ยาว จอดง่าย",
+    "compact": "ตัวรถไม่ยาว จอดในที่แคบง่าย",
     "city_cost": "ค่าน้ำมันหรือค่าไฟต่อ กม. ต่ำ",
     "ev_range": "วิ่งไกลต่อการชาร์จ",
     "cargo_trip": "ท้ายรถพอสำหรับเดินทาง",

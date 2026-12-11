@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import Link from "next/link";
 import { CarPhoto, CompareButton, PhotoCredit, useCatalogue } from "../components/Site";
-import { baht, CARDS, clearLastCriteria, CRIT_COLOR, formatMissingFeature, FUEL_TH, Key, logResultClick, postJSON, RecommendResponse as Resp, ResultClickAction, saveLastCriteria, SearchSource, searchLogHeaders, Zone } from "../lib/api";
+import { baht, BODY_TH, CARDS, clearLastCriteria, CRIT_COLOR, formatMissingFeature, FUEL_TH, Key, logResultClick, postJSON, RecommendResponse as Resp, ResultClickAction, saveLastCriteria, SearchSource, searchLogHeaders, Zone } from "../lib/api";
 import { recommendationReason } from "../lib/recommendationReason";
 
 /** Post-test SUS questionnaire (Google Form, owner: Thanaree) */
@@ -19,7 +19,7 @@ const ZONES: { z: Zone; label: string }[] = [
   { z: 1, label: "ไม่ค่อยสำคัญ" },
 ];
 const LIFESTYLES: { key: string; label: string; icon: string }[] = [
-  { key: "city", label: "ขับในเมือง รถติด จอดบ่อย", icon: "🏙️" },
+  { key: "city", label: "ขับในเมือง รถติด จอดในที่แคบ", icon: "🏙️" },
   { key: "long_trips", label: "ขับทางไกล ต่างจังหวัดบ่อย", icon: "🛣️" },
   { key: "offroad", label: "ทางลุย ลูกรัง ขึ้นเขา น้ำท่วม", icon: "⛰️" },
   { key: "cargo", label: "บรรทุกของ ใช้ทำงาน", icon: "📦" },
@@ -687,10 +687,18 @@ export default function Advisor() {
                                 <span className="pr">{r.rank}</span>
                                 <span className="pn">
                                   {r.name}
-                                  <small>{baht(r.price)} บาท{r.over_budget ? ` · ${r.over_budget.label}` : ""}{r.safety_warning ? ` · ⚠️ ${r.safety_warning}` : ""}</small>
+                                  <small>
+                                    {baht(r.price)} บาท
+                                    {r.over_budget ? ` · ${r.over_budget.label}` : (r.budget_diff ?? 0) < 0 ? ` · อยู่ในงบ (ประหยัด ${baht(Math.abs(r.budget_diff!))} บ.)` : " · ตรงงบ"}
+                                    {r.fuelType === "ev" && r.ev_range_km ? ` · วิ่ง ${baht(r.ev_range_km)} กม./ชาร์จ` : r.consumption ? ` · ${r.consumption}` : ""}
+                                    {r.safety_warning ? ` · ⚠️ ${r.safety_warning}` : ""}
+                                  </small>
                                   <span className="pick-reason">{recommendationReason(r)}</span>
                                 </span>
-                                <span className="ps">{Math.round(r.score)}%</span>
+                                <span className="ps">
+                                  {Math.round(r.score)}%
+                                  <small className="ps-fit">สเปก {Math.round(r.fit_score ?? r.score)}%</small>
+                                </span>
                               </button>
                             ))}
                             {explainBusy && !explainText && <div className="bubble assistant typing"><span /><span /><span /></div>}
@@ -1102,26 +1110,88 @@ export default function Advisor() {
                 </Link>
                 <div className="info">
                   <Link href={`/car/${r.id}`} className="name" onClick={() => clickResult(r, "detail")}>{r.name}</Link>
-                  <div className="meta">{baht(r.price)} บาท · {FUEL_TH[r.fuelType] || r.fuelType} · {r.seats} ที่นั่ง</div>
+                  <div className="meta">{baht(r.price)} บาท · {BODY_TH[r.bodyType] || r.bodyType} · {FUEL_TH[r.fuelType] || r.fuelType} · {r.seats} ที่นั่ง</div>
+                  <div className="res-track" aria-label="เทียบกับโจทย์ที่คุณเลือกไว้">
+                    {r.over_budget ? (
+                      <span className="rt-pill warn">⚠️ {r.over_budget.label}</span>
+                    ) : (r.budget_diff ?? 0) < 0 ? (
+                      <span className="rt-pill ok">✓ อยู่ในงบ (ประหยัด {baht(Math.abs(r.budget_diff!))} บ.)</span>
+                    ) : (
+                      <span className="rt-pill ok">✓ ตรงงบพอดี</span>
+                    )}
+                    {r.lifestyle_detail.map((l) =>
+                      l.fit !== null ? (
+                        <span key={l.lifestyle} className={`rt-pill ${l.fit >= 0.65 ? "ok" : "mid"}`}>
+                          {l.fit >= 0.65 ? "✓" : "△"} {l.label.split(" ")[0]} {Math.round(l.fit * 100)}%
+                        </span>
+                      ) : null
+                    )}
+                    {fuelPref.length > 0 && !fuelPref.includes("any") && (
+                      <span className={`rt-pill ${(r.criteria.powertrain ?? 0) >= 1 ? "ok" : (r.criteria.powertrain ?? 0) >= 0.5 ? "mid" : "off"}`}>
+                        {(r.criteria.powertrain ?? 0) >= 1
+                          ? `✓ ขุมพลัง ${FUEL_TH[r.fuelType] || r.fuelType}`
+                          : (r.criteria.powertrain ?? 0) >= 0.5
+                            ? `≈ ขุมพลังใกล้เคียง (${FUEL_TH[r.fuelType] || r.fuelType})`
+                            : `✗ ขุมพลัง ${FUEL_TH[r.fuelType] || r.fuelType}`}
+                      </span>
+                    )}
+                    {bodies.length > 0 && (r.criteria.design ?? 0) >= 0.5 && (
+                      <span className={`rt-pill ${r.criteria.design === 1 ? "ok" : "mid"}`}>
+                        {r.criteria.design === 1 ? "✓" : "≈"} ทรง {BODY_TH[r.bodyType] || r.bodyType}
+                      </span>
+                    )}
+                    {brandPref.length > 0 && r.criteria.brand === 1 && (
+                      <span className="rt-pill ok">✓ แบรนด์ {r.brand}</span>
+                    )}
+                  </div>
                   <div className="result-reason">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src="/mascot/room-avatar.png" alt="" className="rr-av" />
                     <div><strong>ทำไมรูมเลือกคันนี้ให้คุณ</strong> {recommendationReason(r)}</div>
                   </div>
-                  {r.monthly && (
-                    <div className={`mo ${r.monthly.level}`}>ผ่อนราว {baht(r.monthly.installment)} บาท/เดือน ({r.monthly.pct_of_income}% ของรายได้) · {r.monthly.label}</div>
-                  )}
+                  {(() => {
+                    const specs: { label: string; val: string }[] = [];
+                    if (r.fuelType === "ev" && r.ev_range_km) specs.push({ label: "ระยะวิ่ง EV", val: `${baht(r.ev_range_km)} กม./ชาร์จ` });
+                    else if (r.consumption) specs.push({ label: "อัตราสิ้นเปลือง", val: r.consumption });
+                    if (r.annual_cost) specs.push({ label: "ค่าใช้จ่าย/ปี", val: `~${baht(r.annual_cost.total)} บ.` });
+                    const tests = r.crash_tests && r.crash_tests.length > 0 ? r.crash_tests : r.crash_test ? [r.crash_test] : [];
+                    const bestAward = tests.find((t) => t.rating);
+                    const bestStar = tests.find((t) => t.stars !== null && t.stars !== undefined);
+                    if (bestStar) specs.push({ label: "ผลทดสอบชน", val: `${bestStar.stars} ดาว (${bestStar.program})${bestAward ? " + IIHS" : ""}` });
+                    else if (bestAward) specs.push({ label: "ผลทดสอบชน", val: `${bestAward.program} ${bestAward.rating}` });
+                    else if (r.airbags) specs.push({ label: "ถุงลมนิรภัย", val: `${r.airbags} ใบ` });
+                    if (r.warrantyYears) specs.push({ label: "รับประกัน", val: `${r.warrantyYears} ปี${r.warrantyKm && r.warrantyKm < 999999 ? `/${baht(r.warrantyKm)} กม.` : ""}` });
+                    if (lifestyles.includes("city") && r.length_mm) specs.push({ label: "ความยาวรถ", val: `${(r.length_mm / 1000).toFixed(2)} ม.` });
+                    else if (lifestyles.includes("offroad") && r.ground_clearance_mm) specs.push({ label: "ใต้ท้องรถ", val: `${r.ground_clearance_mm} มม.${r.drivetrain ? ` · ${r.drivetrain}` : ""}` });
+                    else if ((lifestyles.includes("cargo") || lifestyles.includes("bulky")) && (r.has_cargo_bed || r.cargo_l)) specs.push({ label: "บรรทุก/ท้าย", val: r.has_cargo_bed ? "กระบะท้าย" : `${r.cargo_l} ลิตร` });
+                    else if (r.aftersales_registrations) specs.push({ label: "รถจดใหม่ปี 69", val: `${baht(r.aftersales_registrations)} คัน` });
+                    return specs.length > 0 ? (
+                      <div className="res-specs" aria-label="สเปกสำคัญเพื่อการตัดสินใจ">
+                        {specs.map((s) => (
+                          <div key={s.label} className="rs-item">
+                            <span>{s.label}</span>
+                            <b>{s.val}</b>
+                          </div>
+                        ))}
+                      </div>
+                    ) : null;
+                  })()}
                   {!r.photo.angles && <PhotoCredit credit={r.photo.credit} />}
-                  {(r.over_budget || r.safety_warning) && (
+                  {r.safety_warning && (
                     <div className="flags">
-                      {r.over_budget && <span className="badge warn">{r.over_budget.label}</span>}
-                      {r.safety_warning && <span className="badge danger">{r.safety_warning}</span>}
+                      <span className="badge danger">{r.safety_warning}</span>
                     </div>
                   )}
-                  <div className="stack" title="คะแนนที่ได้จากแต่ละเกณฑ์">
-                    {CARDS.map((c) => (r.contribution[c.key] ? (
-                      <div key={c.key} style={{ width: `${r.contribution[c.key]}%`, background: CRIT_COLOR[c.key] }} />
-                    ) : null))}
+                  <div className="score-pills" aria-label="คะแนนรายด้าน (เต็ม 100)">
+                    {CARDS.map((c) => {
+                      const val = r.criteria[c.key];
+                      return (
+                        <span key={c.key} className="sp-pill">
+                          <i style={{ background: CRIT_COLOR[c.key] }} />
+                          {c.short} <b>{val !== null && val !== undefined ? Math.round(val * 100) : "–"}</b>
+                        </span>
+                      );
+                    })}
                   </div>
                   <div className="acts">
                     <button className="link" onClick={() => { if (open !== r.id) clickResult(r, "score"); setOpen(open === r.id ? null : r.id); }} aria-expanded={open === r.id}>{open === r.id ? "ซ่อนที่มาคะแนน" : "ดูที่มาคะแนน"}</button>
@@ -1161,7 +1231,11 @@ export default function Advisor() {
                 </div>
                 <div className="score">
                   <div className="num">{Math.round(r.score)}%</div>
-                  <div className="lbl">เข้ากัน</div>
+                  <div className="lbl">คะแนนรวม</div>
+                  <div className="score-sub" aria-label="แยกคะแนนสเปกและงบประมาณ">
+                    <span>สเปก <b>{Math.round(r.fit_score ?? r.score)}%</b></span>
+                    <span>งบ <b>{Math.round((r.criteria.budget ?? 1) * 100)}%</b></span>
+                  </div>
                 </div>
               </article>
             );
@@ -1310,7 +1384,7 @@ export default function Advisor() {
         .count { font-size: 13.5px; color: var(--muted); }
         .alert { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--danger-wash); color: var(--danger); font-size: 14px; }
         .alert.warn { background: var(--signal-wash); color: #7A5200; }
-        .res { display: grid; grid-template-columns: 34px 200px 1fr 76px; gap: 16px; align-items: start; padding: 18px 0; border-bottom: 1px solid var(--line-soft); animation: fade .35s ease; }
+        .res { display: grid; grid-template-columns: 34px 200px 1fr minmax(92px, 108px); gap: 16px; align-items: start; padding: 18px 0; border-bottom: 1px solid var(--line-soft); animation: fade .35s ease; }
         .res:last-of-type { border-bottom: 0; }
         @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
         .rank { font-weight: 700; font-size: 22px; display: flex; flex-direction: column; gap: 2px; font-variant-numeric: tabular-nums; color: var(--ink); }
@@ -1324,10 +1398,22 @@ export default function Advisor() {
         .info { min-width: 0; }
         .v2 :global(.name) { font-weight: 700; font-size: 17.5px; text-decoration: none; color: var(--ink); display: inline-block; }
         .v2 :global(.name:hover) { text-decoration: underline; }
-        .meta { font-size: 14px; color: var(--ink-2); margin-bottom: 2px; }
+        .meta { font-size: 14px; color: var(--ink-2); margin-bottom: 4px; }
+        .res-track { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 8px; }
+        .rt-pill { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: #F7F9FB; color: var(--ink-2); }
+        .rt-pill.ok { background: #ECFDF5; border-color: rgba(15, 157, 116, .28); color: #065F46; }
+        .rt-pill.mid { background: #F5F3FF; border-color: rgba(90, 0, 214, .22); color: var(--accent-ink); }
+        .rt-pill.warn { background: #FFFBEB; border-color: rgba(216, 147, 15, .38); color: #92400E; }
+        .rt-pill.off { background: #F3F4F6; border-color: var(--line); color: var(--muted); }
+        .res-specs { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0; padding: 8px 12px; border-radius: 12px; background: #F7F9FB; border: 1px solid var(--line-soft); }
+        .rs-item { display: grid; gap: 1px; }
+        .rs-item span { font-size: 11px; color: var(--muted); }
+        .rs-item b { font-size: 13px; color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
         .flags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-        .stack { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--line-soft); margin: 10px 0 4px; gap: 1px; }
-        .stack div { transition: width .3s; }
+        .score-pills { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 4px; }
+        .sp-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+        .sp-pill i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+        .sp-pill b { color: var(--ink); font-weight: 700; }
         .result-reason { display: flex; align-items: flex-start; gap: 8px; background: var(--accent-wash); color: var(--ink); border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; padding: 8px 10px; margin: 7px 0; font-size: 13px; }
         .result-reason strong { display: block; color: var(--accent-ink); }
         .rr-av { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle, #5A00D6, #24104D); border: 1.5px solid var(--kc-cyan, #00E5FF); padding: 1.5px; flex-shrink: 0; object-fit: contain; }
@@ -1340,9 +1426,11 @@ export default function Advisor() {
         .score { text-align: right; }
         .num { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
         .res.top .num { color: var(--accent); }
-        .lbl { font-size: 12.5px; color: var(--muted); }
+        .lbl { font-size: 12px; color: var(--muted); }
+        .score-sub { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); display: grid; gap: 2px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .score-sub b { color: var(--ink); font-weight: 700; }
         /* the #1 car gets the showroom treatment: full-width photo on the studio backdrop */
-        .res.lead { grid-template-columns: 34px 1fr 90px; padding: 16px; margin-bottom: 8px; border: 1.5px solid rgba(90, 0, 214, .28); border-radius: 20px; background: linear-gradient(180deg, #FAF7FF 0%, #FFFFFF 45%); box-shadow: 0 12px 30px rgba(11, 27, 59, .08); }
+        .res.lead { grid-template-columns: 34px 1fr minmax(100px, 116px); padding: 16px; margin-bottom: 8px; border: 1.5px solid rgba(90, 0, 214, .28); border-radius: 20px; background: linear-gradient(180deg, #FAF7FF 0%, #FFFFFF 45%); box-shadow: 0 12px 30px rgba(11, 27, 59, .08); }
         .res.lead :global(.res-img) { order: -1; grid-column: 1 / -1; border-radius: 20px; background: #E3E2DF; border: 1px solid var(--line-soft); overflow: hidden; }
         .res.lead :global(.res-photo) { aspect-ratio: 16 / 9; object-fit: contain; background: #E3E2DF; mix-blend-mode: normal; -webkit-mask-image: none; mask-image: none; }
         .res.lead :global(.res-img:hover .res-photo) { transform: scale(1.02); }
@@ -1352,8 +1440,8 @@ export default function Advisor() {
         .res.lead .stack { height: 12px; }
         .res.lead .num { font-size: 44px; letter-spacing: -1px; }
         @media (max-width: 640px) {
-          .res { grid-template-columns: 30px 1fr 64px; gap: 10px 12px; }
-          .res.lead { grid-template-columns: 30px 1fr 72px; }
+          .res { grid-template-columns: 30px 1fr 84px; gap: 10px 12px; }
+          .res.lead { grid-template-columns: 30px 1fr 92px; }
           .res.lead .num { font-size: 32px; }
           .v2 :global(.res-img) { order: -1; grid-column: 1 / -1; }
           .num { font-size: 24px; }
@@ -1410,7 +1498,8 @@ export default function Advisor() {
         .pn { font-size: 14.5px; font-weight: 600; display: flex; flex-direction: column; }
         .pn small { font-weight: 400; font-size: 12.5px; color: var(--muted); }
         .pick-reason { font-weight: 500; font-size: 12.5px; color: var(--accent-ink); }
-        .ps { font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
+        .ps { font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
+        .ps-fit { font-size: 11px; font-weight: 600; color: var(--accent-ink); }
         .explain { max-width: 100%; background: var(--surface) !important; }
         .see-all { align-self: flex-start; background: none; border: 0; color: var(--accent); font: inherit; font-weight: 600; font-size: 14px; padding: 6px 0; cursor: pointer; min-height: 36px; }
         .back-chat, .jump { display: none; }

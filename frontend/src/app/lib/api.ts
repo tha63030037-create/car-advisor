@@ -44,6 +44,8 @@ export interface Result {
   official_url?: string | null;
   official_url_scope?: "model" | "brand" | null;
   score: number;
+  fit_score?: number;
+  budget_diff?: number;
   match_label: string;
   criteria: Record<Key, number | null>;
   contribution: Partial<Record<Key, number>>;
@@ -54,6 +56,23 @@ export interface Result {
   monthly?: { installment: number; pct_of_income: number; level: "comfortable" | "tight" | "over"; label: string; running_per_month: number | null; total_per_month: number; total_pct_of_income: number } | null;
   lifestyle_detail: LifestyleDetail[];
   estimated_fields: string[];
+  consumption?: string | null;
+  economy?: number | null;
+  economy_unit?: string | null;
+  ev_range_km?: number | null;
+  warrantyYears?: number | null;
+  warrantyKm?: number | null;
+  horsepower?: number | null;
+  airbags?: number | null;
+  ground_clearance_mm?: number | null;
+  length_mm?: number | null;
+  cargo_l?: number | null;
+  has_cargo_bed?: boolean | null;
+  drivetrain?: string | null;
+  aftersales_registrations?: number | null;
+  crash_stars?: number | null;
+  crash_test?: CrashTest | null;
+  crash_tests?: CrashTest[];
 }
 
 export interface RecommendResponse {
@@ -154,6 +173,7 @@ export const ADAS_TH: Record<string, string> = {
 
 const MISSING_FEATURE_TH: Record<string, string> = {
   "ตัวรถไม่ยาว จอดง่าย": "ตัวรถค่อนข้างยาว (จอดในซอยแคบอาจต้องเผื่อระยะ)",
+  "ตัวรถไม่ยาว จอดในที่แคบง่าย": "ตัวรถค่อนข้างยาว (จอดในที่แคบหรือซอยแคบอาจต้องเผื่อระยะ)",
   "ค่าน้ำมันหรือค่าไฟต่อ กม. ต่ำ": "ค่าพลังงานต่อ กม. ค่อนข้างสูงเมื่อเทียบกับรถขับในเมือง",
   "วิ่งไกลต่อการชาร์จ": "ระยะวิ่งต่อการชาร์จยังไม่ไกลมาก (ควรวางแผนชาร์จเมื่อออกทางไกล)",
   "ท้ายรถพอสำหรับเดินทาง": "พื้นที่เก็บของท้ายรถค่อนข้างจำกัดสำหรับทริปเดินทาง",

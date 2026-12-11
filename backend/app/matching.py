@@ -360,13 +360,15 @@ def apply_filters(cars, c):
 
 # ----------------------------------------------------------------- scores
 def score_budget(price, budget, m):
-    """Budget card (Thanaree, 28 Nov 2026): the score drops by exactly the % the car's price is away
-    from the buyer's budget, cheaper or dearer alike. 10% away = 0.90, 33% away = 0.67, 100% = 0.
-    Cars above the ceiling (budget + stretch) are still filtered out before scoring."""
+    """Budget card: cars within budget (price <= budget) score a full 1.0 (never penalized
+    for being cheaper than the user's budget). Cars over budget up to the stretch ceiling
+    lose 1% per 1% over budget; cars beyond the ceiling are filtered out."""
     if price > budget * (1 + max(m, 0.0)) + 1e-6:
         return None  # filtered out
-    gap = abs(price - budget) / float(budget)
-    return max(0.0, 1 - gap)
+    if price <= budget:
+        return 1.0
+    gap = (price - budget) / float(budget)
+    return max(0.0, 1.0 - gap)
 
 
 def score_powertrain(car, preferred):
@@ -539,6 +541,11 @@ def recommend(c, cars=None):
         contrib = {k: weights[k] * scores[k] for k in cfg.CRITERIA}
         total = 100 * sum(contrib.values())
 
+        # Separated non-budget spec/lifestyle fit score (for side-by-side comparison vs budget)
+        fit_keys = [k for k in cfg.CRITERIA if k != "budget"]
+        fit_w_sum = sum(weights[k] for k in fit_keys) or 1.0
+        fit_score = 100.0 * sum(weights[k] * scores[k] for k in fit_keys) / fit_w_sum
+
         over = None
         if car["price"] > c.budget:
             amt = car["price"] - c.budget
@@ -558,6 +565,8 @@ def recommend(c, cars=None):
             "official_url": car.get("official_url"),
             "official_url_scope": car.get("official_url_scope"),
             "score": round(total, 1),
+            "fit_score": round(fit_score, 1),
+            "budget_diff": car["price"] - c.budget,
             "match_label": "เข้ากัน %d%%" % round(total),
             "criteria": {k: (None if v is None else round(v, 3)) for k, v in scores.items()},
             "contribution": {k: round(100 * v, 1) for k, v in contrib.items()},
@@ -572,6 +581,20 @@ def recommend(c, cars=None):
             "monthly": None if c.payment == "cash" else affordability(car["price"], c.monthly_income, cost["total"] if cost else None, c.down_payment_pct, c.loan_years),
             "lifestyle_detail": life_detail,
             "estimated_fields": car.get("estimated", []),
+            "consumption": car.get("consumption"),
+            "economy": car.get("economy"),
+            "economy_unit": car.get("economy_unit"),
+            "ev_range_km": car.get("ev_range_km"),
+            "warrantyYears": car.get("warrantyYears"),
+            "warrantyKm": car.get("warrantyKm"),
+            "horsepower": car.get("horsepower"),
+            "airbags": car.get("airbags"),
+            "ground_clearance_mm": car.get("ground_clearance_mm"),
+            "length_mm": car.get("length_mm"),
+            "cargo_l": car.get("cargo_l"),
+            "has_cargo_bed": car.get("has_cargo_bed"),
+            "drivetrain": car.get("drivetrain"),
+            "aftersales_registrations": cfg.BRAND_REGISTRATIONS_2569.get(car["brand"]),
         })
 
 
