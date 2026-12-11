@@ -37,6 +37,15 @@ const STRETCH = [
   { v: 0.15, label: "ค่าตั้งต้น (15%)" },
   { v: 0.2, label: "ยืดได้ถ้าคุ้ม (20%)" },
 ];
+const BUDGET_RANGES = [
+  { v: 600000, label: "ไม่เกิน 6 แสน" },
+  { v: 800000, label: "6 – 8 แสน" },
+  { v: 1000000, label: "8 แสน – 1 ล้าน" },
+  { v: 1500000, label: "1 – 1.5 ล้าน" },
+  { v: 2000000, label: "1.5 – 2 ล้าน" },
+  { v: 3000000, label: "2 – 3 ล้าน" },
+  { v: 5000000, label: "3 – 5 ล้าน" },
+];
 const BODIES = [
   { key: "sedan", label: "ซีดาน" },
   { key: "hatchback", label: "แฮทช์แบ็ก" },
@@ -77,7 +86,12 @@ const CONSULT_LOOKUP_CHIPS = [
 ];
 /** every chat topic, asked twice: tells the advisor the 5 questions are already answered (tap form) */
 const ALL_TOPICS_ASKED = ["budget", "income", "stretch", "usage", "design", "fuel", "brand", "priorities"].flatMap((t) => [t, t]);
-const REFINE_CHIPS = ["อันดับ 1 กับ 2 ต่างกันยังไง?", "ขอถูกกว่านี้หน่อย", "มีรุ่นอื่นแนะนำเพิ่มไหม", "ยอมเกินงบได้ 20%"];
+const REFINE_CHIPS = [
+  "อันดับ 1 กับ 2 ต่างกันยังไง?",
+  "ขอราคาถูกลงอีกหน่อย",
+  "มีรุ่นอื่นแนะนำเพิ่มไหม",
+  "เตรียมคำถามไปโชว์รูมให้หน่อย",
+];
 const START_RECOMMEND_CHIP_RE = /^(🎯|ช่วยหารถ|เข้าโหมดหารถ|เริ่มหารถ)|5\s*คำถาม/;
 /* ------------------------------------------------------------------- page */
 export default function Advisor() {
@@ -287,6 +301,34 @@ export default function Advisor() {
     // Entering the 5 inline questions from Welcome or Consult opens Step 1 right inside the chat stream
     if (!refining && chatIntent !== "quiz" && trimmed && START_RECOMMEND_CHIP_RE.test(trimmed)) {
       startInlineQuiz(1, trimmed);
+      return;
+    }
+
+    if (trimmed === "เตรียมคำถามไปโชว์รูมให้หน่อย" && data && data.results.length > 0) {
+      const top1 = data.results[0];
+      const top3 = data.results.slice(0, 3);
+      const links: ChatLink[] = [
+        { label: `📄 เปิดคู่มือไปโชว์รูม 1 แผ่น (${top1.name})`, url: `/car/${top1.id}#prep`, kind: "internal" },
+      ];
+      if (top3.length >= 2) {
+        links.push({
+          label: `⚖️ พิมพ์ใบเทียบไปโชว์รูม ${top3.length} คัน`,
+          url: `/compare?ids=${top3.map((x) => x.id).join(",")}#showroom-guide`,
+          kind: "internal",
+        });
+      }
+      setChatMsgs((prev) => [
+        ...prev,
+        { role: "user", content: trimmed },
+        {
+          role: "assistant",
+          content:
+            `จัดให้เลยครับ! น้องรูมเตรียม "คู่มือไปโชว์รูม & ไฟแนนซ์ 1 แผ่น" สำหรับ ${top1.name} ไว้ให้ครบแล้ว ทั้งเรื่องรุ่นย่อยจริง ลุยน้ำท่วม ศูนย์บริการ-รออะไหล่ แบตเตอรี่ และเช็กลิสต์คุยไฟแนนซ์ (กดพิมพ์ PDF ถือไปโชว์รูมได้เลย) กดเปิดจากลิงก์ด้านล่างนี้ครับ 👇`,
+          links,
+        },
+      ]);
+      setChatInput("");
+      setQuick(REFINE_CHIPS);
       return;
     }
 
@@ -550,7 +592,7 @@ export default function Advisor() {
         </div>
       </header>
 
-      <div className="layout">
+      <div className={`layout ${!revealed ? "chat-first" : ""}`}>
         {/* ------------------------------------------------ left: Unified VROOMI Chat + Inline 5 Questions */}
         <section className="panel" ref={panelTop}>
           {(() => {
@@ -703,7 +745,15 @@ export default function Advisor() {
                             ))}
                             {explainBusy && !explainText && <div className="bubble assistant typing"><span /><span /><span /></div>}
                             {explainText && <div className="bubble assistant explain">{explainText}</div>}
-                            <button className="see-all" onClick={() => scrollTo(resultsTop.current)}>ดูที่มาคะแนนของแต่ละคัน ↓</button>
+                            <div className="picks-acts">
+                              <button type="button" className="see-all" onClick={() => scrollTo(resultsTop.current)}>ดูรายละเอียดและสเปกครบ ↓</button>
+                              <Link href={`/compare?ids=${data.results.slice(0, 3).map((x) => x.id).join(",")}`} className="picks-act">
+                                ⚖️ เทียบ Top {Math.min(3, data.results.length)} ข้างกัน
+                              </Link>
+                              <Link href={`/car/${data.results[0].id}#prep`} className="picks-act primary">
+                                📄 ใบไปโชว์รูมอันดับ 1
+                              </Link>
+                            </div>
                           </div>
                         )}
                       </React.Fragment>
@@ -748,15 +798,18 @@ export default function Advisor() {
                       {quizStep === 1 && (
                         <div className="qstep">
                           <h2>1. งบซื้อรถ</h2>
-                          <label className="sub" htmlFor="budget">งบซื้อรถ <b className="req">จำเป็น</b></label>
+                          <label className="sub">เลือกช่วงงบที่ตั้งไว้ <b className="req">จำเป็น</b> <small>(แตะได้เลยไม่ต้องพิมพ์)</small></label>
+                          <div className="chips">
+                            {BUDGET_RANGES.map((b) => (
+                              <button key={b.v} type="button" className={`chip ${budgetSet && budgetK * 1000 === b.v ? "on" : ""}`} onClick={() => setBudgetFrom(String(b.v))}>
+                                {b.label}
+                              </button>
+                            ))}
+                          </div>
+                          <label className="sub" htmlFor="budget">หรือพิมพ์งบเฉพาะเอง (บาท)</label>
                           <div className="money">
                             <input id="budget" inputMode="numeric" autoComplete="off" placeholder="เช่น 900,000" value={budgetText} onChange={(e) => setBudgetFrom(e.target.value)} />
                             <span>บาท</span>
-                          </div>
-                          <div className="chips small">
-                            {[500000, 800000, 1000000, 1500000, 2000000, 3000000, 5000000].map((v) => (
-                              <button key={v} type="button" className={`chip ${budgetSet && budgetK * 1000 === v ? "on" : ""}`} onClick={() => setBudgetFrom(String(v))}>{v >= 1000000 ? `${v / 1000000} ล้าน` : `${v / 100000} แสน`}</button>
-                            ))}
                           </div>
                           <label className="sub">ยอมเกินงบได้แค่ไหน</label>
                           <div className="chips">
@@ -887,25 +940,49 @@ export default function Advisor() {
                         {quizStep > 1 ? (
                           <button type="button" className="btn btn-s btn-ghost" onClick={() => setQuizStep((s) => Math.max(1, s - 1))}>← ย้อนกลับ</button>
                         ) : <span />}
-                        {quizStep < 5 ? (
-                          <button
-                            type="button"
-                            className="btn btn-s btn-primary"
-                            disabled={stepMissing.length > 0}
-                            onClick={() => advanceQuizStep(quizStep)}
-                          >
-                            ถัดไป (ข้อ {quizStep}/5) →
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            className="btn btn-s btn-primary"
-                            disabled={manualMissing.length > 0}
-                            onClick={finishInlineQuiz}
-                          >
-                            {revealed ? "อัปเดตผลและกลับไปคุยต่อ ↗" : "🎯 ดูรถที่เหมาะกับคุณ ↗"}
-                          </button>
-                        )}
+                        <div className="nav-right">
+                          {quizStep === 3 && (
+                            <button type="button" className="btn btn-s btn-ghost" onClick={() => advanceQuizStep(3)}>
+                              ข้ามข้อนี้ →
+                            </button>
+                          )}
+                          {quizStep === 4 && fuelPref.length === 0 && (
+                            <button
+                              type="button"
+                              className="btn btn-s btn-ghost"
+                              onClick={() => {
+                                setFuelPref(["any"]);
+                                setChatMsgs((prev) => [
+                                  ...prev,
+                                  { role: "user", content: "ขุมพลังอะไรก็ได้ / ยังไม่แน่ใจ" },
+                                  { role: "assistant", content: QUIZ_STEP_PROMPT[5] },
+                                ]);
+                                setQuizStep(5);
+                              }}
+                            >
+                              ข้าม (อะไรก็ได้) →
+                            </button>
+                          )}
+                          {quizStep < 5 ? (
+                            <button
+                              type="button"
+                              className="btn btn-s btn-primary"
+                              disabled={stepMissing.length > 0}
+                              onClick={() => advanceQuizStep(quizStep)}
+                            >
+                              ถัดไป (ข้อ {quizStep}/5) →
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className="btn btn-s btn-primary"
+                              disabled={manualMissing.length > 0}
+                              onClick={finishInlineQuiz}
+                            >
+                              {revealed ? "อัปเดตผลและกลับไปคุยต่อ ↗" : zonesSet ? "🎯 ดูรถที่เหมาะกับคุณ ↗" : "ข้ามไปดูผลทันที ↗"}
+                            </button>
+                          )}
+                        </div>
                       </div>
                       {stepMissing.length > 0 && (
                         <p className="hint" style={{ marginTop: 8 }}>ยังขาด: {stepMissing.join(" และ ")}</p>
@@ -1298,7 +1375,8 @@ export default function Advisor() {
         h1 { font-size: clamp(26px, 3.2vw, 36px); margin: 0 0 6px; letter-spacing: -.5px; line-height: 1.25; }
         .hero p { color: var(--muted); margin: 0; max-width: 62ch; }
         .layout { display: grid; grid-template-columns: minmax(360px, 470px) 1fr; gap: 22px; align-items: start; }
-        @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+        .layout.chat-first { grid-template-columns: minmax(0, 1.35fr) minmax(300px, 390px); }
+        @media (max-width: 960px) { .layout, .layout.chat-first { grid-template-columns: 1fr; } }
         .panel, .results { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 18px; }
         .panel { position: sticky; top: 80px; max-height: calc(100vh - 96px); overflow: auto; }
         @media (max-width: 960px) { .panel { position: static; max-height: none; } }
@@ -1501,7 +1579,12 @@ export default function Advisor() {
         .ps { font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
         .ps-fit { font-size: 11px; font-weight: 600; color: var(--accent-ink); }
         .explain { max-width: 100%; background: var(--surface) !important; }
-        .see-all { align-self: flex-start; background: none; border: 0; color: var(--accent); font: inherit; font-weight: 600; font-size: 14px; padding: 6px 0; cursor: pointer; min-height: 36px; }
+        .see-all { align-self: flex-start; background: none; border: 0; color: var(--accent); font: inherit; font-weight: 600; font-size: 13.5px; padding: 6px 0; cursor: pointer; min-height: 36px; }
+        .picks-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+        .v2 :global(.picks-act) { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(90, 0, 214, .28); background: #fff; color: var(--accent-ink); font-size: 12.5px; font-weight: 700; text-decoration: none; }
+        .v2 :global(.picks-act:hover) { border-color: var(--accent); background: var(--accent-wash); }
+        .v2 :global(.picks-act.primary) { background: var(--kc-gradient-brand, linear-gradient(135deg, #5A00D6 0%, #8B3DFF 100%)); border-color: transparent; color: #fff; }
+        .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .back-chat, .jump { display: none; }
         @media (max-width: 960px) {
           .msgs { max-height: 66dvh; }

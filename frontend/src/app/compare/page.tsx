@@ -368,10 +368,13 @@ export default function Compare() {
           <div className="cmp-hero-acts">
             {list.length > 0 && (
               <>
-                <button type="button" className="hero-btn" onClick={shareLink}>
+                <button type="button" className="hero-btn no-print" onClick={() => window.print()}>
+                  🖨️ พิมพ์คู่มือไปโชว์รูม ({list.length} คัน)
+                </button>
+                <button type="button" className="hero-btn no-print" onClick={shareLink}>
                   {copied ? "✓ คัดลอกลิงก์แล้ว!" : "🔗 แชร์หน้านี้"}
                 </button>
-                <button type="button" className="hero-btn ghost" onClick={() => cmp.setAll([])}>
+                <button type="button" className="hero-btn ghost no-print" onClick={() => cmp.setAll([])}>
                   ล้างทั้งหมด
                 </button>
               </>
@@ -633,8 +636,77 @@ export default function Compare() {
               </div>
             )}
 
+            {/* Multi-car Printable Showroom & Finance Battle Guide */}
+            {list.length >= 2 && (
+              <section className="cmp-showroom" id="showroom-guide" aria-label="คู่มือไปโชว์รูมและคุยไฟแนนซ์สำหรับรถที่เทียบ">
+                <div className="cs-head">
+                  <div>
+                    <span className="cs-kicker">KUI CAR · MULTI-CAR SHOWROOM SHEET</span>
+                    <h2>คู่มือไปโชว์รูม &amp; ไฟแนนซ์สำหรับ {list.length} รุ่นที่เทียบ</h2>
+                    <p className="muted small">เปรียบเทียบคำถามสำคัญจากสเปกจริงก่อนเดินเข้าโชว์รูม แยกส่วนคุยกับพนักงานขายและไฟแนนซ์ชัดเจน</p>
+                  </div>
+                  <button type="button" className="btn btn-primary btn-s no-print" onClick={() => window.print()}>
+                    🖨️ พิมพ์ใบเทียบไปโชว์รูม
+                  </button>
+                </div>
+                <div className="cs-grid">
+                  <div className="cs-box">
+                    <h3>1. เช็กกับพนักงานขายที่โชว์รูม</h3>
+                    <ul>
+                      <li>
+                        <b>รุ่นย่อยและราคาจริง:</b>{" "}
+                        {list.map((c) => `${c.name} (${baht(c.price)} บ.)`).join(" · ")} — ขอใบเสนอราคาเป็นลายลักษณ์อักษรแยกของแถมกับส่วนลดเงินสด
+                        <em className="cs-src">ที่มา: สเปกทางการผู้ผลิต</em>
+                      </li>
+                      <li>
+                        <b>ลุยน้ำท่วม / ใต้ท้องรถ:</b>{" "}
+                        {list.map((c) => `${c.name.split(" ").slice(-2).join(" ")} ${c.ground_clearance_mm ? `${c.ground_clearance_mm} มม.` : "ไม่ระบุ"}`).join(" vs ")} — ถามระดับน้ำสูงสุดที่ลุยได้และเงื่อนไขเคลมประกัน
+                        <em className="cs-src">ที่มา: สเปกผู้ผลิต · เช็กโชว์รูม</em>
+                      </li>
+                      <li>
+                        <b>ศูนย์บริการและระยะรออะไหล่:</b>{" "}
+                        ยอดจดทะเบียนปี 69 ({list.map((c) => `${c.brand} ${c.aftersales?.registrations ? `${baht(c.aftersales.registrations)} คัน` : "ไม่มีข้อมูล"}`).join(" vs ")}) — ถามระยะรออะไหล่ตัวถังและรถสำรองระหว่างซ่อม
+                        <em className="cs-src">ที่มา: กรมการขนส่งทางบก 2569</em>
+                      </li>
+                      {list.some((c) => c.fuelType === "ev" || c.fuelType === "hybrid") && (
+                        <li>
+                          <b>การดูแลแบตเตอรี่ 7–8 ปี:</b>{" "}
+                          {list.filter((c) => c.fuelType === "ev" || c.fuelType === "hybrid").map((c) => c.name).join(", ")} — เช็กเงื่อนไขเคลม SOH ของแบตเตอรี่ ค่าเปลี่ยนหลังหมดประกัน และการแถม Wallbox
+                          <em className="cs-src">ที่มา: มาตรฐานโชว์รูม EV/HEV · Motor Show</em>
+                        </li>
+                      )}
+                    </ul>
+                    <div className="cs-links no-print">
+                      {list.map((c) => (
+                        <Link key={c.id} href={`/car/${c.id}#prep`} className="cs-link">
+                          📄 เช็กลิสต์เฉพาะ {c.name} →
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="cs-box finance">
+                    <h3>2. แยกส่วนคุยกับไฟแนนซ์ (เทียบเงื่อนไขเดียวกันทุกคัน)</h3>
+                    <ul>
+                      <li>
+                        <b>เทียบดอกเบี้ยสุทธิ (Effective Rate):</b> ให้ไฟแนนซ์คำนวณเงินดาวน์ {Math.round(0.25 * 100)}% ผ่อน 5 ปี เหมือนกันทั้ง {list.length} คัน (ค่างวดประมาณ {list.map((c) => `${c.name.split(" ").slice(-1)[0]} ~${baht(estMonthly(c.price))} บ.`).join(" vs ")})
+                        <em className="cs-src">ที่มา: สูตรประมาณการ KUI CAR</em>
+                      </li>
+                      <li>
+                        <b>ถามส่วนลดปิดบัญชีก่อนกำหนด &amp; ประกันสินเชื่อ:</b> เช็กว่าหากโปะปิดก่อน 5 ปีได้ลดดอกเบี้ยกี่ % และยืนยันไม่รับประกันสินเชื่อที่ไม่บังคับ
+                        <em className="cs-src">ที่มา: คุยกับไฟแนนซ์ (แยกจากเซลส์)</em>
+                      </li>
+                      <li>
+                        <b>รวมค่าใช้จ่ายต่อเดือนจริง:</b> รวมค่างวด + ค่าพลังงานและบำรุงรักษา ({list.map((c) => c.annual_cost ? `${c.name.split(" ").slice(-1)[0]} ~${baht(estMonthly(c.price) + Math.round(c.annual_cost.total / 12))} บ./ด.` : "").filter(Boolean).join(" vs ") || "ดูในตาราง"}) เพื่อเทียบภาระจริงรายเดือน
+                        <em className="cs-src">ที่มา: สเปกผู้ผลิต + ค่าไฟ/น้ำมันคงที่</em>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </section>
+            )}
+
             {/* Quick switch presets at the bottom */}
-            <section className="more-presets">
+            <section className="more-presets no-print">
               <p className="muted small">ลองเทียบคู่อื่นยอดนิยม:</p>
               <div className="mp-row">
                 {PRESET_PAIRS.map((p) => (
@@ -840,6 +912,27 @@ export default function Compare() {
 
         .more-presets { margin-top: 24px; }
         .more-presets p { margin: 0 0 8px; }
+        .cmp-showroom { margin-top: 26px; padding: 20px; border-radius: 22px; background: var(--surface); border: 1.5px solid rgba(90, 0, 214, .22); }
+        .cs-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+        .cs-kicker { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .05em; color: var(--accent-ink); background: var(--accent-wash); padding: 2px 8px; border-radius: 999px; margin-bottom: 4px; }
+        .cs-head h2 { margin: 0 0 2px; font-size: 18px; }
+        .cs-head p { margin: 0; }
+        .cs-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
+        @media (max-width: 820px) { .cs-grid { grid-template-columns: 1fr; } }
+        .cs-box { padding: 14px 16px; border-radius: 16px; background: #FAFBFC; border: 1px solid var(--line); }
+        .cs-box.finance { background: #F7F5FF; border-color: rgba(90, 0, 214, .18); }
+        .cs-box h3 { margin: 0 0 10px; font-size: 15px; color: var(--ink); }
+        .cs-box ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+        .cs-src { display: inline-block; font-style: normal; font-size: 11px; font-weight: 600; color: var(--accent-ink); background: var(--accent-wash); padding: 0 7px; border-radius: 999px; margin-left: 6px; }
+        .cs-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .cmp-page :global(.cs-link) { font-size: 12.5px; font-weight: 600; color: var(--accent); text-decoration: none; background: #fff; border: 1px solid rgba(90, 0, 214, .25); padding: 4px 10px; border-radius: 999px; }
+        .cmp-page :global(.cs-link:hover) { background: var(--accent-wash); }
+        @media print {
+          .no-print, .mini-sticky, .turntable-bar, .spec-controls { display: none !important; }
+          .cmp-hero { background: #fff !important; color: #0B1B3B !important; padding: 12px 0 !important; border-bottom: 2px solid #0B1B3B; }
+          .cmp-hero h1, .cmp-sub { color: #0B1B3B !important; }
+          .spec-group, .cmp-showroom { break-inside: avoid; box-shadow: none !important; }
+        }
         .mp-row { display: flex; flex-wrap: wrap; gap: 8px; }
         .mp-chip { min-height: 36px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
         .mp-chip:hover { border-color: var(--ink); background: var(--ink); color: #fff; }

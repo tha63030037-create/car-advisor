@@ -280,3 +280,18 @@ def test_multi_institute_crash_tests_and_iihs_fair_warning():
         assert safety_warning(car) is None
     x5_progs = {t["program"] for t in by_id[169]["crash_tests"]}
     assert {"Euro NCAP", "IIHS", "NHTSA"} <= x5_progs
+
+
+def test_checklist_includes_sources_flood_parts_and_finance(monkeypatch):
+    for k in ("GEMINI_API_KEY", "GROQ_API_KEY", "ANTHROPIC_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    from app.checklist import checklist
+    out = checklist(82, budget=550000)  # BYD Dolphin (EV)
+    assert out is not None and out.get("summary")
+    assert out["summary"].get("registrations_source")
+    for s in out["sections"]:
+        assert len(s.get("sources", [])) == len(s["items"])
+    ask_text = " ".join(out["sections"][0]["items"])
+    money_text = " ".join(out["sections"][2]["items"])
+    assert "น้ำ" in ask_text and "อะไหล่" in ask_text and "แบตเตอรี่" in ask_text
+    assert "ไฟแนนซ์" in money_text

@@ -14,60 +14,139 @@ from app import reviews
 BAHT = lambda n: f"{int(n):,}"  # noqa: E731
 
 
+def _add(items, sources, text, source):
+    items.append(text)
+    sources.append(source)
+
+
 def _rules(car, budget=None):
     price, fuel, body = car["price"], car["fuelType"], car["bodyType"]
     est = set(car.get("estimated") or [])
-    ask, drive, money = [], [], []
+    ask, ask_src = [], []
+    drive, drive_src = [], []
+    money, money_src = [], []
 
-    # --- what to ask the salesperson
-    ask.append(f"ราคาขายปกติรุ่นเริ่มต้นคือ {BAHT(price)} บาท ขอใบเสนอราคาเป็นลายลักษณ์อักษร แยกราคารถ ของแถม และค่าใช้จ่ายอื่น")
-    ask.append(f"ยืนยันการรับประกัน {car['warrantyYears']} ปี / {BAHT(car['warrantyKm'])} กม. และสิ่งที่ไม่ครอบคลุม")
+    # --- 1. what to ask the salesperson at the showroom
+    _add(ask, ask_src,
+         f"ยืนยันรุ่นย่อยเริ่มต้น ราคาขายปกติคือ {BAHT(price)} บาท และขอใบเสนอราคาเป็นลายลักษณ์อักษร แยกราคารถ ของแถม และค่าจดทะเบียน/ดำเนินการ",
+         "สเปกทางการผู้ผลิต")
+    w_km = f" / {BAHT(car['warrantyKm'])} กม." if car.get("warrantyKm") and car["warrantyKm"] < 999999 else " ไม่จำกัดระยะทาง"
+    _add(ask, ask_src,
+         f"ยืนยันการรับประกันตัวรถ {car['warrantyYears']} ปี{w_km} และรายการชิ้นส่วนที่ไม่อยู่ในประกัน",
+         "สเปกทางการผู้ผลิต")
+    if car.get("ground_clearance_mm"):
+        _add(ask, ask_src,
+             f"ใต้ท้องรถสูง {car['ground_clearance_mm']} มม. — ถามระดับน้ำสูงสุดที่ลุยได้ปลอดภัย และเงื่อนไขประกันภัยกรณีน้ำท่วมเข้าห้องเครื่อง/แบตเตอรี่",
+             "สเปกผู้ผลิต · เช็กโชว์รูม")
+    else:
+        _add(ask, ask_src,
+             "ถามความสูงใต้ท้องรถ ระดับน้ำท่วมที่ลุยได้ปลอดภัย และเงื่อนไขการรับประกัน/เคลมประกันภัยเมื่อลุยน้ำรอระบาย",
+             "มาตรฐานโชว์รูม / Motor Show")
+
+    reg = (car.get("aftersales") or {}).get("registrations")
+    if reg:
+        _add(ask, ask_src,
+             f"แบรนด์นี้มียอดจดทะเบียนปี 2569 ราว {BAHT(reg)} คัน — ถามศูนย์บริการใกล้บ้าน ระยะเวลารออะไหล่ตัวถังหากเกิดอุบัติเหตุ และรถสำรองระหว่างซ่อม",
+             "กรมการขนส่งทางบก 2569")
+    else:
+        _add(ask, ask_src,
+             "ถามตำแหน่งศูนย์บริการใกล้บ้าน ระยะเวลารออะไหล่ตัวถังเฉลี่ยหากเกิดอุบัติเหตุ และสิทธิรถสำรองระหว่างซ่อม",
+             "มาตรฐานโชว์รูม / Motor Show")
+
     if fuel == "ev":
-        ask += ["รับประกันแบตเตอรี่กี่ปีหรือกี่กิโลเมตร เปลี่ยนให้เมื่อความจุเหลือต่ำกว่ากี่เปอร์เซ็นต์",
-                "แถมเครื่องชาร์จที่บ้านพร้อมติดตั้งไหม ต้องขอเพิ่มมิเตอร์ไฟหรือไม่ ค่าใช้จ่ายใครจ่าย"]
+        _add(ask, ask_src,
+             "รับประกันแบตเตอรี่แรงดันสูงกี่ปี (มาตรฐานตลาด 7–8 ปี) เคลมเมื่อสุขภาพแบต (SOH) เหลือต่ำกว่ากี่ % และค่าดูแลรักษาระยะยาวหลังปีที่ 7",
+             "มาตรฐานโชว์รูม EV / Motor Show")
+        _add(ask, ask_src,
+             "แถมเครื่องชาร์จที่บ้าน (Wallbox) พร้อมติดตั้งไหม ต้องขอเพิ่มขนาดมิเตอร์ไฟ (TOU) หรือไม่ และใครเป็นผู้รับผิดชอบค่าใช้จ่าย",
+             "มาตรฐานโชว์รูม EV / Motor Show")
     elif fuel == "hybrid":
-        ask.append("รับประกันแบตเตอรี่ไฮบริดกี่ปี และค่าเปลี่ยนแบตหลังหมดประกันราว ๆ เท่าไร")
-    if car.get("serviceNetwork") == "growing":
-        ask.append("ศูนย์บริการที่ใกล้บ้านและที่ทำงานอยู่ที่ไหน รออะไหล่นานแค่ไหนถ้าเกิดอุบัติเหตุ")
+        _add(ask, ask_src,
+             "รับประกันแบตเตอรี่ไฮบริดกี่ปี (เช็กเงื่อนไข 5–10 ปี) และค่าเปลี่ยน/ดูแลแบตเตอรี่หลังหมดประกันราวเท่าไร",
+             "มาตรฐานโชว์รูม / Motor Show")
+
     if car.get("maintenance_5y_thb"):
         note = " (ตัวเลขนี้เป็นค่าประมาณของเรา)" if "maintenance_5y_thb" in est else ""
-        ask.append(f"ขอตารางค่าบำรุงรักษาตามระยะ 5 ปี เทียบกับที่เราประเมินไว้ราว {BAHT(car['maintenance_5y_thb'])} บาท{note}")
+        src = "ค่าประมาณจากสเปก" if "maintenance_5y_thb" in est else "สเปกทางการผู้ผลิต"
+        _add(ask, ask_src,
+             f"ขอตารางค่าบำรุงรักษาตามระยะ 5 ปี เทียบกับที่เราประเมินไว้ราว {BAHT(car['maintenance_5y_thb'])} บาท{note}",
+             src)
+
     if car.get("crash_test"):
         t = car["crash_test"]
-        ask.append(f"รถคันที่ขายในไทยเป็นโฉมเดียวกับที่ทดสอบ {t['program']} ได้ {t['stars']} ดาวหรือไม่")
+        star_txt = f"ได้ {t['stars']} ดาว" if t.get("stars") is not None else (t.get("rating") or "")
+        _add(ask, ask_src,
+             f"รถคันที่ขายในไทยเป็นสเปกเดียวกับที่ทดสอบ {t['program']} {star_txt} (รวมโครงสร้างและถุงลม) หรือไม่",
+             f"ผลทดสอบชน {t['program']}")
     else:
-        ask.append("รุ่นนี้ยังไม่มีผลทดสอบชนจากสถาบันอิสระที่เราพบ ถามว่ามีผลทดสอบจากที่ไหนบ้าง")
+        _add(ask, ask_src,
+             "รุ่นนี้ยังไม่พบผลทดสอบการชนสาธารณะจากสถาบัน NCAP/IIHS — ถามผู้ขายว่าผ่านมาตรฐานความปลอดภัยตลาดใดบ้าง",
+             "ฐานข้อมูล NCAP / IIHS")
+
     adas = car.get("adas") or {}
     if "adas" in est or not adas:
-        ask.append("รุ่นย่อยที่ราคานี้มีระบบเบรกฉุกเฉินอัตโนมัติ (AEB) และระบบช่วยรักษาเลนหรือไม่ (ข้อมูลส่วนนี้ของเรายังไม่ยืนยัน)")
+        _add(ask, ask_src,
+             "ยืนยันว่ารุ่นย่อยเริ่มต้นราคานี้มีระบบเบรกฉุกเฉินอัตโนมัติ (AEB) และช่วยรักษาเลนจริงหรือไม่",
+             "สเปกผู้ผลิต · เช็กโชว์รูม")
 
-    # --- what to try on the test drive
-    drive.append("ขับทั้งช่วงรถติดและทางด่วน ฟังเสียงลมและเสียงยางที่ความเร็ว 100 กม./ชม.")
-    drive.append("ลองถอยจอดเข้าช่อง ดูกล้องและเซ็นเซอร์ ว่ามองเห็นรอบคันพอไหม")
+    # --- 2. what to try on the test drive
+    _add(drive, drive_src,
+         "ขับทั้งช่วงรถติดและทางด่วน ฟังเสียงลมและเสียงยางที่ความเร็ว 100 กม./ชม.",
+         "มาตรฐานทดลองขับ / Motor Show")
+    _add(drive, drive_src,
+         "ลองถอยจอดเข้าซองแคบ ดูมุมอับเสา A/C และความคมชัดของกล้อง-เซ็นเซอร์รอบคัน",
+         "มาตรฐานทดลองขับ / Motor Show")
     if car.get("seats", 5) >= 7:
-        drive.append("ลองนั่งแถวสามจริง ๆ และลองพับเบาะ ดูว่าคนในบ้านขึ้นลงสะดวกไหม")
+        _add(drive, drive_src,
+             "ลองนั่งแถวสามจริง และพับเบาะดูว่าผู้สูงอายุหรือคนในบ้านขึ้นลงสะดวกไหม",
+             "มาตรฐานทดลองขับ / Motor Show")
     else:
-        drive.append("ให้คนที่จะนั่งประจำลองนั่งเบาะหลัง ดูที่วางขาและช่องแอร์หลัง")
+        _add(drive, drive_src,
+             "ให้คนที่จะนั่งประจำลองนั่งเบาะหลัง เช็กพื้นที่วางขา มุมเอนพนักพิง และช่องแอร์หลัง",
+             "มาตรฐานทดลองขับ / Motor Show")
     if body == "pickup":
-        drive.append("ถามน้ำหนักบรรทุกที่รับได้ และลองขับตอนกระบะเปล่า ดูอาการท้ายเต้น")
+        _add(drive, drive_src,
+             "ถามน้ำหนักบรรทุกสูงสุดที่รับได้ และลองขับตอนกระบะเปล่าเพื่อเช็กอาการท้ายดีด",
+             "สเปกทางการผู้ผลิต")
     elif car.get("cargo_l"):
-        drive.append(f"เปิดท้ายดูของจริง ท้ายรถราว {car['cargo_l']} ลิตร ลองนึกว่าของที่ขนประจำใส่ได้ไหม")
+        _add(drive, drive_src,
+             f"เปิดท้ายดูความจุจริง (~{car['cargo_l']} ลิตร) ลองพับเบาะหลังว่าพอใส่ของที่ใช้ประจำหรือไม่",
+             "สเปกทางการผู้ผลิต")
     if fuel == "ev":
-        drive.append("ดูว่าตัวเลขระยะทางที่เหลือลดลงเร็วแค่ไหนตอนเปิดแอร์ และลองระบบเบรกชาร์จไฟคืน (regen)")
+        _add(drive, drive_src,
+             "เช็กอัตราสิ้นเปลืองไฟจริงระหว่างเปิดแอร์และทดลองปรับระดับเบรกชาร์จไฟคืน (Regen)",
+             "มาตรฐานทดลองขับ EV")
     if car.get("ground_clearance_mm") and car["ground_clearance_mm"] < 150:
-        drive.append(f"ใต้ท้องสูง {car['ground_clearance_mm']} มม. ค่อนข้างเตี้ย ลองขับขึ้นทางลาดหรือลูกระนาด")
-    drive.append("ลองเชื่อมมือถือ (CarPlay / Android Auto) และสั่งงานเมนูภาษาไทย ว่าใช้ง่ายจริงไหม")
+        _add(drive, drive_src,
+             f"ใต้ท้องสูง {car['ground_clearance_mm']} มม. ค่อนข้างต่ำ — ลองขับขึ้นทางลาดชันห้างหรือลูกระนาดสูง",
+             "สเปกทางการผู้ผลิต")
+    _add(drive, drive_src,
+         "ลองเชื่อมต่อ Apple CarPlay / Android Auto และทดสอบระบบสั่งงานภาษาไทยกับหน้าจอจริง",
+         "มาตรฐานทดลองขับ / Motor Show")
 
-    # --- money
-    money.append(f"ไม่ควรจ่ายเกินราคาขายปกติ {BAHT(price)} บาทสำหรับรุ่นเริ่มต้น ถ้ามีบวกเพิ่ม ให้ถามว่าเป็นค่าอะไร")
+    # --- 3. separate finance & pricing rules
+    _add(money, money_src,
+         f"ไม่ควรจ่ายเกินราคาขายปกติ {BAHT(price)} บาทสำหรับรุ่นเริ่มต้น หากมีบวกเพิ่มให้ขอแยกรายการเป็นลายลักษณ์อักษร",
+         "สเปกทางการผู้ผลิต")
     if budget and price > budget:
-        money.append(f"รถคันนี้เกินงบที่คุณตั้งไว้ {BAHT(price - budget)} บาท ตัดสินใจไว้ก่อนเข้าโชว์รูมว่าจะยอมจ่ายเพิ่มได้ถึงเท่าไร")
-    money += ["ของแถม (ฟิล์ม ประกันชั้นหนึ่ง พรม) ขอให้คิดเป็นส่วนลดเงินสดแทนได้ไหม เทียบกันง่ายกว่า",
-              "ถ้าผ่อน ขอดอกเบี้ยแบบอัตราต่อปีที่แท้จริง ไม่ใช่แค่ค่างวด และถามค่าปิดบัญชีก่อนกำหนด",
-              "อย่าวางเงินจองในวันแรก กลับไปเทียบใบเสนอราคาอย่างน้อย 2 โชว์รูม"]
-    return [{"key": "ask", "title": "ถามพนักงานขาย", "items": ask},
-            {"key": "drive", "title": "ตอนทดลองขับ", "items": drive},
-            {"key": "money", "title": "เรื่องเงิน", "items": money}]
+        _add(money, money_src,
+             f"รุ่นนี้สูงกว่างบที่คุณตั้งไว้ {BAHT(price - budget)} บาท ตั้งเพดานส่วนตัวให้ชัดก่อนคุยเพื่อไม่ให้หลุดงบ",
+             "งบประมาณที่คุณตั้งไว้")
+    _add(money, money_src,
+         "ถามไฟแนนซ์โดยตรง: ขอดอกเบี้ยแบบลดต้นลดดอก (Effective Rate) เทียบกับคงที่ (Flat Rate) และเงื่อนไขส่วนลดดอกเบี้ยเมื่อปิดบัญชีก่อนกำหนด",
+         "คุยกับไฟแนนซ์ (แยกจากเซลส์)")
+    _add(money, money_src,
+         "เช็กกับไฟแนนซ์ว่ามีการพ่วงประกันสินเชื่อ (คุ้มครองวงเงิน) หรือไม่ — กฎหมายไม่ได้บังคับทำ สามารถเลือกไม่รับได้",
+         "คุยกับไฟแนนซ์ (แยกจากเซลส์)")
+    _add(money, money_src,
+         "ขอเทียบของแถม (ฟิล์ม ประกันชั้น 1 พรม) เป็นส่วนลดเงินสด และเทียบใบเสนอราคาอย่างน้อย 2 โชว์รูมก่อนวางเงินจอง",
+         "มาตรฐานโชว์รูม / Motor Show")
+
+    return [
+        {"key": "ask", "title": "1. ถามพนักงานขายที่โชว์รูม", "items": ask, "sources": ask_src},
+        {"key": "drive", "title": "2. เช็กตอนทดลองขับ (Test Drive)", "items": drive, "sources": drive_src},
+        {"key": "money", "title": "3. แยกส่วนคุยกับไฟแนนซ์ & เงื่อนไขเงิน", "items": money, "sources": money_src},
+    ]
 
 
 CHECK_PROMPT = """ตอบเป็นภาษาไทยเท่านั้น คุณช่วยผู้ซื้อรถเตรียมตัวก่อนไปโชว์รูมในไทย เขียนเคล็ดลับเฉพาะรุ่นนี้ไม่เกิน 3 ข้อ แต่ละข้อไม่เกิน 30 คำ
@@ -101,5 +180,27 @@ def checklist(car_id, budget=None):
         except Exception as e:  # rules list is complete on its own
             print("[checklist] LLM failed:", repr(e)[:200])
     if tips:
-        sections.insert(0, {"key": "tips", "title": "เฉพาะรุ่นนี้ (AI สรุปจากข้อมูลรถและกระทู้ Pantip)", "items": tips})
-    return {"car_id": car_id, "name": car["name"], "engine": engine, "sections": sections}
+        sections.insert(0, {
+            "key": "tips",
+            "title": "จุดสังเกตเฉพาะรุ่น (สรุปจากสเปกและกระทู้ Pantip)",
+            "items": tips,
+            "sources": ["กระทู้ Pantip + สเปกผู้ผลิต"] * len(tips),
+        })
+    pantip_list = reviews.threads(car_id) or []
+    summary = {
+        "name": car["name"],
+        "brand": car["brand"],
+        "price": car["price"],
+        "fuelType": car["fuelType"],
+        "bodyType": car["bodyType"],
+        "seats": car["seats"],
+        "warrantyYears": car.get("warrantyYears"),
+        "warrantyKm": car.get("warrantyKm"),
+        "ground_clearance_mm": car.get("ground_clearance_mm"),
+        "crash_tests": car.get("crash_tests", []),
+        "registrations": (car.get("aftersales") or {}).get("registrations"),
+        "registrations_source": (car.get("aftersales") or {}).get("source"),
+        "official_url": car.get("official_url"),
+        "pantip_count": len(pantip_list),
+    }
+    return {"car_id": car_id, "name": car["name"], "engine": engine, "sections": sections, "summary": summary}
