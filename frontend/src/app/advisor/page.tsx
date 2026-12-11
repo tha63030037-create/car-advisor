@@ -16,7 +16,7 @@ import {
   postJSON, RecommendResponse as Resp, Result, ResultClickAction, saveLastCriteria, SearchSource, searchLogHeaders, useCompare, Zone,
 } from "../lib/api";
 import {
-  Answers, BODY_CHOICES, budgetOf, BUDGET_RANGES, buyerSpecs, DEFAULT_ZONES, FUEL_CHOICES, matchRows, NO_BUDGET,
+  Answers, BODY_CHOICES, budgetOf, BUDGET_RANGES, buyerSpecs, DEFAULT_ZONES, FUEL_CHOICES, matchRows,
   POPULAR_BRANDS, STATUS_ICON, STATUS_TH, STRETCHES, USES,
 } from "../lib/trackback";
 
@@ -97,7 +97,8 @@ export default function Advisor() {
   const customB = !budget && a.customBudget && a.customBudget >= 50000 ? a.customBudget : null;
   const hasBudget = !!budget || !!customB;
   const criteria = useMemo(() => ({
-    budget: budget ? budget.max : (customB || NO_BUDGET),
+    // budget is required (no "no limit" option): null only until the buyer picks one, and nothing is ranked before that
+    budget: budget ? budget.max : (customB || null),
     // bottom of the chosen price range: the new budget card scores cars inside the range in full
     budget_min: budget ? budget.min : (customB ? null : 0),
     budget_stretch: hasBudget ? a.stretch : 0,
@@ -120,7 +121,7 @@ export default function Advisor() {
 
   /* ---------------------------------------------------------- ranking */
   useEffect(() => {
-    if (!revealed) return;
+    if (!revealed || !hasBudget) return;
     const t = setTimeout(async () => {
       setLoading(true); setErr(null);
       try {
@@ -172,13 +173,16 @@ export default function Advisor() {
     }
   }
 
-  const allFiveSummary = (): string => {
-    const join = (xs: string[]) => xs.join(", ");
-    const bTxt = budget
+  const budgetText = (): string =>
+    budget
       ? `${budget.label}${a.stretch ? ` (เกินได้ ${Math.round(a.stretch * 100)}%)` : " (ห้ามเกินงบ)"}`
       : customB
         ? `ไม่เกิน ${baht(customB)} บ.${a.stretch ? ` (เกินได้ ${Math.round(a.stretch * 100)}%)` : ""}`
-        : "ไม่จำกัดงบ";
+        : "ยังไม่ระบุงบ";
+
+  const allFiveSummary = (): string => {
+    const join = (xs: string[]) => xs.join(", ");
+    const bTxt = budgetText();
     const uTxt = a.uses.length ? join(a.uses.map((u) => USES.find((x) => x.key === u)?.label || u)) : "ทั่วไป";
     const bdTxt = a.bodies.length ? join(a.bodies.map((b) => BODY_CHOICES.find((x) => x.key === b)?.label || b)) : "ทรงไหนก็ได้";
     const fTxt = a.fuels.length ? join(a.fuels.map((f) => FUEL_CHOICES.find((x) => x.key === f)?.label || f)) : "ขุมพลังไหนก็ได้";
@@ -187,6 +191,7 @@ export default function Advisor() {
   };
 
   const reveal = () => {
+    if (!hasBudget) return; // budget is required before any ranking
     setRevealed(true);
     say({ kind: "bot", text: "ได้เลยครับ! รูมจับคู่จาก 263 รุ่นให้แล้ว คะแนนมาจากสูตรเดียวกันทุกคัน (AI ไม่ได้เดา) ปัดดูทีละคัน ❤️ ถ้าถูกใจ ✕ ถ้าไม่ใช่ หรือ 💬 ถามรูมเรื่องคันนั้นได้เลย" },
       { kind: "matches" }, { kind: "scope" });
@@ -194,8 +199,9 @@ export default function Advisor() {
   };
 
   const submitAllFive = (skipAll = false) => {
+    if (!hasBudget) return;
     srcRef.current = "steps";
-    say({ kind: "user", text: skipAll ? "ข้ามคำถาม · ขอดูรถแนะนำเลย ⏭" : allFiveSummary() });
+    say({ kind: "user", text: skipAll ? `งบ: ${budgetText()} · ข้ามข้ออื่น ขอดูรถแนะนำเลย ⏭` : allFiveSummary() });
     reveal();
   };
 
@@ -350,7 +356,7 @@ export default function Advisor() {
     setA((x) => ({ ...x, budgetKey: null, customBudget: n >= 50000 ? n : null }));
   };
 
-  const BudgetChips = ({ compact = false, allowSkip = false }: { compact?: boolean; allowSkip?: boolean }) => (
+  const BudgetChips = ({ compact = false }: { compact?: boolean }) => (
     <>
       <div className="chips">
         {BUDGET_RANGES.map((b) => (
@@ -367,18 +373,6 @@ export default function Advisor() {
             {b.label}
           </button>
         ))}
-        {(compact || allowSkip) && (
-          <button
-            type="button"
-            className={`chip ${!hasBudget ? "on" : ""}`}
-            onClick={() => {
-              setA((x) => ({ ...x, budgetKey: null, customBudget: null }));
-              setCustomBudgetText("");
-            }}
-          >
-            {compact ? "ไม่จำกัด" : "ไม่จำกัด / ข้าม"}
-          </button>
-        )}
       </div>
       {!compact && (
         <div className="cb-wrap">
@@ -455,11 +449,10 @@ export default function Advisor() {
     </div>
   );
 
-  const hasAnySelection = hasBudget || a.uses.length > 0 || a.fuels.length > 0 || a.bodies.length > 0 || a.brands.length > 0;
   const AllFiveCard = () => (
     <div className="qcard all5" aria-label="คำถาม 5 ข้อในแชท">
       <div className="qhead">
-        <span>ตอบรวดเดียว 5 ข้อ (ข้อไหนไม่แน่ใจกดข้ามได้)</span>
+        <span>ตอบรวดเดียว 5 ข้อ (ข้อ 1 งบต้องเลือก ข้ออื่นไม่แน่ใจข้ามได้)</span>
         <span className="dots">{[1, 2, 3, 4, 5].map((n) => <i key={n} className={
           (n === 1 && hasBudget) || (n === 2 && a.uses.length > 0) || (n === 3 && (a.bodies.length > 0 || a.brands.length > 0)) || (n === 4 && a.fuels.length > 0) || n === 5
             ? "done" : ""
@@ -467,8 +460,8 @@ export default function Advisor() {
       </div>
 
       <div className="qsec">
-        <div className="qsec-h"><span>1. งบซื้อรถ</span><small>แตะช่วงราคา หรือไม่จำกัด</small></div>
-        {BudgetChips({ compact: false, allowSkip: true })}
+        <div className="qsec-h"><span>1. งบซื้อรถ</span><small>จำเป็น · แตะช่วงราคา หรือระบุงบเอง</small></div>
+        {BudgetChips({ compact: false })}
       </div>
 
       <div className="qsec">
@@ -496,11 +489,11 @@ export default function Advisor() {
 
       <div className="qacts all5-acts">
         <span className="tiny">
-          {hasAnySelection ? "พร้อมจับคู่แล้ว · กดดูรถได้เลย" : "เลือกอย่างน้อย 1 ข้อ หรือกดข้ามได้เลย"}
+          {hasBudget ? "พร้อมจับคู่แล้ว · กดดูรถได้เลย" : "เลือกงบก่อน (ข้อ 1) แล้วค่อยกดดูรถ"}
         </span>
         <div className="qacts-r">
-          <button type="button" className="skip" onClick={() => submitAllFive(true)}>ข้ามไปดูรถ ⏭</button>
-          <button type="button" className="go" disabled={!hasAnySelection} onClick={() => submitAllFive(false)}>
+          <button type="button" className="skip" disabled={!hasBudget} onClick={() => submitAllFive(true)}>ข้ามข้ออื่นไปดูรถ ⏭</button>
+          <button type="button" className="go" disabled={!hasBudget} onClick={() => submitAllFive(false)}>
             🎯 จับคู่รถให้เลย ❤️
           </button>
         </div>
@@ -672,14 +665,14 @@ export default function Advisor() {
           {liked.length >= 2 && <button type="button" className="go wide" onClick={compareLiked}>เทียบคันที่ถูกใจ</button>}
         </div>
       )}
-      <details open><summary>💰 งบ {budget ? `· ${budget.label}` : customB ? `· ${baht(customB)} บ.` : "· ไม่จำกัด"}</summary>{BudgetChips({ compact: true })}</details>
+      <details open><summary>💰 งบ {budget ? `· ${budget.label}` : customB ? `· ${baht(customB)} บ.` : "· ยังไม่เลือก (จำเป็น)"}</summary>{BudgetChips({ compact: true })}</details>
       <details open={a.uses.length > 0}><summary>🧳 การใช้งาน {a.uses.length ? `· ${a.uses.length} ข้อ` : ""}</summary>{UseChips()}</details>
       <details open={a.fuels.length > 0}><summary>🔌 ขุมพลัง {a.fuels.length ? `· ${a.fuels.map((f) => FUEL_CHOICES.find((x) => x.key === f)?.label).join("/")}` : "· อะไรก็ได้"}</summary>{FuelChips()}</details>
       <details open={a.bodies.length > 0}><summary>🚗 ทรงรถ {a.bodies.length ? `· ${a.bodies.length} แบบ` : "· ไหนก็ได้"}</summary>{BodyChips()}</details>
       <details open={a.brands.length > 0}><summary>🏷️ แบรนด์ {a.brands.length ? `· ${a.brands.join(", ")}` : "· ไม่ยึดติด"}</summary>{BrandChips()}</details>
       <details><summary>⚖️ ความสำคัญแต่ละเรื่อง</summary>{WeightPicker()}</details>
       {!revealed && flow && flow !== "chat" && (
-        <button type="button" className="go wide" onClick={() => { say({ kind: "user", text: "จับคู่จากโปรไฟล์นี้เลย" }); reveal(); }}>จับคู่จากโปรไฟล์นี้เลย ❤️</button>
+        <button type="button" className="go wide" disabled={!hasBudget} onClick={() => { say({ kind: "user", text: "จับคู่จากโปรไฟล์นี้เลย" }); reveal(); }}>จับคู่จากโปรไฟล์นี้เลย ❤️</button>
       )}
       {hasResults && <button type="button" className="survey-btn" onClick={() => setSurveyOpen(true)}>📝 แบบสอบถาม 2 นาที</button>}
       <button type="button" className="linkbtn" onClick={restart}>↺ เริ่มใหม่ทั้งหมด</button>
@@ -711,7 +704,7 @@ export default function Advisor() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/mascot/room-avatar.png" alt="" className="av" />
               <div className="bubble">
-                หวัดดีครับ ผมรูม (VROOMI) 👋 ติ๊กเลือกโจทย์ทั้ง 5 ข้อด้านล่างนี้ได้เลย (ข้อไหนไม่แน่ใจปล่อยว่างหรือกดข้ามได้) แล้วกด “จับคู่รถให้เลย” เดี๋ยวรูมคัดรถที่ใช่จาก 263 รุ่นมาให้ปัดดูในแชทนี้เลยครับ
+                หวัดดีครับ ผมรูม (VROOMI) 👋 ติ๊กเลือกโจทย์ทั้ง 5 ข้อด้านล่างนี้ได้เลย (งบต้องเลือก ข้ออื่นไม่แน่ใจปล่อยว่างหรือกดข้ามได้) แล้วกด “จับคู่รถให้เลย” เดี๋ยวรูมคัดรถที่ใช่จาก 263 รุ่นมาให้ปัดดูในแชทนี้เลยครับ
               </div>
             </div>
 
