@@ -47,14 +47,15 @@ const BODIES = [
   { key: "coupe", label: "คูเป้" },
 ];
 const POPULAR_BRANDS = ["Toyota", "Honda", "BYD", "Mazda", "Mitsubishi", "Isuzu", "MG", "Nissan", "Suzuki", "Mercedes-Benz"];
-const CHAT_STEPS: { key: string; short: string }[] = [
-  { key: "money", short: "1 การเงิน" },
-  { key: "usage", short: "2 การใช้" },
-  { key: "design", short: "3 ทรงรถ" },
-  { key: "fuel", short: "4 ขุมพลัง" },
-  { key: "brand", short: "5 แบรนด์" },
-  { key: "priorities", short: "6 น้ำหนัก" },
-];
+const QUIZ_INTRO_MSG =
+  "หวัดดีครับ! ผมรูม (VROOMI) เพื่อนซี้ด้านรถยนต์ของ KUI CAR เองครับ มาตอบ 5 ข้อสั้นๆ ในแชทนี้กัน เดี๋ยวรูมคัดรถที่ใช่จาก 263 รุ่นให้เลย — ข้อ 1/5 เริ่มจากงบประมาณและการจ่ายเงินก่อนนะครับ 👇";
+const QUIZ_STEP_PROMPT: Record<number, string> = {
+  1: "ข้อ 1/5 · เริ่มจากเรื่องงบประมาณและการจ่ายเงินก่อนนะครับ ตั้งงบไว้เท่าไร และตั้งใจซื้อเงินสดหรือผ่อนครับ?",
+  2: "รับทราบครับ! ข้อ 2/5 · รถคันนี้จะอยู่ในชีวิตคุณแบบไหนครับ? แตะเลือกได้หลายข้อเลยครับ",
+  3: "เข้าใจไลฟ์สไตล์คุณเลยครับ! ข้อ 3/5 · มีทรงรถหรือแบรนด์ที่ชอบในใจไหมครับ? (ไม่บังคับ กด \"อะไรก็ได้\" หรือข้ามได้เลย)",
+  4: "โอเคครับ! ข้อ 4/5 · อยากได้รถขุมพลังแบบไหนครับ? เลือกได้หลายแบบ หรือกด \"อะไรก็ได้ / ยังไม่แน่ใจ\" ก็ได้ครับ",
+  5: "ข้อสุดท้ายแล้วครับ! ข้อ 5/5 · ให้คะแนนความสำคัญ 1–3 แต่ละด้านได้เลย แล้วกดดูอันดับรถที่ใช่สำหรับคุณครับ!",
+};
 const WELCOME_MSG =
   "หวัดดีครับ! ผมรูม (VROOMI) เพื่อนซี้ด้านรถยนต์ของ KUI CAR เองครับ วันนี้ให้รูมช่วยเรื่องไหนดีครับ?";
 const WELCOME_CHIPS = [
@@ -87,7 +88,6 @@ export default function Advisor() {
   });
   const [showAllBrands, setShowAllBrands] = useState(false);
   const [brandQuery, setBrandQuery] = useState("");
-  const [chatSession, setChatSession] = useState(0);
   const [budgetK, setBudgetK] = useState(800);
   const [stretch, setStretch] = useState(0.15);
   const [lifestyles, setLifestyles] = useState<string[]>([]);
@@ -124,29 +124,28 @@ export default function Advisor() {
   const [ncapMin, setNcapMin] = useState(false);
   const [brandExclude, setBrandExclude] = useState<string[]>([]);
 
-  // chat (spec 5): the bot fills these same controls, so both modes drive one engine
-  // questions first (advisor feedback 10 Dec 2026): tap 5 questions -> SAW ranking -> chat about the results.
-  // "คุยกับน้องรูมเลย" skips straight to free chat for people who just want to talk.
-  const [mode, setMode] = useState<"chat" | "manual">("manual");
-  const modeRef = useRef(mode);
-  modeRef.current = mode;
+  // Unified VROOMI Chat (5 tap questions live inline inside the chat stream; ?mode=chat opens welcome Q&A)
   const [quizStep, setQuizStep] = useState<number>(1);
-  // which flow produced the ranking, for the anonymous logs: form = 5 tap questions,
-  // refine = chat after the form's results, chat = the chat-only flow
+  // which flow produced the ranking, for the anonymous logs: form = 5 tap questions inside chat,
+  // refine = follow-up chat after the form's results, chat = consult auto-switch flow
   const [refining, setRefining] = useState(false);
   const srcRef = useRef<SearchSource | null>(null);
-  const logSource = (): SearchSource => srcRef.current || (modeRef.current === "manual" ? "form" : "chat");
+  type ChatLink = { label: string; url: string; kind?: "internal" | "external" };
+  type ChatMsg = { role: "user" | "assistant"; content: string; links?: ChatLink[] };
+  const [chatMsgs, setChatMsgs] = useState<ChatMsg[]>([{ role: "assistant", content: QUIZ_INTRO_MSG }]);
+  const [chatIntent, setChatIntent] = useState<"welcome" | "consult" | "quiz" | "refine">("quiz");
+  const logSource = (): SearchSource =>
+    srcRef.current || (chatIntent === "refine" ? "refine" : chatIntent === "quiz" ? "form" : "chat");
   useEffect(() => {
     const m = new URLSearchParams(window.location.search).get("mode");
-    if (m === "chat") setMode("chat");
+    if (m === "chat") {
+      setChatIntent("welcome");
+      setChatMsgs([{ role: "assistant", content: WELCOME_MSG }]);
+      setQuick(WELCOME_CHIPS);
+    }
   }, []);
-  type ChatLink = { label: string; url: string; kind?: "internal" | "external" };
-  const [chatMsgs, setChatMsgs] = useState<{ role: "user" | "assistant"; content: string; links?: ChatLink[] }[]>([]);
-  const [chatIntent, setChatIntent] = useState<"welcome" | "consult" | "recommend">("welcome");
   const [asked, setAsked] = useState<string[]>([]);
   const [quick, setQuick] = useState<string[]>([]);
-  // last chat step: score each card 1-3 in the chat instead of typing a ranking
-  const [pickScores, setPickScores] = useState<Record<Key, Zone> | null>(null);
   const [chatInput, setChatInput] = useState("");
   const [chatBusy, setChatBusy] = useState(false);
   const [chatEngine, setChatEngine] = useState<string>("");
@@ -215,18 +214,97 @@ export default function Advisor() {
     if (c.priorities) { setZones({ powertrain: 2, brand: 1, ...c.priorities }); setZonesSet(true); }
   };
 
-  const sendChat = async (text: string | null, override: Record<string, unknown> = {}, forceIntent?: "consult" | "recommend") => {
+  const stepSummaryText = (step: number): string => {
+    if (step === 1) {
+      return `งบ ${baht(Math.round(budgetK * 1000))} บาท · ${
+        payment === "cash" ? "ซื้อเงินสด" : "ผ่อน" + (income ? ` (รายได้ ${baht(income)} บ./ด.)` : "")
+      } · ยืดงบได้ ${Math.round(stretch * 100)}%`;
+    }
+    if (step === 2) {
+      return lifestyles.map((k) => LIFESTYLES.find((l) => l.key === k)?.label || k).join(", ");
+    }
+    if (step === 3) {
+      const bTxt = bodies.length ? bodies.map((k) => BODIES.find((b) => b.key === k)?.label || k).join(", ") : "ทรงไหนก็ได้";
+      const brTxt = brandPref.length ? brandPref.join(", ") : "แบรนด์ไหนก็ได้";
+      return `ทรงรถ: ${bTxt} · แบรนด์: ${brTxt}`;
+    }
+    if (step === 4) {
+      return fuelPref.includes("any")
+        ? "ขุมพลังอะไรก็ได้ / ยังไม่แน่ใจ"
+        : fuelPref.map((k) => FUEL_TH[k] || k).join(", ");
+    }
+    return ZONES.map(({ z, label }) => {
+      const items = CARDS.filter((c) => zones[c.key] === z).map((c) => c.label);
+      return items.length ? `${label}: ${items.join(", ")}` : "";
+    })
+      .filter(Boolean)
+      .join(" · ");
+  };
+
+  const startInlineQuiz = (step = 1, userTriggerText?: string) => {
+    setChatIntent("quiz");
+    setQuizStep(step);
+    setQuick([]);
+    setChatMsgs((prev) => {
+      const next = [...prev];
+      if (userTriggerText) next.push({ role: "user", content: userTriggerText });
+      const prompt = QUIZ_STEP_PROMPT[step];
+      const lastMsg = next[next.length - 1];
+      if (!lastMsg || (lastMsg.content !== prompt && !(step === 1 && lastMsg.content === QUIZ_INTRO_MSG))) {
+        next.push({ role: "assistant", content: prompt });
+      }
+      return next;
+    });
+  };
+
+  const finishInlineQuiz = () => {
+    srcRef.current = "form";
+    setStretchSet(true);
+    setZonesSet(true);
+    setRefining(true);
+    setChatIntent("refine");
+    setAsked(ALL_TOPICS_ASKED);
+    setChatDone(true);
+    setRevealed(true);
+    setQuick(REFINE_CHIPS);
+    setChatMsgs((prev) => {
+      const doneMsg =
+        "ได้คำตอบครบ 5 ข้อแล้วครับ 🎉 รูมจัดอันดับรถจากคำตอบของคุณให้แล้ว (คะแนนมาจากสูตรเดียวกันทุกคัน ไม่ใช่ AI เดา) อยากให้เทียบคันไหน ขอถูกกว่านี้ หรือถามอะไรเกี่ยวกับผลนี้ พิมพ์บอกรูมได้เลยครับ";
+      const next: ChatMsg[] = [
+        ...prev,
+        { role: "user", content: stepSummaryText(5) },
+        { role: "assistant", content: doneMsg },
+      ];
+      setPicksAt(next.length);
+      return next;
+    });
+    setTimeout(() => scrollTo(resultsTop.current), 350);
+  };
+
+  const advanceQuizStep = (fromStep: number) => {
+    if (fromStep < 5) {
+      const nextStep = fromStep + 1;
+      setChatMsgs((prev) => [
+        ...prev,
+        { role: "user", content: stepSummaryText(fromStep) },
+        { role: "assistant", content: QUIZ_STEP_PROMPT[nextStep] },
+      ]);
+      setQuizStep(nextStep);
+    } else {
+      finishInlineQuiz();
+    }
+  };
+
+  const sendChat = async (text: string | null, override: Record<string, unknown> = {}) => {
     const trimmed = text ? text.trim() : null;
 
-    // "หารถ 5 ข้อ" opens the tap-to-choose questions (faster and steadier than typing answers)
-    if (!refining && (trimmed?.startsWith("🎯") || (forceIntent === "recommend" && !trimmed))) {
-      setMode("manual");
-      setQuizStep(1);
-      setTimeout(() => scrollTo(panelTop.current), 50);
+    // Entering the 5 inline questions from Welcome or Consult opens Step 1 right inside the chat stream
+    if (!refining && chatIntent !== "quiz" && trimmed && START_RECOMMEND_CHIP_RE.test(trimmed)) {
+      startInlineQuiz(1, trimmed);
       return;
     }
 
-    // Instant warm transitions for the 3 welcome choices (no unnecessary API lag)
+    // Instant warm transitions for the welcome Q&A choices (no unnecessary API lag)
     if (trimmed === "💬 ถาม-คุยเรื่องรถทั่วไป") {
       setChatIntent("consult");
       setChatMsgs((prev) => [
@@ -258,51 +336,59 @@ export default function Advisor() {
       return;
     }
 
-    const startingRecommend =
-      forceIntent === "recommend" ||
-      (chatIntent !== "recommend" && !!trimmed && START_RECOMMEND_CHIP_RE.test(trimmed));
+    const wasWelcome = chatIntent === "welcome";
+    if (wasWelcome && trimmed) setChatIntent("consult");
 
-    const effectiveIntent: "consult" | "recommend" | "refine" = refining
-      ? "refine"
-      : forceIntent || (startingRecommend || chatIntent === "recommend" ? "recommend" : "consult");
-
-    if (startingRecommend) {
-      setChatIntent("recommend");
-    } else if (chatIntent === "welcome" && trimmed) {
-      setChatIntent("consult");
-    }
+    // In "quiz" mode, typed text is a side-question answered gently via "consult" so the inline quiz card stays open;
+    // in "refine" mode, typed text updates or discusses the ranked results via "refine".
+    const effectiveIntent: "consult" | "refine" = refining || chatIntent === "refine" ? "refine" : "consult";
 
     const msgs = trimmed ? [...chatMsgs, { role: "user" as const, content: trimmed }] : chatMsgs;
     if (trimmed) setChatMsgs(msgs);
     setChatInput("");
-    setQuick([]);
+    if (chatIntent !== "quiz") setQuick([]);
     setChatBusy(true);
     try {
-      // send what the controls show now, so manual edits and chat stay in sync
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      // defaults the visitor never chose are sent as null, so the advisor still asks about them
-      const sent = { ...criteria, payment, monthly_income: payment === "finance" ? income : null, budget: budgetSet ? criteria.budget : null, budget_stretch: stretchSet ? stretch : null, priorities: zonesSet ? zones : null, ...override };
-      // When entering 5-step recommend mode via the pure starter button, send empty messages so backend cleanly launches Step 1/5;
-      // if the user typed criteria inline (e.g. "ช่วยหารถงบ 8 แสน มีลูกเล็ก"), forward that message so it is extracted immediately.
-      const isPureStarter = startingRecommend && (!trimmed || trimmed.startsWith("🎯") || forceIntent === "recommend");
-      const apiMessages = isPureStarter
-        ? []
-        : startingRecommend && trimmed
-          ? [{ role: "user" as const, content: trimmed }]
-          : msgs.map(({ role, content }) => ({ role, content }));
-      const apiAsked = refining ? ALL_TOPICS_ASKED : startingRecommend ? [] : asked;
+      const sent = {
+        ...criteria,
+        payment,
+        monthly_income: payment === "finance" ? income : null,
+        budget: budgetSet ? criteria.budget : null,
+        budget_stretch: stretchSet ? stretch : null,
+        priorities: zonesSet ? zones : null,
+        ...override,
+      };
+      const apiMessages = msgs.map(({ role, content }) => ({ role, content }));
+      const apiAsked = effectiveIntent === "refine" ? ALL_TOPICS_ASKED : asked;
       const r: any = await postJSON("/api/chat", { messages: apiMessages, criteria: sent, asked: apiAsked, intent: effectiveIntent });
       const links: ChatLink[] | undefined = Array.isArray(r.links) && r.links.length ? r.links : undefined;
-      setChatMsgs([...msgs, { role: "assistant", content: r.reply, links }]);
-      setAsked(r.asked);
-      setQuick(r.quick_replies || []);
-      setChatEngine(r.engine);
-      if (r.next_topic || r.done) setChatIntent("recommend");
-      if (r.done) { setChatDone(true); setRevealed(true); if (!chatDone) setPicksAt(msgs.length + 1); }
-      if (refining) srcRef.current = "refine";
+      if (effectiveIntent === "refine") srcRef.current = "refine";
       applyChatCriteria(r.criteria);
+
+      // If user in Welcome/Consult typed criteria directly (e.g. "มีงบ 8 แสน มีลูกเล็ก"), smoothly bring them into the inline quiz at the first missing step!
+      if (chatIntent !== "quiz" && effectiveIntent === "consult" && (r.next_topic || r.done)) {
+        const c = r.criteria || {};
+        const hasFinance = !!(c.budget || budgetSet) && !!(c.payment || payment);
+        const hasLife = (Array.isArray(c.lifestyles) && c.lifestyles.length > 0) || lifestyles.length > 0;
+        const hasFuel = (Array.isArray(c.fuel_preferred) && c.fuel_preferred.length > 0) || fuelPref.length > 0;
+        const nextStep = !hasFinance ? 1 : !hasLife ? 2 : !hasFuel ? 4 : 5;
+        setChatIntent("quiz");
+        setQuizStep(nextStep);
+        setQuick([]);
+        setChatMsgs([...msgs, { role: "assistant", content: r.reply || QUIZ_STEP_PROMPT[nextStep], links }]);
+      } else {
+        setChatMsgs([...msgs, { role: "assistant", content: r.reply, links }]);
+        setAsked(r.asked);
+        if (chatIntent !== "quiz") setQuick(r.quick_replies || []);
+        setChatEngine(r.engine);
+        if (r.done) {
+          setChatDone(true);
+          setRevealed(true);
+          if (!chatDone) setPicksAt(msgs.length + 1);
+        }
+      }
     } catch {
-      setChatMsgs([...msgs, { role: "assistant", content: "ขอโทษครับ ตอนนี้ที่ปรึกษาตอบไม่ได้ ลองพิมพ์ใหม่ หรือสลับไปแท็บ \"ตอบ 5 ข้อหารถ\" ได้เลยครับ" }]);
+      setChatMsgs([...msgs, { role: "assistant", content: "ขอโทษครับ ตอนนี้ที่ปรึกษาตอบไม่ได้ ลองพิมพ์คำถามใหม่ หรือตอบจากตัวเลือกในการ์ดด้านบนได้เลยครับ" }]);
     } finally {
       setChatBusy(false);
     }
@@ -312,11 +398,11 @@ export default function Advisor() {
     clearLastCriteria();
     setRefining(false);
     srcRef.current = null;
-    setChatMsgs([]);
-    setChatIntent("welcome");
+    setQuizStep(1);
+    setChatIntent("quiz");
+    setChatMsgs([{ role: "assistant", content: QUIZ_INTRO_MSG }]);
     setAsked([]);
     setQuick([]);
-    setPickScores(null);
     setChatInput("");
     setChatDone(false);
     setPicksAt(null);
@@ -347,20 +433,9 @@ export default function Advisor() {
     setNoEv(false);
     setFuelPref([]);
     setNcapMin(false);
-    setChatSession((n) => n + 1);
   };
 
-  // show warm welcome chooser when the chat tab first opens or restarts (never interrogate on turn 0)
-  useEffect(() => {
-    if (mode === "chat" && chatMsgs.length === 0 && !chatBusy) {
-      setChatIntent("welcome");
-      setChatMsgs([{ role: "assistant", content: WELCOME_MSG }]);
-      setQuick(WELCOME_CHIPS);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, chatSession]);
-
-  useEffect(() => { chatEnd.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [chatMsgs, chatBusy, explainText]);
+  useEffect(() => { chatEnd.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [chatMsgs, chatBusy, explainText, quizStep, chatIntent]);
 
   // once the chat has covered every topic, the chat lists the top 10 and the advisor explains the top 3 (spec 5.4)
   // and re-explains whenever the user changes something afterwards
@@ -429,37 +504,9 @@ export default function Advisor() {
     comfortable: Math.round((income * 0.3 * 12 * years) / ((1 - down) * (1 + 0.03 * years)) / 1000) * 1000,
     level: inst(budgetK * 1000) / income <= 0.3 ? "ok" : inst(budgetK * 1000) / income <= 0.5 ? "tight" : "over",
   } : null;
-  // after the 5 tap questions: show the SAW ranking and open the chat about these results.
-  // The chat starts with every topic answered, so it never re-asks and the advisor's model
-  // sees the user's own picks plus the real ranked list (backend intent "refine").
-  const reveal = () => {
-    setRevealed(true);
-    if (mode === "manual") {
-      srcRef.current = "form";
-      setStretchSet(true);
-      setZonesSet(true);
-      setRefining(true);
-      setChatIntent("recommend");
-      setAsked(ALL_TOPICS_ASKED);
-      setChatDone(true);
-      setPicksAt(1);
-      setChatMsgs([{
-        role: "assistant",
-        content: "ได้คำตอบครบ 5 ข้อแล้วครับ 🎉 รูมจัดอันดับรถจากคำตอบของคุณให้แล้ว (คะแนนมาจากสูตรเดียวกันทุกคัน ไม่ใช่ AI เดา) อยากให้เทียบคันไหน ขอถูกกว่านี้ หรือถามอะไรเกี่ยวกับผลนี้ พิมพ์บอกรูมได้เลยครับ",
-      }]);
-      setQuick(REFINE_CHIPS);
-      setMode("chat");
-    }
-    setTimeout(() => scrollTo(resultsTop.current), 350);
-  };
   // which car the user opens after seeing the ranking (anonymous validation log)
   const clickResult = (r: { id: number; rank: number; name: string }, action: ResultClickAction) =>
     logResultClick({ car_id: r.id, rank: r.rank, action, source: logSource(), car_name: r.name, search_id: data?.search_id });
-  const TOPIC_TH: Record<string, string> = { money: "1. การเงิน: งบ เกินงบได้แค่ไหน รายได้", usage: "2. ใช้รถทำอะไร", design: "3. ทรงรถที่ชอบ", fuel: "4. ขุมพลังที่อยากได้", brand: "5. ยี่ห้อ", priorities: "เรียงลำดับเรื่องที่สำคัญ" };
-  // budget, income and stretch are asked as one finance question
-  const topicOf = (k: string) => (["budget", "income", "stretch"].includes(k) ? "money" : k);
-  const nowTopic = chatDone ? "" : topicOf(asked[asked.length - 1] || "");
-  const answered = chatDone ? Object.keys(TOPIC_TH) : asked.slice(0, -1).map(topicOf).filter((k) => k !== nowTopic);
 
   const toggle = (arr: string[], v: string, set: (x: string[]) => void) =>
     set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
@@ -478,8 +525,6 @@ export default function Advisor() {
 
   const hiddenBrandCount = Math.max(0, BRANDS.length - popularInCatalog.length);
 
-  const chatStepDoneCount = chatDone ? CHAT_STEPS.length : new Set(answered.filter((k) => CHAT_STEPS.some((s) => s.key === k))).size;
-  const chatProgressPct = Math.round((chatStepDoneCount / CHAT_STEPS.length) * 100);
   const summaryPills = useMemo(() => {
     const out: string[] = [];
     if (budgetSet) out.push(`งบ ${baht(Math.round(budgetK * 1000))} บ.`);
@@ -529,219 +574,15 @@ export default function Advisor() {
           <img src="/mascot/room-34.png" alt="น้องรูม (VROOMI) เพื่อนซี้ AI ด้านรถยนต์ของ KUI CAR" className="hero-mascot" />
           <div>
             <h1>หาคันที่ใช่กับน้องรูม (VROOMI)</h1>
-            <p>{mode === "chat" && !refining
-              ? "คุยเรื่องรถกับน้องรูมได้อิสระ ถามราคา เทียบรุ่น หรือกด 🎯 เพื่อตอบ 5 ข้อแล้วให้รูมจัดอันดับรถที่ใช่ให้"
-              : "KUI CAR (คุยคาร์) เข้าใจคนก่อนแนะนำรถ: แตะตอบ 5 ข้อสั้นๆ ดูอันดับรถที่เข้ากับงบและการใช้งานพร้อมที่มาทุกคะแนน แล้วคุยกับน้องรูมต่อเพื่อถามหรือปรับผลได้"}</p>
+            <p>KUI CAR (คุยคาร์) เข้าใจคนก่อนแนะนำรถ: ตอบ 5 ข้อสั้นๆ ในแชทกับน้องรูม ดูอันดับรถที่เข้ากับงบและการใช้งานพร้อมที่มาทุกคะแนน แล้วพิมพ์คุยถาม-ปรับผลต่อได้ทันที</p>
           </div>
         </div>
       </header>
 
       <div className="layout">
-        {/* ------------------------------------------------ left: controls */}
+        {/* ------------------------------------------------ left: Unified VROOMI Chat + Inline 5 Questions */}
         <section className="panel" ref={panelTop}>
-          <div className="tabs" role="tablist">
-            <button role="tab" aria-selected={mode === "manual"} className={mode === "manual" ? "on" : ""}
-              onClick={() => { if (srcRef.current === "refine") srcRef.current = "form"; setMode("manual"); }}>
-              🎯 ตอบ 5 ข้อหารถ
-            </button>
-            <button role="tab" aria-selected={mode === "chat"} className={mode === "chat" ? "on" : ""} onClick={() => setMode("chat")}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/mascot/room-avatar.png" alt="" className="tab-av" /> {refining ? "คุยต่อเรื่องผลนี้" : "คุยกับน้องรูม"}
-            </button>
-          </div>
-
-          {mode === "chat" && (
-            <div className="chat" ref={chatTop}>
-              <div className="chat-bar" aria-label={chatIntent === "recommend" ? "ความคืบหน้าการสนทนา" : "โหมดคุยกับน้องรูม"}>
-                {chatIntent !== "recommend" ? (
-                  <div className="chat-bar-top">
-                    <span className="chat-step-lbl">
-                      💬 โหมดคุยปรึกษากับน้องรูม
-                      <small className="chat-step-sub"> · ถามเรื่องรถ เช็กราคา หรือเริ่มหารถได้เลย</small>
-                    </span>
-                    <div className="chat-bar-acts">
-                      <button
-                        type="button"
-                        className="start-rec-btn"
-                        onClick={() => sendChat("🎯 ช่วยหารถที่ใช่ให้หน่อย (5 คำถามสั้นๆ)", {}, "recommend")}
-                        disabled={chatBusy}
-                      >
-                        🎯 เข้าโหมดหารถ 5 ข้อ
-                      </button>
-                      {chatMsgs.length > 1 && (
-                        <button type="button" className="restart" onClick={restartChat} disabled={chatBusy} title="เริ่มบทสนทนาใหม่ตั้งแต่ต้น">
-                          ↺ เริ่มใหม่
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <div className="chat-bar-top">
-                      <span className="chat-step-lbl">
-                        {chatDone
-                          ? "✓ ครบ 5 คำถาม + จัดน้ำหนักแล้ว"
-                          : nowTopic === "priorities" || chatStepDoneCount >= 5
-                            ? "ขั้นสุดท้าย · จัดน้ำหนัก 5 ด้าน"
-                            : `คำถามที่ ${Math.min(chatStepDoneCount + 1, 5)} / 5`}
-                        <small className="chat-step-sub"> (5 คำถาม + 1 ขั้นจัดน้ำหนัก)</small>
-                      </span>
-                      <button type="button" className="restart" disabled={chatBusy} title="เริ่มใหม่ตั้งแต่ต้น"
-                        onClick={() => { const wasRefining = refining; restartChat(); if (wasRefining) { setMode("manual"); setQuizStep(1); } }}>
-                        ↺ {refining ? "เริ่มตอบใหม่" : "เริ่มคุยใหม่"}
-                      </button>
-                    </div>
-                    <div className="cprog" role="progressbar" aria-valuenow={chatProgressPct} aria-valuemin={0} aria-valuemax={100}>
-                      <span style={{ width: `${Math.max(chatProgressPct, chatMsgs.length ? 8 : 0)}%` }} />
-                    </div>
-                    <div className="csteps">
-                      {CHAT_STEPS.map((s) => {
-                        const done = answered.includes(s.key);
-                        const now = !chatDone && nowTopic === s.key;
-                        return (
-                          <span key={s.key} className={`cstep ${done ? "ok" : now ? "now" : ""}`}>
-                            {done ? "✓ " : ""}{s.short}
-                          </span>
-                        );
-                      })}
-                    </div>
-                    {summaryPills.length > 0 && (
-                      <div className="csum" aria-label="เงื่อนไขที่น้องรูมเก็บได้แล้ว">
-                        {summaryPills.map((p) => <span key={p} className="csum-pill">{p}</span>)}
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-              <div className="msgs" aria-live="polite">
-                {/* the top-10 list sits right after the message that finished the questions; follow-up
-                    questions and answers come below it, so the newest reply is always at the bottom */}
-                {[...chatMsgs.slice(0, picksAt ?? chatMsgs.length), null, ...chatMsgs.slice(picksAt ?? chatMsgs.length)].map((m, i) => (
-                  m === null ? (
-                    <React.Fragment key="picks">{chatDone && data && data.results.length > 0 && (
-                  <div className="picks" aria-label="รถ 10 อันดับที่แนะนำ">
-                    <div className="picks-head">รถ {Math.min(10, data.results.length)} คันที่แนะนำสำหรับคุณ</div>
-                    {data.results.slice(0, 10).map((r) => (
-                      <button key={r.id} className="pick" onClick={() => { clickResult(r, "chat_pick"); setOpen(r.id); scrollTo(resultsTop.current); }}>
-                        <span className="pr">{r.rank}</span>
-                        <span className="pn">
-                          {r.name}
-                          <small>{baht(r.price)} บาท{r.over_budget ? ` · ${r.over_budget.label}` : ""}{r.safety_warning ? ` · ⚠️ ${r.safety_warning}` : ""}</small>
-                          <span className="pick-reason">{recommendationReason(r)}</span>
-                        </span>
-                        <span className="ps">{Math.round(r.score)}%</span>
-                      </button>
-                    ))}
-                    {explainBusy && !explainText && <div className="bubble assistant typing"><span /><span /><span /></div>}
-                    {explainText && <div className="bubble assistant explain">{explainText}</div>}
-                    <button className="see-all" onClick={() => scrollTo(resultsTop.current)}>ดูที่มาคะแนนของแต่ละคัน ↓</button>
-                  </div>
-                )}</React.Fragment>
-                  ) : (
-            m.role === "assistant" ? (
-              <div key={i} className="msg-row">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/mascot/room-avatar.png" alt="น้องรูม" className="msg-av" />
-                <div className="bubble assistant">
-                  <div>{m.content}</div>
-                  {m.links && m.links.length > 0 && (
-                    <div className="chat-links" aria-label="ลิงก์รถที่เกี่ยวข้อง">
-                      {m.links.map((lk, idx) =>
-                        lk.kind === "external" || lk.url.startsWith("http") ? (
-                          <a key={idx} href={lk.url} target="_blank" rel="noopener noreferrer" className="chat-link ext">
-                            🌐 {lk.label}
-                          </a>
-                        ) : (
-                          <Link key={idx} href={lk.url} className="chat-link int">
-                            📄 {lk.label}
-                          </Link>
-                        )
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div key={i} className="bubble user">{m.content}</div>
-            )
-                  )
-                ))}
-                {chatBusy && (
-                  <div className="msg-row">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/mascot/room-avatar.png" alt="น้องรูมกำลังพิมพ์" className="msg-av bob" />
-                    <div className="bubble assistant typing"><span /><span /><span /></div>
-                  </div>
-                )}
-                <div ref={chatEnd} />
-              </div>
-              {asked[asked.length - 1] === "priorities" && !chatDone && !chatBusy && (() => {
-                const sc = pickScores || zones;
-                const submit = () => {
-                  const groups = ZONES.map(({ z, label }) => [label, CARDS.filter((c) => sc[c.key] === z).map((c) => c.label)] as const)
-                    .filter(([, l]) => l.length).map(([label, l]) => `${label}: ${l.join(", ")}`);
-                  setZones(sc); setZonesSet(true); setPickScores(null);
-                  sendChat("ให้คะแนนการ์ดแล้ว · " + groups.join(" · "), { priorities: sc });
-                };
-                return (
-                  <div className="picker" aria-label="ให้คะแนนความสำคัญ">
-                    {CARDS.map((c) => (
-                      <div key={c.key} className="prow">
-                        <span className="pl"><span aria-hidden>{c.icon}</span> {c.label}</span>
-                        <span className="seg" role="radiogroup" aria-label={c.label}>
-                          {ZONES.map(({ z, label }) => (
-                            <button key={z} type="button" role="radio" aria-checked={sc[c.key] === z} title={label}
-                              className={sc[c.key] === z ? "on" : ""}
-                              style={sc[c.key] === z ? { background: CRIT_COLOR[c.key], borderColor: CRIT_COLOR[c.key] } : undefined}
-                              onClick={() => setPickScores({ ...sc, [c.key]: z })}>{z}</button>
-                          ))}
-                        </span>
-                      </div>
-                    ))}
-                    <p className="muted small" style={{ margin: "2px 0 0" }}>3 = สำคัญที่สุด · 2 = สำคัญ · 1 = ไม่ค่อยสำคัญ</p>
-                    <button type="button" className="confirm" onClick={submit}>ยืนยันคะแนนนี้</button>
-                  </div>
-                );
-              })()}
-              {quick.length > 0 && !chatBusy && (chatDone || chatIntent !== "recommend" || asked[asked.length - 1] !== "priorities") && (
-                <div className="chips quick">
-                  {quick.map((q) => <button key={q} className={`chip ${q.startsWith("🎯") ? "chip-rec" : ""}`} onClick={() => sendChat(q)}>{q}</button>)}
-                </div>
-              )}
-              <form className="ask" onSubmit={(e) => { e.preventDefault(); if (chatInput.trim() && !chatBusy) sendChat(chatInput.trim()); }}>
-                <input
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  placeholder={chatIntent === "recommend" ? "พิมพ์เล่าได้เลย เช่น มีลูก 2 คน งบ 9 แสน" : "พิมพ์ถามเรื่องรถ เช็กราคา หรือบอกงบให้รูมช่วยหารถได้เลย…"}
-                  maxLength={500}
-                  aria-label="ข้อความถึงที่ปรึกษา"
-                  enterKeyHint="send"
-                  autoComplete="off"
-                />
-                <button type="submit" disabled={chatBusy || !chatInput.trim()}>ส่ง</button>
-              </form>
-              <p className="hint">
-                {revealed
-                  ? refining
-                    ? "ถามเทียบ ขอถูกกว่านี้ หรือปรับงบ พิมพ์ได้เลย อันดับจะเปลี่ยนตาม · แก้คำตอบ 5 ข้อได้ที่แท็บ 🎯"
-                    : "อยากปรับอะไร พิมพ์บอกได้เลย อันดับจะเปลี่ยนตาม"
-                  : chatIntent === "recommend"
-                    ? "ตอบครบแล้วรถที่เหมาะกับคุณจะขึ้นทันที"
-                    : "คุยปรึกษาเรื่องรถได้อิสระ หรือกด 🎯 เพื่อแตะตอบ 5 ข้อ แล้วให้น้องรูมจัดอันดับรถที่ใช่จาก 263 รุ่น"}
-                {chatEngine === "rules" && chatMsgs.some((m) => m.role === "user") && " · โหมดอ่านคำสำคัญ (ยังไม่ได้เชื่อม AI)"}
-              </p>
-              {(zonesSet || revealed) && <div className="mini">
-                <div className="wbar" aria-label="น้ำหนักแต่ละเกณฑ์">
-                  {CARDS.map((c) => (
-                    <div key={c.key} style={{ width: `${weights[c.key]}%`, background: CRIT_COLOR[c.key] }} title={`${c.label} ${weights[c.key]}%`} />
-                  ))}
-                </div>
-                <div className="legend">{CARDS.map((c) => <span key={c.key}><i style={{ background: CRIT_COLOR[c.key] }} />{c.label} {wLabel(c.key)}</span>)}</div>
-              </div>}
-            </div>
-          )}
-
-          {mode === "manual" && (() => {
+          {(() => {
             const QSTEPS = [
               { n: 1, short: "1 งบ", ok: budgetSet && !!payment && (payment === "cash" || !!income) },
               { n: 2, short: "2 การใช้", ok: lifestyles.length > 0 },
@@ -749,226 +590,438 @@ export default function Advisor() {
               { n: 4, short: "4 ขุมพลัง", ok: fuelPref.length > 0 },
               { n: 5, short: "5 น้ำหนัก", ok: true },
             ];
+            const stepMissing =
+              quizStep === 1
+                ? [
+                    !budgetSet && "กรอกงบซื้อรถ",
+                    !payment && "เลือกซื้อเงินสดหรือผ่อน",
+                    payment === "finance" && !income && "กรอกรายได้ต่อเดือน",
+                  ].filter(Boolean) as string[]
+                : quizStep === 2
+                  ? (!lifestyles.length ? ["เลือกการใช้งานอย่างน้อย 1 ข้อ"] : [])
+                  : quizStep === 4
+                    ? (!fuelPref.length ? ["เลือกขุมพลังที่อยากได้ (หรือกด อะไรก็ได้)"] : [])
+                    : quizStep === 5
+                      ? manualMissing
+                      : [];
             return (
-              <div className="quiz-wrap">
-                <div className="chat-bar" aria-label="ความคืบหน้าแบบสอบถามสั้นๆ">
-                  <div className="chat-bar-top">
-                    <span className="chat-step-lbl">ขั้นที่ {quizStep} / 5 <small className="chat-step-sub">· ตอบสั้นๆ ทีละข้อ</small></span>
-                    <button type="button" className="restart" onClick={() => { restartChat(); setQuizStep(1); }}>↺ ล้างคำตอบ</button>
-                  </div>
-                  <div className="cprog" role="progressbar" aria-valuenow={quizStep * 20} aria-valuemin={0} aria-valuemax={100}>
-                    <span style={{ width: `${quizStep * 20}%` }} />
-                  </div>
-                  <div className="csteps">
-                    {QSTEPS.map((s) => (
-                      <button
-                        key={s.n}
-                        type="button"
-                        className={`cstep cstep-btn ${quizStep === s.n ? "now" : s.ok ? "ok" : ""}`}
-                        onClick={() => setQuizStep(s.n)}
-                      >
-                        {s.ok && quizStep !== s.n ? "✓ " : ""}{s.short}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {quizStep === 1 && (
-                  <div className="qstep">
-                    <h2>1. งบและการจ่าย</h2>
-                    <label className="sub" htmlFor="budget">งบซื้อรถ <b className="req">จำเป็น</b></label>
-                    <div className="money">
-                      <input id="budget" inputMode="numeric" autoComplete="off" placeholder="เช่น 900,000" value={budgetText} onChange={(e) => setBudgetFrom(e.target.value)} />
-                      <span>บาท</span>
-                    </div>
-                    <div className="chips small">
-                      {[500000, 800000, 1000000, 1500000, 2000000, 3000000, 5000000].map((v) => (
-                        <button key={v} type="button" className={`chip ${budgetSet && budgetK * 1000 === v ? "on" : ""}`} onClick={() => setBudgetFrom(String(v))}>{v >= 1000000 ? `${v / 1000000} ล้าน` : `${v / 100000} แสน`}</button>
-                      ))}
-                    </div>
-                    <label className="sub">ซื้อเงินสดหรือผ่อน <b className="req">จำเป็น</b></label>
-                    <div className="tabs pay">
-                      <button type="button" className={payment === "cash" ? "on" : ""} onClick={() => setPayment("cash")}>ซื้อเงินสด</button>
-                      <button type="button" className={payment === "finance" ? "on" : ""} onClick={() => setPayment("finance")}>ผ่อน</button>
-                    </div>
-                    {payment === "finance" && (<>
-                      <label className="sub" htmlFor="income">รายได้ต่อเดือน (รวมคนที่ช่วยผ่อน) <b className="req">จำเป็น</b> <span className="muted">ใช้บอกค่างวดเท่านั้น ไม่มีผลกับคะแนน</span></label>
-                      <div className="money">
-                        <input id="income" inputMode="numeric" autoComplete="off" placeholder="เช่น 35,000" value={incomeText} onChange={(e) => setIncomeFrom(e.target.value)} />
-                        <span>บาท/เดือน</span>
+              <div className="chat" ref={chatTop}>
+                <div className="chat-bar" aria-label={chatIntent === "quiz" ? "ความคืบหน้า 5 คำถาม" : "สถานะการสนทนากับน้องรูม"}>
+                  {chatIntent === "quiz" ? (
+                    <>
+                      <div className="chat-bar-top">
+                        <span className="chat-step-lbl">
+                          คำถามที่ {quizStep} / 5 <small className="chat-step-sub">· ตอบสั้นๆ ในแชทนี้ได้เลย</small>
+                        </span>
+                        <div className="chat-bar-acts">
+                          {revealed && (
+                            <button
+                              type="button"
+                              className="start-rec-btn"
+                              onClick={() => { setChatIntent("refine"); setQuick(REFINE_CHIPS); }}
+                            >
+                              ✓ กลับไปคุยเรื่องผลนี้
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="restart"
+                            disabled={chatBusy}
+                            onClick={() => {
+                              setChatIntent("consult");
+                              setQuick(CONSULT_GENERAL_CHIPS);
+                            }}
+                          >
+                            💬 คุยทั่วไป
+                          </button>
+                          <button type="button" className="restart" onClick={restartChat} disabled={chatBusy} title="เริ่มใหม่ตั้งแต่ต้น">
+                            ↺ เริ่มใหม่
+                          </button>
+                        </div>
                       </div>
-                      <div className="chips small">
-                        {[20000, 30000, 50000, 80000, 150000].map((v) => (
-                          <button key={v} type="button" className={`chip ${income === v ? "on" : ""}`} onClick={() => setIncomeFrom(String(v))}>{baht(v)}</button>
+                      <div className="cprog" role="progressbar" aria-valuenow={quizStep * 20} aria-valuemin={0} aria-valuemax={100}>
+                        <span style={{ width: `${quizStep * 20}%` }} />
+                      </div>
+                      <div className="csteps">
+                        {QSTEPS.map((s) => (
+                          <button
+                            key={s.n}
+                            type="button"
+                            className={`cstep cstep-btn ${quizStep === s.n ? "now" : s.ok ? "ok" : ""}`}
+                            onClick={() => setQuizStep(s.n)}
+                          >
+                            {s.ok && quizStep !== s.n ? "✓ " : ""}{s.short}
+                          </button>
                         ))}
                       </div>
-                      <div className="loan">
-                        <div>
-                          <label className="sub" htmlFor="down">เงินดาวน์</label>
-                          <select id="down" value={down} onChange={(e) => setDown(+e.target.value)}>
-                            {[0, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5].map((v) => <option key={v} value={v}>{Math.round(v * 100)}%</option>)}
-                          </select>
-                        </div>
-                        <div>
-                          <label className="sub" htmlFor="years">ผ่อนกี่ปี</label>
-                          <select id="years" value={years} onChange={(e) => setYears(+e.target.value)}>
-                            {[3, 4, 5, 6, 7, 8].map((v) => <option key={v} value={v}>{v} ปี</option>)}
-                          </select>
+                    </>
+                  ) : chatIntent === "refine" ? (
+                    <>
+                      <div className="chat-bar-top">
+                        <span className="chat-step-lbl">
+                          ✓ ครบ 5 ข้อแล้ว · คุยต่อเรื่องผลนี้
+                        </span>
+                        <div className="chat-bar-acts">
+                          <button
+                            type="button"
+                            className="restart"
+                            disabled={chatBusy}
+                            onClick={() => { setChatIntent("quiz"); setQuizStep(1); }}
+                          >
+                            ✎ แก้คำตอบ 5 ข้อ
+                          </button>
+                          <button type="button" className="restart" onClick={restartChat} disabled={chatBusy} title="เริ่มใหม่ตั้งแต่ต้น">
+                            ↺ เริ่มใหม่
+                          </button>
                         </div>
                       </div>
-                      {afford && (
-                        <p className={`afford ${afford.level}`}>
-                          งบนี้ผ่อนราว {baht(afford.inst)} บาท/เดือน = {afford.pct}% ของรายได้ · คู่มือซื้อรถแนะนำค่างวดไม่เกิน 30% คือรถราคาราว {baht(afford.comfortable)} บาท (ดอกเบี้ยสมมติ 3% ต่อปี)
-                        </p>
+                      {summaryPills.length > 0 && (
+                        <div className="csum" aria-label="เงื่อนไขที่คุณเลือกไว้">
+                          {summaryPills.map((p) => <span key={p} className="csum-pill">{p}</span>)}
+                        </div>
                       )}
-                    </>)}
-                    <label className="sub">ยอมเกินงบได้แค่ไหน</label>
-                    <div className="chips">
-                      {STRETCH.map((s) => (
-                        <button key={s.v} type="button" className={`chip ${stretch === s.v ? "on" : ""}`} onClick={() => { setStretch(s.v); setStretchSet(true); }}>{s.label}</button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {quizStep === 2 && (
-                  <div className="qstep">
-                    <h2>2. รถคันนี้จะอยู่ในชีวิตคุณแบบไหน? <b className="req">จำเป็น</b></h2>
-                    <p className="muted small" style={{ margin: "0 0 10px" }}>เลือกได้หลายข้อตามการใช้งานจริงของคุณ</p>
-                    <div className="life-grid">
-                      {LIFESTYLES.map((l) => (
-                        <button key={l.key} type="button" className={`life-card ${lifestyles.includes(l.key) ? "on" : ""}`} onClick={() => toggle(lifestyles, l.key, setLifestyles)}>
-                          <span className="life-ic" aria-hidden>{l.icon}</span>
-                          <span>{l.label}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {quizStep === 3 && (
-                  <div className="qstep">
-                    <h2>3. ทรงรถและแบรนด์ที่ชอบ <small>(ไม่เลือกก็ได้)</small></h2>
-                    <label className="sub">ทรงรถที่ชอบ <small>(เลือกได้หลายแบบ หรือกด ทรงไหนก็ได้)</small></label>
-                    <div className="chips">
-                      <button type="button" className={`chip ${bodies.length === 0 ? "on" : ""}`} onClick={() => setBodies([])}>ทรงไหนก็ได้ / ยังไม่แน่ใจ</button>
-                      {BODIES.map((b) => (
-                        <button key={b.key} type="button" className={`chip ${bodies.includes(b.key) ? "on" : ""}`} onClick={() => toggle(bodies, b.key, setBodies)}>{b.label}</button>
-                      ))}
-                    </div>
-                    <label className="sub">แบรนด์ที่ชอบ <small>(เลือกได้หลายแบรนด์ หรือกด แบรนด์ไหนก็ได้ · ไม่ตัดแบรนด์อื่น)</small></label>
-                    {showAllBrands && (
-                      <input
-                        type="search"
-                        className="brand-search"
-                        placeholder="ค้นหาแบรนด์ เช่น Volvo, Tesla, GWM…"
-                        value={brandQuery}
-                        onChange={(e) => setBrandQuery(e.target.value)}
-                        aria-label="ค้นหาแบรนด์รถ"
-                      />
-                    )}
-                    <div className="chips small">
-                      <button type="button" className={`chip ${brandPref.length === 0 ? "on" : ""}`} onClick={() => setBrandPref([])}>แบรนด์ไหนก็ได้ / ยังไม่แน่ใจ</button>
-                      {visibleBrands.map((b) => (
-                        <button key={b} type="button" className={`chip ${brandPref.includes(b) ? "on" : ""}`} onClick={() => toggle(brandPref, b, setBrandPref)}>{b}</button>
-                      ))}
-                      {hiddenBrandCount > 0 && (
+                    </>
+                  ) : (
+                    <div className="chat-bar-top">
+                      <span className="chat-step-lbl">
+                        💬 โหมดคุยปรึกษากับน้องรูม
+                        <small className="chat-step-sub"> · ถามเรื่องรถ เช็กราคา หรือเริ่มหารถได้เลย</small>
+                      </span>
+                      <div className="chat-bar-acts">
                         <button
                           type="button"
-                          className="chip chip-more"
-                          onClick={() => { setShowAllBrands((v) => !v); setBrandQuery(""); }}
-                          aria-expanded={showAllBrands}
+                          className="start-rec-btn"
+                          onClick={() => startInlineQuiz(1, "🎯 ช่วยหารถที่ใช่ให้หน่อย (5 คำถามสั้นๆ)")}
+                          disabled={chatBusy}
                         >
-                          {showAllBrands ? "ย่อรายการแบรนด์" : `ดูแบรนด์อื่น (+${hiddenBrandCount})`}
+                          🎯 เริ่มตอบ 5 ข้อในแชท
                         </button>
-                      )}
-                    </div>
-                    {brandExclude.length > 0 && (
-                      <div className="excl">
-                        ไม่เอาแบรนด์: {brandExclude.join(", ")}
-                        <button type="button" className="chip" onClick={() => setBrandExclude([])}>ล้าง</button>
+                        {chatMsgs.length > 1 && (
+                          <button type="button" className="restart" onClick={restartChat} disabled={chatBusy} title="เริ่มบทสนทนาใหม่ตั้งแต่ต้น">
+                            ↺ เริ่มใหม่
+                          </button>
+                        )}
                       </div>
-                    )}
-                  </div>
-                )}
-
-                {quizStep === 4 && (
-                  <div className="qstep">
-                    <h2>4. ขุมพลังที่อยากได้ <b className="req">จำเป็น</b></h2>
-                    <p className="muted small" style={{ margin: "0 0 10px" }}>เลือกได้หลายแบบ หรือกด &quot;อะไรก็ได้ / ยังไม่แน่ใจ&quot; เพื่อให้ทุกคันได้คะแนนเท่ากัน</p>
-                    <div className="chips">
-                      {FUELS.map((f) => (
-                        <button key={f.key} type="button" className={`chip ${fuelPref.includes(f.key) ? "on" : ""}`} onClick={() => toggleFuel(f.key)}>{f.label}</button>
-                      ))}
                     </div>
-                    <p className="muted small" style={{ margin: "10px 0 0" }}>ตรงที่เลือกได้เต็ม · แบบใกล้เคียงได้ครึ่ง (ไฮบริดใกล้กับน้ำมันและไฟฟ้า, น้ำมันใกล้กับดีเซล) · อะไรก็ได้ / ยังไม่แน่ใจ = ทุกคันได้คะแนนขุมพลังเท่ากัน</p>
-                  </div>
-                )}
+                  )}
+                </div>
 
-                {quizStep === 5 && (
-                  <div className="qstep">
-                    <h2>5. จัดน้ำหนักความสำคัญ 5 ด้าน <small>(แตะ 1–3 หรือใช้ค่าตั้งต้น)</small></h2>
-                    <div className="mpicker" aria-label="กำหนดระดับความสำคัญ 5 ด้าน">
-                      <div className="mpicker-legend">
-                        <span><b>3</b> สำคัญที่สุด</span>
-                        <span><b>2</b> สำคัญ</span>
-                        <span><b>1</b> ไม่ค่อยสำคัญ</span>
-                      </div>
-                      {CARDS.map((c) => (
-                        <div key={c.key} className="mprow">
-                          <div className="mpl">
-                            <span className="mp-name"><span aria-hidden>{c.icon}</span> {c.label}</span>
-                            <span className="cw" style={{ color: CRIT_COLOR[c.key] }}>{wLabel(c.key)}</span>
-                          </div>
-                          <span className="seg" role="radiogroup" aria-label={c.label}>
-                            {ZONES.map(({ z, label }) => (
-                              <button
-                                key={z}
-                                type="button"
-                                role="radio"
-                                aria-checked={zones[c.key] === z}
-                                title={label}
-                                className={zones[c.key] === z ? "on" : ""}
-                                style={zones[c.key] === z ? { background: CRIT_COLOR[c.key], borderColor: CRIT_COLOR[c.key] } : undefined}
-                                onClick={() => { setZones({ ...zones, [c.key]: z }); setZonesSet(true); }}
-                              >
-                                {z}
+                <div className="msgs" aria-live="polite">
+                  {/* the top-10 list sits right after the message that finished the questions; follow-up
+                      questions and answers come below it, so the newest reply is always at the bottom */}
+                  {[...chatMsgs.slice(0, picksAt ?? chatMsgs.length), null, ...chatMsgs.slice(picksAt ?? chatMsgs.length)].map((m, i) =>
+                    m === null ? (
+                      <React.Fragment key="picks">
+                        {chatDone && data && data.results.length > 0 && (
+                          <div className="picks" aria-label="รถ 10 อันดับที่แนะนำ">
+                            <div className="picks-head">รถ {Math.min(10, data.results.length)} คันที่แนะนำสำหรับคุณ</div>
+                            {data.results.slice(0, 10).map((r) => (
+                              <button key={r.id} className="pick" onClick={() => { clickResult(r, "chat_pick"); setOpen(r.id); scrollTo(resultsTop.current); }}>
+                                <span className="pr">{r.rank}</span>
+                                <span className="pn">
+                                  {r.name}
+                                  <small>{baht(r.price)} บาท{r.over_budget ? ` · ${r.over_budget.label}` : ""}{r.safety_warning ? ` · ⚠️ ${r.safety_warning}` : ""}</small>
+                                  <span className="pick-reason">{recommendationReason(r)}</span>
+                                </span>
+                                <span className="ps">{Math.round(r.score)}%</span>
                               </button>
                             ))}
-                          </span>
+                            {explainBusy && !explainText && <div className="bubble assistant typing"><span /><span /><span /></div>}
+                            {explainText && <div className="bubble assistant explain">{explainText}</div>}
+                            <button className="see-all" onClick={() => scrollTo(resultsTop.current)}>ดูที่มาคะแนนของแต่ละคัน ↓</button>
+                          </div>
+                        )}
+                      </React.Fragment>
+                    ) : m.role === "assistant" ? (
+                      <div key={i} className="msg-row">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src="/mascot/room-avatar.png" alt="น้องรูม" className="msg-av" />
+                        <div className="bubble assistant">
+                          <div>{m.content}</div>
+                          {m.links && m.links.length > 0 && (
+                            <div className="chat-links" aria-label="ลิงก์รถที่เกี่ยวข้อง">
+                              {m.links.map((lk, idx) =>
+                                lk.kind === "external" || lk.url.startsWith("http") ? (
+                                  <a key={idx} href={lk.url} target="_blank" rel="noopener noreferrer" className="chat-link ext">
+                                    🌐 {lk.label}
+                                  </a>
+                                ) : (
+                                  <Link key={idx} href={lk.url} className="chat-link int">
+                                    📄 {lk.label}
+                                  </Link>
+                                )
+                              )}
+                            </div>
+                          )}
                         </div>
-                      ))}
+                      </div>
+                    ) : (
+                      <div key={i} className="bubble user">{m.content}</div>
+                    )
+                  )}
+
+                  {chatBusy && (
+                    <div className="msg-row">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src="/mascot/room-avatar.png" alt="น้องรูมกำลังพิมพ์" className="msg-av bob" />
+                      <div className="bubble assistant typing"><span /><span /><span /></div>
                     </div>
+                  )}
+
+                  {chatIntent === "quiz" && !chatBusy && (
+                    <div className="chat-quiz-card" aria-label={`คำถามที่ ${quizStep} จาก 5`}>
+                      {quizStep === 1 && (
+                        <div className="qstep">
+                          <h2>1. งบและการจ่าย</h2>
+                          <label className="sub" htmlFor="budget">งบซื้อรถ <b className="req">จำเป็น</b></label>
+                          <div className="money">
+                            <input id="budget" inputMode="numeric" autoComplete="off" placeholder="เช่น 900,000" value={budgetText} onChange={(e) => setBudgetFrom(e.target.value)} />
+                            <span>บาท</span>
+                          </div>
+                          <div className="chips small">
+                            {[500000, 800000, 1000000, 1500000, 2000000, 3000000, 5000000].map((v) => (
+                              <button key={v} type="button" className={`chip ${budgetSet && budgetK * 1000 === v ? "on" : ""}`} onClick={() => setBudgetFrom(String(v))}>{v >= 1000000 ? `${v / 1000000} ล้าน` : `${v / 100000} แสน`}</button>
+                            ))}
+                          </div>
+                          <label className="sub">ซื้อเงินสดหรือผ่อน <b className="req">จำเป็น</b></label>
+                          <div className="tabs pay">
+                            <button type="button" className={payment === "cash" ? "on" : ""} onClick={() => setPayment("cash")}>ซื้อเงินสด</button>
+                            <button type="button" className={payment === "finance" ? "on" : ""} onClick={() => setPayment("finance")}>ผ่อน</button>
+                          </div>
+                          {payment === "finance" && (
+                            <>
+                              <label className="sub" htmlFor="income">รายได้ต่อเดือน (รวมคนที่ช่วยผ่อน) <b className="req">จำเป็น</b> <span className="muted">ใช้บอกค่างวดเท่านั้น ไม่มีผลกับคะแนน</span></label>
+                              <div className="money">
+                                <input id="income" inputMode="numeric" autoComplete="off" placeholder="เช่น 35,000" value={incomeText} onChange={(e) => setIncomeFrom(e.target.value)} />
+                                <span>บาท/เดือน</span>
+                              </div>
+                              <div className="chips small">
+                                {[20000, 30000, 50000, 80000, 150000].map((v) => (
+                                  <button key={v} type="button" className={`chip ${income === v ? "on" : ""}`} onClick={() => setIncomeFrom(String(v))}>{baht(v)}</button>
+                                ))}
+                              </div>
+                              <div className="loan">
+                                <div>
+                                  <label className="sub" htmlFor="down">เงินดาวน์</label>
+                                  <select id="down" value={down} onChange={(e) => setDown(+e.target.value)}>
+                                    {[0, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5].map((v) => <option key={v} value={v}>{Math.round(v * 100)}%</option>)}
+                                  </select>
+                                </div>
+                                <div>
+                                  <label className="sub" htmlFor="years">ผ่อนกี่ปี</label>
+                                  <select id="years" value={years} onChange={(e) => setYears(+e.target.value)}>
+                                    {[3, 4, 5, 6, 7, 8].map((v) => <option key={v} value={v}>{v} ปี</option>)}
+                                  </select>
+                                </div>
+                              </div>
+                              {afford && (
+                                <p className={`afford ${afford.level}`}>
+                                  งบนี้ผ่อนราว {baht(afford.inst)} บาท/เดือน = {afford.pct}% ของรายได้ · คู่มือซื้อรถแนะนำค่างวดไม่เกิน 30% คือรถราคาราว {baht(afford.comfortable)} บาท (ดอกเบี้ยสมมติ 3% ต่อปี)
+                                </p>
+                              )}
+                            </>
+                          )}
+                          <label className="sub">ยอมเกินงบได้แค่ไหน</label>
+                          <div className="chips">
+                            {STRETCH.map((s) => (
+                              <button key={s.v} type="button" className={`chip ${stretch === s.v ? "on" : ""}`} onClick={() => { setStretch(s.v); setStretchSet(true); }}>{s.label}</button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {quizStep === 2 && (
+                        <div className="qstep">
+                          <h2>2. รถคันนี้จะอยู่ในชีวิตคุณแบบไหน? <b className="req">จำเป็น</b></h2>
+                          <p className="muted small" style={{ margin: "0 0 10px" }}>เลือกได้หลายข้อตามการใช้งานจริงของคุณ</p>
+                          <div className="life-grid">
+                            {LIFESTYLES.map((l) => (
+                              <button key={l.key} type="button" className={`life-card ${lifestyles.includes(l.key) ? "on" : ""}`} onClick={() => toggle(lifestyles, l.key, setLifestyles)}>
+                                <span className="life-ic" aria-hidden>{l.icon}</span>
+                                <span>{l.label}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {quizStep === 3 && (
+                        <div className="qstep">
+                          <h2>3. ทรงรถและแบรนด์ที่ชอบ <small>(ไม่เลือกก็ได้)</small></h2>
+                          <label className="sub">ทรงรถที่ชอบ <small>(เลือกได้หลายแบบ หรือกด ทรงไหนก็ได้)</small></label>
+                          <div className="chips">
+                            <button type="button" className={`chip ${bodies.length === 0 ? "on" : ""}`} onClick={() => setBodies([])}>ทรงไหนก็ได้ / ยังไม่แน่ใจ</button>
+                            {BODIES.map((b) => (
+                              <button key={b.key} type="button" className={`chip ${bodies.includes(b.key) ? "on" : ""}`} onClick={() => toggle(bodies, b.key, setBodies)}>{b.label}</button>
+                            ))}
+                          </div>
+                          <label className="sub">แบรนด์ที่ชอบ <small>(เลือกได้หลายแบรนด์ หรือกด แบรนด์ไหนก็ได้ · ไม่ตัดแบรนด์อื่น)</small></label>
+                          {showAllBrands && (
+                            <input
+                              type="search"
+                              className="brand-search"
+                              placeholder="ค้นหาแบรนด์ เช่น Volvo, Tesla, GWM…"
+                              value={brandQuery}
+                              onChange={(e) => setBrandQuery(e.target.value)}
+                              aria-label="ค้นหาแบรนด์รถ"
+                            />
+                          )}
+                          <div className="chips small">
+                            <button type="button" className={`chip ${brandPref.length === 0 ? "on" : ""}`} onClick={() => setBrandPref([])}>แบรนด์ไหนก็ได้ / ยังไม่แน่ใจ</button>
+                            {visibleBrands.map((b) => (
+                              <button key={b} type="button" className={`chip ${brandPref.includes(b) ? "on" : ""}`} onClick={() => toggle(brandPref, b, setBrandPref)}>{b}</button>
+                            ))}
+                            {hiddenBrandCount > 0 && (
+                              <button
+                                type="button"
+                                className="chip chip-more"
+                                onClick={() => { setShowAllBrands((v) => !v); setBrandQuery(""); }}
+                                aria-expanded={showAllBrands}
+                              >
+                                {showAllBrands ? "ย่อรายการแบรนด์" : `ดูแบรนด์อื่น (+${hiddenBrandCount})`}
+                              </button>
+                            )}
+                          </div>
+                          {brandExclude.length > 0 && (
+                            <div className="excl">
+                              ไม่เอาแบรนด์: {brandExclude.join(", ")}
+                              <button type="button" className="chip" onClick={() => setBrandExclude([])}>ล้าง</button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {quizStep === 4 && (
+                        <div className="qstep">
+                          <h2>4. ขุมพลังที่อยากได้ <b className="req">จำเป็น</b></h2>
+                          <p className="muted small" style={{ margin: "0 0 10px" }}>เลือกได้หลายแบบ หรือกด &quot;อะไรก็ได้ / ยังไม่แน่ใจ&quot; เพื่อให้ทุกคันได้คะแนนเท่ากัน</p>
+                          <div className="chips">
+                            {FUELS.map((f) => (
+                              <button key={f.key} type="button" className={`chip ${fuelPref.includes(f.key) ? "on" : ""}`} onClick={() => toggleFuel(f.key)}>{f.label}</button>
+                            ))}
+                          </div>
+                          <p className="muted small" style={{ margin: "10px 0 0" }}>ตรงที่เลือกได้เต็ม · แบบใกล้เคียงได้ครึ่ง (ไฮบริดใกล้กับน้ำมันและไฟฟ้า, น้ำมันใกล้กับดีเซล) · อะไรก็ได้ / ยังไม่แน่ใจ = ทุกคันได้คะแนนขุมพลังเท่ากัน</p>
+                        </div>
+                      )}
+
+                      {quizStep === 5 && (
+                        <div className="qstep">
+                          <h2>5. จัดน้ำหนักความสำคัญ 5 ด้าน <small>(แตะ 1–3 หรือใช้ค่าตั้งต้น)</small></h2>
+                          <div className="mpicker" aria-label="กำหนดระดับความสำคัญ 5 ด้าน">
+                            <div className="mpicker-legend">
+                              <span><b>3</b> สำคัญที่สุด</span>
+                              <span><b>2</b> สำคัญ</span>
+                              <span><b>1</b> ไม่ค่อยสำคัญ</span>
+                            </div>
+                            {CARDS.map((c) => (
+                              <div key={c.key} className="mprow">
+                                <div className="mpl">
+                                  <span className="mp-name"><span aria-hidden>{c.icon}</span> {c.label}</span>
+                                  <span className="cw" style={{ color: CRIT_COLOR[c.key] }}>{wLabel(c.key)}</span>
+                                </div>
+                                <span className="seg" role="radiogroup" aria-label={c.label}>
+                                  {ZONES.map(({ z, label }) => (
+                                    <button
+                                      key={z}
+                                      type="button"
+                                      role="radio"
+                                      aria-checked={zones[c.key] === z}
+                                      title={label}
+                                      className={zones[c.key] === z ? "on" : ""}
+                                      style={zones[c.key] === z ? { background: CRIT_COLOR[c.key], borderColor: CRIT_COLOR[c.key] } : undefined}
+                                      onClick={() => { setZones({ ...zones, [c.key]: z }); setZonesSet(true); }}
+                                    >
+                                      {z}
+                                    </button>
+                                  ))}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                          <div className="wbar" aria-label="น้ำหนักแต่ละเกณฑ์">
+                            {CARDS.map((c) => (
+                              <div key={c.key} style={{ width: `${weights[c.key]}%`, background: CRIT_COLOR[c.key] }} title={`${c.label} ${weights[c.key]}%`} />
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="quiz-nav">
+                        {quizStep > 1 ? (
+                          <button type="button" className="btn btn-s btn-ghost" onClick={() => setQuizStep((s) => Math.max(1, s - 1))}>← ย้อนกลับ</button>
+                        ) : <span />}
+                        {quizStep < 5 ? (
+                          <button
+                            type="button"
+                            className="btn btn-s btn-primary"
+                            disabled={stepMissing.length > 0}
+                            onClick={() => advanceQuizStep(quizStep)}
+                          >
+                            ถัดไป (ข้อ {quizStep}/5) →
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn btn-s btn-primary"
+                            disabled={manualMissing.length > 0}
+                            onClick={finishInlineQuiz}
+                          >
+                            {revealed ? "อัปเดตผลและกลับไปคุยต่อ ↗" : "🎯 ดูรถที่เหมาะกับคุณ ↗"}
+                          </button>
+                        )}
+                      </div>
+                      {stepMissing.length > 0 && (
+                        <p className="hint" style={{ marginTop: 8 }}>ยังขาด: {stepMissing.join(" และ ")}</p>
+                      )}
+                    </div>
+                  )}
+
+                  <div ref={chatEnd} />
+                </div>
+
+                {quick.length > 0 && !chatBusy && chatIntent !== "quiz" && (
+                  <div className="chips quick">
+                    {quick.map((q) => <button key={q} className={`chip ${q.startsWith("🎯") ? "chip-rec" : ""}`} onClick={() => sendChat(q)}>{q}</button>)}
+                  </div>
+                )}
+
+                <form className="ask" onSubmit={(e) => { e.preventDefault(); if (chatInput.trim() && !chatBusy) sendChat(chatInput.trim()); }}>
+                  <input
+                    value={chatInput}
+                    onChange={(e) => setChatInput(e.target.value)}
+                    placeholder={
+                      chatIntent === "quiz"
+                        ? "มีคำถามระหว่างตอบ พิมพ์ถามน้องรูมได้เลย เช่น ไฮบริดดีไหม?"
+                        : chatIntent === "refine"
+                          ? "พิมพ์ถามต่อ เช่น อันดับ 1 กับ 2 ต่างกันยังไง? หรือ ขอถูกกว่านี้"
+                          : "พิมพ์ถามเรื่องรถ เช็กราคา หรือบอกงบให้รูมช่วยหารถได้เลย…"
+                    }
+                    maxLength={500}
+                    aria-label="ข้อความถึงที่ปรึกษา"
+                    enterKeyHint="send"
+                    autoComplete="off"
+                  />
+                  <button type="submit" disabled={chatBusy || !chatInput.trim()}>ส่ง</button>
+                </form>
+
+                <p className="hint">
+                  {revealed
+                    ? "ถามเทียบ ขอถูกกว่านี้ หรือปรับงบ พิมพ์ได้เลย อันดับจะเปลี่ยนตาม · กด \"✎ แก้คำตอบ 5 ข้อ\" เพื่อปรับคำตอบได้ตลอด"
+                    : chatIntent === "quiz"
+                      ? "ตอบครบ 5 ข้อในการ์ดด้านบนได้เลย หรือพิมพ์ถามน้องรูมระหว่างทำก็ได้"
+                      : "คุยปรึกษาเรื่องรถได้อิสระ หรือกด 🎯 เพื่อตอบ 5 ข้อในแชทให้น้องรูมจัดอันดับรถจาก 263 รุ่น"}
+                  {chatEngine === "rules" && chatMsgs.some((m) => m.role === "user") && " · โหมดอ่านคำสำคัญ (ยังไม่ได้เชื่อม AI)"}
+                </p>
+
+                {(zonesSet || revealed) && (
+                  <div className="mini">
                     <div className="wbar" aria-label="น้ำหนักแต่ละเกณฑ์">
                       {CARDS.map((c) => (
                         <div key={c.key} style={{ width: `${weights[c.key]}%`, background: CRIT_COLOR[c.key] }} title={`${c.label} ${weights[c.key]}%`} />
                       ))}
                     </div>
+                    <div className="legend">{CARDS.map((c) => <span key={c.key}><i style={{ background: CRIT_COLOR[c.key] }} />{c.label} {wLabel(c.key)}</span>)}</div>
                   </div>
-                )}
-
-                <div className="quiz-nav">
-                  {quizStep > 1 ? (
-                    <button type="button" className="btn btn-s btn-ghost" onClick={() => setQuizStep((s) => Math.max(1, s - 1))}>← ย้อนกลับ</button>
-                  ) : <span />}
-                  {quizStep < 5 ? (
-                    <button type="button" className="btn btn-s btn-primary" onClick={() => setQuizStep((s) => Math.min(5, s + 1))}>ถัดไป →</button>
-                  ) : !revealed ? (
-                    <button type="button" className="btn btn-s btn-primary" disabled={manualMissing.length > 0} onClick={reveal}>ดูรถที่เหมาะกับคุณ ↗</button>
-                  ) : null}
-                </div>
-
-                {!revealed && manualMissing.length > 0 && quizStep === 5 && (
-                  <p className="hint" style={{ marginTop: 8 }}>ยังขาด: {manualMissing.join(" และ ")}</p>
-                )}
-                {!revealed && (
-                  <p className="skip-chat">
-                    แค่อยากคุยเล่นหรือถามเรื่องรถก่อน?{" "}
-                    <button type="button" onClick={() => setMode("chat")}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src="/mascot/room-avatar.png" alt="" /> คุยกับน้องรูมเลย →
-                    </button>
-                  </p>
                 )}
               </div>
             );
@@ -1002,7 +1055,7 @@ export default function Advisor() {
                       {budgetSet ? ` · ยืดได้ ${Math.round(stretch * 100)}%` : ""}
                     </span>
                   </div>
-                  <button type="button" className="vibe-edit" onClick={() => { setMode("manual"); setQuizStep(1); }}>แก้ไข</button>
+                  <button type="button" className="vibe-edit" onClick={() => { setChatIntent("quiz"); setQuizStep(1); scrollTo(panelTop.current); }}>แก้ไข</button>
                 </div>
 
                 <div className={`vibe-row ${lifestyles.length > 0 ? "ok" : ""}`}>
@@ -1015,10 +1068,10 @@ export default function Advisor() {
                         : "ยังไม่ได้เลือกการใช้งาน"}
                     </span>
                   </div>
-                  <button type="button" className="vibe-edit" onClick={() => { setMode("manual"); setQuizStep(2); }}>แก้ไข</button>
+                  <button type="button" className="vibe-edit" onClick={() => { setChatIntent("quiz"); setQuizStep(2); scrollTo(panelTop.current); }}>แก้ไข</button>
                 </div>
 
-                <div className={`vibe-row ${bodies.length > 0 || mode === "manual" ? "ok" : ""}`}>
+                <div className={`vibe-row ${bodies.length > 0 || chatIntent === "quiz" ? "ok" : ""}`}>
                   <span className="vibe-ic" aria-hidden>🚗</span>
                   <div className="vibe-body">
                     <b>ทรงรถที่ชอบ</b>
@@ -1028,7 +1081,7 @@ export default function Advisor() {
                         : "ทรงไหนก็ได้ / ยังไม่แน่ใจ"}
                     </span>
                   </div>
-                  <button type="button" className="vibe-edit" onClick={() => { setMode("manual"); setQuizStep(3); }}>แก้ไข</button>
+                  <button type="button" className="vibe-edit" onClick={() => { setChatIntent("quiz"); setQuizStep(3); scrollTo(panelTop.current); }}>แก้ไข</button>
                 </div>
 
                 <div className={`vibe-row ${fuelPref.length > 0 ? "ok" : ""}`}>
@@ -1043,16 +1096,16 @@ export default function Advisor() {
                         : "ยังไม่ได้เลือกขุมพลัง"}
                     </span>
                   </div>
-                  <button type="button" className="vibe-edit" onClick={() => { setMode("manual"); setQuizStep(4); }}>แก้ไข</button>
+                  <button type="button" className="vibe-edit" onClick={() => { setChatIntent("quiz"); setQuizStep(4); scrollTo(panelTop.current); }}>แก้ไข</button>
                 </div>
 
-                <div className={`vibe-row ${brandPref.length > 0 || mode === "manual" ? "ok" : ""}`}>
+                <div className={`vibe-row ${brandPref.length > 0 || chatIntent === "quiz" ? "ok" : ""}`}>
                   <span className="vibe-ic" aria-hidden>🏷️</span>
                   <div className="vibe-body">
                     <b>แบรนด์ที่ชอบ</b>
                     <span>{brandPref.length > 0 ? brandPref.join(", ") : "แบรนด์ไหนก็ได้ / ยังไม่แน่ใจ"}</span>
                   </div>
-                  <button type="button" className="vibe-edit" onClick={() => { setMode("manual"); setQuizStep(3); }}>แก้ไข</button>
+                  <button type="button" className="vibe-edit" onClick={() => { setChatIntent("quiz"); setQuizStep(3); scrollTo(panelTop.current); }}>แก้ไข</button>
                 </div>
 
                 <div className="vibe-row ok">
@@ -1065,12 +1118,12 @@ export default function Advisor() {
                       ))}
                     </div>
                   </div>
-                  <button type="button" className="vibe-edit" onClick={() => { setMode("manual"); setQuizStep(5); }}>ปรับ</button>
+                  <button type="button" className="vibe-edit" onClick={() => { setChatIntent("quiz"); setQuizStep(5); scrollTo(panelTop.current); }}>ปรับ</button>
                 </div>
               </div>
 
-              {mode === "manual" && manualMissing.length === 0 && (
-                <button type="button" className="go" style={{ marginTop: 16 }} onClick={reveal}>
+              {!revealed && manualMissing.length === 0 && (
+                <button type="button" className="go" style={{ marginTop: 16 }} onClick={finishInlineQuiz}>
                   พร้อมแล้ว · ดูรถที่เหมาะกับโปรไฟล์นี้ ↗
                 </button>
               )}
@@ -1078,7 +1131,7 @@ export default function Advisor() {
           ) : (<>
           <div className="rhead">
             <h2>ผลการจับคู่</h2>
-            {mode === "chat" && <button className="back-chat" onClick={() => scrollTo(chatTop.current)}>↑ กลับไปคุยต่อ</button>}
+            <button className="back-chat" onClick={() => scrollTo(chatTop.current)}>↑ กลับไปคุยต่อ</button>
             {data && <span className="count">ผ่านเงื่อนไข {data.passed_filters} จาก {data.total_cars} คัน {loading && "· กำลังจัดอันดับ…"}</span>}
           </div>
 
@@ -1198,7 +1251,7 @@ export default function Advisor() {
         </section>
       </div>
 
-      {mode === "chat" && revealed && !resultsInView && data && data.results.length > 0 && (
+      {revealed && !resultsInView && data && data.results.length > 0 && (
         <button className="jump" onClick={() => scrollTo(resultsTop.current)}>
           ดูผล: อันดับ 1 {data.results[0].name} เข้ากัน {Math.round(data.results[0].score)}%
         </button>
@@ -1389,7 +1442,10 @@ export default function Advisor() {
         .tabs button.on { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(20,33,61,.12); }
         .tab-av { width: 22px; height: 22px; border-radius: 50%; background: #3B2372; padding: 1px; object-fit: contain; }
         .chat { display: flex; flex-direction: column; gap: 10px; }
-        .msgs { display: flex; flex-direction: column; gap: 10px; max-height: 48vh; min-height: 220px; overflow-y: auto; padding-right: 4px; }
+        .msgs { display: flex; flex-direction: column; gap: 10px; max-height: 58vh; min-height: 240px; overflow-y: auto; padding-right: 4px; }
+        .chat-quiz-card { background: var(--surface, #fff); border: 1.5px solid rgba(90, 0, 214, .22); border-radius: 16px; padding: 14px; box-shadow: 0 6px 20px rgba(11, 27, 59, .06); animation: msgIn .22s ease; }
+        .chat-quiz-card h2 { font-size: 15px; margin: 0 0 8px; }
+        .chat-quiz-card .quiz-nav { margin-top: 12px; }
         .msg-row { display: flex; align-items: flex-end; gap: 8px; align-self: flex-start; max-width: 94%; animation: msgIn .24s cubic-bezier(.22, 1, .36, 1); }
         @keyframes msgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
         .msg-av { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #5A00D6, #24104D); border: 1.5px solid var(--kc-cyan, #00E5FF); padding: 2px; flex-shrink: 0; object-fit: contain; box-shadow: 0 3px 10px rgba(90, 0, 214, .24); }
@@ -1432,7 +1488,7 @@ export default function Advisor() {
         .see-all { align-self: flex-start; background: none; border: 0; color: var(--accent); font: inherit; font-weight: 600; font-size: 14px; padding: 6px 0; cursor: pointer; min-height: 36px; }
         .back-chat, .jump { display: none; }
         @media (max-width: 960px) {
-          .msgs { max-height: 60dvh; }
+          .msgs { max-height: 66dvh; }
           .back-chat { display: inline-block; background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; min-height: 36px; }
           .jump { display: block; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 45; min-height: 50px; border: 0; border-radius: 16px; background: var(--accent); color: #fff; font: inherit; font-size: 15px; font-weight: 600; box-shadow: 0 10px 28px rgba(15,110,90,.35); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 16px; }
         }
