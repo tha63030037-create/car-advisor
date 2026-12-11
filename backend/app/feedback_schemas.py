@@ -45,10 +45,22 @@ class FullFormFeedbackPayload(BaseFeedbackPayload):
         return v
 
 
+class FlowPrefPayload(BaseFeedbackPayload):
+    """One tap in the chat after the first matches (advisor feedback 11 Dec 2026): does the user like
+    answering one question at a time, or only the 3 main dimensions (budget, use/powertrain, brand)
+    and then talking in the chat?"""
+    kind: Literal["flow_pref"] = "flow_pref"
+    choice: Literal["one_by_one", "three_main", "chat_only"]
+    flow_used: Literal["quick", "steps", "chat"]
+    answered: int = Field(0, ge=0, le=20)
+    skipped: int = Field(0, ge=0, le=20)
+
+
 FeedbackPayload = Union[
     RatingFeedbackPayload,
     UnclearQuestionPayload,
     FullFormFeedbackPayload,
+    FlowPrefPayload,
 ]
 
 

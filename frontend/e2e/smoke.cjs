@@ -30,19 +30,20 @@ function check(ok, label) {
     check(res && res.status() === 200, `GET ${path} -> 200`);
   }
 
-  // 2. guided chat: 5 questions + weights card -> ranked results
+  // 2. chat-first matching: 3 main questions inside the chat (one skipped) -> match cards with track-back
   await page.goto(BASE + "/advisor");
-  await page.waitForSelector(".chips.quick .chip");
-  for (let step = 0; step < 5; step++) {
-    await page.locator(".chips.quick .chip").first().click();
-    await sleep(2500);
-  }
-  const confirm = page.locator("button.confirm");
-  check(await confirm.isVisible(), "chat reaches the weights card after 5 answers");
-  await confirm.click();
-  await page.waitForSelector("text=ผลการจับคู่", { timeout: 20000 });
-  const results = await page.locator("text=/\\d+%/").count();
-  check(results >= 3, `results show match scores (${results} found)`);
+  await page.click("text=ตอบเร็ว 3 ข้อหลัก");
+  await page.click(".qcard >> text=8 แสน – 1.2 ล้าน");
+  await page.click(".qcard >> text=ต่อไป →");
+  await page.click(".qcard >> text=ขับในเมือง");
+  await page.click(".qcard >> text=ต่อไป →");
+  await page.click(".qcard >> text=ข้าม ⏭");
+  await page.waitForSelector(".mcard", { timeout: 20000 });
+  check(await page.locator(".mcard .track tr").count() >= 5, "match card shows the user's answers next to the car");
+  check(/\d+%/.test(await page.innerText(".mcard .mscore")), "match card shows a match score");
+  await page.click(".sw.like");
+  await sleep(800);
+  check((await page.innerText(".side")).includes("คันที่ถูกใจ"), "❤️ adds the car to the liked list");
 
   // 3. car detail: ORA 5 EV price and photo
   await page.goto(BASE + "/car/148");

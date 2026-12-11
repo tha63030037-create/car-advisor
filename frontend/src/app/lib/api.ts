@@ -54,6 +54,10 @@ export interface Result {
   monthly?: { installment: number; pct_of_income: number; level: "comfortable" | "tight" | "over"; label: string; running_per_month: number | null; total_per_month: number; total_pct_of_income: number } | null;
   lifestyle_detail: LifestyleDetail[];
   estimated_fields: string[];
+  /** rubric v2 (optional until the new scoring ships): price score and fit score kept apart, 0-100 */
+  price_score?: number;
+  fit_score?: number;
+  points?: Partial<Record<Key, { got: number; max: number }>>;
 }
 
 export interface RecommendResponse {
@@ -188,10 +192,10 @@ export async function getJSON<T>(path: string, init?: RequestInit): Promise<T> {
 export const postJSON = <T,>(path: string, body: unknown, extraHeaders?: Record<string, string>) =>
   getJSON<T>(path, { method: "POST", headers: { "Content-Type": "application/json", ...(extraHeaders || {}) }, body: JSON.stringify(body) });
 
-export type SearchSource = "form" | "chat" | "refine";
+export type SearchSource = "form" | "chat" | "refine" | "quick" | "steps";
 
 /** Same anonymous random browser id the feedback buttons use (no name, email or IP). */
-function anonSessionId(): string | null {
+export function anonSessionId(): string | null {
   try {
     const KEY = "car_advisor_session_id";
     let id = window.localStorage.getItem(KEY);
@@ -207,7 +211,7 @@ function anonSessionId(): string | null {
   }
 }
 
-export type ResultClickAction = "detail" | "official" | "score" | "showroom" | "compare" | "chat_pick";
+export type ResultClickAction = "detail" | "official" | "score" | "showroom" | "compare" | "chat_pick" | "like" | "pass" | "ask";
 
 /**
  * Logs which ranked car the user opened after seeing the results (anonymous), so the report can say
