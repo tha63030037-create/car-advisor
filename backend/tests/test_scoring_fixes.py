@@ -71,7 +71,8 @@ def test_scores_are_spread_out_not_all_ninety_plus():
     rows = run(fuel_preferred=["hybrid"], body_preferred=["suv"])["results"]  # the form requires both
     # no brand picked: the brand card gives every car the same full score, so the top sits a little higher
     # <= 7 since 3 Dec 2026: MG VS HEV got its real length (4.37 m) and now scores 91.7
-    assert sum(r["score"] >= 90 for r in rows) <= 7
+    # <= 10 since 11 Dec 2026: every car inside the price range now gets full budget marks (advisor review)
+    assert sum(r["score"] >= 90 for r in rows) <= 10
     # >= 7: a coincidental tie between two cars (3 Dec 2026 data) is fine; the point is no big plateau
     assert len({r["score"] for r in rows[:10]}) >= 7
 

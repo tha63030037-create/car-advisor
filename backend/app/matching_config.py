@@ -19,6 +19,15 @@ CRITERIA_TH = {
 }
 
 # 4.3 Stretchable budget
+# Budget card (revised 11 Dec 2026 after the advisor review): a car at or under the budget scores full
+# marks (cheaper is never a penalty). Above the budget the score falls in a straight line and reaches
+# BUDGET_SCORE_AT_CEILING at budget + stretch (default 15%); dearer than that is filtered out.
+BUDGET_SCORE_AT_CEILING = 0.0
+# The buyer's price range is [budget_min, budget]. Inside it = full marks. Far cheaper than the range is not
+# what the buyer is shopping for (budget 5,000,000 should not lead with a 330,000 city EV), so below
+# budget_min the score drops by the % the price is under budget_min. With no budget_min given, the range
+# starts this share below the budget (30%: budget 1,000,000 -> 700,000-1,000,000 is full marks).
+DEFAULT_BUDGET_BAND = 0.30
 DEFAULT_STRETCH = 0.15
 STRETCH_OPTIONS = {"none": 0.0, "little": 0.10, "worth_it": 0.20}
 
@@ -34,7 +43,7 @@ LOW_MAINT_5Y_THB = 40000    # below this counts as "low maintenance"
 # from the maker's spec sheet. Driver-assist systems live in the safety card alone (no double count).
 LIFESTYLES = ["city", "long_trips", "offroad", "cargo", "people", "kids", "bulky"]
 LIFESTYLE_TH = {
-    "city": "ขับในเมือง รถติด จอดบ่อย",
+    "city": "ขับในเมือง รถติด จอดในที่แคบ",
     "long_trips": "ขับทางไกล ต่างจังหวัดบ่อย",
     "offroad": "ทางลุย ลูกรัง ขึ้นเขา น้ำท่วม",
     "cargo": "บรรทุกของ ใช้ทำงาน",
@@ -51,9 +60,10 @@ LEGACY_LIFESTYLES = {
     "work_cargo": ["cargo"],
 }
 FEATURE_TH = {
-    "compact": "ตัวรถไม่ยาว จอดง่าย",
+    "compact": "ตัวรถสั้น เข้าช่องจอดแคบได้ง่าย",
     "city_cost": "ค่าน้ำมันหรือค่าไฟต่อ กม. ต่ำ",
     "ev_range": "วิ่งไกลต่อการชาร์จ",
+    "trip_cost": "ค่าน้ำมันหรือค่าไฟเดินทางไกลต่ำ",
     "cargo_trip": "ท้ายรถพอสำหรับเดินทาง",
     "ground_clearance": "ใต้ท้องสูง",
     "four_wd": "ขับเคลื่อนสี่ล้อ",
@@ -69,7 +79,9 @@ FEATURE_TH = {
 LIFESTYLE_FEATURES = {
     # Thanaree 5 Dec 2026: energy cost per km counts twice as much as length in city driving
     "city": {"city_cost": 2, "compact": 1},
-    "long_trips": {"ev_range": 1, "cargo_trip": 1},
+    # 11 Dec 2026 (advisor review): a long trip also costs fuel per km, so petrol/diesel/hybrid cars are no
+    # longer all on full marks just because they have no EV range to worry about
+    "long_trips": {"ev_range": 1, "cargo_trip": 1, "trip_cost": 1},
     "offroad": {"ground_clearance": 1, "four_wd": 1},
     "cargo": {"cargo_work": 1, "fold_flat": 1},
     "people": {"seven_seats": 1, "rear_ac": 1},
@@ -109,7 +121,9 @@ BODY_SIMILAR = {
 
 # 4.4 (revised 26 Nov 2026) continuous feature scales: value at which a feature scores 0 and 1.
 # Replaces yes/no thresholds, which put most cars on 0, .33, .67 or 1 and produced ties.
-COMPACT_LENGTH_MM = (5000, 4000)     # >= 5.00 m scores 0, <= 4.00 m scores 1 (widened 5 Dec 2026 so mid-size sedans are not zeroed)
+COMPACT_LENGTH_MM = (5000, 4000)     # >= 5.00 m scores 0, <= 4.00 m scores 1 (widened 5 Dec 2026 so mid-size sedans are not zeroed).
+# Why length = tight parking: the legal minimum Thai parking bay is 2.40 x 5.00 m (Building Control Act,
+# via autospinn.com), so a 5 m car fills the bay end to end and a 4 m car leaves about 1 m to manoeuvre.
 CITY_COST_PER_KM = (4.0, 0.8)        # energy baht/km: >= 4.0 scores 0, <= 0.8 scores 1 (widened 5 Dec 2026 so ordinary petrol cars are not zeroed)
 HIGHWAY_COST_PER_KM = (2.6, 1.2)
 CARGO_LARGE_L = (250, 500)
