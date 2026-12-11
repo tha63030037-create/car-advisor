@@ -26,24 +26,7 @@ const SURVEY_SEEN_KEY = "kuicar:survey-prompted";
 const SURVEY_DELAY_MS = 60000;
 const FLOWPREF_KEY = "kuicar:flow-pref-asked";
 
-type Flow = "quick" | "steps" | "chat";
-type QId = "budget" | "usefuel" | "use" | "bodybrand" | "body" | "fuel" | "brand" | "weights";
-const QUESTIONS: Record<"quick" | "steps", QId[]> = {
-  // the 3 main dimensions the advisor named: budget, use/powertrain, brand
-  quick: ["budget", "usefuel", "brand"],
-  // exact 5-question flow inside VROOMI chat
-  steps: ["budget", "use", "bodybrand", "fuel", "weights"],
-};
-const Q_TEXT: Record<QId, string> = {
-  budget: "ข้อ 1/5 · งบซื้อรถประมาณเท่าไรครับ? แตะช่วงราคาได้เลย",
-  usefuel: "รถคันนี้จะอยู่ในชีวิตคุณแบบไหน แล้วอยากได้ขุมพลังอะไรครับ? (เลือกได้หลายข้อ)",
-  use: "ข้อ 2/5 · รถคันนี้จะอยู่ในชีวิตคุณแบบไหนครับ? (เลือกได้หลายข้อ)",
-  bodybrand: "ข้อ 3/5 · มีทรงรถหรือแบรนด์ที่ชอบในใจไหมครับ? (ไม่บังคับ กดข้ามได้เลย)",
-  body: "ชอบรถทรงไหนครับ?",
-  fuel: "ข้อ 4/5 · อยากได้ขุมพลังแบบไหนครับ?",
-  brand: "มีแบรนด์ในใจไหมครับ?",
-  weights: "ข้อ 5/5 · เรื่องไหนสำคัญกับคุณที่สุดครับ? (แตะ 1–3 หรือข้ามเพื่อใช้ค่าตั้งต้น)",
-};
+type Flow = "steps" | "chat";
 const ZONES: { z: Zone; label: string }[] = [{ z: 3, label: "สำคัญที่สุด" }, { z: 2, label: "สำคัญ" }, { z: 1, label: "ไม่ค่อยสำคัญ" }];
 
 // what the chat is for once the matches are shown (the advisor asked for a clear scope)
@@ -71,10 +54,8 @@ export default function Advisor() {
   const cmp = useCompare();
 
   const [flow, setFlow] = useState<Flow>("steps");
-  const [qi, setQi] = useState(0); // index into QUESTIONS[flow]
   const [a, setA] = useState<Answers>(EMPTY);
   const [zones, setZones] = useState<Record<Key, Zone>>(DEFAULT_ZONES);
-  const [skipped, setSkipped] = useState<QId[]>([]);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [revealed, setRevealed] = useState(false);
   const [data, setData] = useState<Resp | null>(null);
@@ -99,9 +80,6 @@ export default function Advisor() {
   const srcRef = useRef<SearchSource>("steps");
   const endRef = useRef<HTMLDivElement | null>(null);
   const streamRef = useRef<HTMLDivElement | null>(null);
-
-  const qList = flow && flow !== "chat" ? QUESTIONS[flow] : [];
-  const curQ: QId | null = flow && flow !== "chat" && !revealed && qi < qList.length ? qList[qi] : null;
 
   // ?mode=chat opens straight into free chat
   useEffect(() => {
@@ -163,82 +141,62 @@ export default function Advisor() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
 
-  // scroll inside the chat only (never the whole page); when the matches arrive, show the deck from its top
+  // scroll inside the chat only when messages arrive (never scroll past Question 1 on initial load)
   useEffect(() => {
+    if (msgs.length === 0 && !busy) return;
     const st = streamRef.current;
     if (!st) return;
     const last = msgs[msgs.length - 1];
     const deck = st.querySelector(".deck") as HTMLElement | null;
     const top = last?.kind === "scope" && deck ? deck.offsetTop - 70 : st.scrollHeight;
     st.scrollTo({ top, behavior: "smooth" });
-  }, [msgs, curQ, busy]);
+  }, [msgs, revealed, busy]);
 
   /* ---------------------------------------------------------- flow */
   const say = (...m: Msg[]) => setMsgs((cur) => [...cur, ...m]);
 
   function startFlow(f: Flow) {
     setFlow(f);
-    setQi(0);
-    srcRef.current = f === "chat" ? "chat" : f;
+    srcRef.current = f === "chat" ? "chat" : "steps";
     if (f === "chat") {
       say({ kind: "user", text: "💬 ขอคุยทั่วไป" }, { kind: "bot", text: "ได้เลยครับ ถามเรื่องรถได้ทุกอย่าง เช็กราคา เทียบรุ่น หรือเล่าสไตล์ชีวิตให้ฟังก็ได้ พร้อมให้จับคู่ 5 ข้อเมื่อไหร่กด 🎯 ด้านบนได้ตลอดครับ" });
       setQuick([...CHAT_START_CHIPS, "🎯 ตอบ 5 ข้อจับคู่รถ"]);
     } else {
       setQuick([]);
-      say({ kind: "user", text: f === "quick" ? "⚡ ตอบเร็ว 3 ข้อหลัก" : "🎯 เริ่มตอบ 5 ข้อจับคู่รถ" });
+      say({ kind: "user", text: "🎯 เริ่มตอบ 5 ข้อจับคู่รถ" });
     }
   }
 
-  const answerText = (q: QId): string => {
+  const allFiveSummary = (): string => {
     const join = (xs: string[]) => xs.join(", ");
-    switch (q) {
-      case "budget": return budget
-        ? `${budget.label}${a.stretch ? ` · เกินได้ ${Math.round(a.stretch * 100)}%` : " · ห้ามเกินงบ"}`
-        : customB
-          ? `ไม่เกิน ${baht(customB)} บ.${a.stretch ? ` · เกินได้ ${Math.round(a.stretch * 100)}%` : " · ห้ามเกินงบ"}`
-          : "ข้าม";
-      case "use": return a.uses.length ? join(a.uses.map((u) => USES.find((x) => x.key === u)?.label || u)) : "ข้าม";
-      case "fuel": return a.fuels.length ? join(a.fuels.map((f) => FUEL_CHOICES.find((x) => x.key === f)?.label || f)) : "อะไรก็ได้";
-      case "usefuel": return [a.uses.length ? join(a.uses.map((u) => USES.find((x) => x.key === u)?.label || u)) : "การใช้งาน: ข้าม",
-        a.fuels.length ? join(a.fuels.map((f) => FUEL_CHOICES.find((x) => x.key === f)?.label || f)) : "ขุมพลัง: อะไรก็ได้"].join(" · ");
-      case "bodybrand": return [
-        a.bodies.length ? join(a.bodies.map((b) => BODY_CHOICES.find((x) => x.key === b)?.label || b)) : "ทรงไหนก็ได้",
-        a.brands.length ? join(a.brands) : "ไม่ยึดติดแบรนด์",
-      ].join(" · ");
-      case "body": return a.bodies.length ? join(a.bodies.map((b) => BODY_CHOICES.find((x) => x.key === b)?.label || b)) : "ทรงไหนก็ได้";
-      case "brand": return a.brands.length ? join(a.brands) : "ไม่ยึดติดแบรนด์";
-      case "weights": return CARDS.filter((c) => zones[c.key] === 3).map((c) => c.label).join(", ") + " สำคัญที่สุด";
-    }
-  };
-
-  const next = (q: QId, skip = false) => {
-    if (skip) {
-      setSkipped((s) => [...s, q]);
-      if (q === "budget") { setA((x) => ({ ...x, budgetKey: null, customBudget: null })); setCustomBudgetText(""); setShowCustomBudget(false); }
-      if (q === "use") setA((x) => ({ ...x, uses: [] }));
-      if (q === "fuel") setA((x) => ({ ...x, fuels: [] }));
-      if (q === "usefuel") setA((x) => ({ ...x, uses: [], fuels: [] }));
-      if (q === "bodybrand") setA((x) => ({ ...x, bodies: [], brands: [] }));
-      if (q === "body") setA((x) => ({ ...x, bodies: [] }));
-      if (q === "brand") setA((x) => ({ ...x, brands: [] }));
-      if (q === "weights") setZones(DEFAULT_ZONES);
-    }
-    say({ kind: "bot", text: Q_TEXT[q] }, { kind: "user", text: skip ? "ข้าม ⏭" : answerText(q) });
-    if (qi + 1 < qList.length) setQi(qi + 1);
-    else reveal();
+    const bTxt = budget
+      ? `${budget.label}${a.stretch ? ` (เกินได้ ${Math.round(a.stretch * 100)}%)` : " (ห้ามเกินงบ)"}`
+      : customB
+        ? `ไม่เกิน ${baht(customB)} บ.${a.stretch ? ` (เกินได้ ${Math.round(a.stretch * 100)}%)` : ""}`
+        : "ไม่จำกัดงบ";
+    const uTxt = a.uses.length ? join(a.uses.map((u) => USES.find((x) => x.key === u)?.label || u)) : "ทั่วไป";
+    const bdTxt = a.bodies.length ? join(a.bodies.map((b) => BODY_CHOICES.find((x) => x.key === b)?.label || b)) : "ทรงไหนก็ได้";
+    const fTxt = a.fuels.length ? join(a.fuels.map((f) => FUEL_CHOICES.find((x) => x.key === f)?.label || f)) : "ขุมพลังไหนก็ได้";
+    const brTxt = a.brands.length ? join(a.brands) : "ไม่ยึดติดแบรนด์";
+    return `งบ: ${bTxt} · ใช้งาน: ${uTxt} · ทรง: ${bdTxt} · ขุมพลัง: ${fTxt} · แบรนด์: ${brTxt}`;
   };
 
   const reveal = () => {
-    setQi(qList.length);
     setRevealed(true);
     say({ kind: "bot", text: "ได้เลยครับ! รูมจับคู่จาก 263 รุ่นให้แล้ว คะแนนมาจากสูตรเดียวกันทุกคัน (AI ไม่ได้เดา) ปัดดูทีละคัน ❤️ ถ้าถูกใจ ✕ ถ้าไม่ใช่ หรือ 💬 ถามรูมเรื่องคันนั้นได้เลย" },
       { kind: "matches" }, { kind: "scope" });
     setQuick(SCOPE_CHIPS);
   };
 
+  const submitAllFive = (skipAll = false) => {
+    srcRef.current = "steps";
+    say({ kind: "user", text: skipAll ? "ข้ามคำถาม · ขอดูรถแนะนำเลย ⏭" : allFiveSummary() });
+    reveal();
+  };
+
   const restart = () => {
     clearLastCriteria();
-    setFlow("steps"); setQi(0); setA(EMPTY); setZones(DEFAULT_ZONES); setSkipped([]); setMsgs([]); setRevealed(false);
+    setFlow("steps"); setA(EMPTY); setZones(DEFAULT_ZONES); setMsgs([]); setRevealed(false);
     srcRef.current = "steps";
     setData(null); setLiked([]); setPassed([]); setDeckIdx(0); setQuick([]); setInput(""); setErr(null);
     setShowCustomBudget(false); setCustomBudgetText(""); flowPrefShown.current = false;
@@ -268,7 +226,7 @@ export default function Advisor() {
   const send = async (text: string) => {
     const t = text.trim();
     if (!t || busy) return;
-    if (t.startsWith("🎯")) { setQuick([]); setFlow("steps"); setQi(0); srcRef.current = "steps"; say({ kind: "user", text: t }); return; }
+    if (t.startsWith("🎯")) { setQuick([]); setFlow("steps"); srcRef.current = "steps"; say({ kind: "user", text: t }); return; }
     if (t === "ไปโชว์รูมควรถามอะไรบ้าง?" && data?.results && data.results.length > 0) {
       const topCar = data.results[Math.min(deckIdx, data.results.length - 1)] || data.results[0];
       const cmpIds = liked.length >= 2 ? liked.slice(0, 3) : data.results.slice(0, 3).map((x) => x.id);
@@ -342,11 +300,12 @@ export default function Advisor() {
   const sendFlowPref = (choice: "one_by_one" | "three_main" | "chat_only" | null) => {
     setFlowPrefDone(true);
     try { window.localStorage.setItem(FLOWPREF_KEY, new Date().toISOString()); } catch { /* ignore */ }
-    const answered = qList.length - skipped.length;
+    const answered = (hasBudget ? 1 : 0) + (a.uses.length ? 1 : 0) + (a.bodies.length || a.brands.length ? 1 : 0) + (a.fuels.length ? 1 : 0) + 1;
+    const skippedCount = Math.max(0, 5 - answered);
     if (choice) {
       postJSON("/api/feedback", {
-        kind: "flow_pref", session_id: anonSessionId() || "anon", choice, flow_used: flow || "chat",
-        answered: Math.max(0, answered), skipped: skipped.length, source: "advisor",
+        kind: "flow_pref", session_id: anonSessionId() || "anon", choice, flow_used: flow === "chat" ? "chat" : "steps",
+        answered, skipped: skippedCount, source: "advisor",
       }).catch(() => {});
     }
     say({ kind: "bot", text: choice ? "ขอบคุณมากครับ 🙏 รูมจะเอาไปปรับให้ใช้ง่ายขึ้น" : "ไม่เป็นไรครับ ดูรถต่อได้เลย" });
@@ -381,7 +340,7 @@ export default function Advisor() {
     setA((x) => ({ ...x, budgetKey: null, customBudget: n >= 50000 ? n : null }));
   };
 
-  const BudgetChips = ({ compact = false }: { compact?: boolean }) => (
+  const BudgetChips = ({ compact = false, allowSkip = false }: { compact?: boolean; allowSkip?: boolean }) => (
     <>
       <div className="chips">
         {BUDGET_RANGES.map((b) => (
@@ -398,7 +357,7 @@ export default function Advisor() {
             {b.label}
           </button>
         ))}
-        {compact && (
+        {(compact || allowSkip) && (
           <button
             type="button"
             className={`chip ${!hasBudget ? "on" : ""}`}
@@ -407,7 +366,7 @@ export default function Advisor() {
               setCustomBudgetText("");
             }}
           >
-            ไม่จำกัด
+            {compact ? "ไม่จำกัด" : "ไม่จำกัด / ข้าม"}
           </button>
         )}
       </div>
@@ -486,43 +445,58 @@ export default function Advisor() {
     </div>
   );
 
-  const QuestionCard = ({ q }: { q: QId }) => {
-    const ready = q === "budget" ? hasBudget : q === "use" ? a.uses.length > 0 : true;
-    return (
-      <div className="qcard">
-        <div className="qhead">
-          <span>คำถาม {qi + 1}/{qList.length}</span>
-          <span className="dots">{qList.map((x, i) => <i key={x} className={i < qi ? "done" : i === qi ? "now" : ""} />)}</span>
-        </div>
-        {q === "budget" && BudgetChips({})}
-        {q === "usefuel" && <><div className="sub">การใช้งาน</div>{UseChips()}<div className="sub">ขุมพลัง</div>{FuelChips()}</>}
-        {q === "use" && UseChips()}
-        {q === "bodybrand" && (
-          <>
-            <div className="sub">ทรงรถที่ชอบ <small>(ไม่บังคับ)</small></div>
-            {BodyChips()}
-            <div className="sub">แบรนด์ที่ชอบ <small>(ไม่บังคับ · ไม่ตัดแบรนด์อื่น)</small></div>
-            {BrandChips()}
-          </>
-        )}
-        {q === "body" && BodyChips()}
-        {q === "fuel" && FuelChips()}
-        {q === "brand" && BrandChips()}
-        {q === "weights" && WeightPicker()}
-        <div className="qacts">
-          {qi > 0 ? (
-            <button type="button" className="skip" onClick={() => setQi((i) => Math.max(0, i - 1))}>← ย้อนกลับ</button>
-          ) : <span />}
-          <div className="qacts-r">
-            <button type="button" className="skip" onClick={() => next(q, true)}>ข้าม ⏭</button>
-            <button type="button" className="go" disabled={!ready} onClick={() => next(q)}>
-              {qi + 1 < qList.length ? "ต่อไป →" : "จับคู่เลย ❤️"}
-            </button>
-          </div>
+  const hasAnySelection = hasBudget || a.uses.length > 0 || a.fuels.length > 0 || a.bodies.length > 0 || a.brands.length > 0;
+  const AllFiveCard = () => (
+    <div className="qcard all5" aria-label="คำถาม 5 ข้อในแชท">
+      <div className="qhead">
+        <span>ตอบรวดเดียว 5 ข้อ (ข้อไหนไม่แน่ใจกดข้ามได้)</span>
+        <span className="dots">{[1, 2, 3, 4, 5].map((n) => <i key={n} className={
+          (n === 1 && hasBudget) || (n === 2 && a.uses.length > 0) || (n === 3 && (a.bodies.length > 0 || a.brands.length > 0)) || (n === 4 && a.fuels.length > 0) || n === 5
+            ? "done" : ""
+        } />)}</span>
+      </div>
+
+      <div className="qsec">
+        <div className="qsec-h"><span>1. งบซื้อรถ</span><small>แตะช่วงราคา หรือไม่จำกัด</small></div>
+        {BudgetChips({ compact: false, allowSkip: true })}
+      </div>
+
+      <div className="qsec">
+        <div className="qsec-h"><span>2. การใช้งานหลัก (7 โดเมน)</span><small>เลือกได้หลายข้อ</small></div>
+        {UseChips()}
+      </div>
+
+      <div className="qsec">
+        <div className="qsec-h"><span>3. ทรงรถและแบรนด์ที่ชอบ</span><small>ไม่บังคับ · ไม่ตัดรุ่นอื่น</small></div>
+        <div className="sub" style={{ marginTop: 2 }}>ทรงรถ</div>
+        {BodyChips()}
+        <div className="sub">แบรนด์</div>
+        {BrandChips()}
+      </div>
+
+      <div className="qsec">
+        <div className="qsec-h"><span>4. ขุมพลังที่อยากได้</span><small>เลือกได้หลายแบบ หรืออะไรก็ได้</small></div>
+        {FuelChips()}
+      </div>
+
+      <div className="qsec">
+        <div className="qsec-h"><span>5. น้ำหนักความสำคัญ 5 ด้าน</span><small>แตะ 1–3 หรือใช้ค่าตั้งต้น</small></div>
+        {WeightPicker()}
+      </div>
+
+      <div className="qacts all5-acts">
+        <span className="tiny">
+          {hasAnySelection ? "พร้อมจับคู่แล้ว · กดดูรถได้เลย" : "เลือกอย่างน้อย 1 ข้อ หรือกดข้ามได้เลย"}
+        </span>
+        <div className="qacts-r">
+          <button type="button" className="skip" onClick={() => submitAllFive(true)}>ข้ามไปดูรถ ⏭</button>
+          <button type="button" className="go" disabled={!hasAnySelection} onClick={() => submitAllFive(false)}>
+            🎯 จับคู่รถให้เลย ❤️
+          </button>
         </div>
       </div>
-    );
-  };
+    </div>
+  );
 
   /* ---------------------------------------------------------- match card */
   const results = data?.results || [];
@@ -727,7 +701,7 @@ export default function Advisor() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/mascot/room-avatar.png" alt="" className="av" />
               <div className="bubble">
-                หวัดดีครับ ผมรูม (VROOMI) 👋 มาตอบ 5 ข้อสั้นๆ ในแชทนี้กัน เดี๋ยวรูมจับคู่รถที่ “เข้ากัน” จาก 263 รุ่นให้เลย แตะเลือกได้ ไม่ต้องพิมพ์ตัวเลข ข้อไหนไม่แน่ใจกดข้ามได้ครับ
+                หวัดดีครับ ผมรูม (VROOMI) 👋 ติ๊กเลือกโจทย์ทั้ง 5 ข้อด้านล่างนี้ได้เลย (ข้อไหนไม่แน่ใจปล่อยว่างหรือกดข้ามได้) แล้วกด “จับคู่รถให้เลย” เดี๋ยวรูมคัดรถที่ใช่จาก 263 รุ่นมาให้ปัดดูในแชทนี้เลยครับ
               </div>
             </div>
 
@@ -783,27 +757,18 @@ export default function Advisor() {
               return null;
             })}
 
-            {curQ && (
-              <>
-                <div className="row bot">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/mascot/room-avatar.png" alt="" className="av" />
-                  <div className="bubble">{Q_TEXT[curQ]}</div>
-                </div>
-                {QuestionCard({ q: curQ })}
-              </>
-            )}
+            {flow !== "chat" && !revealed && AllFiveCard()}
             {busy && <div className="row bot"><div className="bubble typing"><span /><span /><span /></div></div>}
             <div ref={endRef} />
           </div>
 
-          {quick.length > 0 && !busy && !curQ && (
+          {quick.length > 0 && !busy && (flow === "chat" || revealed) && (
             <div className="quick">{quick.map((q) => <button key={q} type="button" className={q.startsWith("🎯") ? "hot" : ""} onClick={() => send(q)}>{q}</button>)}</div>
           )}
           <form className="ask" onSubmit={(e) => { e.preventDefault(); send(input); }}>
             <input value={input} onChange={(e) => setInput(e.target.value)} maxLength={500} enterKeyHint="send" autoComplete="off"
               aria-label="ข้อความถึงน้องรูม"
-              placeholder={revealed ? "ถามเรื่องรถที่จับคู่ได้ เช่น ขอถูกกว่านี้ / เทียบอันดับ 1 กับ 3" : curQ ? "หรือพิมพ์ถามรูมได้เลย…" : "พิมพ์ถามเรื่องรถได้เลย…"} />
+              placeholder={revealed ? "ถามเรื่องรถที่จับคู่ได้ เช่น ขอถูกกว่านี้ / เทียบอันดับ 1 กับ 3" : flow !== "chat" ? "หรือพิมพ์ถามรูมระหว่างเลือก 5 ข้อได้เลย…" : "พิมพ์ถามเรื่องรถได้เลย…"} />
             <button type="submit" disabled={busy || !input.trim()}>ส่ง</button>
           </form>
           {engine === "rules" && <p className="tiny center">โหมดอ่านคำสำคัญ (ยังไม่ได้เชื่อม AI)</p>}
@@ -841,7 +806,7 @@ export default function Advisor() {
         .adv .app { max-width: 860px; margin: 0 auto; display: grid; grid-template-columns: 1fr; }
         @media (max-width: 980px) { .adv { padding: 8px 6px 24px; } .adv .chatcol { height: calc(100vh - 84px); border-radius: 18px; } }
         .adv .chatcol { background: #fff; border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 12px 32px rgba(11,27,59,.08);
-          display: flex; flex-direction: column; height: calc(100vh - 110px); min-height: 560px; overflow: hidden; }
+          display: flex; flex-direction: column; height: calc(100vh - 96px); min-height: 580px; overflow: hidden; }
         .adv .chead { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: linear-gradient(110deg, #5A00D6, #8B3DFF 70%, #6d5cff); color: #fff; }
         .adv .cav { width: 40px; height: 40px; border-radius: 50%; background: #fff; }
         .adv .ct { flex: 1; display: grid; line-height: 1.25; } .adv .ct b { font-size: 16px; } .adv .ct span { font-size: 12px; opacity: .85; }
@@ -865,7 +830,13 @@ export default function Advisor() {
         .adv .startcard.hot { border-color: var(--acc); background: var(--wash); }
         .adv .startcard.ghost { background: transparent; }
         .adv .qcard, .adv .deck { margin-left: 38px; max-width: 600px; background: #fff; border: 1.5px solid #E2D6FF; border-radius: 20px; padding: 14px; box-shadow: 0 8px 22px rgba(90,0,214,.08); }
-        @media (max-width: 600px) { .adv .qcard, .adv .deck, .adv .start { margin-left: 0; } }
+        .adv .qcard.all5 { max-width: min(740px, calc(100% - 38px)); display: grid; gap: 12px; }
+        .adv .qsec { padding-top: 12px; border-top: 1px solid #EEF0F4; }
+        .adv .qsec:first-of-type { padding-top: 0; border-top: 0; }
+        .adv .qsec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; font-size: 14.5px; font-weight: 700; color: var(--ink); }
+        .adv .qsec-h small { font-weight: 500; font-size: 12px; color: var(--mut); }
+        .adv .all5-acts { position: sticky; bottom: -8px; background: linear-gradient(180deg, rgba(255,255,255,0) 0%, #fff 24%); padding: 14px 0 4px; margin-top: 2px; border-top: 1px solid #EEF0F4; }
+        @media (max-width: 600px) { .adv .qcard, .adv .qcard.all5, .adv .deck, .adv .start { margin-left: 0; max-width: 100%; } }
         .adv .qhead { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--mut); font-weight: 700; margin-bottom: 8px; }
         .adv .dots { display: flex; gap: 4px; } .adv .dots i { width: 18px; height: 5px; border-radius: 3px; background: var(--line); } .adv .dots i.done { background: var(--acc2); } .adv .dots i.now { background: var(--acc); }
         .adv .sub { font-size: 12.5px; font-weight: 700; color: var(--mut); margin: 10px 0 6px; }
