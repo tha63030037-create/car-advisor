@@ -48,9 +48,9 @@ const BODIES = [
 ];
 const POPULAR_BRANDS = ["Toyota", "Honda", "BYD", "Mazda", "Mitsubishi", "Isuzu", "MG", "Nissan", "Suzuki", "Mercedes-Benz"];
 const QUIZ_INTRO_MSG =
-  "หวัดดีครับ! ผมรูม (VROOMI) เพื่อนซี้ด้านรถยนต์ของ KUI CAR เองครับ มาตอบ 5 ข้อสั้นๆ ในแชทนี้กัน เดี๋ยวรูมคัดรถที่ใช่จาก 263 รุ่นให้เลย — ข้อ 1/5 เริ่มจากงบประมาณและการจ่ายเงินก่อนนะครับ 👇";
+  "หวัดดีครับ! ผมรูม (VROOMI) เพื่อนซี้ด้านรถยนต์ของ KUI CAR เองครับ มาตอบ 5 ข้อสั้นๆ ในแชทนี้กัน เดี๋ยวรูมคัดรถที่ใช่จาก 263 รุ่นให้เลย — ข้อ 1/5 เริ่มจากงบซื้อรถก่อนนะครับ 👇";
 const QUIZ_STEP_PROMPT: Record<number, string> = {
-  1: "ข้อ 1/5 · เริ่มจากเรื่องงบประมาณและการจ่ายเงินก่อนนะครับ ตั้งงบไว้เท่าไร และตั้งใจซื้อเงินสดหรือผ่อนครับ?",
+  1: "ข้อ 1/5 · เริ่มจากงบซื้อรถก่อนนะครับ ตั้งงบไว้ประมาณเท่าไร และยอมเกินงบได้แค่ไหนครับ?",
   2: "รับทราบครับ! ข้อ 2/5 · รถคันนี้จะอยู่ในชีวิตคุณแบบไหนครับ? แตะเลือกได้หลายข้อเลยครับ",
   3: "เข้าใจไลฟ์สไตล์คุณเลยครับ! ข้อ 3/5 · มีทรงรถหรือแบรนด์ที่ชอบในใจไหมครับ? (ไม่บังคับ กด \"อะไรก็ได้\" หรือข้ามได้เลย)",
   4: "โอเคครับ! ข้อ 4/5 · อยากได้รถขุมพลังแบบไหนครับ? เลือกได้หลายแบบ หรือกด \"อะไรก็ได้ / ยังไม่แน่ใจ\" ก็ได้ครับ",
@@ -93,21 +93,11 @@ export default function Advisor() {
   const [lifestyles, setLifestyles] = useState<string[]>([]);
   const [budgetSet, setBudgetSet] = useState(false);
   const [budgetText, setBudgetText] = useState("");
-  const [income, setIncome] = useState<number | null>(null);
-  const [incomeText, setIncomeText] = useState("");
-  const [payment, setPayment] = useState<"cash" | "finance" | null>(null);
-  const [down, setDown] = useState(0.25);
-  const [years, setYears] = useState(5);
   const digits = (t: string) => Number(t.replace(/[^\d]/g, "")) || 0;
   const setBudgetFrom = (t: string) => {
     const n = digits(t);
     setBudgetText(n ? baht(n) : "");
     if (n >= 50000) { setBudgetK(n / 1000); setBudgetSet(true); } else setBudgetSet(false);
-  };
-  const setIncomeFrom = (t: string) => {
-    const n = digits(t);
-    setIncomeText(n ? baht(n) : "");
-    setIncome(n >= 3000 ? n : null);
   };
   // which answers came from the visitor (not defaults) — the chat must still ask about the rest
   const [stretchSet, setStretchSet] = useState(false);
@@ -175,10 +165,10 @@ export default function Advisor() {
 
   const criteria = useMemo(() => ({
     budget: Math.round(budgetK * 1000),
-    payment,
-    monthly_income: payment === "finance" ? income : null,
-    down_payment_pct: down,
-    loan_years: years,
+    payment: null,
+    monthly_income: null,
+    down_payment_pct: 0.25,
+    loan_years: 5,
     budget_stretch: stretch,
     brand_only: brandOnly,
     brand_preferred: brandPref,
@@ -193,14 +183,12 @@ export default function Advisor() {
     km_per_year: 15000,
     priorities: zones,
     top_n: 10,
-  }), [budgetK, payment, income, down, years, stretch, brandOnly, brandPref, brandExclude, seatsMin, noEv, fuelPref, bodies, lifestyles, zones, ncapMin]);
+  }), [budgetK, stretch, brandOnly, brandPref, brandExclude, seatsMin, noEv, fuelPref, bodies, lifestyles, zones, ncapMin]);
 
   // ---------------------------------------------------------------- chat
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const applyChatCriteria = (c: any) => {
     if (c.budget) { setBudgetK(c.budget / 1000); setBudgetSet(true); setBudgetText(baht(c.budget)); }
-    if (c.payment === "cash" || c.payment === "finance") setPayment(c.payment);
-    if (c.monthly_income) { setIncome(c.monthly_income); setIncomeText(baht(c.monthly_income)); }
     if (typeof c.budget_stretch === "number") { setStretch(c.budget_stretch); setStretchSet(true); }
     if (Array.isArray(c.lifestyles)) setLifestyles(Array.from(new Set((c.lifestyles as string[]).flatMap((x) => LEGACY[x] || [x]))));
     if (Array.isArray(c.fuel_preferred) && c.fuel_preferred.length) setFuelPref(c.fuel_preferred);
@@ -216,9 +204,7 @@ export default function Advisor() {
 
   const stepSummaryText = (step: number): string => {
     if (step === 1) {
-      return `งบ ${baht(Math.round(budgetK * 1000))} บาท · ${
-        payment === "cash" ? "ซื้อเงินสด" : "ผ่อน" + (income ? ` (รายได้ ${baht(income)} บ./ด.)` : "")
-      } · ยืดงบได้ ${Math.round(stretch * 100)}%`;
+      return `งบ ${baht(Math.round(budgetK * 1000))} บาท · ยืดงบได้ ${Math.round(stretch * 100)}%`;
     }
     if (step === 2) {
       return lifestyles.map((k) => LIFESTYLES.find((l) => l.key === k)?.label || k).join(", ");
@@ -351,8 +337,8 @@ export default function Advisor() {
     try {
       const sent = {
         ...criteria,
-        payment,
-        monthly_income: payment === "finance" ? income : null,
+        payment: null,
+        monthly_income: null,
         budget: budgetSet ? criteria.budget : null,
         budget_stretch: stretchSet ? stretch : null,
         priorities: zonesSet ? zones : null,
@@ -368,10 +354,10 @@ export default function Advisor() {
       // If user in Welcome/Consult typed criteria directly (e.g. "มีงบ 8 แสน มีลูกเล็ก"), smoothly bring them into the inline quiz at the first missing step!
       if (chatIntent !== "quiz" && effectiveIntent === "consult" && (r.next_topic || r.done)) {
         const c = r.criteria || {};
-        const hasFinance = !!(c.budget || budgetSet) && !!(c.payment || payment);
+        const hasBudget = !!(c.budget || budgetSet);
         const hasLife = (Array.isArray(c.lifestyles) && c.lifestyles.length > 0) || lifestyles.length > 0;
         const hasFuel = (Array.isArray(c.fuel_preferred) && c.fuel_preferred.length > 0) || fuelPref.length > 0;
-        const nextStep = !hasFinance ? 1 : !hasLife ? 2 : !hasFuel ? 4 : 5;
+        const nextStep = !hasBudget ? 1 : !hasLife ? 2 : !hasFuel ? 4 : 5;
         setChatIntent("quiz");
         setQuizStep(nextStep);
         setQuick([]);
@@ -417,9 +403,6 @@ export default function Advisor() {
     setBudgetK(800);
     setBudgetSet(false);
     setBudgetText("");
-    setPayment(null);
-    setIncome(null);
-    setIncomeText("");
     setStretch(0.15);
     setStretchSet(false);
     setZones({ budget: 3, lifestyle: 3, design: 1, powertrain: 2, brand: 1 });
@@ -490,20 +473,10 @@ export default function Advisor() {
   }, [criteria, revealed]);
 
   const manualMissing = [
-    !payment && "เลือกซื้อเงินสดหรือผ่อน",
-    payment === "finance" && !income && "กรอกรายได้ต่อเดือน",
     !budgetSet && "กรอกงบซื้อรถ",
     lifestyles.length === 0 && "เลือกการใช้งานอย่างน้อย 1 ข้อ",
     fuelPref.length === 0 && "เลือกขุมพลังที่อยากได้ (หรือกด อะไรก็ได้ / ยังไม่แน่ใจ)",
   ].filter(Boolean) as string[];
-  // same estimate as the backend: 25% down, 5 years, 3% flat — shown live under the budget box
-  const inst = (price: number) => (price * (1 - down) * (1 + 0.03 * years)) / (12 * years);
-  const afford = payment === "finance" && income && budgetSet ? {
-    inst: Math.round(inst(budgetK * 1000)),
-    pct: Math.round((1000 * inst(budgetK * 1000)) / income) / 10,
-    comfortable: Math.round((income * 0.3 * 12 * years) / ((1 - down) * (1 + 0.03 * years)) / 1000) * 1000,
-    level: inst(budgetK * 1000) / income <= 0.3 ? "ok" : inst(budgetK * 1000) / income <= 0.5 ? "tight" : "over",
-  } : null;
   // which car the user opens after seeing the ranking (anonymous validation log)
   const clickResult = (r: { id: number; rank: number; name: string }, action: ResultClickAction) =>
     logResultClick({ car_id: r.id, rank: r.rank, action, source: logSource(), car_name: r.name, search_id: data?.search_id });
@@ -528,8 +501,6 @@ export default function Advisor() {
   const summaryPills = useMemo(() => {
     const out: string[] = [];
     if (budgetSet) out.push(`งบ ${baht(Math.round(budgetK * 1000))} บ.`);
-    if (payment === "cash") out.push("เงินสด");
-    else if (payment === "finance") out.push(income ? `ผ่อน · รายได้ ${baht(income)}` : "ผ่อน");
     if (lifestyles.length) {
       const names = lifestyles.slice(0, 2).map((k) => LIFESTYLES.find((l) => l.key === k)?.label.split(" ")[0] || k);
       out.push(lifestyles.length > 2 ? `${names.join(", ")} +${lifestyles.length - 2}` : names.join(", "));
@@ -544,7 +515,7 @@ export default function Advisor() {
     }
     if (brandPref.length) out.push(brandPref.slice(0, 2).join(", ") + (brandPref.length > 2 ? ` +${brandPref.length - 2}` : ""));
     return out;
-  }, [budgetSet, budgetK, payment, income, lifestyles, bodies, fuelPref, brandPref]);
+  }, [budgetSet, budgetK, lifestyles, bodies, fuelPref, brandPref]);
 
 
   // Post-test questionnaire: pops up once per browser, a short while after the first results appear
@@ -584,7 +555,7 @@ export default function Advisor() {
         <section className="panel" ref={panelTop}>
           {(() => {
             const QSTEPS = [
-              { n: 1, short: "1 งบ", ok: budgetSet && !!payment && (payment === "cash" || !!income) },
+              { n: 1, short: "1 งบ", ok: budgetSet },
               { n: 2, short: "2 การใช้", ok: lifestyles.length > 0 },
               { n: 3, short: "3 ทรง/แบรนด์", ok: true },
               { n: 4, short: "4 ขุมพลัง", ok: fuelPref.length > 0 },
@@ -592,11 +563,7 @@ export default function Advisor() {
             ];
             const stepMissing =
               quizStep === 1
-                ? [
-                    !budgetSet && "กรอกงบซื้อรถ",
-                    !payment && "เลือกซื้อเงินสดหรือผ่อน",
-                    payment === "finance" && !income && "กรอกรายได้ต่อเดือน",
-                  ].filter(Boolean) as string[]
+                ? (!budgetSet ? ["กรอกงบซื้อรถ"] : [])
                 : quizStep === 2
                   ? (!lifestyles.length ? ["เลือกการใช้งานอย่างน้อย 1 ข้อ"] : [])
                   : quizStep === 4
@@ -772,7 +739,7 @@ export default function Advisor() {
                     <div className="chat-quiz-card" aria-label={`คำถามที่ ${quizStep} จาก 5`}>
                       {quizStep === 1 && (
                         <div className="qstep">
-                          <h2>1. งบและการจ่าย</h2>
+                          <h2>1. งบซื้อรถ</h2>
                           <label className="sub" htmlFor="budget">งบซื้อรถ <b className="req">จำเป็น</b></label>
                           <div className="money">
                             <input id="budget" inputMode="numeric" autoComplete="off" placeholder="เช่น 900,000" value={budgetText} onChange={(e) => setBudgetFrom(e.target.value)} />
@@ -783,44 +750,6 @@ export default function Advisor() {
                               <button key={v} type="button" className={`chip ${budgetSet && budgetK * 1000 === v ? "on" : ""}`} onClick={() => setBudgetFrom(String(v))}>{v >= 1000000 ? `${v / 1000000} ล้าน` : `${v / 100000} แสน`}</button>
                             ))}
                           </div>
-                          <label className="sub">ซื้อเงินสดหรือผ่อน <b className="req">จำเป็น</b></label>
-                          <div className="tabs pay">
-                            <button type="button" className={payment === "cash" ? "on" : ""} onClick={() => setPayment("cash")}>ซื้อเงินสด</button>
-                            <button type="button" className={payment === "finance" ? "on" : ""} onClick={() => setPayment("finance")}>ผ่อน</button>
-                          </div>
-                          {payment === "finance" && (
-                            <>
-                              <label className="sub" htmlFor="income">รายได้ต่อเดือน (รวมคนที่ช่วยผ่อน) <b className="req">จำเป็น</b> <span className="muted">ใช้บอกค่างวดเท่านั้น ไม่มีผลกับคะแนน</span></label>
-                              <div className="money">
-                                <input id="income" inputMode="numeric" autoComplete="off" placeholder="เช่น 35,000" value={incomeText} onChange={(e) => setIncomeFrom(e.target.value)} />
-                                <span>บาท/เดือน</span>
-                              </div>
-                              <div className="chips small">
-                                {[20000, 30000, 50000, 80000, 150000].map((v) => (
-                                  <button key={v} type="button" className={`chip ${income === v ? "on" : ""}`} onClick={() => setIncomeFrom(String(v))}>{baht(v)}</button>
-                                ))}
-                              </div>
-                              <div className="loan">
-                                <div>
-                                  <label className="sub" htmlFor="down">เงินดาวน์</label>
-                                  <select id="down" value={down} onChange={(e) => setDown(+e.target.value)}>
-                                    {[0, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5].map((v) => <option key={v} value={v}>{Math.round(v * 100)}%</option>)}
-                                  </select>
-                                </div>
-                                <div>
-                                  <label className="sub" htmlFor="years">ผ่อนกี่ปี</label>
-                                  <select id="years" value={years} onChange={(e) => setYears(+e.target.value)}>
-                                    {[3, 4, 5, 6, 7, 8].map((v) => <option key={v} value={v}>{v} ปี</option>)}
-                                  </select>
-                                </div>
-                              </div>
-                              {afford && (
-                                <p className={`afford ${afford.level}`}>
-                                  งบนี้ผ่อนราว {baht(afford.inst)} บาท/เดือน = {afford.pct}% ของรายได้ · คู่มือซื้อรถแนะนำค่างวดไม่เกิน 30% คือรถราคาราว {baht(afford.comfortable)} บาท (ดอกเบี้ยสมมติ 3% ต่อปี)
-                                </p>
-                              )}
-                            </>
-                          )}
                           <label className="sub">ยอมเกินงบได้แค่ไหน</label>
                           <div className="chips">
                             {STRETCH.map((s) => (
@@ -1045,14 +974,12 @@ export default function Advisor() {
               </div>
 
               <div className="vibe-list" aria-label="สรุปเงื่อนไขที่เก็บได้แล้ว">
-                <div className={`vibe-row ${budgetSet && payment && (payment === "cash" || income) ? "ok" : ""}`}>
+                <div className={`vibe-row ${budgetSet ? "ok" : ""}`}>
                   <span className="vibe-ic" aria-hidden>💰</span>
                   <div className="vibe-body">
-                    <b>งบและการจ่าย</b>
+                    <b>งบซื้อรถ</b>
                     <span>
-                      {budgetSet ? `${baht(Math.round(budgetK * 1000))} บาท` : "ยังไม่ได้ระบุงบ"}
-                      {payment === "cash" ? " · ซื้อเงินสด" : payment === "finance" ? ` · ผ่อน${income ? ` (รายได้ ${baht(income)} บ.)` : ""}` : ""}
-                      {budgetSet ? ` · ยืดได้ ${Math.round(stretch * 100)}%` : ""}
+                      {budgetSet ? `${baht(Math.round(budgetK * 1000))} บาท · ยืดได้ ${Math.round(stretch * 100)}%` : "ยังไม่ได้ระบุงบ"}
                     </span>
                   </div>
                   <button type="button" className="vibe-edit" onClick={() => { setChatIntent("quiz"); setQuizStep(1); scrollTo(panelTop.current); }}>แก้ไข</button>
@@ -1442,7 +1369,7 @@ export default function Advisor() {
         .tabs button.on { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(20,33,61,.12); }
         .tab-av { width: 22px; height: 22px; border-radius: 50%; background: #3B2372; padding: 1px; object-fit: contain; }
         .chat { display: flex; flex-direction: column; gap: 10px; }
-        .msgs { display: flex; flex-direction: column; gap: 10px; max-height: 58vh; min-height: 240px; overflow-y: auto; padding-right: 4px; }
+        .msgs { display: flex; flex-direction: column; gap: 10px; max-height: 60vh; min-height: 240px; overflow-y: auto; padding-right: 4px; }
         .chat-quiz-card { background: var(--surface, #fff); border: 1.5px solid rgba(90, 0, 214, .22); border-radius: 16px; padding: 14px; box-shadow: 0 6px 20px rgba(11, 27, 59, .06); animation: msgIn .22s ease; }
         .chat-quiz-card h2 { font-size: 15px; margin: 0 0 8px; }
         .chat-quiz-card .quiz-nav { margin-top: 12px; }
