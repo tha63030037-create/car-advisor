@@ -17,27 +17,36 @@ client = TestClient(app)
 PERSONAS = json.load(open(os.path.join(os.path.dirname(__file__), "personas.json"), encoding="utf-8"))["personas"]
 
 
-# ---- 4.3 the advisor's own example: same 50,000 over, lower budget is hit harder
-# Budget card (28 Nov 2026): minus exactly the % the price is away from the budget, either side
-def test_budget_stretch_advisor_example():
-    low = score_budget(550000, 500000, 0.15)
-    high = score_budget(950000, 900000, 0.15)
-    assert round(low, 2) == 0.90
-    assert round(high, 2) == 0.94
-    assert low < high
-
-
-def test_budget_within_budget_never_penalized():
-    assert score_budget(4900000, 5000000, 0.15) == 1.0   # 4.9M in 5M budget = full score
-    assert score_budget(600000, 900000, 0.15) == 1.0     # under budget = full score
-    assert score_budget(810000, 900000, 0.15) == 1.0
-    assert round(score_budget(990000, 900000, 0.15), 2) == 0.90  # 10% over budget
-
-
-def test_budget_within_and_beyond_ceiling():
+# ---- 4.3 budget card (revised 11 Dec 2026 after the advisor review)
+def test_budget_under_budget_is_full_marks():
+    # advisor's example: budget 5,000,000, car 4,900,000 must not lose points
+    assert score_budget(4900000, 5000000, 0.15) == 1.0
+    assert score_budget(630000, 900000, 0.15) == 1.0               # 30% under = still in the range
     assert score_budget(500000, 500000, 0.15) == 1.0
-    assert score_budget(600000, 500000, 0.15) is None
+
+
+def test_budget_far_below_the_range_drops():
+    # default range = 70-100% of the budget; under that, minus the % under the bottom of the range
+    assert round(score_budget(350000, 1000000, 0.15), 2) == 0.5
+    # the UI sends its range chip: 800,000-1,200,000
+    assert score_budget(800000, 1200000, 0.15, budget_min=800000) == 1.0
+    assert round(score_budget(600000, 1200000, 0.15, budget_min=800000), 2) == 0.75
+
+
+def test_budget_over_budget_falls_to_zero_at_ceiling():
+    assert round(score_budget(525000, 500000, 0.15), 2) == 0.67   # 5% over
+    assert round(score_budget(550000, 500000, 0.15), 2) == 0.33   # 10% over
+    assert score_budget(575000, 500000, 0.15) == 0.0              # 15% over = the ceiling
+    assert score_budget(600000, 500000, 0.15) is None             # filtered out
     assert score_budget(510000, 500000, 0.0) is None
+
+
+def test_price_and_fit_are_reported_apart():
+    r = recommend(Criteria(budget=1000000, lifestyles=["city"], top_n=5))
+    for row in r["results"]:
+        assert 0 <= row["price_score"] <= 100 and 0 <= row["fit_score"] <= 100
+        assert abs(sum(p["got"] for p in row["points"].values()) - row["score"]) < 0.5
+        assert abs(sum(p["max"] for p in row["points"].values()) - 100) < 0.5
 
 
 # ---- 4.2 weights from card zones

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { CarPhoto, crashLabel, Stars, useCatalogue } from "../components/Site";
-import { ADAS_TH, baht, BODY_TH, CarDetail, COMPARE_MAX, FUEL_TH, getJSON, useCompare } from "../lib/api";
+import { ADAS_TH, baht, BODY_TH, CarDetail, COMPARE_MAX, FUEL_TH, getJSON, loadLastCriteria, useCompare } from "../lib/api";
+import { Answers, answersFromCriteria, matchRows, STATUS_ICON, STATUS_TH } from "../lib/trackback";
 
 type Row = {
   label: string;
@@ -185,6 +186,9 @@ export default function Compare() {
   // cars the API no longer has (discontinued, e.g. an old shared link or a saved compare list)
   const [gone, setGone] = useState<number[]>([]);
   const [showMini, setShowMini] = useState(false);
+  // the buyer's own answers from /advisor (track back: every car is checked against them)
+  const [answers, setAnswers] = useState<Answers | null>(null);
+  useEffect(() => { setAnswers(answersFromCriteria(loadLastCriteria())); }, []);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -537,6 +541,37 @@ export default function Compare() {
               </div>
             </div>
 
+            {/* ------------------------------- Track back: what the buyer told us vs each car */}
+            {answers && list.length > 0 && (() => {
+              const perCar = list.map((c) => matchRows(answers, c, c));
+              return (
+                <section className="you-strip" aria-label="เทียบกับสิ่งที่คุณบอกไว้">
+                  <div className="you-head">
+                    <strong>เทียบกับสิ่งที่คุณบอกน้องรูมไว้</strong>
+                    <span>✓ ตรง · ~ ใกล้เคียง · ✗ ไม่ตรง · – ไม่ได้ระบุ (แก้คำตอบได้ที่ <Link href="/advisor">หน้าหาคันที่ใช่</Link>)</span>
+                  </div>
+                  <div className="you-table" style={{ ["--n" as string]: list.length }}>
+                    <div className="yt-row yt-head">
+                      <div>คุณบอกว่า</div>
+                      {list.map((c, i) => (
+                        <div key={c.id}>{c.name}<small>ตรง {perCar[i].filter((x) => x.status === "ok").length}/{perCar[i].filter((x) => x.status !== "na").length} ข้อ</small></div>
+                      ))}
+                    </div>
+                    {perCar[0].map((row, ri) => (
+                      <div key={row.key} className="yt-row">
+                        <div className="yt-you"><span aria-hidden>{row.icon}</span> <small>{row.dim}</small> {row.you}</div>
+                        {perCar.map((rows, ci) => (
+                          <div key={list[ci].id} className={`yt-cell ${rows[ri].status}`} title={STATUS_TH[rows[ri].status]}>
+                            <b>{STATUS_ICON[rows[ri].status]}</b> {rows[ri].car}
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              );
+            })()}
+
             {/* -------------------------------------- Nong Room Quick Verdict */}
             {highlights.length > 0 && (
               <section className="verdict-strip" aria-label="สรุปจุดเด่นแต่ละคันโดยน้องรูม">
@@ -857,6 +892,16 @@ export default function Compare() {
         .slot-add span { font-size: 13px; color: var(--muted); }
 
         /* Nong Room Verdict Strip */
+        .you-strip { margin-top: 18px; padding: 16px 18px; border-radius: 22px; background: #fff; border: 1.5px solid rgba(90, 0, 214, .22); display: grid; gap: 12px; }
+        .you-head { display: grid; gap: 2px; } .you-head strong { font-size: 17px; } .you-head span { font-size: 13px; color: var(--muted); }
+        .you-table { display: grid; gap: 0; overflow-x: auto; }
+        .yt-row { display: grid; grid-template-columns: minmax(170px, 1.1fr) repeat(var(--n), minmax(150px, 1fr)); border-top: 1px solid #EEF0F4; }
+        .yt-row > div { padding: 8px 10px; font-size: 14px; }
+        .yt-head > div { font-weight: 700; font-size: 13.5px; display: grid; } .yt-head small { color: #0F9D74; font-weight: 700; font-size: 12px; }
+        .yt-you small { color: var(--muted); font-size: 11.5px; margin-right: 2px; }
+        .yt-cell b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; background: #EEF0F4; color: #64748B; margin-right: 4px; }
+        .yt-cell.ok b { background: #DDF5EC; color: #0F9D74; } .yt-cell.mid b { background: #FCEFD6; color: #D8930F; } .yt-cell.no b { background: #FCE3EC; color: #D9467A; }
+        .yt-cell.na { color: var(--muted); }
         .verdict-strip { margin-top: 18px; padding: 16px 18px; border-radius: 22px; background: linear-gradient(135deg, #F5F0FF 0%, #F4F7FB 100%); border: 1px solid rgba(90, 0, 214, .18); display: grid; gap: 14px; }
         .vs-head { display: flex; align-items: center; gap: 12px; }
         .vs-av { width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle, #5A00D6, #24104D); border: 1.5px solid var(--kc-cyan, #00E5FF); padding: 2px; object-fit: contain; flex-shrink: 0; }

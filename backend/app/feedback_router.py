@@ -14,6 +14,7 @@ from app.feedback_schemas import (
     RatingFeedbackPayload,
     UnclearQuestionPayload,
     FullFormFeedbackPayload,
+    FlowPrefPayload,
     FeedbackResponse,
     FeedbackSummaryResponse,
     ReasonCount,
@@ -94,6 +95,11 @@ def submit_feedback(
         row.email = payload.email
         row.category_ratings = payload.category_ratings
         row.consent = payload.consent
+    elif isinstance(payload, FlowPrefPayload):
+        row.reasons = [payload.choice]
+        row.message = payload.flow_used
+        row.quiz_answers = {**(payload.quiz_answers or {}), "answered": payload.answered, "skipped": payload.skipped}
+        row.consent = True
 
     db.add(row)
     db.commit()
@@ -355,3 +361,41 @@ def result_click_summary(
     """Validation numbers: % of clicks (and of first clicks) on rank 1 / top 3."""
     _require_admin(x_api_key or api_key)
     return result_click.summarize(db.query(ResultClickModel).all())
+
+
+FLOW_CHOICES = ["one_by_one", "three_main", "chat_only"]
+
+
+@router.get("/feedback/flow-pref/summary")
+def flow_pref_summary(
+    api_key: Optional[str] = None,
+    x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
+    db: Session = Depends(get_db),
+):
+    """
+    Answers to "ตอบทีละข้อ หรือแค่ 3 เรื่องหลักแล้วคุยต่อ?" (admin only): counts and % per choice,
+    split by the flow the user actually went through (quick = 3 main questions, steps = one by one).
+    Only the latest answer per browser counts.
+    """
+    _require_admin(x_api_key or api_key)
+    rows = (db.query(FeedbackModel).filter(FeedbackModel.kind == "flow_pref")
+            .order_by(FeedbackModel.created_at.asc()).all())
+    latest = {}
+    for r in rows:
+        latest[r.session_id] = r
+    vals = list(latest.values())
+    n = len(vals)
+
+    def _choice(r):
+        return (r.reasons or [None])[0]
+
+    counts = Counter(_choice(r) for r in vals)
+    by_flow = {}
+    for r in vals:
+        by_flow.setdefault(r.message or "unknown", Counter())[_choice(r)] += 1
+    return {
+        "respondents": n,
+        "counts": {c: counts.get(c, 0) for c in FLOW_CHOICES},
+        "pct": {c: (round(100.0 * counts.get(c, 0) / n, 1) if n else None) for c in FLOW_CHOICES},
+        "by_flow_used": {f: {c: cnt.get(c, 0) for c in FLOW_CHOICES} for f, cnt in by_flow.items()},
+    }

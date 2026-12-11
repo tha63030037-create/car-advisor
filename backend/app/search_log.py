@@ -13,7 +13,7 @@ from typing import Optional
 
 from app.feedback_db import SessionLocal, SearchLogModel
 
-ALLOWED_SOURCES = {"form", "chat", "advisor", "refine"}
+ALLOWED_SOURCES = {"form", "chat", "advisor", "refine", "quick", "steps"}
 
 
 def _clean(v, n=64):

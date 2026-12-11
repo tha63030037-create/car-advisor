@@ -48,6 +48,8 @@ class Criteria(BaseModel):
     """Shared by quiz and chat (spec 5.2). Unknown values stay null — never guessed."""
     budget: int = Field(..., gt=0)
     budget_stretch: float = Field(cfg.DEFAULT_STRETCH, ge=0, le=0.5)
+    # bottom of the buyer's price range (the UI's range chip); None = budget x (1 - DEFAULT_BUDGET_BAND)
+    budget_min: Optional[int] = Field(None, ge=0)
     brand_only: List[str] = []
     brand_exclude: List[str] = []
     # "ชอบ Subaru" is a taste, not a filter: it counts inside the design card and other brands stay in
@@ -200,6 +202,7 @@ def _features(car):
         "city_cost": None if per_km is None else _scale(per_km, *cfg.CITY_COST_PER_KM),
         # only an EV has a range to worry about; petrol, diesel and hybrid refuel anywhere
         "ev_range": (_scale(rng, *cfg.EV_RANGE_KM) if rng else None) if car["fuelType"] == "ev" else 1.0,
+        "trip_cost": None if per_km is None else _scale(per_km, *cfg.CITY_COST_PER_KM),
         "cargo_trip": 1.0 if bed else _scale(cargo, *cfg.CARGO_TRIP_L),
         "ground_clearance": _scale(car.get("ground_clearance_mm"), *cfg.GROUND_MM),
         "four_wd": None if four is None else (1.0 if four in ("4WD", "AWD") else 0.0),
@@ -359,16 +362,30 @@ def apply_filters(cars, c):
 
 
 # ----------------------------------------------------------------- scores
-def score_budget(price, budget, m):
-    """Budget card: cars within budget (price <= budget) score a full 1.0 (never penalized
-    for being cheaper than the user's budget). Cars over budget up to the stretch ceiling
-    lose 1% per 1% over budget; cars beyond the ceiling are filtered out."""
-    if price > budget * (1 + max(m, 0.0)) + 1e-6:
+def budget_floor(budget, budget_min=None):
+    if budget_min is None:
+        return budget * (1 - cfg.DEFAULT_BUDGET_BAND)
+    return min(budget_min, budget)
+
+
+def score_budget(price, budget, m, budget_min=None):
+    """Budget card (revised 11 Dec 2026, advisor review). The buyer's range is [budget_min, budget].
+    - Inside the range = full marks (budget 5,000,000 and a 4,900,000 car = 1.0).
+    - Above the budget the score falls in a straight line to cfg.BUDGET_SCORE_AT_CEILING at
+      budget + stretch (default 15%): 5% over = 0.67, 10% over = 0.33. Dearer than that is filtered out.
+    - Below budget_min it drops by the % the price is under budget_min (far cheaper than the range is
+      not what the buyer is shopping for). No budget_min = 30% under the budget."""
+    m = max(m, 0.0)
+    if price > budget * (1 + m) + 1e-6:
         return None  # filtered out
-    if price <= budget:
+    if price > budget:
+        over = (price - budget) / float(budget)
+        floor = cfg.BUDGET_SCORE_AT_CEILING
+        return round(1 - (1 - floor) * over / m, 4) if m else 1.0
+    lo = budget_floor(budget, budget_min)
+    if price >= lo or lo <= 0:
         return 1.0
-    gap = (price - budget) / float(budget)
-    return max(0.0, 1.0 - gap)
+    return round(max(0.0, price / float(lo)), 4)
 
 
 def score_powertrain(car, preferred):
@@ -526,7 +543,7 @@ def recommend(c, cars=None):
 
     rows = []
     for car in passed:
-        s_budget = score_budget(car["price"], c.budget, c.budget_stretch)
+        s_budget = score_budget(car["price"], c.budget, c.budget_stretch, c.budget_min)
         s_life, life_detail = score_lifestyle(car, c.lifestyles)
         cost = costs[car["id"]]  # shown on the card only; the running-cost card was removed 2 Dec 2026
         scores = {
@@ -565,7 +582,9 @@ def recommend(c, cars=None):
             "official_url": car.get("official_url"),
             "official_url_scope": car.get("official_url_scope"),
             "score": round(total, 1),
+            "price_score": round(100 * scores["budget"], 1),
             "fit_score": round(fit_score, 1),
+            "points": {k: {"got": round(100 * contrib[k], 1), "max": round(100 * weights[k], 1)} for k in cfg.CRITERIA},
             "budget_diff": car["price"] - c.budget,
             "match_label": "เข้ากัน %d%%" % round(total),
             "criteria": {k: (None if v is None else round(v, 3)) for k, v in scores.items()},
@@ -598,7 +617,8 @@ def recommend(c, cars=None):
         })
 
 
-    rows.sort(key=lambda r: (-r["score"], r["price"]))
+    # ties: the car whose price sits closest to the budget first (it uses the money the buyer set aside)
+    rows.sort(key=lambda r: (-r["score"], abs(r["price"] - c.budget)))
     for i, r in enumerate(rows, 1):
         r["rank"] = i
 

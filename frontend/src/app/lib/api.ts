@@ -44,7 +44,9 @@ export interface Result {
   official_url?: string | null;
   official_url_scope?: "model" | "brand" | null;
   score: number;
+  price_score?: number;
   fit_score?: number;
+  points?: Partial<Record<Key, { got: number; max: number }>>;
   budget_diff?: number;
   match_label: string;
   criteria: Record<Key, number | null>;
@@ -174,6 +176,8 @@ export const ADAS_TH: Record<string, string> = {
 const MISSING_FEATURE_TH: Record<string, string> = {
   "ตัวรถไม่ยาว จอดง่าย": "ตัวรถค่อนข้างยาว (จอดในซอยแคบอาจต้องเผื่อระยะ)",
   "ตัวรถไม่ยาว จอดในที่แคบง่าย": "ตัวรถค่อนข้างยาว (จอดในที่แคบหรือซอยแคบอาจต้องเผื่อระยะ)",
+  "ตัวรถสั้น เข้าช่องจอดแคบได้ง่าย": "ตัวรถค่อนข้างยาวเมื่อเทียบกับซองจอด 5 ม. (เข้าช่องแคบต้องเผื่อระยะ)",
+  "ค่าน้ำมันหรือค่าไฟเดินทางไกลต่ำ": "ค่าพลังงานต่อ กม. ค่อนข้างสูงเมื่อขับทางไกล",
   "ค่าน้ำมันหรือค่าไฟต่อ กม. ต่ำ": "ค่าพลังงานต่อ กม. ค่อนข้างสูงเมื่อเทียบกับรถขับในเมือง",
   "วิ่งไกลต่อการชาร์จ": "ระยะวิ่งต่อการชาร์จยังไม่ไกลมาก (ควรวางแผนชาร์จเมื่อออกทางไกล)",
   "ท้ายรถพอสำหรับเดินทาง": "พื้นที่เก็บของท้ายรถค่อนข้างจำกัดสำหรับทริปเดินทาง",
@@ -208,10 +212,10 @@ export async function getJSON<T>(path: string, init?: RequestInit): Promise<T> {
 export const postJSON = <T,>(path: string, body: unknown, extraHeaders?: Record<string, string>) =>
   getJSON<T>(path, { method: "POST", headers: { "Content-Type": "application/json", ...(extraHeaders || {}) }, body: JSON.stringify(body) });
 
-export type SearchSource = "form" | "chat" | "refine";
+export type SearchSource = "form" | "chat" | "refine" | "quick" | "steps";
 
 /** Same anonymous random browser id the feedback buttons use (no name, email or IP). */
-function anonSessionId(): string | null {
+export function anonSessionId(): string | null {
   try {
     const KEY = "car_advisor_session_id";
     let id = window.localStorage.getItem(KEY);
@@ -227,7 +231,7 @@ function anonSessionId(): string | null {
   }
 }
 
-export type ResultClickAction = "detail" | "official" | "score" | "showroom" | "compare" | "chat_pick";
+export type ResultClickAction = "detail" | "official" | "score" | "showroom" | "compare" | "chat_pick" | "like" | "pass" | "ask";
 
 /**
  * Logs which ranked car the user opened after seeing the results (anonymous), so the report can say

@@ -69,8 +69,8 @@ def test_card_order_changes_the_ranking():
 
 def test_scores_are_spread_out_not_all_ninety_plus():
     rows = run(fuel_preferred=["hybrid"], body_preferred=["suv"])["results"]  # the form requires both
-    # under-budget cars receive full 1.0 budget score; fit_score & total score still spread meaningfully
-    assert all(r["criteria"]["budget"] == 1.0 for r in rows if r["price"] <= 900000)
+    # cars inside the [70%, 100%] budget band receive full 1.0 budget score; fit_score & total score still spread meaningfully
+    assert all(r["criteria"]["budget"] == 1.0 for r in rows if 630000 <= r["price"] <= 900000)
     assert max(r["fit_score"] for r in rows[:10]) > min(r["fit_score"] for r in rows[:10])
     # >= 7: meaningful differentiation across top 10
     assert len({r["score"] for r in rows[:10]}) >= 7
