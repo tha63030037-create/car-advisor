@@ -39,8 +39,13 @@ const SCOPE_CHIPS = [
 ];
 const CHAT_START_CHIPS = ["EV กับไฮบริดเลือกอะไรดี?", "รถคันแรกควรดูอะไรบ้าง?", "Corolla Cross กับ HR-V ต่างกันยังไง?"];
 
+// GraphRAG evidence returned by /api/chat (backend/app/graphrag.py): the reply cites these as [S1], [S2]...
+type GraphSource = { id: string; source_kind: string; text: string; url?: string | null; date?: string | null; estimated?: boolean };
+type GraphPath = { need_label: string; attribute_label: string; weight: number; car: string; value?: string | null; estimated?: boolean; source?: string | null };
+const SOURCE_KIND_TH: Record<string, string> = { spec_sheet: "สเปก", official_price: "ราคา", crash_test: "ผลทดสอบชน", pantip: "Pantip" };
+
 type Msg =
-  | { kind: "bot"; text: string; links?: { label: string; url: string; kind?: string }[] }
+  | { kind: "bot"; text: string; links?: { label: string; url: string; kind?: string }[]; sources?: GraphSource[]; paths?: GraphPath[] }
   | { kind: "user"; text: string }
   | { kind: "matches" }
   | { kind: "scope" }
@@ -257,7 +262,12 @@ export default function Advisor() {
       const asked = refine ? ["budget", "income", "stretch", "usage", "design", "fuel", "brand", "priorities"].flatMap((x) => [x, x]) : [];
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const r: any = await postJSON("/api/chat", { messages: history.slice(-12), criteria, asked, intent: refine ? "refine" : "consult" });
-      say({ kind: "bot", text: r.reply, links: Array.isArray(r.links) && r.links.length ? r.links : undefined });
+      say({
+        kind: "bot", text: r.reply,
+        links: Array.isArray(r.links) && r.links.length ? r.links : undefined,
+        sources: Array.isArray(r.sources) && r.sources.length ? r.sources : undefined,
+        paths: Array.isArray(r.graph_paths) && r.graph_paths.length ? r.graph_paths : undefined,
+      });
       setEngine(r.engine || "");
       if (refine) { applyChatCriteria(r.criteria); setQuick(r.quick_replies?.length ? r.quick_replies : SCOPE_CHIPS); }
       else setQuick(r.quick_replies?.length ? [...r.quick_replies.slice(0, 3), "🎯 ตอบ 5 ข้อจับคู่รถ"] : ["🎯 ตอบ 5 ข้อจับคู่รถ"]);
@@ -716,6 +726,25 @@ export default function Advisor() {
                     {m.links && <div className="blinks">{m.links.map((l, j) => l.url.startsWith("http")
                       ? <a key={j} href={l.url} target="_blank" rel="noopener noreferrer">🌐 {l.label}</a>
                       : <Link key={j} href={l.url}>📄 {l.label}</Link>)}</div>}
+                    {m.paths && (
+                      <details className="gsrc">
+                        <summary>ทำไมรูมตอบแบบนี้ (เส้นทางในกราฟ)</summary>
+                        <ul>{m.paths.slice(0, 6).map((p, j) => (
+                          <li key={j}>{p.need_label} → {p.attribute_label} ({Math.round(p.weight * 100)}%) → {p.car}: {p.value || "ไม่มีข้อมูล"}{p.estimated ? " (ค่าประมาณ)" : ""}{p.source ? ` [${p.source}]` : ""}</li>
+                        ))}</ul>
+                      </details>
+                    )}
+                    {m.sources && (
+                      <details className="gsrc">
+                        <summary>ที่มา ({m.sources.length})</summary>
+                        <ol>{m.sources.map((s) => (
+                          <li key={s.id}>
+                            <b>[{s.id}]</b> <span className="gk">{SOURCE_KIND_TH[s.source_kind] || s.source_kind}</span> {s.text}{s.estimated ? " (ค่าประมาณ)" : ""}
+                            {s.url && <> · <a href={s.url} target="_blank" rel="noopener noreferrer">เปิดลิงก์ ↗</a></>}
+                          </li>
+                        ))}</ol>
+                      </details>
+                    )}
                   </div>
                 </div>
               );
@@ -821,6 +850,11 @@ export default function Advisor() {
         .adv .bubble { padding: 10px 14px; border-radius: 18px; max-width: min(560px, 85%); font-size: 15px; line-height: 1.55; white-space: pre-wrap; }
         .adv .bot .bubble { background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 6px; }
         .adv .user .bubble { background: linear-gradient(110deg, #5A00D6, #8B3DFF); color: #fff; border-bottom-right-radius: 6px; }
+        .adv .gsrc { margin-top: 8px; font-size: 12.5px; color: var(--muted, #667); }
+        .adv .gsrc summary { cursor: pointer; font-weight: 600; color: var(--acc); }
+        .adv .gsrc ol, .adv .gsrc ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+        .adv .gsrc a { color: var(--acc); }
+        .adv .gsrc .gk { display: inline-block; padding: 0 6px; border-radius: 6px; background: var(--wash); font-size: 11.5px; }
         .adv .blinks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
         .adv .blinks a { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--wash); color: var(--acc); text-decoration: none; font-weight: 600; }
         .adv .start { display: grid; gap: 8px; margin-left: 38px; max-width: 520px; }
