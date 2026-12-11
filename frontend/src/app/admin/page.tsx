@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import ResearchPanels from "./ResearchPanels";
 
 interface FeedbackItem {
   id: number;
@@ -42,10 +43,12 @@ export default function AdminDashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [summary, setSummary] = useState<SummaryData | null>(null);
   const [items, setItems] = useState<FeedbackItem[]>([]);
-  const [activeTab, setActiveTab] = useState<"all" | "rating" | "unclear_question" | "full_form">("all");
+  const [activeTab, setActiveTab] = useState<"all" | "rating" | "unclear_question" | "full_form" | "sus" | "flow_pref">("all");
   const [searchTerm, setSearchTerm] = useState("");
+  const [tick, setTick] = useState(0);
 
   const fetchData = async () => {
+    setTick((t) => t + 1);
     setLoading(true);
     setError(null);
     try {
@@ -217,6 +220,9 @@ export default function AdminDashboardPage() {
             ⚠️ {error} — Ensure FastAPI backend is running on {API_BASE}
           </div>
         )}
+
+        {/* SUS + RESULT CLICKS + FLOW PREFERENCE (research numbers for the IS report) */}
+        <ResearchPanels apiKey={apiKey} tick={tick} />
 
         {/* METRICS OVERVIEW CARDS */}
         {summary && (
@@ -461,6 +467,8 @@ export default function AdminDashboardPage() {
             {[
               { id: "all", label: `All (${items.length})` },
               { id: "full_form", label: `Full Forms & Stage 6` },
+              { id: "sus", label: `SUS` },
+              { id: "flow_pref", label: `Flow pref` },
               { id: "rating", label: `Inline Rating (👍/👎)` },
               { id: "unclear_question", label: `Unclear Flags (❓)` },
             ].map((tab) => (

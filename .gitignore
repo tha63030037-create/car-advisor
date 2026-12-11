@@ -16,6 +16,8 @@ backend/app/__pycache__/
 # Environment & Logs
 .env
 .env.local
+.env*
+!.env.example
 *.log
 .vercel
 

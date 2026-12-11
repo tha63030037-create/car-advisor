@@ -159,3 +159,41 @@ export async function submitFullFeedback(input: FullFormPayloadInput) {
 
   return res.json();
 }
+
+export interface SusPayloadInput {
+  sus: number[]; // SUS items 1-10, each 1-5
+  trust: number; // Q11 1-5
+  understand: number; // Q12 1-5
+  message?: string;
+  flow_used?: "chat" | "manual" | "both" | null;
+  consent: boolean;
+  source?: string;
+}
+
+/**
+ * Submit the in-app SUS questionnaire (/feedback). One answer per browser counts (the latest).
+ */
+export async function submitSusFeedback(input: SusPayloadInput) {
+  const body = {
+    kind: "sus",
+    session_id: getOrCreateSessionId(),
+    sus: input.sus,
+    trust: input.trust,
+    understand: input.understand,
+    message: input.message?.trim() || null,
+    flow_used: input.flow_used || null,
+    consent: input.consent,
+    source: input.source || "feedback_page",
+    app_version: APP_VERSION,
+  };
+  const res = await fetch(`${API_BASE}/api/feedback`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(res.status === 429 ? "ส่งบ่อยเกินไป ลองใหม่อีกครั้งในอีกสักครู่" : (typeof errorData.detail === "string" ? errorData.detail : "ส่งไม่สำเร็จ ลองใหม่อีกครั้ง"));
+  }
+  return res.json();
+}

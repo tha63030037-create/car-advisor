@@ -1,0 +1,251 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+
+// Research numbers for the IS report: SUS (in-app questionnaire), result clicks, flow preference.
+// Reads the existing admin endpoints with the same API key as the rest of the admin page.
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
+interface SusSummary {
+  respondents: number;
+  sus_mean: number | null;
+  sus_median: number | null;
+  sus_sd: number | null;
+  sus_min: number | null;
+  sus_max: number | null;
+  sus_band: string | null;
+  pct_at_or_above_68: number | null;
+  item_means: { item: number; text: string; positive: boolean; mean: number | null }[];
+  trust_mean: number | null;
+  understand_mean: number | null;
+  by_flow_used: Record<string, { n: number; sus_mean: number }>;
+  comments: { created_at: string | null; sus: number; message: string }[];
+}
+
+interface ClickSummary {
+  total_clicks: number;
+  unique_sessions: number;
+  rankings_with_a_click: number;
+  pct_clicks_rank1: number | null;
+  pct_clicks_top3: number | null;
+  pct_clicks_top5: number | null;
+  pct_first_click_rank1: number | null;
+  pct_first_click_top3: number | null;
+  clicks_by_rank: Record<string, number>;
+  by_action: Record<string, number>;
+  by_source: Record<string, number>;
+  most_clicked_cars: Record<string, number>;
+}
+
+interface FlowPrefSummary {
+  respondents: number;
+  counts: Record<string, number>;
+  pct: Record<string, number | null>;
+  by_flow_used: Record<string, Record<string, number>>;
+}
+
+const FLOW_LABEL: Record<string, string> = {
+  one_by_one: "ตอบทีละข้อ",
+  three_main: "แค่ 3 เรื่องหลักแล้วคุยต่อ",
+  chat_only: "คุยในแชทอย่างเดียว",
+};
+const USED_LABEL: Record<string, string> = { quick: "3 คำถามหลัก", steps: "ทีละข้อ", chat: "แชท", manual: "ตอบเอง", both: "ทั้งสองแบบ", unknown: "ไม่ระบุ" };
+const ACTION_LABEL: Record<string, string> = {
+  detail: "ดูรายละเอียด", official: "เว็บทางการ", score: "ที่มาคะแนน", showroom: "ใบโชว์รูม", compare: "เทียบ",
+  chat_pick: "เลือกจากแชท", like: "ถูกใจ", pass: "ข้าม", ask: "ถามต่อ",
+};
+
+const card: React.CSSProperties = { background: "#181b20", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "12px", padding: "16px 20px" };
+const label: React.CSSProperties = { fontSize: "12px", color: "#94A3B8" };
+const big: React.CSSProperties = { fontSize: "28px", fontWeight: 800, color: "#f5f1e8", marginTop: "4px" };
+const sub: React.CSSProperties = { fontSize: "11.5px", color: "#64748B", marginTop: "4px", lineHeight: 1.5 };
+const pct = (v: number | null | undefined) => (v === null || v === undefined ? "—" : `${v}%`);
+const num = (v: number | null | undefined, d = 1) => (v === null || v === undefined ? "—" : v.toFixed(d));
+const susColor = (v: number | null) => (v === null ? "#64748B" : v >= 80.3 ? "#34D399" : v >= 68 ? "#c9a14a" : "#F87171");
+
+async function getJSON<T>(path: string, apiKey: string): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, { headers: { "X-API-Key": apiKey } });
+  if (!res.ok) throw new Error(`${path} → ${res.status}`);
+  return res.json();
+}
+
+function Section({ title, note, children, actions }: { title: string; note?: string; children: React.ReactNode; actions?: React.ReactNode }) {
+  return (
+    <div style={{ background: "#14171c", border: "1px solid rgba(201,161,74,0.3)", borderRadius: "14px", padding: "20px 22px", marginBottom: "22px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: "8px", marginBottom: "14px" }}>
+        <div>
+          <h3 style={{ margin: 0, fontSize: "17px", color: "#f5f1e8" }}>{title}</h3>
+          {note && <div style={{ ...sub, marginTop: "2px" }}>{note}</div>}
+        </div>
+        {actions}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Bars({ rows }: { rows: { k: string; v: number; total: number }[] }) {
+  return (
+    <div style={{ display: "grid", gap: "8px" }}>
+      {rows.map((r) => {
+        const p = r.total ? Math.round((r.v / r.total) * 100) : 0;
+        return (
+          <div key={r.k} style={{ display: "grid", gridTemplateColumns: "minmax(120px, 220px) 1fr 70px", alignItems: "center", gap: "10px", fontSize: "13px" }}>
+            <span style={{ color: "#e2e8f0" }}>{r.k}</span>
+            <div style={{ height: "8px", background: "rgba(255,255,255,0.08)", borderRadius: "4px", overflow: "hidden" }}>
+              <div style={{ width: `${p}%`, height: "100%", background: "#c9a14a" }} />
+            </div>
+            <span style={{ color: "#94A3B8", textAlign: "right" }}>{r.v} ({p}%)</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Empty({ text }: { text: string }) {
+  return <div style={{ ...sub, fontSize: "13px", padding: "6px 0" }}>{text}</div>;
+}
+
+export default function ResearchPanels({ apiKey, tick }: { apiKey: string; tick: number }) {
+  const [sus, setSus] = useState<SusSummary | null>(null);
+  const [clicks, setClicks] = useState<ClickSummary | null>(null);
+  const [flow, setFlow] = useState<FlowPrefSummary | null>(null);
+  const [errors, setErrors] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!apiKey) return;
+    let alive = true;
+    const errs: string[] = [];
+    Promise.all([
+      getJSON<SusSummary>("/api/feedback/sus/summary", apiKey).then(setSus).catch((e) => errs.push(e.message)),
+      getJSON<ClickSummary>("/api/result-click/summary", apiKey).then(setClicks).catch((e) => errs.push(e.message)),
+      getJSON<FlowPrefSummary>("/api/feedback/flow-pref/summary", apiKey).then(setFlow).catch((e) => errs.push(e.message)),
+    ]).then(() => alive && setErrors(errs));
+    return () => { alive = false; };
+  }, [apiKey, tick]);
+
+  const csv = (path: string) => () => {
+    // the CSV endpoints accept ?api_key= so the browser can download directly
+    window.open(`${API_BASE}${path}${path.includes("?") ? "&" : "?"}api_key=${encodeURIComponent(apiKey)}`, "_blank");
+  };
+  const dlBtn = (path: string) => (
+    <button type="button" onClick={csv(path)} style={{ padding: "6px 12px", background: "transparent", color: "#c9a14a", border: "1px solid rgba(201,161,74,0.5)", borderRadius: "6px", fontSize: "12px", cursor: "pointer" }}>
+      ⬇ CSV
+    </button>
+  );
+
+  if (!apiKey) return null;
+
+  return (
+    <div style={{ marginBottom: "8px" }}>
+      {errors.length > 0 && (
+        <div style={{ ...sub, color: "#f87171", marginBottom: "12px" }}>โหลดบางส่วนไม่สำเร็จ: {errors.join(" · ")}</div>
+      )}
+
+      {/* SUS */}
+      <Section title="แบบสอบถาม SUS ในแอป (/feedback)"
+        note="คะแนน SUS 0–100 (Brooke 1996) · เกณฑ์อ่านผล: 68 = ค่าเฉลี่ยทั่วไป, 80.3+ = เกรด A, ต่ำกว่า 51 = เกรด F (Sauro 2011) · นับคำตอบล่าสุดต่อเครื่อง"
+        actions={dlBtn("/api/feedback/sus")}>
+        {!sus ? <Empty text="ยังโหลดไม่ได้" /> : sus.respondents === 0 ? <Empty text="ยังไม่มีผู้ตอบ" /> : (
+          <>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: "12px", marginBottom: "16px" }}>
+              <div style={card}>
+                <div style={label}>SUS เฉลี่ย</div>
+                <div style={{ ...big, color: susColor(sus.sus_mean) }}>{num(sus.sus_mean)}<span style={{ fontSize: "13px", color: "#64748B", fontWeight: 400 }}> / 100</span></div>
+                <div style={sub}>{sus.sus_band}</div>
+              </div>
+              <div style={card}>
+                <div style={label}>ผู้ตอบ</div>
+                <div style={big}>{sus.respondents}</div>
+                <div style={sub}>มัธยฐาน {num(sus.sus_median)} · SD {num(sus.sus_sd)} · ต่ำสุด {num(sus.sus_min)} · สูงสุด {num(sus.sus_max)}{sus.respondents < 5 ? " · ผู้ตอบยังน้อย อย่าเพิ่งสรุป" : ""}</div>
+              </div>
+              <div style={card}>
+                <div style={label}>ได้ 68 ขึ้นไป</div>
+                <div style={big}>{pct(sus.pct_at_or_above_68)}</div>
+                <div style={sub}>สัดส่วนผู้ตอบที่ให้คะแนนเท่าค่าเฉลี่ยทั่วไปหรือสูงกว่า</div>
+              </div>
+              <div style={card}>
+                <div style={label}>ข้อ 11 เชื่อผลแนะนำ · ข้อ 12 เข้าใจเหตุผล</div>
+                <div style={{ ...big, fontSize: "24px" }}>{num(sus.trust_mean, 2)} · {num(sus.understand_mean, 2)}</div>
+                <div style={sub}>ค่าเฉลี่ยสเกล 1–5</div>
+              </div>
+            </div>
+            <div style={{ ...label, marginBottom: "6px" }}>ค่าเฉลี่ยรายข้อ (ข้อคี่ยิ่งสูงยิ่งดี · ข้อคู่เป็นข้อเชิงลบ ยิ่งต่ำยิ่งดี)</div>
+            <div style={{ display: "grid", gap: "4px", marginBottom: "14px" }}>
+              {sus.item_means.map((it) => (
+                <div key={it.item} style={{ display: "grid", gridTemplateColumns: "28px 1fr 60px", gap: "8px", fontSize: "12.5px", color: "#cbd5e1" }}>
+                  <span style={{ color: it.positive ? "#34D399" : "#F87171" }}>{it.item}</span>
+                  <span>{it.text}</span>
+                  <span style={{ textAlign: "right", fontWeight: 700 }}>{num(it.mean, 2)}</span>
+                </div>
+              ))}
+            </div>
+            {Object.keys(sus.by_flow_used).length > 0 && (
+              <div style={{ ...sub, fontSize: "12.5px", marginBottom: "10px" }}>
+                SUS แยกตามวิธีที่ใช้: {Object.entries(sus.by_flow_used).map(([k, v]) => `${USED_LABEL[k] || k} ${v.sus_mean} (n=${v.n})`).join(" · ")}
+              </div>
+            )}
+            {sus.comments.length > 0 && (
+              <details>
+                <summary style={{ cursor: "pointer", fontSize: "13px", color: "#c9a14a" }}>ความเห็นเพิ่มเติม ({sus.comments.length})</summary>
+                <ul style={{ margin: "8px 0 0", paddingLeft: "18px", fontSize: "13px", color: "#e2e8f0", lineHeight: 1.6 }}>
+                  {sus.comments.map((c, i) => <li key={i}>{c.message} <span style={{ color: "#64748B" }}>(SUS {c.sus} · {c.created_at})</span></li>)}
+                </ul>
+              </details>
+            )}
+          </>
+        )}
+      </Section>
+
+      {/* RESULT CLICKS */}
+      <Section title="ผู้ใช้เปิดดูรถอันดับไหน (result click)"
+        note="ตรวจว่าระบบจัดอันดับตรงใจไหม: ยิ่งคลิกแรกไปที่อันดับ 1 / Top 3 มาก ยิ่งแปลว่าอันดับที่ระบบให้ตรงกับที่ผู้ใช้สนใจ"
+        actions={dlBtn("/api/result-click?format=csv")}>
+        {!clicks ? <Empty text="ยังโหลดไม่ได้" /> : clicks.total_clicks === 0 ? <Empty text="ยังไม่มีการคลิก" /> : (
+          <>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "12px", marginBottom: "16px" }}>
+              <div style={card}><div style={label}>คลิกแรกที่อันดับ 1</div><div style={{ ...big, color: "#c9a14a" }}>{pct(clicks.pct_first_click_rank1)}</div><div style={sub}>จาก {clicks.rankings_with_a_click} ผลจัดอันดับที่มีคลิก</div></div>
+              <div style={card}><div style={label}>คลิกแรกใน Top 3</div><div style={{ ...big, color: "#c9a14a" }}>{pct(clicks.pct_first_click_top3)}</div><div style={sub}>ตัวเลขหลักสำหรับรายงาน</div></div>
+              <div style={card}><div style={label}>ทุกคลิก: อันดับ 1 / Top 3</div><div style={{ ...big, fontSize: "24px" }}>{pct(clicks.pct_clicks_rank1)} / {pct(clicks.pct_clicks_top3)}</div><div style={sub}>Top 5 {pct(clicks.pct_clicks_top5)}</div></div>
+              <div style={card}><div style={label}>คลิกทั้งหมด</div><div style={big}>{clicks.total_clicks}</div><div style={sub}>{clicks.unique_sessions} เครื่อง</div></div>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "18px" }}>
+              <div>
+                <div style={{ ...label, marginBottom: "8px" }}>จำนวนคลิกตามอันดับ</div>
+                <Bars rows={Object.entries(clicks.clicks_by_rank).map(([k, v]) => ({ k: `อันดับ ${k}`, v, total: clicks.total_clicks }))} />
+              </div>
+              <div>
+                <div style={{ ...label, marginBottom: "8px" }}>คลิกปุ่มอะไร</div>
+                <Bars rows={Object.entries(clicks.by_action).map(([k, v]) => ({ k: ACTION_LABEL[k] || k, v, total: clicks.total_clicks }))} />
+              </div>
+            </div>
+            {Object.keys(clicks.most_clicked_cars).length > 0 && (
+              <div style={{ ...sub, fontSize: "12.5px", marginTop: "12px" }}>
+                รถที่ถูกเปิดบ่อย: {Object.entries(clicks.most_clicked_cars).map(([k, v]) => `${k} (${v})`).join(" · ")}
+              </div>
+            )}
+          </>
+        )}
+      </Section>
+
+      {/* FLOW PREFERENCE */}
+      <Section title="ผู้ใช้ชอบถามแบบไหน (flow preference)"
+        note="คำถามในแชทหลังเห็นผลแรก: ตอบทีละข้อ หรือแค่ 3 เรื่องหลักแล้วคุยต่อ · นับคำตอบล่าสุดต่อเครื่อง">
+        {!flow ? <Empty text="ยังโหลดไม่ได้" /> : flow.respondents === 0 ? <Empty text="ยังไม่มีผู้ตอบ" /> : (
+          <>
+            <div style={{ ...label, marginBottom: "8px" }}>ผู้ตอบ {flow.respondents} คน</div>
+            <Bars rows={Object.entries(flow.counts).map(([k, v]) => ({ k: FLOW_LABEL[k] || k, v, total: flow.respondents }))} />
+            {Object.keys(flow.by_flow_used).length > 0 && (
+              <div style={{ ...sub, fontSize: "12.5px", marginTop: "12px" }}>
+                แยกตามเส้นทางที่ผู้ใช้ผ่านจริง: {Object.entries(flow.by_flow_used).map(([used, c]) =>
+                  `${USED_LABEL[used] || used} → ${Object.entries(c).filter(([, n]) => n > 0).map(([k, n]) => `${FLOW_LABEL[k] || k} ${n}`).join(", ") || "-"}`).join(" · ")}
+              </div>
+            )}
+          </>
+        )}
+      </Section>
+    </div>
+  );
+}

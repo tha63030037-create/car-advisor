@@ -56,11 +56,40 @@ class FlowPrefPayload(BaseFeedbackPayload):
     skipped: int = Field(0, ge=0, le=20)
 
 
+class SusFeedbackPayload(BaseFeedbackPayload):
+    """
+    In-app SUS questionnaire (System Usability Scale, Brooke 1996): 10 items on a 1-5 scale,
+    plus 2 KUI CAR questions (trust in the results, understanding of the scores, 1-5) and an optional comment.
+    """
+    kind: Literal["sus"] = "sus"
+    sus: List[int] = Field(..., min_length=10, max_length=10, description="Answers to SUS items 1-10, each 1-5")
+    trust: int = Field(..., ge=1, le=5, description="Q11: the recommended cars fit my budget and use")
+    understand: int = Field(..., ge=1, le=5, description="Q12: I understand why each car got its score")
+    message: Optional[str] = Field(None, max_length=1000)
+    flow_used: Optional[Literal["chat", "manual", "both"]] = None
+    consent: bool = Field(..., description="Consent to use the answers for the study")
+
+    @field_validator("sus")
+    @classmethod
+    def validate_sus(cls, v: List[int]) -> List[int]:
+        if any((not isinstance(x, int)) or x < 1 or x > 5 for x in v):
+            raise ValueError("Each SUS answer must be 1-5.")
+        return v
+
+    @field_validator("consent")
+    @classmethod
+    def validate_consent(cls, v: bool) -> bool:
+        if not v:
+            raise ValueError("Consent is required to submit the questionnaire.")
+        return v
+
+
 FeedbackPayload = Union[
     RatingFeedbackPayload,
     UnclearQuestionPayload,
     FullFormFeedbackPayload,
     FlowPrefPayload,
+    SusFeedbackPayload,
 ]
 
 

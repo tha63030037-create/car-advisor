@@ -8,13 +8,14 @@ from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from app.feedback_db import get_db, FeedbackModel, SearchLogModel, ResultClickModel
-from app import search_log, result_click
+from app import search_log, result_click, sus
 from app.feedback_schemas import (
     FeedbackPayload,
     RatingFeedbackPayload,
     UnclearQuestionPayload,
     FullFormFeedbackPayload,
     FlowPrefPayload,
+    SusFeedbackPayload,
     FeedbackResponse,
     FeedbackSummaryResponse,
     ReasonCount,
@@ -100,6 +101,13 @@ def submit_feedback(
         row.message = payload.flow_used
         row.quiz_answers = {**(payload.quiz_answers or {}), "answered": payload.answered, "skipped": payload.skipped}
         row.consent = True
+    elif isinstance(payload, SusFeedbackPayload):
+        row.reasons = ["sus", payload.flow_used or "unknown"]
+        row.category_ratings = {**{f"sus_{i + 1}": v for i, v in enumerate(payload.sus)},
+                                "trust": payload.trust, "understand": payload.understand}
+        row.match_score = sus.sus_score(payload.sus)
+        row.message = (payload.message or "").strip() or None
+        row.consent = payload.consent
 
     db.add(row)
     db.commit()
@@ -399,3 +407,34 @@ def flow_pref_summary(
         "pct": {c: (round(100.0 * counts.get(c, 0) / n, 1) if n else None) for c in FLOW_CHOICES},
         "by_flow_used": {f: {c: cnt.get(c, 0) for c in FLOW_CHOICES} for f, cnt in by_flow.items()},
     }
+
+
+@router.get("/feedback/sus/summary")
+def sus_summary(
+    api_key: Optional[str] = None,
+    x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
+    db: Session = Depends(get_db),
+):
+    """
+    In-app SUS questionnaire (admin only): mean SUS 0-100 with the usual benchmarks (68 average,
+    80.3 grade A), per-item means, Q11 trust and Q12 understanding means, comments.
+    One answer per browser (the latest).
+    """
+    _require_admin(x_api_key or api_key)
+    return sus.summarize(db.query(FeedbackModel).filter(FeedbackModel.kind == "sus").all())
+
+
+@router.get("/feedback/sus")
+def sus_list(
+    api_key: Optional[str] = None,
+    x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
+    db: Session = Depends(get_db),
+):
+    """Every SUS answer as CSV for Excel (admin only): q1-q10, sus_score, q11, q12, flow, comment."""
+    _require_admin(x_api_key or api_key)
+    rows = db.query(FeedbackModel).filter(FeedbackModel.kind == "sus").all()
+    return Response(
+        content=sus.to_csv(rows),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": "attachment; filename=kuicar_sus.csv"},
+    )
