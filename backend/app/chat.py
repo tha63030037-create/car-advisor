@@ -74,6 +74,9 @@ class ChatResponse(BaseModel):
     engine: str
     done: bool = False   # every topic covered: the frontend shows the top 3 in the chat
     links: List[Dict[str, str]] = []   # clickable KUI CAR detail & official website links for cars discussed
+    # GraphRAG (11 Dec 2026): evidence the answer was built from, cited in the reply as [S1], [S2]...
+    sources: List[Dict[str, Any]] = []
+    graph_paths: List[Dict[str, Any]] = []   # need -> attribute (weight) -> car value
 
 
 # Conversation order (spec 5.5). budget is the only hard requirement to show results.
@@ -759,6 +762,40 @@ def _followup_context(crit):
         return "", None, [], []
 
 
+GRAPH_RULES = (
+    "\n\n=== หลักฐานจาก GraphRAG ของ KUI CAR ===\n"
+    "- ข้อมูลด้านล่างได้จากการเดินกราฟ ความต้องการ → คุณสมบัติรถ → ค่าของรถแต่ละคัน → หลักฐาน (สเปก ราคา ผลทดสอบชน กระทู้ Pantip)\n"
+    "- เมื่อพูดถึงตัวเลข สเปก ผลทดสอบชน หรือเสียงจากเจ้าของรถ ให้ใส่รหัสหลักฐานต่อท้ายประโยค เช่น [S2] ใช้เฉพาะรหัสที่มีด้านล่าง\n"
+    "- ค่าที่ติด (ค่าประมาณ) ต้องบอกลูกค้าว่าเป็นค่าประมาณ กระทู้ Pantip เป็นแค่หัวข้อที่คนตั้งถาม ไม่ใช่ข้อสรุปว่ารถมีปัญหา\n"
+    "- ถ้าลูกค้าถามเรื่องที่ไม่มีในหลักฐาน ให้บอกตรงๆ ว่ายังไม่มีข้อมูลนี้ในระบบ ห้ามเดา\n"
+)
+
+
+def _graph_context(crit, question, car_ids):
+    """GraphRAG retrieval for the cars in play; never breaks the chat if the graph fails."""
+    try:
+        from app import graphrag
+        r = graphrag.retrieve(car_ids, list(crit.get("lifestyles") or []), question)
+        return r if r["sources"] else None
+    except Exception as e:
+        print("[chat] graphrag error:", repr(e)[:200])
+        return None
+
+
+def _keep_known_citations(reply, g):
+    """Drop [S#] markers that do not name a retrieved source."""
+    ok = {s["id"] for s in (g or {}).get("sources", [])}
+    return re.sub(r"\s?\[(S\d+)\]", lambda m: m.group(0) if m.group(1) in ok else "", reply or "")
+
+
+def _cited_sources(reply, g):
+    """Sources the reply cites; all retrieved ones when it cites none (the UI shows them as 'ที่มา')."""
+    if not g:
+        return []
+    used = set(re.findall(r"\[(S\d+)\]", reply or ""))
+    return [s for s in g["sources"] if s["id"] in used] or g["sources"][:8]
+
+
 def _has_hallucinated_car(reply, allowed_cars, user_text=""):
     """Return True if reply mentions a known database car (full name or brand+model stem)
     that is NOT in allowed_cars, or states any THB price >= 100,000 that does not match
@@ -855,7 +892,11 @@ def llm_turn(req, provider, api_key):
               "และห้ามข้ามหัวข้อ budget"
         )
     else:
-        ctx_txt, _, _, _ = _followup_context(req.criteria)
+        ctx_txt, rec0, _, _ = _followup_context(req.criteria)
+        last_q = next((m.content for m in reversed(req.messages) if m.role == "user"), "")
+        g = _graph_context(req.criteria, last_q, [r["id"] for r in (rec0 or {}).get("results", [])[:3]])
+        if g:
+            ctx_txt = (ctx_txt + GRAPH_RULES + g["context"]).strip()
         system += (
             "\n\n=== โหมดคุยต่อยอดหลังแสดงผลอันดับรถแล้ว ===\n"
             "ลูกค้าตอบครบทุกข้อและเห็นผลอันดับรถแล้ว ตอนนี้ลูกค้ากำลังถามต่อ เปรียบเทียบ หรือขอปรับเงื่อนไข\n"
@@ -1123,6 +1164,9 @@ def consult_turn(req):
     last_user = next((m.content for m in reversed(req.messages) if m.role == "user"), "").strip()
     ctx_txt, allowed_cars, picked_cars = _consult_car_context(req.messages)
     car_links = _car_links_for(picked_cars, limit=3)
+    g = _graph_context(req.criteria, last_user, [c["id"] for c in picked_cars[:3]]) if picked_cars else None
+    if g:
+        ctx_txt = (ctx_txt + GRAPH_RULES + g["context"]).strip()
     default_quick = [
         "🎯 ช่วยหารถที่ใช่ให้หน่อย (5 คำถาม)",
         "EV กับไฮบริดเลือกอะไรดี?",
@@ -1167,10 +1211,12 @@ def consult_turn(req):
             denied_links = bool(car_links and re.search(r"ไม่มีลิง[ก์ค]|ส่งลิง[ก์ค]ไม่ได้|ไม่สามารถส่งลิง[ก์ค]", reply))
             if reply and not denied_links and (not allowed_cars or not _has_hallucinated_car(reply, allowed_cars, last_user)):
                 quick = ["🎯 ช่วยหารถที่ใช่ให้หน่อย (5 คำถาม)"] + qrs
+                reply = _keep_known_citations(reply, g)
                 return ChatResponse(
                     reply=reply, criteria=dict(req.criteria), missing=[], ready=False,
                     next_topic=None, asked=list(req.asked), quick_replies=quick[:4],
                     engine="llm:" + provider, done=False, links=car_links,
+                    sources=_cited_sources(reply, g), graph_paths=(g or {}).get("paths", []),
                 )
             elif reply:
                 print("[chat] consult guardrail caught wrong price/link denial, using factual fallback")
@@ -1202,6 +1248,7 @@ def consult_turn(req):
         reply=reply, criteria=dict(req.criteria), missing=[], ready=False,
         next_topic=None, asked=list(req.asked), quick_replies=default_quick,
         engine="rules", done=False, links=car_links,
+        sources=_cited_sources(reply, g), graph_paths=(g or {}).get("paths", []),
     )
 
 
@@ -1213,6 +1260,7 @@ def chat_turn(req):
     if req.intent == "consult" and last_user and not _wants_recommend_mode(last_user, req.criteria):
         return consult_turn(req)
     was_done = bool(req.criteria.get("budget")) and next_topic(req.criteria, req.asked) is None
+    sources, paths = [], []
     asked = mark_no_preference(last_user, req.asked)
     if provider and last_user:
         try:
@@ -1274,9 +1322,14 @@ def chat_turn(req):
                 else:
                     reply = f"อัปเดตเงื่อนไขให้แล้วครับ ({summarize(crit)}) ลองดูอันดับใหม่ด้านขวา หรือบอกรูมได้เลยว่าอยากปรับงบ ขุมพลัง หรือตัดแบรนด์ไหนออกครับ"
             quick = _followup_quick_replies(crit)
+            g = _graph_context(crit, last_user, [r["id"] for r in (rec or {}).get("results", [])[:3]])
+            if g:
+                reply = _keep_known_citations(reply, g)
+                sources, paths = _cited_sources(reply, g), g["paths"]
     missing = [k for k in ("budget",) if not crit.get("budget")]
     return ChatResponse(
         reply=reply, criteria=crit, missing=missing, ready=not missing,
         next_topic=nt, asked=asked, quick_replies=quick, engine=engine,
         done=bool(crit.get("budget")) and paid and nt is None,
+        sources=sources, graph_paths=paths,
     )

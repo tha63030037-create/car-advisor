@@ -236,6 +236,23 @@ def car_checklist(car_id: int, budget: Optional[int] = None):
     return out
 
 
+@app.get("/api/v2/graph")
+def graph_summary():
+    """GraphRAG schema: 7 needs, 11 attributes, weighted need->attribute edges, node/chunk counts."""
+    from . import graphrag
+    return graphrag.summary()
+
+
+@app.get("/api/v2/graph/retrieve")
+def graph_retrieve(car_ids: str = "", needs: str = "", q: str = ""):
+    """What the chat would retrieve: paths need -> attribute -> car value, and cited evidence.
+    car_ids and needs are comma-separated, e.g. ?car_ids=202,1&needs=city,kids&q=กินน้ำมันไหม"""
+    from . import graphrag
+    ids = [int(x) for x in car_ids.split(",") if x.strip().isdigit()]
+    ns = [x for x in needs.split(",") if x in match_cfg.LIFESTYLES]
+    return graphrag.retrieve(ids, ns, q)
+
+
 @app.post("/api/chat", response_model=ChatResponse)
 def chat(req: ChatRequest):
     """

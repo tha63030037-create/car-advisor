@@ -37,6 +37,7 @@ EXPLAIN_PROMPT = PERSONA + """
 - ห้ามพูดเรื่องไฟแนนซ์
 - เขียนราคาและตัวเลขเป็นตัวเลขอารบิกพร้อมจุลภาค เช่น 1,399,000 บาท ห้ามเขียนเป็นคำอ่าน
 - ถ้ามีรถน้อยกว่า 3 คัน ให้อธิบายเท่าที่มี ไม่ต้องขอโทษ
+- ถ้ามี evidence (หลักฐานจาก GraphRAG) ให้ใส่รหัสหลักฐานต่อท้ายประโยคที่ใช้ข้อมูลนั้น เช่น [S3] ใช้เฉพาะรหัสที่ให้มา
 - ตอบเป็นข้อความธรรมดา ไม่ใช้ markdown ไม่เกิน 220 คำ"""
 
 ALL_NAMES = sorted({c["name"] for c in CARS}, key=len, reverse=True)
@@ -137,9 +138,13 @@ def explain(criteria: Criteria) -> Dict[str, Any]:
     note = near_miss_text(res)
     if not top:
         return {"text": note or "ยังไม่มีรถที่ผ่านเงื่อนไขครับ ลองผ่อนเงื่อนไขดูนะครับ", "engine": "template", "ids": []}
+    from app.chat import _graph_context, _keep_known_citations, _cited_sources
+    g = _graph_context({"lifestyles": c.lifestyles}, "", [r["id"] for r in top])
+    extra = {"sources": g["sources"] if g else [], "graph_paths": g["paths"] if g else []}
     provider, key = pick_provider()
     if provider:
-        payload = {"criteria": c.model_dump(exclude={"top_n"}), "cars": [_facts(r) for r in top]}
+        payload = {"criteria": c.model_dump(exclude={"top_n"}), "cars": [_facts(r) for r in top],
+                   "evidence": g["context"] if g else ""}
         msgs = [{"role": "user", "content": json.dumps(payload, ensure_ascii=False)}]
         try:
             text = _call_llm(provider, key, EXPLAIN_PROMPT, msgs).strip()
@@ -147,8 +152,10 @@ def explain(criteria: Criteria) -> Dict[str, Any]:
             # small models sometimes emit a stray glyph from another script inside Thai words
             text = re.sub(r"[^\u0000-\u024F\u0E00-\u0E7F\u2000-\u206F\u20AC\u0E3F]", "", text)[:2500]
             if text and text_is_grounded(text, top):
-                return {"text": text + ("\n\n" + note if note else ""), "engine": "llm:" + provider, "ids": [r["id"] for r in top]}
+                text = _keep_known_citations(text, g)
+                extra["sources"] = _cited_sources(text, g)
+                return {"text": text + ("\n\n" + note if note else ""), "engine": "llm:" + provider, "ids": [r["id"] for r in top], **extra}
             print("[explain] LLM text failed the grounding check, using template")
         except Exception as e:
             print("[explain] LLM failed, using template:", repr(e)[:400])
-    return {"text": template_text(top) + ("\n\n" + note if note else ""), "engine": "template", "ids": [r["id"] for r in top]}
+    return {"text": template_text(top) + ("\n\n" + note if note else ""), "engine": "template", "ids": [r["id"] for r in top], **extra}

@@ -182,12 +182,12 @@ def test_followup_after_done_does_not_repeat_canned_summary(monkeypatch):
     crit = dict(MONEY, budget=500000, payment="cash", lifestyles=["kids"], body_preferred=["suv", "hatchback"],
                 fuel_preferred=["ev"], priorities=pr)
     asked = MONEY_ASKED + ["usage", "design", "fuel", "brand", "priorities"]
-    ans = "ในงบ 5 แสน นอกจาก 3 อันดับแรกยังมี Geely EX2 กับ Chery Q ครับ หรือถ้าลองเพิ่มงบอีก 1 แสนจะได้ดู BYD Dolphin ด้วยครับ"
+    ans = "ในงบ 5 แสน นอกจาก 3 อันดับแรกยังมี Wuling Binguo EV กับ GAC AION UT ครับ หรือถ้าลองเพิ่มงบอีก 1 แสนจะได้ดู BYD Dolphin ด้วยครับ"
     r = _turn(monkeypatch, {"ack": ans, "question": "", "criteria": {}}, crit, asked,
               said="มีรุ่นอื่นอีกมั้ยน้องนอกจากอันนี้")
     assert r.done is True
     assert not r.reply.startswith("ได้ข้อมูลครบแล้วครับ")
-    assert "Geely EX2" in r.reply
+    assert "Wuling Binguo EV" in r.reply
     assert len(r.quick_replies) >= 2
     # rules fallback also gives helpful alternatives instead of repeating the canned summary
     _no_keys(monkeypatch)
