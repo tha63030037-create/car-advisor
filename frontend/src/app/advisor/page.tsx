@@ -835,7 +835,7 @@ export default function Advisor() {
         .adv .qsec:first-of-type { padding-top: 0; border-top: 0; }
         .adv .qsec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; font-size: 14.5px; font-weight: 700; color: var(--ink); }
         .adv .qsec-h small { font-weight: 500; font-size: 12px; color: var(--mut); }
-        .adv .all5-acts { position: sticky; bottom: -8px; background: linear-gradient(180deg, rgba(255,255,255,0) 0%, #fff 24%); padding: 14px 0 4px; margin-top: 2px; border-top: 1px solid #EEF0F4; }
+        .adv .all5-acts { padding: 12px 0 0; margin-top: 4px; border-top: 1px solid #EEF0F4; }
         @media (max-width: 600px) { .adv .qcard, .adv .qcard.all5, .adv .deck, .adv .start { margin-left: 0; max-width: 100%; } }
         .adv .qhead { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--mut); font-weight: 700; margin-bottom: 8px; }
         .adv .dots { display: flex; gap: 4px; } .adv .dots i { width: 18px; height: 5px; border-radius: 3px; background: var(--line); } .adv .dots i.done { background: var(--acc2); } .adv .dots i.now { background: var(--acc); }
@@ -907,7 +907,7 @@ export default function Advisor() {
         .adv .mlist { display: grid; gap: 4px; }
         .adv .mrow { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 8px; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 8px 10px; cursor: pointer; font: inherit; }
         .adv .mrow.on { border-color: var(--acc); } .adv .mr { font-weight: 800; color: var(--acc); } .adv .mn { display: grid; font-weight: 600; font-size: 14px; } .adv .mn small { color: var(--mut); font-weight: 400; } .adv .mp { font-weight: 800; }
-        .adv .done { display: grid; gap: 6px; text-align: center; padding: 18px 6px; } .adv .done-acts { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+        .adv .deck .done { display: grid; gap: 6px; text-align: center; padding: 18px 6px; } .adv .done-acts { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
         .adv .scope ol { margin: 6px 0 0; padding-left: 20px; } .adv .scope li { margin: 2px 0; }
         .adv .fp { display: grid; gap: 6px; } .adv .fpopts { display: grid; gap: 6px; margin-top: 4px; }
         .adv .fpopts button { text-align: left; border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 8px 12px; font: inherit; font-size: 14px; cursor: pointer; }
