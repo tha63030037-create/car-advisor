@@ -74,7 +74,7 @@ export function SiteFooter() {
           <div>
             <h3>เริ่มใช้งาน</h3>
             <Link href="/advisor">ตอบ 5 ข้อ หาคันที่ใช่</Link>
-            <Link href="/compare">เทียบรถ (AI) 3 มุมพร้อมกัน</Link>
+            <Link href="/compare">เทียบรถ 3 มุมพร้อมกัน</Link>
             <Link href="/cars">รถทั้งหมด 263 รุ่น</Link>
             <Link href="/chat">💬 ถามน้องรูม AI (ตัวเสริม)</Link>
           </div>

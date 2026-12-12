@@ -1,14 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { CarPhoto, crashLabel, Stars, useCatalogue } from "../components/Site";
-import { FlowStepper } from "../components/FlowStepper";
-import {
-  ADAS_TH, baht, BODY_TH, CarDetail, COMPARE_MAX, CompareExplainResponse, FUEL_TH,
-  getJSON, loadLastCriteria, logResultClick, postJSON, SOURCE_KIND_TH, useCompare,
-} from "../lib/api";
+import { ADAS_TH, baht, BODY_TH, CarDetail, COMPARE_MAX, FUEL_TH, getJSON, loadLastCriteria, useCompare } from "../lib/api";
 import { Answers, answersFromCriteria, matchRows, STATUS_ICON, STATUS_TH } from "../lib/trackback";
 
 type Row = {
@@ -178,7 +173,6 @@ const PRESET_PAIRS: { title: string; tag: string; subtitle: string; ids: number[
 ];
 
 export default function Compare() {
-  const router = useRouter();
   const cmp = useCompare();
   const { cars: catalogue, err: catalogueError } = useCatalogue();
   const [ids, setIds] = useState<number[] | null>(null);
@@ -194,15 +188,7 @@ export default function Compare() {
   const [showMini, setShowMini] = useState(false);
   // the buyer's own answers from /advisor (track back: every car is checked against them)
   const [answers, setAnswers] = useState<Answers | null>(null);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [savedCrit, setSavedCrit] = useState<any | null>(null);
-  const [aiCompare, setAiCompare] = useState<CompareExplainResponse | null>(null);
-  const [aiCompareBusy, setAiCompareBusy] = useState(false);
-  useEffect(() => {
-    const lc = loadLastCriteria();
-    setSavedCrit(lc);
-    setAnswers(answersFromCriteria(lc));
-  }, []);
+  useEffect(() => { setAnswers(answersFromCriteria(loadLastCriteria())); }, []);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -256,40 +242,8 @@ export default function Compare() {
   }, [pickerOpen]);
 
   const list = (ids || []).map((id) => cars[id]).filter(Boolean);
-  const listIdsKey = list.map((c) => c.id).join(",");
   const hasStudioAngles = list.some((c) => Boolean(c.photo.angles));
   const emptySlots = Math.max(0, COMPARE_MAX - (ids || []).length);
-
-  // Call Step A /api/compare/explain automatically once 2+ active cars are loaded
-  useEffect(() => {
-    if (list.length < 2) {
-      setAiCompare(null);
-      setAiCompareBusy(false);
-      return;
-    }
-    let alive = true;
-    setAiCompareBusy(true);
-    let critForApi: Record<string, unknown> | null = null;
-    if (savedCrit && typeof savedCrit.budget === "number" && savedCrit.budget > 0) {
-      const { _ui: _ignored, ...rest } = savedCrit;
-      void _ignored;
-      critForApi = rest;
-    }
-    postJSON<CompareExplainResponse>("/api/compare/explain", {
-      car_ids: list.map((c) => c.id),
-      criteria: critForApi,
-    })
-      .then((res) => { if (alive) setAiCompare(res); })
-      .catch(() => { if (alive) setAiCompare(null); })
-      .finally(() => { if (alive) setAiCompareBusy(false); });
-    return () => { alive = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [listIdsKey, savedCrit]);
-
-  const selectFinalCar = (c: CarDetail, idx: number) => {
-    logResultClick({ car_id: c.id, rank: idx + 1, action: "select", source: "compare", car_name: c.name });
-    router.push(`/car/${c.id}?selected=1#prep`);
-  };
 
   const options = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -471,7 +425,6 @@ export default function Compare() {
       )}
 
       <div className="wrap cmp-body">
-        <FlowStepper active={3} />
         {catalogueError && <p className="alert">{catalogueError}</p>}
         {gone.length > 0 && (
           <p className="alert">รถ {gone.length} รุ่นที่เคยเลือกไว้เลิกขายในไทยแล้ว จึงนำออกจากรายการเทียบให้อัตโนมัติ</p>
@@ -543,11 +496,10 @@ export default function Compare() {
               )}
 
               <div className="slots-grid">
-                {list.map((c, idx) => {
+                {list.map((c) => {
                   const anglePhoto = c.photo.angles ? { file: c.photo.angles[angle], credit: c.photo.credit } : c.photo;
-                  const isAiWinner = !!(aiCompare?.personalized && aiCompare.winner_id === c.id);
                   return (
-                    <article key={c.id} className={`slot-card ${isAiWinner ? "ai-win" : ""}`}>
+                    <article key={c.id} className="slot-card">
                       <button type="button" className="slot-rm" aria-label={`เอา ${c.name} ออก`} onClick={() => cmp.remove(c.id)}>✕</button>
                       <Link href={`/car/${c.id}`} className="slot-photo">
                         <CarPhoto photo={anglePhoto} alt={`${c.name} ${ANGLE_ITEMS.find((a) => a.key === angle)?.label || ""}`} />
@@ -556,7 +508,6 @@ export default function Compare() {
                         </span>
                       </Link>
                       <div className="slot-body">
-                        {isAiWinner && <span className="slot-win">🏆 AI แนะนำเหมาะสุด</span>}
                         <Link href={`/car/${c.id}`} className="slot-name">{c.name}</Link>
                         <div className="slot-price-row">
                           <b className="slot-price num">{baht(c.price)} บาท</b>
@@ -575,9 +526,6 @@ export default function Compare() {
                             <a href={c.official_url} target="_blank" rel="noopener noreferrer" className="slot-btn official">เว็บทางการ ↗</a>
                           )}
                         </div>
-                        <button type="button" className="slot-select no-print" onClick={() => selectFinalCar(c, idx)}>
-                          ✅ เลือกคันนี้ (ไปคู่มือโชว์รูม)
-                        </button>
                       </div>
                     </article>
                   );
@@ -623,67 +571,6 @@ export default function Compare() {
                 </section>
               );
             })()}
-
-            {/* -------------------------------------- AI Deep Comparison Box */}
-            {list.length >= 2 && (aiCompareBusy || aiCompare) && (
-              <section className="ai-cmp-box" aria-label="AI ช่วยเปรียบเทียบและฟันธง">
-                <div className="acb-head">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/mascot/room-avatar.png" alt="น้องรูม" className="vs-av" />
-                  <div className="acb-title">
-                    <strong>🤖 น้องรูม AI ช่วยเทียบและฟันธง</strong>
-                    <span>
-                      {aiCompare?.personalized ? "วิเคราะห์อิงโจทย์ 5 ข้อของคุณ" : "วิเคราะห์กลางๆ จากสเปกและค่าใช้จ่ายจริง"}
-                      {aiCompare?.engine && ` · ${aiCompare.engine.startsWith("llm") ? "AI + GraphRAG" : "สรุปจากสูตรระบบ"}`}
-                    </span>
-                  </div>
-                  <Link
-                    href={`/chat?q=${encodeURIComponent(`ช่วยเทียบ ${list.map((c) => c.name).join(" กับ ")} หน่อย คันไหนคุ้มสุด?`)}`}
-                    className="acb-chat no-print"
-                  >
-                    💬 ถามน้องรูมเพิ่มเรื่องคู่นี้
-                  </Link>
-                </div>
-                {aiCompareBusy && !aiCompare ? (
-                  <p className="acb-load">กำลังวิเคราะห์จุดเด่น ข้อแลก และหลักฐาน GraphRAG…</p>
-                ) : aiCompare ? (
-                  <>
-                    {aiCompare.personalized && aiCompare.winner_reason && (
-                      <div className="acb-win">🏆 <b>เหมาะกับคุณที่สุด:</b> {aiCompare.winner_reason}</div>
-                    )}
-                    <div className="acb-text">{aiCompare.text}</div>
-                    {aiCompare.graph_paths && aiCompare.graph_paths.length > 0 && (
-                      <details className="acb-src">
-                        <summary>ดูเส้นทางเหตุผลในกราฟความรู้ ({aiCompare.graph_paths.length} จุด)</summary>
-                        <ul>
-                          {aiCompare.graph_paths.slice(0, 6).map((p, j) => (
-                            <li key={j}>
-                              {p.need_label} → {p.attribute_label} ({Math.round(p.weight * 100)}%) → {p.car}: {p.value || "ไม่มีข้อมูล"}
-                              {p.estimated ? " (ค่าประมาณ)" : ""}
-                              {p.source ? ` [${p.source}]` : ""}
-                            </li>
-                          ))}
-                        </ul>
-                      </details>
-                    )}
-                    {aiCompare.sources && aiCompare.sources.length > 0 && (
-                      <details className="acb-src">
-                        <summary>แหล่งข้อมูลอ้างอิง GraphRAG ({aiCompare.sources.length})</summary>
-                        <ol>
-                          {aiCompare.sources.map((s) => (
-                            <li key={s.id}>
-                              <b>[{s.id}]</b> <span className="acb-kind">{SOURCE_KIND_TH[s.source_kind] || s.source_kind}</span> {s.text}
-                              {s.estimated ? " (ค่าประมาณ)" : ""}
-                              {s.url && <> · <a href={s.url} target="_blank" rel="noopener noreferrer">เปิดลิงก์ ↗</a></>}
-                            </li>
-                          ))}
-                        </ol>
-                      </details>
-                    )}
-                  </>
-                ) : null}
-              </section>
-            )}
 
             {/* -------------------------------------- Nong Room Quick Verdict */}
             {highlights.length > 0 && (
@@ -997,26 +884,6 @@ export default function Compare() {
         .cmp-page :global(.slot-btn:hover) { border-color: var(--ink); }
         .cmp-page :global(.slot-btn.official) { background: var(--ink); border-color: var(--ink); color: #fff; }
         .cmp-page :global(.slot-btn.official:hover) { background: var(--accent); border-color: var(--accent); }
-        .slot-card.ai-win { border-color: #5A00D6; box-shadow: 0 10px 26px rgba(90, 0, 214, .14); }
-        .slot-win { display: inline-flex; align-self: flex-start; font-size: 11.5px; font-weight: 800; color: #5A00D6; background: #F3ECFF; border: 1px solid #D9CCFF; padding: 2px 9px; border-radius: 999px; margin-bottom: 2px; }
-        .slot-select { margin-top: 6px; width: 100%; min-height: 38px; border: 0; border-radius: 10px; background: linear-gradient(110deg, #0F9D74, #059669); color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: .15s; }
-        .slot-select:hover { filter: brightness(1.06); }
-        .ai-cmp-box { margin-top: 18px; padding: 18px 20px; border-radius: 22px; background: #fff; border: 1.5px solid #D9CCFF; box-shadow: 0 8px 24px rgba(90, 0, 214, .08); display: grid; gap: 10px; }
-        .acb-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-        .acb-title { flex: 1; min-width: 220px; display: grid; line-height: 1.3; }
-        .acb-title strong { font-size: 16px; color: var(--ink); }
-        .acb-title span { font-size: 12.5px; color: var(--muted); }
-        .cmp-page :global(.acb-chat) { border: 1.5px solid #D9CCFF; color: var(--accent); background: #fff; border-radius: 999px; padding: 6px 13px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
-        .cmp-page :global(.acb-chat:hover) { background: var(--accent-wash); }
-        .acb-load { margin: 0; font-size: 14px; color: var(--accent); font-weight: 600; }
-        .acb-win { background: #F3ECFF; border: 1px solid #D9CCFF; color: var(--ink); padding: 9px 13px; border-radius: 12px; font-size: 14px; }
-        .acb-win b { color: var(--accent); }
-        .acb-text { font-size: 14.5px; line-height: 1.65; white-space: pre-wrap; color: var(--ink); }
-        .acb-src { font-size: 12.5px; color: var(--muted); }
-        .acb-src summary { cursor: pointer; font-weight: 700; color: var(--accent); }
-        .acb-src ol, .acb-src ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
-        .acb-src a { color: var(--accent); }
-        .acb-kind { display: inline-block; padding: 0 6px; border-radius: 6px; background: var(--accent-wash); color: var(--accent); font-size: 11.5px; }
 
         .slot-add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 240px; padding: 20px; border-radius: 18px; border: 2px dashed #C7D0DC; background: #F8FAFC; color: var(--ink); font: inherit; cursor: pointer; transition: .18s; }
         .slot-add:hover { border-color: var(--accent); background: var(--accent-wash); }
