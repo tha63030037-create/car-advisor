@@ -169,3 +169,55 @@ def test_consult_legit_greetings_and_car_followups_pass_guardrail(monkeypatch):
     )
     assert r_follow.status_code == 200
     assert r_follow.json()["engine"] == "rules"
+
+
+def test_consult_scoring_question_explains_5_factors_and_links_how_it_works(monkeypatch):
+    import app.chat as chat
+
+    monkeypatch.setattr(chat, "pick_provider", lambda: (None, None))
+
+    r = client.post(
+        "/api/chat",
+        json={
+            "messages": [{"role": "user", "content": "น้องเอาคะแนนอะไรไปคิดบ้างอะ"}],
+            "criteria": {},
+            "asked": [],
+            "intent": "consult",
+        },
+    )
+    assert r.status_code == 200
+    data = r.json()
+    assert data["engine"] == "rules"
+    for term in ("งบประมาณ", "การใช้งาน", "ขุมพลัง", "แบรนด์"):
+        assert term in data["reply"]
+    assert any(l.get("url") == "/how-it-works" for l in data.get("links", []))
+
+
+def test_consult_comparison_followup_retains_both_cars_and_passes_guardrail(monkeypatch):
+    import app.chat as chat
+
+    msgs = [
+        chat.ChatMessage(role="user", content="Subaru Forester ดีไหม"),
+        chat.ChatMessage(role="assistant", content="Subaru Forester เป็น SUV ขับเคลื่อน AWD ที่เหมาะกับสายลุยและครอบครัวครับ"),
+        chat.ChatMessage(role="user", content="น้องรูมทำไมเมื่อกี้เทียบกับ MINI Countryman แล้ว MINI Countryman ได้คะแนนน้อยกว่าอะ"),
+    ]
+    ctx_txt, allowed_cars, picked_cars = chat._consult_car_context(msgs)
+    names = [c["name"] for c in picked_cars]
+    assert any("MINI Countryman" in n for n in names), f"Missing MINI Countryman in {names}"
+    assert any("Subaru Forester" in n for n in names), f"Missing Subaru Forester in {names}"
+
+    monkeypatch.setattr(chat, "pick_provider", lambda: (None, None))
+    r = client.post(
+        "/api/chat",
+        json={
+            "messages": [m.model_dump() for m in msgs],
+            "criteria": {},
+            "asked": [],
+            "intent": "consult",
+        },
+    )
+    assert r.status_code == 200
+    data = r.json()
+    assert data["engine"] == "rules"
+    assert any(l.get("url") == "/how-it-works" for l in data.get("links", []))
+

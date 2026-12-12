@@ -1076,31 +1076,41 @@ def _consult_car_context(messages):
                     scored.append((2, sort_key, c))
             return scored
 
-        scored = _search(user_msgs[-1])
-        if not scored:
-            # Walk backwards through recent conversation (user & assistant) to keep context on the cars just discussed
-            for prev in reversed(messages[:-1][-8:]):
-                scored = _search(prev.content)
-                if scored:
-                    break
+        def _dedupe_exact(hits):
+            hits.sort(key=lambda x: (-x[0], x[1]))
+            # If we have exact name/model matches (score >= 10), keep only high-confidence matches
+            # and drop shorter base-model overlaps (e.g. "Toyota Yaris" when user asked for "Toyota GR Yaris")
+            top_score = hits[0][0] if hits else 0
+            if top_score >= 10:
+                exact_names = [x[2]["name"].lower() for x in hits if x[0] >= 12]
+                filtered = []
+                for sc, pr, car in hits:
+                    if sc < 9:
+                        continue
+                    mod = car.get("model", "").lower().strip()
+                    core = re.sub(r"\s+", " ", _SUFFIX_RE.sub("", mod)).strip()
+                    if sc < 12 and any(x and x in en and car["name"].lower() != en for x in (mod, core) for en in exact_names):
+                        continue
+                    filtered.append((sc, pr, car))
+                if filtered:
+                    return filtered
+            return hits
 
-        scored.sort(key=lambda x: (-x[0], x[1]))
-        # If we have exact name/model matches (score >= 10), keep only high-confidence matches
-        # and drop shorter base-model overlaps (e.g. "Toyota Yaris" when user asked for "Toyota GR Yaris")
-        top_score = scored[0][0] if scored else 0
-        if top_score >= 10:
-            exact_names = [x[2]["name"].lower() for x in scored if x[0] >= 12]
-            filtered = []
-            for sc, pr, car in scored:
-                if sc < 9:
-                    continue
-                mod = car.get("model", "").lower().strip()
-                core = re.sub(r"\s+", " ", _SUFFIX_RE.sub("", mod)).strip()
-                if sc < 12 and any(x and x in en and car["name"].lower() != en for x in (mod, core) for en in exact_names):
-                    continue
-                filtered.append((sc, pr, car))
-            if filtered:
-                scored = filtered
+        scored = _dedupe_exact(_search(user_msgs[-1]))
+        distinct_cur = {x[2]["id"] for x in scored}
+        comp_cue = bool(re.search(r"เทียบ|เปรียบเทียบ|น้อยกว่า|มากกว่า|ดีกว่า|ต่างกัน|กับ", user_msgs[-1]))
+        if not scored or (len(distinct_cur) == 1 and comp_cue):
+            # Walk backwards through recent conversation (user & assistant) to keep previously compared cars in play
+            prev_scored = []
+            for prev in reversed(messages[:-1][-6:]):
+                hits = _dedupe_exact(_search(prev.content))
+                for sc, sort_k, car in hits:
+                    if car["id"] not in distinct_cur:
+                        prev_scored.append((max(1, sc - 1), sort_k, car))
+                        distinct_cur.add(car["id"])
+                if prev_scored and (not scored or len(prev_scored) >= 2):
+                    break
+            scored = (scored + prev_scored[:2]) if scored else prev_scored
         picked = [x[2] for x in scored[:8]]
         if not picked:
             return "", [], []
@@ -1196,7 +1206,36 @@ CAR_FOLLOWUP_RE = re.compile(
     r"ทำไม|ยังไง|สีอะไร|แนะนำ|ตัวไหน|คันไหน|ต่างกัน",
     re.I,
 )
+SCORING_DOMAIN_RE = re.compile(
+    r"คะแนน|คิดคะแนน|คิดยังไง|สูตรคิด|สูตรคำนวณ|สูตรคะแนน|เกณฑ์|น้ำหนัก|จัดอันดับ|เข้ากัน|เปอร์เซ็นต์|%|"
+    r"วิเคราะห์|ข้อมูลอะไร|ใช้ข้อมูล|แหล่งที่มา|เอาอะไรไปคิด|ทำไมได้น้อย|ทำไมได้มาก|"
+    r"ทำไมอันดับ|ระบบคิด|kui\s*car",
+    re.I,
+)
 BANNED_CONSULT_QUICK_RE = re.compile(r"พูดคุยเรื่องอื่น|โปรโมชั|ส่วนลดพิเศษ|คุยเรื่องอื่น")
+
+HOW_IT_WORKS_CONTEXT = (
+    "\n\n=== วิธีคิดคะแนนจับคู่ของ KUI CAR (จาก matching_config.py — อ้างอิงให้ตรงห้ามแต่งเกณฑ์อื่น) ===\n"
+    "1) โครงสร้าง 5 ด้านหลัก + น้ำหนักที่ผู้ใช้เลือกเอง (3 = สำคัญที่สุด, 2 = สำคัญ, 1 = ไม่ค่อยสำคัญ):\n"
+    "   - งบประมาณ (budget): ราคาระหว่าง 70%–100% ของงบ ได้เต็ม 100%; เกินงบคะแนนลดเป็นเส้นตรงถึง 0% ที่เพดานงบ (0% / +10% / +15% / +20% ตามที่เลือก); ต่ำกว่าช่วง 70% ก็ทยอยลดลงตามสัดส่วน\n"
+    "   - การใช้งานจริง 7 โดเมน (lifestyle) วัดจากสเปกกายภาพล้วนๆ ไม่เดา: "
+    "ขับในเมือง (ค่าพลังงาน/กม. น้ำหนัก 2x + ความยาวรถเทียบซองจอด 5 ม.), "
+    "ขับทางไกล (ระยะวิ่ง EV + ท้ายรถ 250–400 ลิตร + ค่าพลังงานทางไกล/กม.), "
+    "ทางลุย/น้ำท่วม (ใต้ท้อง 150–210 มม. + ขับเคลื่อน AWD/4WD), "
+    "บรรทุกของ (กระบะ/ท้ายรถ 300–900 ลิตร + เบาะพับราบ), "
+    "พาคนเยอะ/ผู้สูงอายุ (7 ที่นั่งขึ้นไป + แอร์หลัง), "
+    "มีเด็กเล็ก (จุดยึด ISOFIX + ประตูหลัง), "
+    "ขนของใหญ่/สัตว์เลี้ยง/แคมป์ (ท้ายรถ 250–500 ลิตร + เบาะพับราบ)\n"
+    "   - รูปทรงและดีไซน์ (design): ตรงทรงได้ 100%, ทรงใกล้เคียงได้คะแนนบางส่วน, ไม่เลือกทรงได้เท่ากันทุกคัน\n"
+    "   - ขุมพลัง (powertrain): ตรงใจ 100%, ใกล้เคียง 50% (เช่น ไฮบริดอยู่กึ่งกลางระหว่างน้ำมันกับ EV), ไม่สนใจได้ 100% ทุกคัน\n"
+    "   - แบรนด์รถ (brand): แบรนด์ที่ชอบได้ 100%, อื่นๆ 0%, ถ้าไม่ยึดติดแบรนด์ได้ 100% เท่ากันหมด\n"
+    "2) การแสดงผลแยกส่วนโปร่งใส:\n"
+    "   - แสดงคะแนนราคา (price_score) กับคะแนนสเปกตรงโจทย์ (fit_score) แยกกันชัดเจน\n"
+    "   - ดาวผลทดสอบชน (ASEAN NCAP / Euro NCAP / ANCAP / IIHS / JNCAP) และค่าใช้จ่ายรายปี 'ไม่ถูกนำมาบวกหรือหักในคะแนนรวม 5 ด้าน' แต่แสดงให้ดูแยกต่างหาก (ถ้าผลชน <= 2 ดาวจะมีแถบเตือนสีแดง)\n"
+    "3) ข้อห้ามเด็ดขาดเวลาตอบเรื่องคะแนน: เมื่อถูกถามว่าทำไมคัน A ได้คะแนนน้อยกว่าคัน B ห้ามโบ้ยไปที่ความต่างของ Euro NCAP หรือดาวทดสอบชนเด็ดขาด! "
+    "ให้อธิบายตาม 5 ด้านจริงข้างต้น (เช่น ราคาเทียบงบ, สเปกกายภาพอย่างความสูงใต้ท้อง/AWD/ขนาดท้ายรถ, ทรงรถ, ขุมพลัง, แบรนด์ และน้ำหนัก 3/2/1 ที่ผู้ใช้ตั้งไว้) "
+    "และแนะนำให้กดปุ่ม 'ดูที่มาคะแนน' ในหน้า /advisor หรือดูสูตรเต็มที่หน้า /how-it-works"
+)
 
 
 def _consult_guardrail(last_user, picked_cars):
@@ -1225,7 +1264,8 @@ def _consult_guardrail(last_user, picked_cars):
             links=[],
         )
     has_car_kw = bool(CAR_DOMAIN_RE.search(last_user))
-    if not has_car_kw and OFFTOPIC_EXPLICIT_RE.search(last_user):
+    has_scoring_kw = bool(SCORING_DOMAIN_RE.search(last_user))
+    if not (has_car_kw or has_scoring_kw) and OFFTOPIC_EXPLICIT_RE.search(last_user):
         return ChatResponse(
             reply=(
                 "เรื่องนี้รูมไม่มีข้อมูลและไม่ได้ถนัดเลยครับ 😅 "
@@ -1248,6 +1288,7 @@ def _consult_guardrail(last_user, picked_cars):
         )
     in_scope = (
         has_car_kw
+        or has_scoring_kw
         or bool(GREETING_OR_META_RE.search(last_user))
         or bool(START_RECOMMEND_RE.search(last_user))
         or (bool(picked_cars) and (bool(LINK_REQUEST_RE.search(last_user.lower())) or bool(CAR_FOLLOWUP_RE.search(last_user))))
@@ -1289,9 +1330,16 @@ def consult_turn(req):
         adv_link = {"label": "🎯 ไปหน้าตอบ 5 ข้อ หาคันที่ใช่", "url": "/advisor", "kind": "internal"}
         if not any(l.get("url") == "/advisor" for l in car_links):
             car_links = [adv_link] + car_links
+    asks_scoring = bool(last_user and SCORING_DOMAIN_RE.search(last_user))
+    if asks_scoring:
+        hw_link = {"label": "📐 ดูสูตรคิดคะแนนเต็มของ KUI CAR", "url": "/how-it-works", "kind": "internal"}
+        if not any(l.get("url") == "/how-it-works" for l in car_links):
+            car_links.append(hw_link)
     g = _graph_context({}, last_user, [c["id"] for c in picked_cars[:3]]) if picked_cars else None
     if g:
         ctx_txt = (ctx_txt + GRAPH_RULES + g["context"]).strip()
+    if asks_scoring:
+        ctx_txt = ((ctx_txt + "\n") if ctx_txt else "") + HOW_IT_WORKS_CONTEXT.strip()
     default_quick = [
         "EV กับไฮบริดเลือกอะไรดี?",
         "รถคันแรกควรดูอะไรบ้าง?",
@@ -1358,7 +1406,15 @@ def consult_turn(req):
             print("[chat] consult LLM failed, using rules:", repr(e)[:250])
 
     # Factual / casual rules fallback for consult mode
-    if last_user and START_RECOMMEND_RE.search(last_user):
+    if asks_scoring:
+        reply = (
+            "KUI CAR คิดคะแนนจาก 5 ด้านหลักตามน้ำหนักความสำคัญ 3/2/1 ที่ผู้ใช้เลือกครับ:\n"
+            "1) งบประมาณ (70%–100% ของงบได้เต็ม เกินงบลดเป็นเส้นตรงถึง 0% ตามเพดานที่ยอมรับ)\n"
+            "2) การใช้งานจริง 7 โดเมน (ขับในเมือง, ทางไกล, ทางลุย/น้ำท่วม, บรรทุกของ, พาคนเยอะ, มีเด็กเล็ก, ขนของใหญ่) วัดจากสเปกกายภาพล้วนๆ\n"
+            "3) รูปทรงและดีไซน์ 4) ขุมพลัง (น้ำมัน/ดีเซล/ไฮบริด/EV) 5) แบรนด์รถ\n"
+            "ส่วนผลทดสอบชน NCAP กับค่าใช้จ่ายรายปีจะแสดงให้ดูแยกต่างหาก ไม่ได้นำไปบวก/หักในคะแนนรวมครับ ดูรายละเอียดเต็มได้จากลิงก์ด้านล่างเลย!"
+        )
+    elif last_user and START_RECOMMEND_RE.search(last_user):
         reply = "ได้เลยครับ! ถ้าอยากให้จัดอันดับรถตามงบและไลฟ์สไตล์แบบละเอียด กดปุ่ม '🎯 ไปหน้าตอบ 5 ข้อ หาคันที่ใช่' ด้านล่างได้เลยครับ ส่วนในแชทนี้คุยปรึกษาเล่น ๆ กับรูมต่อได้ตลอด!"
     elif picked_cars:
         lines = []
