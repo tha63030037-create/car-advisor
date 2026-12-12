@@ -190,24 +190,26 @@ def test_pantip_titles_only_and_themes():
     assert "noise" in reviews.themes_of("เสียงลมดังตอน 100")
 
 
-def test_checklist_rules_without_llm(monkeypatch):
-    for k in ("GEMINI_API_KEY", "GROQ_API_KEY", "ANTHROPIC_API_KEY"):
-        monkeypatch.delenv(k, raising=False)
+def test_checklist_five_pantip_topics():
     from app.checklist import checklist
     out = checklist(93, budget=800000)
     keys = [s["key"] for s in out["sections"]]
-    assert keys == ["ask", "drive", "money"] and out["engine"] == "rules"
-    money = " ".join(out["sections"][2]["items"])
-    assert "899,000" in money and "99,000" in money             # official price and the amount over budget
+    assert keys == ["trim", "after", "money", "resale", "ev"] and out["engine"] == "rules"
+    money = out["sections"][2]
+    assert money["facts"][0]["value"] == "899,000 บาท" and "99,000" in money["facts"][0]["note"]
+    for s in out["sections"]:   # every question names the research finding behind it
+        assert len(s["items"]) == len(s["sources"]) and all(s["sources"])
+        assert all(f["tag"] in ("ทางการ", "ประมาณ", "เจ้าของรถ", "ถามโชว์รูม") for f in s["facts"])
 
 
-def test_checklist_drops_tips_with_invented_numbers(monkeypatch):
-    import app.checklist as ck
-    monkeypatch.setattr(ck, "pick_provider", lambda: ("groq", "k"))
-    monkeypatch.setattr(ck, "_call_llm", lambda *a, **k: '{"tips": ["ถามขนาดยาง 185/55R15 ที่เหมาะสม", "ถามเรื่องรับประกัน 3 ปี ว่าครอบคลุมอะไร"]}')
-    out = ck.checklist(1)
-    tips = out["sections"][0]["items"]
-    assert out["sections"][0]["key"] == "tips" and tips == ["ถามเรื่องรับประกัน 3 ปี ว่าครอบคลุมอะไร"]
+def test_checklist_trims_and_rivals_from_real_data():
+    from app.checklist import checklist
+    out = checklist(1)
+    trim = out["sections"][0]
+    labels = [f["label"] for f in trim["facts"]]
+    assert any("Yaris Ativ HEV" in l for l in labels)          # sibling trim in the catalogue
+    assert any("Honda City" in l for l in labels)              # rival named in real thread titles
+    assert out["sections"][4]["applies"] is False              # petrol car: no battery section
 
 
 def test_powertrain_card_match_neighbour_any():
@@ -291,7 +293,7 @@ def test_checklist_includes_sources_flood_parts_and_finance(monkeypatch):
     assert out["summary"].get("registrations_source")
     for s in out["sections"]:
         assert len(s.get("sources", [])) == len(s["items"])
-    ask_text = " ".join(out["sections"][0]["items"])
-    money_text = " ".join(out["sections"][2]["items"])
-    assert "น้ำ" in ask_text and "อะไหล่" in ask_text and "แบตเตอรี่" in ask_text
-    assert "ไฟแนนซ์" in money_text
+    by = {s["key"]: " ".join(s["items"]) for s in out["sections"]}
+    assert "น้ำ" in by["after"] and "อะไหล่" in by["after"]
+    assert "แบต" in by["ev"] and "wallbox" in by["ev"]
+    assert "เงินจอง" in by["money"] and "effective" in by["money"]

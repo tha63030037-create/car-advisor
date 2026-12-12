@@ -1,191 +1,209 @@
 """Showroom prep checklist (POV: buyers distrust sales staff and fear being pushed past budget).
 
-Built from the car's own data by rules, so every item can be traced to a fact we hold. When an
-LLM key is set, the model may add up to three car-specific tips, but only from the same facts
-(and the Pantip thread titles); if it fails, the rules-only list is returned.
+Five sections, one per topic buyers really ask about (Pantip research, 11 Dec 2026): trims, after
+purchase, money, resale, EV/battery. Each holds facts we hold with a source tag ([ทางการ] official,
+[ประมาณ] our estimate, [เจ้าของรถ] Pantip owners, [ถามโชว์รูม] unknown, ask), this model's Pantip
+threads in that topic, and showroom questions that each name the research finding behind them.
+Rules only: no LLM, so nothing on the sheet can be invented.
 """
-import json
-import re
-
-from app.chat import _call_llm, pick_provider
 from app.matching import car_by_id
 from app import reviews
 
 BAHT = lambda n: f"{int(n):,}"  # noqa: E731
 
 
-def _add(items, sources, text, source):
-    items.append(text)
-    sources.append(source)
+FUEL_TH = {"ev": "ไฟฟ้า", "hybrid": "ไฮบริด", "petrol": "เบนซิน", "diesel": "ดีเซล"}
+
+# Topic shares: Pantip thread titles of 120 models (1,358 threads, fetched 7 Dec 2026), research doc 11 Dec 2026.
+TOPIC_META = {
+    "trim":   ("1. เลือกรุ่นย่อย", 24.7, "Pantip 24.7% ของกระทู้ถามว่ารุ่นย่อยไหนคุ้ม และเทียบกับคู่แข่งรุ่นไหน"),
+    "after":  ("2. ปัญหาหลังซื้อ", 17.5, "Pantip 17.5% (เช็กระยะ ยาง อาการ ศูนย์) · J.D. Power IQS 2025: เจ้าของรถใหม่ 89% เจอปัญหา จอ/อินโฟเทนเมนต์มากสุด · สคบ. รับเรื่องร้องเรียน EV กว่า 1,300 เรื่อง"),
+    "money":  ("3. เรื่องเงิน", 9.9, "Pantip 9.9% (ส่วนลด ผ่อน 0% ดาวน์) · Motor Expo: โต๊ะเจรจาวนที่ส่วนลด ของแถม ดอกเบี้ย · เกณฑ์ สคบ. / ธปท."),
+    "resale": ("4. ขายต่อ", 5.9, "Pantip 5.9% (มือสอง ขายต่อ ราคาตก เทิร์นรถ) · สคบ.: ราคา EV ตกเร็วเป็นเรื่องร้องเรียนหลัก"),
+    "ev":     ("5. EV / แบตเตอรี่", 3.5, "Pantip 3.5% (แบต ชาร์จ วิ่งได้กี่ กม.) · เกณฑ์ประกันภัย EV 1 มิ.ย. 2567"),
+}
+
+ADAS_TH = {"aeb": "เบรกฉุกเฉินอัตโนมัติ", "lane_assist": "ช่วยรักษาเลน", "adaptive_cruise": "ครูซคอนโทรลอัตโนมัติ",
+           "parking_sensors": "เซ็นเซอร์ถอยจอด", "camera_360": "กล้อง 360°"}
+
+T_OFF, T_EST, T_OWN, T_ASK = "ทางการ", "ประมาณ", "เจ้าของรถ", "ถามโชว์รูม"
 
 
-def _rules(car, budget=None):
-    price, fuel, body = car["price"], car["fuelType"], car["bodyType"]
+def _fact(label, value, tag, note=None):
+    return {"label": label, "value": value, "tag": tag, "note": note}
+
+
+def _q(text, why):
+    return {"text": text, "why": why}
+
+
+def _base(car):
+    """Model family key: brand + first word of the model (two words when the first is a generic prefix)."""
+    words = car["model"].split()
+    n = 2 if words[0] in GENERIC_FIRST and len(words) > 1 else 1
+    return (car["brand"], " ".join(words[:n]))
+
+
+GENERIC_FIRST = {"Model", "GR", "Haval", "Tank", "ORA", "Aion", "Atto", "Deepal"}
+
+
+def siblings(car):
+    from app.matching import CARS_V2
+    me = _base(car)
+    out = [c for c in CARS_V2 if c["id"] != car["id"] and _base(c) == me]
+    return sorted(out, key=lambda c: c["price"])[:4]
+
+
+def _rival_tokens(car):
+    """Other model names to look for in this car's thread titles (only names a buyer actually typed)."""
+    from app.matching import CARS_V2
+    me = _base(car)
+    toks = {}
+    for c in CARS_V2:
+        b = _base(c)
+        if b == me:
+            continue
+        m = b[1]
+        tok = (c["brand"] + m).lower() if m.isdigit() else m.lower()
+        if len(tok) >= 3:
+            toks.setdefault(tok, f"{c['brand']} {m}")
+    return toks
+
+
+def rivals_in_titles(car, ths):
+    toks = _rival_tokens(car)
+    counts = {}
+    for t in ths:
+        tl = t["title"].lower().replace(" ", "")
+        for tok, label in toks.items():
+            if tok.replace(" ", "") in tl:
+                counts[label] = counts.get(label, 0) + 1
+    return sorted(counts.items(), key=lambda x: -x[1])[:3]
+
+
+def _threads_box(ths, key):
+    hit = [t for t in ths if key in reviews.topics_of(t["title"])]
+    hit.sort(key=lambda t: t.get("date") or "", reverse=True)
+    return {"count": len(hit), "total": len(ths),
+            "samples": [{"title": t["title"], "date": t.get("date"), "url": "https://pantip.com/topic/" + t["id"]} for t in hit[:2]]}
+
+
+def _topics(car, raw, budget=None):
+    from app.matching import energy_cost_per_km
+    price, fuel = car["price"], car["fuelType"]
     est = set(car.get("estimated") or [])
-    ask, ask_src = [], []
-    drive, drive_src = [], []
-    money, money_src = [], []
+    ths = reviews.threads(car["id"]) or []
+    plug = fuel == "ev" or car.get("economy_unit") == "km/kWh"
+    secs = {}
 
-    # --- 1. what to ask the salesperson at the showroom
-    _add(ask, ask_src,
-         f"ยืนยันรุ่นย่อยเริ่มต้น ราคาขายปกติคือ {BAHT(price)} บาท และขอใบเสนอราคาเป็นลายลักษณ์อักษร แยกราคารถ ของแถม และค่าจดทะเบียน/ดำเนินการ",
-         "สเปกทางการผู้ผลิต")
-    w_km = f" / {BAHT(car['warrantyKm'])} กม." if car.get("warrantyKm") and car["warrantyKm"] < 999999 else " ไม่จำกัดระยะทาง"
-    _add(ask, ask_src,
-         f"ยืนยันการรับประกันตัวรถ {car['warrantyYears']} ปี{w_km} และรายการชิ้นส่วนที่ไม่อยู่ในประกัน",
-         "สเปกทางการผู้ผลิต")
-    if car.get("ground_clearance_mm"):
-        _add(ask, ask_src,
-             f"ใต้ท้องรถสูง {car['ground_clearance_mm']} มม. — ถามระดับน้ำสูงสุดที่ลุยได้ปลอดภัย และเงื่อนไขประกันภัยกรณีน้ำท่วมเข้าห้องเครื่อง/แบตเตอรี่",
-             "สเปกผู้ผลิต · เช็กโชว์รูม")
-    else:
-        _add(ask, ask_src,
-             "ถามความสูงใต้ท้องรถ ระดับน้ำท่วมที่ลุยได้ปลอดภัย และเงื่อนไขการรับประกัน/เคลมประกันภัยเมื่อลุยน้ำรอระบาย",
-             "มาตรฐานโชว์รูม / Motor Show")
-
-    reg = (car.get("aftersales") or {}).get("registrations")
-    if reg:
-        _add(ask, ask_src,
-             f"แบรนด์นี้มียอดจดทะเบียนปี 2569 ราว {BAHT(reg)} คัน — ถามศูนย์บริการใกล้บ้าน ระยะเวลารออะไหล่ตัวถังหากเกิดอุบัติเหตุ และรถสำรองระหว่างซ่อม",
-             "กรมการขนส่งทางบก 2569")
-    else:
-        _add(ask, ask_src,
-             "ถามตำแหน่งศูนย์บริการใกล้บ้าน ระยะเวลารออะไหล่ตัวถังเฉลี่ยหากเกิดอุบัติเหตุ และสิทธิรถสำรองระหว่างซ่อม",
-             "มาตรฐานโชว์รูม / Motor Show")
-
-    if fuel == "ev":
-        _add(ask, ask_src,
-             "รับประกันแบตเตอรี่แรงดันสูงกี่ปี (มาตรฐานตลาด 7–8 ปี) เคลมเมื่อสุขภาพแบต (SOH) เหลือต่ำกว่ากี่ % และค่าดูแลรักษาระยะยาวหลังปีที่ 7",
-             "มาตรฐานโชว์รูม EV / Motor Show")
-        _add(ask, ask_src,
-             "แถมเครื่องชาร์จที่บ้าน (Wallbox) พร้อมติดตั้งไหม ต้องขอเพิ่มขนาดมิเตอร์ไฟ (TOU) หรือไม่ และใครเป็นผู้รับผิดชอบค่าใช้จ่าย",
-             "มาตรฐานโชว์รูม EV / Motor Show")
-    elif fuel == "hybrid":
-        _add(ask, ask_src,
-             "รับประกันแบตเตอรี่ไฮบริดกี่ปี (เช็กเงื่อนไข 5–10 ปี) และค่าเปลี่ยน/ดูแลแบตเตอรี่หลังหมดประกันราวเท่าไร",
-             "มาตรฐานโชว์รูม / Motor Show")
-
-    if car.get("maintenance_5y_thb"):
-        note = " (ตัวเลขนี้เป็นค่าประมาณของเรา)" if "maintenance_5y_thb" in est else ""
-        src = "ค่าประมาณจากสเปก" if "maintenance_5y_thb" in est else "สเปกทางการผู้ผลิต"
-        _add(ask, ask_src,
-             f"ขอตารางค่าบำรุงรักษาตามระยะ 5 ปี เทียบกับที่เราประเมินไว้ราว {BAHT(car['maintenance_5y_thb'])} บาท{note}",
-             src)
-
-    if car.get("crash_test"):
-        t = car["crash_test"]
-        star_txt = f"ได้ {t['stars']} ดาว" if t.get("stars") is not None else (t.get("rating") or "")
-        _add(ask, ask_src,
-             f"รถคันที่ขายในไทยเป็นสเปกเดียวกับที่ทดสอบ {t['program']} {star_txt} (รวมโครงสร้างและถุงลม) หรือไม่",
-             f"ผลทดสอบชน {t['program']}")
-    else:
-        _add(ask, ask_src,
-             "รุ่นนี้ยังไม่พบผลทดสอบการชนสาธารณะจากสถาบัน NCAP/IIHS — ถามผู้ขายว่าผ่านมาตรฐานความปลอดภัยตลาดใดบ้าง",
-             "ฐานข้อมูล NCAP / IIHS")
-
+    # 1. trims
+    facts, qs = [], []
+    for s in siblings(car):
+        d = s["price"] - price
+        facts.append(_fact(f"{s['name']} ({FUEL_TH.get(s['fuelType'], s['fuelType'])})",
+                           f"{BAHT(s['price'])} บาท (" + ("ราคาเท่ากัน" if d == 0 else f"{'+' if d > 0 else '−'}{BAHT(abs(d))}") + ")", T_OFF,
+                           "รุ่นชื่อเดียวกันที่อยู่ในแอป ราคาป้ายรุ่นเริ่มต้น"))
     adas = car.get("adas") or {}
     if "adas" in est or not adas:
-        _add(ask, ask_src,
-             "ยืนยันว่ารุ่นย่อยเริ่มต้นราคานี้มีระบบเบรกฉุกเฉินอัตโนมัติ (AEB) และช่วยรักษาเลนจริงหรือไม่",
-             "สเปกผู้ผลิต · เช็กโชว์รูม")
-
-    # --- 2. what to try on the test drive
-    _add(drive, drive_src,
-         "ขับทั้งช่วงรถติดและทางด่วน ฟังเสียงลมและเสียงยางที่ความเร็ว 100 กม./ชม.",
-         "มาตรฐานทดลองขับ / Motor Show")
-    _add(drive, drive_src,
-         "ลองถอยจอดเข้าซองแคบ ดูมุมอับเสา A/C และความคมชัดของกล้อง-เซ็นเซอร์รอบคัน",
-         "มาตรฐานทดลองขับ / Motor Show")
-    if car.get("seats", 5) >= 7:
-        _add(drive, drive_src,
-             "ลองนั่งแถวสามจริง และพับเบาะดูว่าผู้สูงอายุหรือคนในบ้านขึ้นลงสะดวกไหม",
-             "มาตรฐานทดลองขับ / Motor Show")
+        facts.append(_fact("ระบบช่วยขับ (AEB / ช่วยรักษาเลน) ในรุ่นเริ่มต้น", "ยังไม่ยืนยัน", T_ASK))
     else:
-        _add(drive, drive_src,
-             "ให้คนที่จะนั่งประจำลองนั่งเบาะหลัง เช็กพื้นที่วางขา มุมเอนพนักพิง และช่องแอร์หลัง",
-             "มาตรฐานทดลองขับ / Motor Show")
-    if body == "pickup":
-        _add(drive, drive_src,
-             "ถามน้ำหนักบรรทุกสูงสุดที่รับได้ และลองขับตอนกระบะเปล่าเพื่อเช็กอาการท้ายดีด",
-             "สเปกทางการผู้ผลิต")
-    elif car.get("cargo_l"):
-        _add(drive, drive_src,
-             f"เปิดท้ายดูความจุจริง (~{car['cargo_l']} ลิตร) ลองพับเบาะหลังว่าพอใส่ของที่ใช้ประจำหรือไม่",
-             "สเปกทางการผู้ผลิต")
+        have = [ADAS_TH.get(k, k) for k, v in adas.items() if v]
+        facts.append(_fact("ระบบช่วยขับในรุ่นเริ่มต้น", ", ".join(have) or "ไม่มี", T_OFF))
+    for name, n in rivals_in_titles(car, ths):
+        facts.append(_fact(f"คนเอาไปเทียบกับ {name}", f"{n} กระทู้", T_OWN))
+    qs.append(_q("รุ่นย่อยแต่ละตัวต่างกันตรงไหนบ้าง (AEB กล้อง เบาะ ล้อ) ขอดูตารางอุปกรณ์", "Pantip: คำถามอันดับ 1 คือรุ่นย่อยไหนคุ้ม"))
+    qs.append(_q("รุ่นย่อยไหนมีรถพร้อมส่ง ต้องรอกี่สัปดาห์ คันที่ได้ผลิตปีไหน", "Pantip: \"รอรถนานแค่ไหน\" · โชว์รูมเท่านั้นที่รู้"))
+    if car.get("crash_test"):
+        qs.append(_q(f"คันที่ขายเป็นโฉมเดียวกับที่ทดสอบ {car['crash_test']['program']} หรือไม่", "ผลทดสอบชนใช้ได้เฉพาะโฉมที่ทดสอบ"))
+    qs.append(_q("ขอลองขับรุ่นย่อยที่จะซื้อจริง ไม่ใช่รุ่นท็อป", "คู่มือ Motor Expo แนะนำให้ลองขับก่อนตัดสินใจ"))
+    secs["trim"] = (facts, qs)
+
+    # 2. after purchase
+    facts, qs = [], []
+    if car.get("warrantyYears"):
+        w = f"{car['warrantyYears']} ปี" + (f" / {BAHT(car['warrantyKm'])} กม." if car.get("warrantyKm") and car["warrantyKm"] < 999999 else " ไม่จำกัดระยะ")
+        facts.append(_fact("รับประกันตัวรถ", w, T_ASK, "ตัวเลขในแอปยังไม่มีลิงก์แหล่งรายคัน ให้โชว์รูมยืนยัน"))
+    if car.get("maintenance_5y_thb"):
+        facts.append(_fact("ค่าบำรุงรักษา 5 ปี", f"{BAHT(car['maintenance_5y_thb'])} บาท",
+                           T_EST if "maintenance_5y_thb" in est else T_OFF))
+    reg = (car.get("aftersales") or {}).get("registrations")
+    if reg:
+        facts.append(_fact(f"ยอดจดทะเบียนรถใหม่ {car['brand']} ปี 2569", f"{BAHT(reg)} คัน", T_OFF, (car.get("aftersales") or {}).get("source")))
+    if car.get("crash_test"):
+        t = car["crash_test"]
+        facts.append(_fact("ผลทดสอบชน", f"{t['program']} " + (f"{t['stars']} ดาว" if t.get("stars") is not None else (t.get("rating") or "")), T_OFF))
+    if car.get("ground_clearance_mm"):
+        facts.append(_fact("ใต้ท้องรถ", f"{car['ground_clearance_mm']} มม.", T_EST if "ground_clearance_mm" in est else T_OFF))
+    qs.append(_q("ศูนย์บริการใกล้บ้าน/ที่ทำงานอยู่ไหน อะไหล่หลักรอกี่วัน มีรถสำรองระหว่างซ่อมไหม", "Pantip: กระทู้ศูนย์ เช็กระยะ อะไหล่ · สคบ.: กรณีศูนย์ปิด"))
+    qs.append(_q("ขอตารางค่าเช็กระยะ 5 ปี และรายการที่ไม่อยู่ในประกัน (ยาง แบต 12V ผ้าเบรก)", "Pantip: กระทู้เช็กระยะและเปลี่ยนยาง"))
+    qs.append(_q("ลองเชื่อมมือถือ (CarPlay / Android Auto) และใช้เมนูจอระหว่างลองขับ", "J.D. Power IQS 2025: จอ/อินโฟเทนเมนต์เป็นปัญหาอันดับ 1"))
+    qs.append(_q("รุ่นนี้ลุยน้ำได้ลึกกี่ มม. ตามคู่มือ ถ้าน้ำเข้าห้องเครื่อง/แบต ประกันคุ้มไหม", "Pantip นับรวมเรื่องน้ำท่วมในหมวดนี้ · ค่ายส่วนใหญ่ไม่ประกาศ"))
+    secs["after"] = (facts, qs)
+
+    # 3. money
+    facts, qs = [], []
+    p = _fact("ราคาป้ายรุ่นเริ่มต้น", f"{BAHT(price)} บาท", T_OFF)
+    if budget:
+        p["note"] = (f"เกินงบที่ตั้งไว้ {BAHT(price - budget)} บาท" if price > budget else f"ต่ำกว่างบ {BAHT(budget - price)} บาท")
+    facts.append(p)
+    per_km = energy_cost_per_km(raw)
+    if per_km:
+        facts.append(_fact("ค่า" + ("ไฟ" if plug else "น้ำมัน") + "ต่อ กม.", f"{per_km:.2f} บาท", T_EST,
+                           "อัตราสิ้นเปลืองทางการ × ราคาพลังงานที่แอปตั้งไว้" + (" (อัตราสิ้นเปลืองเป็นค่าประมาณ)" if "economy" in est else "")))
+    facts.append(_fact("ดอกเบี้ยเช่าซื้อรถใหม่", "ไม่เกิน 10% ต่อปี (effective)", T_OFF, "ประกาศ สคบ. มีผล 11 ม.ค. 2566 ยืนยันกับประกาศ ธปท. ก่อนใช้"))
+    facts.append(_fact("ส่วนลดดอกเบี้ยเมื่อปิดก่อนกำหนด", "จ่ายไม่ถึง 1/3 ลด ≥60% · 1/3–2/3 ลด ≥70% · เกิน 2/3 ลดทั้งหมด", T_OFF, "ประกาศ สคบ. 2566"))
+    qs.append(_q("ขอใบเสนอราคาเป็นกระดาษ แยกราคารถ ส่วนลด ของแถม ค่าจดทะเบียน พ.ร.บ.", "Motor Expo: ข้อเสนอเป็นส่วนลด + ของแถม ต้องแยกเป็นตัวเงินจึงเทียบได้"))
+    qs.append(_q("ขอส่วนลดเงินสดแทนของแถมได้ไหม ผ่อน 0% แลกกับส่วนลดที่หายไปเท่าไร", "Pantip: \"ส่วนลด 20,000 ผ่อน 0% ดีไหม\""))
+    qs.append(_q("ประกันชั้น 1 ที่แถมเป็นของบริษัทไหน ซ่อมห้างหรืออู่ คุ้มน้ำท่วมไหม ปีที่ 2 ราวเท่าไร", "ประกันแถมบางฉบับไม่คุ้มภัยธรรมชาติ · ปีที่ 2 จ่ายเอง"))
+    qs.append(_q("เงินจองคืนได้ไหม ถ้าไฟแนนซ์ไม่อนุมัติหรือรอรถเกินกำหนด", "คู่มือ Motor Expo ไม่พูดเรื่องนี้ ผู้ซื้อต้องถามเอง"))
+    qs.append(_q("ดอกเบี้ยที่บอกเป็น flat หรือ effective มีค่าธรรมเนียมอะไรบ้าง บังคับทำประกันกับเจ้าไหนไหม", "ธปท. คุมเช่าซื้อตั้งแต่ 3 ธ.ค. 2568 ต้องเปิดเผยค่าธรรมเนียมทั้งหมด"))
+    secs["money"] = (facts, qs)
+
+    # 4. resale: no real used-car prices in the app, so facts are only what affects resale
+    facts, qs = [], []
+    facts.append(_fact("ราคามือสองของรุ่นนี้", "แอปยังไม่มีข้อมูลจริง", T_ASK, "ดูประกาศขายรุ่นเดียวกันอายุ 3–5 ปีเทียบเอง"))
+    net = {"wide": "ศูนย์บริการกว้างทั่วประเทศ", "growing": "ศูนย์กำลังขยาย"}.get(car.get("serviceNetwork"))
+    if net:
+        facts.append(_fact("เครือข่ายศูนย์", net, T_EST, "ศูนย์กว้าง = ซื้อขายมือสองง่ายกว่า"))
     if fuel == "ev":
-        _add(drive, drive_src,
-             "เช็กอัตราสิ้นเปลืองไฟจริงระหว่างเปิดแอร์และทดลองปรับระดับเบรกชาร์จไฟคืน (Regen)",
-             "มาตรฐานทดลองขับ EV")
-    if car.get("ground_clearance_mm") and car["ground_clearance_mm"] < 150:
-        _add(drive, drive_src,
-             f"ใต้ท้องสูง {car['ground_clearance_mm']} มม. ค่อนข้างต่ำ — ลองขับขึ้นทางลาดชันห้างหรือลูกระนาดสูง",
-             "สเปกทางการผู้ผลิต")
-    _add(drive, drive_src,
-         "ลองเชื่อมต่อ Apple CarPlay / Android Auto และทดสอบระบบสั่งงานภาษาไทยกับหน้าจอจริง",
-         "มาตรฐานทดลองขับ / Motor Show")
+        facts.append(_fact("ข้อควรรู้", "ราคา EV มือสองตกเร็ว เป็นเรื่องร้องเรียนหลักของ สคบ.", T_OFF, "Sanook พ.ค. 2026"))
+    qs.append(_q("มีโปรเทิร์นรถเก่าไหม ตีราคาเท่าไร ขอเป็นตัวเลข", "Pantip: กระทู้เทิร์นรถ/มือสองเทียบมือหนึ่ง"))
+    qs.append(_q("โฉมใหม่หรือไมเนอร์เชนจ์จะมาเมื่อไร", "Pantip: กระทู้ราคาตกหลังโฉมใหม่"))
+    qs.append(_q("ประกันตัวรถ" + (" และประกันแบต" if fuel in ("ev", "hybrid") else "") + " โอนให้เจ้าของคนถัดไปได้ไหม", "มีผลกับราคาขายต่อ"))
+    secs["resale"] = (facts, qs)
 
-    # --- 3. separate finance & pricing rules
-    _add(money, money_src,
-         f"ไม่ควรจ่ายเกินราคาขายปกติ {BAHT(price)} บาทสำหรับรุ่นเริ่มต้น หากมีบวกเพิ่มให้ขอแยกรายการเป็นลายลักษณ์อักษร",
-         "สเปกทางการผู้ผลิต")
-    if budget and price > budget:
-        _add(money, money_src,
-             f"รุ่นนี้สูงกว่างบที่คุณตั้งไว้ {BAHT(price - budget)} บาท ตั้งเพดานส่วนตัวให้ชัดก่อนคุยเพื่อไม่ให้หลุดงบ",
-             "งบประมาณที่คุณตั้งไว้")
-    _add(money, money_src,
-         "ถามไฟแนนซ์โดยตรง: ขอดอกเบี้ยแบบลดต้นลดดอก (Effective Rate) เทียบกับคงที่ (Flat Rate) และเงื่อนไขส่วนลดดอกเบี้ยเมื่อปิดบัญชีก่อนกำหนด",
-         "คุยกับไฟแนนซ์ (แยกจากเซลส์)")
-    _add(money, money_src,
-         "เช็กกับไฟแนนซ์ว่ามีการพ่วงประกันสินเชื่อ (คุ้มครองวงเงิน) หรือไม่ — กฎหมายไม่ได้บังคับทำ สามารถเลือกไม่รับได้",
-         "คุยกับไฟแนนซ์ (แยกจากเซลส์)")
-    _add(money, money_src,
-         "ขอเทียบของแถม (ฟิล์ม ประกันชั้น 1 พรม) เป็นส่วนลดเงินสด และเทียบใบเสนอราคาอย่างน้อย 2 โชว์รูมก่อนวางเงินจอง",
-         "มาตรฐานโชว์รูม / Motor Show")
+    # 5. EV / battery (full only for cars with a traction battery)
+    facts, qs = [], []
+    if fuel in ("ev", "hybrid"):
+        if raw.get("ev_range_km"):
+            facts.append(_fact("ระยะวิ่งต่อชาร์จ", f"{raw['ev_range_km']} กม.", T_EST if "ev_range_km" in est else T_OFF,
+                               "ตัวเลขตามมาตรฐานทดสอบ ใช้จริงมักน้อยกว่า"))
+        facts.append(_fact("รับประกันแบตแรงดันสูง", "แอปยังไม่มีข้อมูลรายรุ่น", T_ASK))
+        qs.append(_q("รับประกันแบตกี่ปี/กี่ กม. เคลมได้เมื่อความจุเหลือกี่ % อะไรทำให้หมดสิทธิ์", "Pantip: กระทู้แบต · ค่ายรับประกันไม่เท่ากัน"))
+        qs.append(_q("ต้องเข้าเช็กระยะที่ศูนย์ครบทุกครั้งไหม ประกันแบตถึงจะยังอยู่", "เงื่อนไขประกันแบตผูกกับการเช็กระยะ"))
+        qs.append(_q("ศูนย์ออกใบผลสุขภาพแบต (SoH) ให้ได้ไหม", "ใช้ตอนเคลมและตอนขายต่อ"))
+        qs.append(_q("ประกันภัยจ่ายค่าแบตเต็มก้อนหรือหักค่าเสื่อม", "เกณฑ์ประกัน EV 1 มิ.ย. 2567: วงเงินแบตลดปีละ 10% ต่ำสุด 50%"))
+        if plug:
+            qs.append(_q("แถมเครื่องชาร์จที่บ้าน (wallbox) พร้อมติดตั้งไหม ต้องเปลี่ยนมิเตอร์ไหม", "Pantip: กระทู้ชาร์จ"))
+    secs["ev"] = (facts, qs)
 
-    return [
-        {"key": "ask", "title": "1. ถามพนักงานขายที่โชว์รูม", "items": ask, "sources": ask_src},
-        {"key": "drive", "title": "2. เช็กตอนทดลองขับ (Test Drive)", "items": drive, "sources": drive_src},
-        {"key": "money", "title": "3. แยกส่วนคุยกับไฟแนนซ์ & เงื่อนไขเงิน", "items": money, "sources": money_src},
-    ]
-
-
-CHECK_PROMPT = """ตอบเป็นภาษาไทยเท่านั้น คุณช่วยผู้ซื้อรถเตรียมตัวก่อนไปโชว์รูมในไทย เขียนเคล็ดลับเฉพาะรุ่นนี้ไม่เกิน 3 ข้อ แต่ละข้อไม่เกิน 30 คำ
-ใช้เฉพาะข้อมูลใน JSON ที่ให้ (สเปก และหัวข้อกระทู้ Pantip ที่คนถามบ่อย) ห้ามแต่งตัวเลขหรือปัญหาที่ไม่มีในข้อมูล
-ถ้าหัวข้อกระทู้บอกเรื่องที่คนกังวล ให้แปลงเป็นคำถามที่ควรถามเซลส์ ห้ามคัดลอกหัวข้อกระทู้ตรง ๆ
-ตอบเป็น JSON เท่านั้น: {"tips": ["...", "..."]}"""
+    out = []
+    for key, (title, share, research) in TOPIC_META.items():
+        facts, qs = secs[key]
+        out.append({"key": key, "title": title, "share": share, "research": research,
+                    "applies": key != "ev" or fuel in ("ev", "hybrid"),
+                    "facts": facts, "threads": _threads_box(ths, key),
+                    "items": [q["text"] for q in qs], "sources": [q["why"] for q in qs]})
+    return out
 
 
 def checklist(car_id, budget=None):
     car = car_by_id(car_id)
     if car is None:
         return None
-    sections = _rules(car, budget)
-    tips, engine = [], "rules"
-    provider, key = pick_provider()
-    if provider:
-        facts = {k: car.get(k) for k in ("name", "price", "fuelType", "bodyType", "seats", "warrantyYears", "warrantyKm",
-                                         "crash_test", "ground_clearance_mm", "cargo_l", "serviceNetwork", "consumption")}
-        facts["pantip_titles"] = [t["title"] for t in (reviews.threads(car_id) or [])[:15]]
-        try:
-            text = _call_llm(provider, key, CHECK_PROMPT, [{"role": "user", "content": json.dumps(facts, ensure_ascii=False)}], json_mode=True)
-            m = re.search(r"\{.*\}", text, re.S)
-            got = json.loads(m.group(0)).get("tips", []) if m else []
-            tips = [re.sub(r"[*#`]", "", str(t)).strip()[:200] for t in got if str(t).strip()]
-            # keep Thai tips only: the model sometimes answers in English
-            tips = [t for t in tips if len(re.findall(r"[\u0E00-\u0E7F]", t)) >= len(t) * 0.4]
-            # drop a tip that carries a number we never gave the model (e.g. an invented tyre size)
-            given = re.sub(r"[,\s]", "", json.dumps(facts, ensure_ascii=False))
-            tips = [t for t in tips if all(n in given for n in re.findall(r"\d+(?:\.\d+)?", t.replace(",", "")))][:3]
-            engine = "llm:" + provider if tips else "rules"
-        except Exception as e:  # rules list is complete on its own
-            print("[checklist] LLM failed:", repr(e)[:200])
-    if tips:
-        sections.insert(0, {
-            "key": "tips",
-            "title": "จุดสังเกตเฉพาะรุ่น (สรุปจากสเปกและกระทู้ Pantip)",
-            "items": tips,
-            "sources": ["กระทู้ Pantip + สเปกผู้ผลิต"] * len(tips),
-        })
+    from app.matching import CARS_V2
+    raw = next(c for c in CARS_V2 if c["id"] == car_id)
+    sections = _topics(car, raw, budget)
     pantip_list = reviews.threads(car_id) or []
     summary = {
         "name": car["name"],
@@ -203,4 +221,4 @@ def checklist(car_id, budget=None):
         "official_url": car.get("official_url"),
         "pantip_count": len(pantip_list),
     }
-    return {"car_id": car_id, "name": car["name"], "engine": engine, "sections": sections, "summary": summary}
+    return {"car_id": car_id, "name": car["name"], "engine": "rules", "pantip_fetched": reviews.fetched(), "sections": sections, "summary": summary}
