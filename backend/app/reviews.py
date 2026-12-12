@@ -20,6 +20,15 @@ THEMES = {
     "price": ("ราคา / โปรโมชัน / ไฟแนนซ์", ["ราคา", "โปร", "ส่วนลด", "ดาวน์", "ผ่อน", "ไฟแนนซ์", "ดอกเบี้ย", "ขายต่อ", "มือสอง"]),
 }
 
+# The 5 showroom-sheet topics (research doc 11 Dec 2026); a title can land in more than one.
+TOPICS = {
+    "trim": ["รุ่นย่อย", "รุ่นไหน", "ตัวไหน", "คันไหน", "อันไหน", "เทียบ", "vs", "ดีไหม", "ดีมั้ย", "ดีมั๊ย", "คุ้ม", "เลือก", "ลังเล", "ท็อป", "top"],
+    "after": ["ปัญหา", "อาการ", "เสียง", "ศูนย์", "เช็คระยะ", "เช็กระยะ", "ซ่อม", "อะไหล่", "ยาง", "ล้อ", "น้ำท่วม", "ลุยน้ำ", "พัง", "รั่ว", "สั่น", "warranty", "รับประกัน"],
+    "money": ["ราคา", "ส่วนลด", "โปร", "ของแถม", "ผ่อน", "ดาวน์", "ดอกเบี้ย", "ไฟแนนซ์", "ประกันภัย", "ประกันชั้น", "เคลม"],
+    "resale": ["มือสอง", "มือ 2", "มือ2", "ขายต่อ", "ราคาตก", "เทิร์น", "ขายรถ"],
+    "ev": ["แบต", "ชาร์จ", "charge", "วิ่งได้", "ระยะทาง", "kwh"],
+}
+
 _data = None
 
 
@@ -37,6 +46,15 @@ def _load():
 def threads(car_id):
     c = _load()["cars"].get(str(car_id))
     return c["threads"] if c else None
+
+
+def topics_of(title):
+    t = title.lower()
+    return [k for k, words in TOPICS.items() if any(w in t for w in words)]
+
+
+def fetched():
+    return _load().get("fetched")
 
 
 def themes_of(title):
