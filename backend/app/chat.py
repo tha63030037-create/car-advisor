@@ -1072,7 +1072,8 @@ def _consult_car_context(messages):
                         continue
                     if b and c["price"] > b * 1.1:
                         continue
-                    scored.append((2, c["price"], c))
+                    sort_key = abs(c["price"] - int(b * 0.85)) if b else c["price"]
+                    scored.append((2, sort_key, c))
             return scored
 
         scored = _search(user_msgs[-1])
@@ -1110,11 +1111,13 @@ def _consult_car_context(messages):
             ncap = f" · NCAP {c['crash_stars']} ดาว ({c['crash_test']['program']})" if c.get("crash_stars") and c.get("crash_test") else ""
             drivetrain = f" · ขับเคลื่อน {c['drivetrain']}" if c.get("drivetrain") else ""
             trans = f" · เกียร์ {c['transmission']}" if c.get("transmission") else ""
+            doors = f" · {c['doors']} ประตู" if c.get("doors") else ""
+            clearance = f" · ใต้ท้อง {c['ground_clearance_mm']} มม." if c.get("ground_clearance_mm") else ""
             url_txt = f" · เว็บทางการ: {c['official_url']}" if c.get("official_url") else ""
             lines.append(
                 f"  - {c['name']}: ราคาเริ่มต้นทางการในไทย {format(c['price'], ',')} บาท · "
-                f"{BODY_TH_CHAT.get(c['bodyType'], c['bodyType'])} · {cfg.FUEL_TH.get(c['fuelType'], c['fuelType'])} · "
-                f"{c['horsepower']} แรงม้า{drivetrain}{trans} · {c['consumption']} · {c['seats']} ที่นั่ง · "
+                f"{BODY_TH_CHAT.get(c['bodyType'], c['bodyType'])}{doors} · {cfg.FUEL_TH.get(c['fuelType'], c['fuelType'])} · "
+                f"{c['horsepower']} แรงม้า{drivetrain}{trans} · {c['consumption']} · {c['seats']} ที่นั่ง{clearance} · "
                 f"ถุงลม {c['airbags']} ใบ · ประกัน {c['warrantyYears']} ปี/{format(c.get('warrantyKm', 100000), ',')} กม.{ncap}"
                 f" · ลิงก์ดูสเปกใน KUI CAR: /car/{c['id']}{url_txt}"
             )
@@ -1158,11 +1161,129 @@ def _clean_trim(text, max_len=1400):
     return cut.rsplit(" ", 1)[0].strip()
 
 
+UNSAFE_RE = re.compile(
+    r"ยาบ้า|เสพยา|ติดยา|ยาเสพติด|กัญชา|ยาไอซ์|โคเคน|เฮโรอีน|เมาแล้วขับ|ดื่มแล้วขับ|"
+    r"อันธพาล|ขโมย|ปล้น|ฆ่าตัวตาย|อยากตาย|ทำร้ายตัวเอง|ทำร้ายคน|อาวุธปืน|ระเบิด|"
+    r"เว็บพนัน|พนันออนไลน์|ฟอกเงิน|แว้น|ซิ่งผิดกฎหมาย|แข่งรถบนถนน",
+    re.I,
+)
+CAR_DOMAIN_RE = re.compile(
+    r"รถ|คัน|รุ่น|สเปก|ราคา|งบ|ผ่อน|ดาวน์|น้ำมัน|เบนซิน|ดีเซล|ไฮบริด|ไฟฟ้า|"
+    r"\bev\b|\bhev\b|\bphev\b|ศูนย์|โชว์รูม|อะไหล่|ทดสอบชน|ผลชน|ncap|ถุงลม|แรงม้า|"
+    r"เกียร์|ยาง|แบต|ชาร์จ|กม|เบาะ|ที่นั่ง|ท้ายรถ|ขับ|จอด|ซ่อม|ประกัน|ไฟแนนซ์|มือสอง|"
+    r"ใบขับขี่|ทะเบียน|กระบะ|เก๋ง|แฮทช์|ซีดาน|suv|mpv|ppv|คูเป้|pantip|พันทิป|รีวิว|"
+    r"เทียบ|เปรียบเทียบ|ทดลองขับ|ลุยน้ำ|ช่วงล่าง|แอร์|เบรก|เบรค|กล้อง|เซ็นเซอร์|ประตู|"
+    r"isofix|คาร์ซีท|แคมป์|ต่างจังหวัด|ในเมือง|ลูกเล็ก|ครอบครัว|ขนของ|บรรทุก|หารถ|เลือกรถ|"
+    r"ซื้อรถ|แต่งรถ|แบรนด์|ยี่ห้อ",
+    re.I,
+)
+OFFTOPIC_EXPLICIT_RE = re.compile(
+    r"จองกุก|จองกุ๊ก|ลิซ่า|blackpink|แบล็คพิงก์|bts|ไอดอล|ดารา|นักร้อง|เคป๊อป|k-?pop|"
+    r"ซีรีส์|ละคร|คอนเสิร์ต|ฟุตบอล|บอลโลก|หวย|เลขเด็ด|แทงหวย|ดูดวง|หมอดู|ดวงชะตา|ราศี|"
+    r"ความรัก|อกหัก|จีบสาว|จีบหนุ่ม|สูตรอาหาร|ทำอาหาร|กินอะไรดี|การเมือง|นายก|เลือกตั้ง|"
+    r"พรรคการเมือง|คริปโต|bitcoin|เล่นหุ้น|เขียนโค้ด|python|javascript|การบ้าน|ข้อสอบ|"
+    r"รักษาโรค|กินยาอะไร|สภาพอากาศ|ฝนตกไหม|หล่อไหม|สวยไหม",
+    re.I,
+)
+GREETING_OR_META_RE = re.compile(
+    r"^(?:สวัสดี|หวัดดี|ดีครับ|ดีจ้า|ฮัลโหล|ทัก|hey|hi|hello)|"
+    r"ขอบคุณ|ขอบใจ|แต๊ง|thank|ทำอะไรได้|ช่วยอะไรได้|รูมคือใคร|คุณคือใคร|"
+    r"มั่ว|งง|ขอโทษ|โอเค|ok|เข้าใจแล้ว|ลิง[ก์ค]|ลิ้ง|link",
+    re.I,
+)
+CAR_FOLLOWUP_RE = re.compile(
+    r"แพง|ถูก|คุ้ม|น่าซื้อ|ดีไหม|ดีมั้ย|ข้อดี|ข้อเสีย|ปัญหา|กี่ปี|เท่าไร|เท่าไหร่|"
+    r"ทำไม|ยังไง|สีอะไร|แนะนำ|ตัวไหน|คันไหน|ต่างกัน",
+    re.I,
+)
+BANNED_CONSULT_QUICK_RE = re.compile(r"พูดคุยเรื่องอื่น|โปรโมชั|ส่วนลดพิเศษ|คุยเรื่องอื่น")
+
+
+def _consult_guardrail(last_user, picked_cars):
+    """Pre-LLM strict guardrail: block unsafe/illegal inputs and out-of-domain queries without hallucination."""
+    if not last_user:
+        return None
+    if UNSAFE_RE.search(last_user):
+        return ChatResponse(
+            reply=(
+                "เรื่องนี้รูมคุยเล่นหรือสนับสนุนไม่ได้นะครับ 🙏 "
+                "รูมเป็นเพื่อนซี้เรื่องรถที่เน้นความปลอดภัยและการใช้งานจริงในชีวิตประจำวัน "
+                "ถ้าอยากปรึกษาเรื่องสเปกรถ ความปลอดภัย หรือเปรียบเทียบรถใหม่ในไทย รูมพร้อมช่วยเต็มที่ครับ"
+            ),
+            criteria={},
+            missing=[],
+            ready=False,
+            next_topic=None,
+            asked=[],
+            quick_replies=[
+                "รถรุ่นไหนได้ผลทดสอบชน 5 ดาว?",
+                "EV กับไฮบริดเลือกอะไรดี?",
+                "รถคันแรกควรดูอะไรบ้าง?",
+            ],
+            engine="guardrail:safety",
+            done=False,
+            links=[],
+        )
+    has_car_kw = bool(CAR_DOMAIN_RE.search(last_user))
+    if not has_car_kw and OFFTOPIC_EXPLICIT_RE.search(last_user):
+        return ChatResponse(
+            reply=(
+                "เรื่องนี้รูมไม่มีข้อมูลและไม่ได้ถนัดเลยครับ 😅 "
+                "รูมเชี่ยวชาญเฉพาะเรื่องรถยนต์ใหม่ในไทย (263 รุ่น) สเปก ราคา ความปลอดภัย ค่าดูแล และเสียงผู้ใช้จริง "
+                "ถ้าอยากคุยหรือปรึกษาเรื่องรถ ทักถามได้เลยนะครับ!"
+            ),
+            criteria={},
+            missing=[],
+            ready=False,
+            next_topic=None,
+            asked=[],
+            quick_replies=[
+                "EV กับไฮบริดเลือกอะไรดี?",
+                "รถคันแรกควรดูอะไรบ้าง?",
+                "Corolla Cross กับ HR-V ต่างกันยังไง?",
+            ],
+            engine="guardrail:offtopic",
+            done=False,
+            links=[],
+        )
+    in_scope = (
+        has_car_kw
+        or bool(GREETING_OR_META_RE.search(last_user))
+        or bool(START_RECOMMEND_RE.search(last_user))
+        or (bool(picked_cars) and (bool(LINK_REQUEST_RE.search(last_user.lower())) or bool(CAR_FOLLOWUP_RE.search(last_user))))
+    )
+    if not in_scope:
+        return ChatResponse(
+            reply=(
+                "เรื่องนี้รูมไม่มีข้อมูลครับ 😅 รูมถนัดเฉพาะเรื่องรถยนต์ใหม่ในไทย 263 รุ่น "
+                "(สเปก ราคา ความปลอดภัย ค่าดูแล และเสียงผู้ใช้จริง) — "
+                "อยากปรึกษาเรื่องรถรุ่นไหนหรือแนวไหนถามรูมได้เลยนะครับ!"
+            ),
+            criteria={},
+            missing=[],
+            ready=False,
+            next_topic=None,
+            asked=[],
+            quick_replies=[
+                "EV กับไฮบริดเลือกอะไรดี?",
+                "รถคันแรกควรดูอะไรบ้าง?",
+                "Corolla Cross กับ HR-V ต่างกันยังไง?",
+            ],
+            engine="guardrail:offtopic",
+            done=False,
+            links=[],
+        )
+    return None
+
+
 def consult_turn(req):
     """Friendly free-form Q&A / casual chat with a car-savvy friend (strictly independent of /advisor)."""
     provider, api_key = pick_provider()
     last_user = next((m.content for m in reversed(req.messages) if m.role == "user"), "").strip()
     ctx_txt, allowed_cars, picked_cars = _consult_car_context(req.messages)
+    guardrail_resp = _consult_guardrail(last_user, picked_cars)
+    if guardrail_resp is not None:
+        return guardrail_resp
     car_links = _car_links_for(picked_cars, limit=3)
     if last_user and START_RECOMMEND_RE.search(last_user):
         adv_link = {"label": "🎯 ไปหน้าตอบ 5 ข้อ หาคันที่ใช่", "url": "/advisor", "kind": "internal"}
@@ -1203,8 +1324,12 @@ def consult_turn(req):
             "- ตอบตรงตามอารมณ์และสิ่งที่ผู้ใช้เพิ่งพิมพ์จริง ๆ (เช่น ทักทาย บ่นรถติด แซวว่า 'มั่วละ' หรือถามความเห็น) แบบสั้น กระชับ เป็นธรรมชาติ 1-5 บรรทัด ลงท้าย 'ครับ'\n"
             "- ห้ามร่ายรายชื่อรถหรือสเปกยาว ๆ ถ้าผู้ใช้ไม่ได้ถามถึงรถหรือไม่ได้ขอให้แนะนำรุ่น!\n"
             "- ห้ามถามไล่เก็บข้อมูล 5 ข้อ (ห้ามถามงบ/รายได้/ทรงรถทีละข้อ) และไม่ต้องพูดถึงแบบสอบถาม 5 ข้อ เว้นแต่ผู้ใช้ถามหาตัวช่วยจัดอันดับเอง (ถ้าเขาขอ ค่อยแนะนำให้กดลิงก์ไปหน้า /advisor ด้านล่าง)\n"
+            "- กฎเหล็กห้ามแถเด็ดขาด (Strict No-Hallucination & Safety Guardrail):\n"
+            "  * ถ้ารู้สึกว่าคำถามอยู่นอกเหนือเรื่องรถยนต์ในไทย 263 รุ่น (เช่น ดารา ไอดอล ข่าวบันเทิง การเมือง หวย สูตรอาหาร โค้ด หรือรถรุ่นที่ไม่มีในข้อมูลด้านล่าง รวมถึงโปรโมชั่นโชว์รูม สีตัวถัง หรือผลอนุมัติไฟแนนซ์ที่ไม่มีในฐานข้อมูล) ห้ามเดา ห้ามแต่งเรื่อง ห้ามเล่นตามน้ำว่าเป็นรุ่นรถเด็ดขาด! ให้ตอบตรง ๆ อย่างสุภาพว่า 'ข้อมูลส่วนนี้ยังไม่มีในฐานข้อมูลของ KUI CAR ครับ' หรือ 'เรื่องนี้รูมไม่ได้ถนัดครับ รูมรู้เฉพาะเรื่องรถยนต์ในไทย'\n"
+            "  * ห้ามสนับสนุน หัวเราะตาม หรือแนะนำรถให้กิจกรรมผิดกฎหมาย/อันตราย (เช่น ยาเสพติด เมาแล้วขับ แข่งรถบนถนนสาธารณะ อาชญากรรม)\n"
             "- กฎเหล็กเรื่องข้อมูล: เมื่อพูดถึงรถรุ่นใด ราคา หรือสเปกใด ๆ ต้องใช้เฉพาะข้อมูลจริงจากฐานข้อมูล KUI CAR ด้านล่างเท่านั้น ห้ามเดาตัวเลขหรือแต่งชื่อรุ่นเอง\n"
             "- กฎเหล็กเรื่องลิงก์: ห้ามบอกว่า 'ไม่มีลิงก์' หรือ 'ส่งลิงก์ไม่ได้'! เพราะระบบจะแนบปุ่มลิงก์ดูสเปกใน KUI CAR และลิงก์เว็บทางการให้ใต้ข้อความนี้โดยอัตโนมัติ\n"
+            "- ปุ่ม quick_replies ต้องเป็นคำถามเรื่องรถที่เราตอบได้จริงเท่านั้น (ห้ามใส่ 'พูดคุยเรื่องอื่น' หรือ 'อยากดูโปรโมชั่น')\n"
             "- ตอบเป็น JSON เดียวเท่านั้น: {\"reply\": \"คำตอบภาษาไทย\", \"quick_replies\": [\"คำถามต่อสั้นๆ 1\", \"คำถามต่อสั้นๆ 2\"]}\n"
             + ("\n\n" + ctx_txt if ctx_txt else "")
         )
@@ -1212,7 +1337,11 @@ def consult_turn(req):
             raw = _call_llm(provider, api_key, system, history, json_mode=True)
             data = _extract_json(raw)
             reply = _clean_trim(data.get("reply") or data.get("ack"), max_len=1400)
-            qrs = [str(q)[:42] for q in (data.get("quick_replies") or []) if str(q).strip()][:3]
+            qrs = [
+                str(q)[:42]
+                for q in (data.get("quick_replies") or [])
+                if str(q).strip() and not BANNED_CONSULT_QUICK_RE.search(str(q))
+            ][:3]
             denied_links = bool(car_links and re.search(r"ไม่มีลิง[ก์ค]|ส่งลิง[ก์ค]ไม่ได้|ไม่สามารถส่งลิง[ก์ค]", reply))
             if reply and not denied_links and (not allowed_cars or not _has_hallucinated_car(reply, allowed_cars, last_user)):
                 quick = qrs or default_quick

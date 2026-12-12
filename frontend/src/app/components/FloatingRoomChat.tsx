@@ -193,7 +193,7 @@ export default function FloatingRoomChat() {
             <img src="/mascot/room-avatar.png" alt="น้องรูม" className="vp-av" width={36} height={36} />
             <div className="vp-title">
               <b>น้องรูม (VROOMI) · เพื่อนซี้คุยเรื่องรถ</b>
-              <span>{busy ? "กำลังค้นข้อมูลจาก 263 รุ่น…" : "เพื่อนซี้คุยเรื่องรถ ถาม-ปรึกษาได้ทุกเรื่อง"}</span>
+              <span>{busy ? "กำลังค้นข้อมูลจาก 263 รุ่น…" : "เพื่อนซี้ปรึกษาเรื่องรถใหม่ในไทย 263 รุ่น"}</span>
             </div>
             <div className="vp-acts">
               {msgs.length > 0 && (
