@@ -2,22 +2,19 @@
 
 /**
  * Floating VROOMI AI Chat Widget (bottom-right corner across the site).
- * Serves as the optional AI companion ("ตัวเสริม") accessible on any page
- * without leaving the current flow. Reuses /api/chat + GraphRAG [S#] sources.
+ * Pure casual/conversational AI car companion ("ตัวเสริม"), strictly separated
+ * from the 5-step /advisor flow and its stored criteria.
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  baht,
   GraphPath,
   GraphSource,
-  loadLastCriteria,
   postJSON,
   SOURCE_KIND_TH,
   useCompare,
 } from "../lib/api";
-import { useCatalogue } from "./Site";
 
 type Msg = {
   kind: "bot" | "user";
@@ -30,39 +27,29 @@ type Msg = {
 const STORAGE_KEY = "kuicar:floating-chat";
 const MAX_STORED_MSGS = 30;
 
-const DEFAULT_CHIPS = [
+const STARTER_CHIPS = [
   "EV กับไฮบริดเลือกอะไรดี?",
   "รถคันแรกควรดูอะไรบ้าง?",
   "Corolla Cross กับ HR-V ต่างกันยังไง?",
+  "ไปโชว์รูมควรถามเซลส์เรื่องอะไรดี?",
 ];
 
 export default function FloatingRoomChat() {
   const path = usePathname() || "";
   const cmp = useCompare();
-  const { cars } = useCatalogue();
 
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [engine, setEngine] = useState("");
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [savedCriteria, setSavedCriteria] = useState<any | null>(null);
-  const [replyChips, setReplyChips] = useState<string[] | null>(null);
+  const [quickChips, setQuickChips] = useState<string[]>(STARTER_CHIPS);
   const [hasAdvisorTray, setHasAdvisorTray] = useState(false);
 
   const streamRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const hidden = path.startsWith("/chat") || path.startsWith("/admin");
-
-  const carMatch = path.match(/^\/car\/(\d+)/);
-  const currentCarId = carMatch ? Number(carMatch[1]) : null;
-  const currentCar = useMemo(
-    () => (currentCarId && cars ? cars.find((c) => c.id === currentCarId) ?? null : null),
-    [currentCarId, cars],
-  );
 
   // Restore stored chat history after hydration
   useEffect(() => {
@@ -87,12 +74,6 @@ export default function FloatingRoomChat() {
       /* ignore storage errors */
     }
   }, [msgs, hydrated]);
-
-  // Refresh saved /advisor criteria whenever popup opens or route changes
-  useEffect(() => {
-    setSavedCriteria(loadLastCriteria());
-    setReplyChips(null);
-  }, [path, open]);
 
   // Watch for in-flow compare tray (.cmp-tray) on /advisor so FAB never overlaps it
   useEffect(() => {
@@ -125,59 +106,27 @@ export default function FloatingRoomChat() {
     };
   }, [open]);
 
-  const contextChips = useMemo(() => {
-    if (currentCar) {
-      return [
-        `${currentCar.name} มีปัญหาที่คนใช้จริงบ่นไหม?`,
-        `${currentCar.name} ค่าดูแลรายปีประมาณเท่าไร?`,
-        `ไปโชว์รูมดู ${currentCar.name} ควรถามอะไรบ้าง?`,
-      ];
-    }
-    if (savedCriteria?.budget) {
-      return [
-        `เปรียบเทียบรุ่นเด่นในงบ ${baht(savedCriteria.budget)} บ. ให้หน่อย`,
-        "ไปโชว์รูมควรถามเซลส์เรื่องอะไรบ้าง?",
-        "EV กับไฮบริดเลือกอะไรดี?",
-      ];
-    }
-    return DEFAULT_CHIPS;
-  }, [currentCar, savedCriteria]);
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const apiCriteria = (c: any | null) => {
-    if (!c) return undefined;
-    const { _ui: _ignored, ...rest } = c;
-    void _ignored;
-    return rest.budget ? rest : undefined;
-  };
-
   const askQuestion = useCallback(
     async (text: string) => {
       const t = text.trim();
       if (!t || busy) return;
-      const activeCrit = loadLastCriteria() || savedCriteria;
       const history = [
         ...msgs.map((m) => ({ role: m.kind === "user" ? "user" : "assistant", content: m.text })),
         { role: "user", content: t },
       ];
       setMsgs((cur) => [...cur, { kind: "user", text: t }]);
       setInput("");
-      setReplyChips(null);
+      setQuickChips([]);
       setBusy(true);
       try {
-        const cleanCrit = apiCriteria(activeCrit);
-        const hasContext = !!cleanCrit;
-        const asked = hasContext
-          ? ["budget", "income", "stretch", "usage", "design", "fuel", "brand", "priorities"].flatMap((x) => [x, x])
-          : [];
+        // Strictly standalone consult chat — never inject /advisor criteria
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const r: any = await postJSON("/api/chat", {
           messages: history.slice(-12),
-          criteria: cleanCrit || {},
-          asked,
-          intent: hasContext ? "refine" : "consult",
+          criteria: {},
+          asked: [],
+          intent: "consult",
         });
-        setEngine(r.engine || "");
         setMsgs((cur) => [
           ...cur,
           {
@@ -188,19 +137,22 @@ export default function FloatingRoomChat() {
             paths: Array.isArray(r.graph_paths) && r.graph_paths.length ? r.graph_paths : undefined,
           },
         ]);
-        if (Array.isArray(r.quick_replies) && r.quick_replies.length) {
-          setReplyChips(r.quick_replies.slice(0, 3));
-        }
+        setQuickChips(
+          Array.isArray(r.quick_replies) && r.quick_replies.length
+            ? r.quick_replies.slice(0, 3)
+            : [],
+        );
       } catch {
         setMsgs((cur) => [
           ...cur,
           { kind: "bot", text: "ขอโทษครับ ตอนนี้รูมตอบไม่ได้ ลองพิมพ์ใหม่อีกครั้งนะครับ" },
         ]);
+        setQuickChips(STARTER_CHIPS);
       } finally {
         setBusy(false);
       }
     },
-    [busy, msgs, savedCriteria],
+    [busy, msgs],
   );
 
   // Listen for custom "kuicar:open-room-chat" events from anywhere in the app
@@ -218,8 +170,7 @@ export default function FloatingRoomChat() {
 
   const resetChat = () => {
     setMsgs([]);
-    setReplyChips(null);
-    setEngine("");
+    setQuickChips(STARTER_CHIPS);
     try {
       window.sessionStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -231,7 +182,7 @@ export default function FloatingRoomChat() {
 
   const hasGlobalTray = cmp.ids.length > 0 && !path.startsWith("/compare") && !path.startsWith("/advisor");
   const raised = hasGlobalTray || hasAdvisorTray;
-  const activeChips = replyChips ?? contextChips;
+  const shownChips = quickChips.length > 0 ? quickChips : (msgs.length === 0 ? STARTER_CHIPS : []);
 
   return (
     <div className={`vroomi-root${raised ? " raised" : ""}${open ? " is-open" : ""}`}>
@@ -241,8 +192,8 @@ export default function FloatingRoomChat() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/mascot/room-avatar.png" alt="น้องรูม" className="vp-av" width={36} height={36} />
             <div className="vp-title">
-              <b>น้องรูม (VROOMI) · ผู้ช่วย AI</b>
-              <span>{busy ? "กำลังค้นข้อมูลจาก 263 รุ่น…" : "ถามสเปก ราคา ผลชน และเสียง Pantip"}</span>
+              <b>น้องรูม (VROOMI) · เพื่อนซี้คุยเรื่องรถ</b>
+              <span>{busy ? "กำลังค้นข้อมูลจาก 263 รุ่น…" : "เพื่อนซี้คุยเรื่องรถ ถาม-ปรึกษาได้ทุกเรื่อง"}</span>
             </div>
             <div className="vp-acts">
               {msgs.length > 0 && (
@@ -259,23 +210,12 @@ export default function FloatingRoomChat() {
             </div>
           </header>
 
-          {(currentCar || savedCriteria?.budget) && (
-            <div className="vp-ctx">
-              {currentCar && <span className="vp-ctag">🚗 กำลังดู: <b>{currentCar.name}</b></span>}
-              {savedCriteria?.budget && (
-                <span className="vp-ctag">📌 งบ <b>{baht(savedCriteria.budget)} บ.</b></span>
-              )}
-            </div>
-          )}
-
           <div className="vp-stream" ref={streamRef} aria-live="polite">
             <div className="vp-row bot">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/mascot/room-avatar.png" alt="" className="vp-mav" width={26} height={26} />
               <div className="vp-bubble">
-                {currentCar
-                  ? `หวัดดีครับ! เห็นกำลังดู ${currentCar.name} อยู่ 🚗 ถามรูมเรื่องจุดเด่น ปัญหาจากผู้ใช้จริงใน Pantip หรือเทียบกับรุ่นอื่นได้เลยครับ`
-                  : "หวัดดีครับ ผมรูม (VROOMI) 👋 ถามเรื่องรถ ค่าน้ำมัน/ไฟ ผลทดสอบชน หรือเสียงผู้ใช้จริงใน Pantip ได้ทุกหน้าเลยครับ"}
+                หวัดดีครับ ผมรูม (VROOMI) เพื่อนซี้คุยเรื่องรถ 👋 คุยเล่น ปรึกษาเรื่องรถ เช็กราคา เทียบรุ่น หรือถามปัญหาจากคนใช้จริง ทักมาคุยกันได้เต็มที่เลยครับ
               </div>
             </div>
 
@@ -353,9 +293,9 @@ export default function FloatingRoomChat() {
             )}
           </div>
 
-          {activeChips.length > 0 && !busy && (
+          {shownChips.length > 0 && !busy && (
             <div className="vp-quick">
-              {activeChips.map((q) => (
+              {shownChips.map((q) => (
                 <button key={q} type="button" onClick={() => askQuestion(q)}>
                   {q}
                 </button>
@@ -375,14 +315,13 @@ export default function FloatingRoomChat() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               maxLength={500}
-              aria-label="พิมพ์ถามน้องรูม AI"
-              placeholder={currentCar ? `ถามเรื่อง ${currentCar.name}...` : "ถามน้องรูมเรื่องรถ..."}
+              aria-label="พิมพ์คุยกับน้องรูม AI"
+              placeholder="ทักมาคุยหรือถามเรื่องรถได้เลย..."
             />
             <button type="submit" disabled={busy || !input.trim()}>
               ส่ง
             </button>
           </form>
-          {engine === "rules" && <p className="vp-eng">โหมดอ่านคำสำคัญ (ไม่ได้เชื่อม LLM)</p>}
         </section>
       )}
 
@@ -564,21 +503,6 @@ export default function FloatingRoomChat() {
           background: rgba(255, 255, 255, 0.28);
         }
 
-        .vroomi-root .vp-ctx {
-          padding: 6px 12px;
-          background: #f3ecff;
-          border-bottom: 1px solid #e2d6ff;
-          display: flex;
-          flex-wrap: wrap;
-          gap: 6px 12px;
-          font-size: 12px;
-          color: #2d3d5a;
-          flex-shrink: 0;
-        }
-        .vroomi-root .vp-ctag b {
-          color: #5a00d6;
-        }
-
         .vroomi-root .vp-stream {
           flex: 1;
           overflow-y: auto;
@@ -757,13 +681,6 @@ export default function FloatingRoomChat() {
         .vroomi-root .vp-ask button:disabled {
           opacity: 0.4;
           cursor: default;
-        }
-        .vroomi-root .vp-eng {
-          font-size: 11px;
-          color: #64748b;
-          text-align: center;
-          margin: 0 0 6px;
-          background: #fff;
         }
 
         @media (max-width: 640px) {

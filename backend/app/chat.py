@@ -1159,18 +1159,22 @@ def _clean_trim(text, max_len=1400):
 
 
 def consult_turn(req):
-    """Friendly free-form Q&A / car lookup mode before the user commits to the 5-step advisor."""
+    """Friendly free-form Q&A / casual chat with a car-savvy friend (strictly independent of /advisor)."""
     provider, api_key = pick_provider()
     last_user = next((m.content for m in reversed(req.messages) if m.role == "user"), "").strip()
     ctx_txt, allowed_cars, picked_cars = _consult_car_context(req.messages)
     car_links = _car_links_for(picked_cars, limit=3)
-    g = _graph_context(req.criteria, last_user, [c["id"] for c in picked_cars[:3]]) if picked_cars else None
+    if last_user and START_RECOMMEND_RE.search(last_user):
+        adv_link = {"label": "🎯 ไปหน้าตอบ 5 ข้อ หาคันที่ใช่", "url": "/advisor", "kind": "internal"}
+        if not any(l.get("url") == "/advisor" for l in car_links):
+            car_links = [adv_link] + car_links
+    g = _graph_context({}, last_user, [c["id"] for c in picked_cars[:3]]) if picked_cars else None
     if g:
         ctx_txt = (ctx_txt + GRAPH_RULES + g["context"]).strip()
     default_quick = [
-        "🎯 ช่วยหารถที่ใช่ให้หน่อย (5 คำถาม)",
         "EV กับไฮบริดเลือกอะไรดี?",
         "รถคันแรกควรดูอะไรบ้าง?",
+        "ไปโชว์รูมควรถามเซลส์เรื่องอะไรดี?",
     ]
 
     # Fast, 100% accurate reply when user directly asks for links ("มีลิงค์มั้ย", "ขอลิงก์")
@@ -1184,9 +1188,9 @@ def consult_turn(req):
             + "\n".join(summary_lines)
         )
         return ChatResponse(
-            reply=reply, criteria=dict(req.criteria), missing=[], ready=False,
-            next_topic=None, asked=list(req.asked),
-            quick_replies=["🎯 ช่วยหารถที่ใช่ให้หน่อย (5 คำถาม)", "เทียบจุดเด่นของรุ่นนี้ให้หน่อย"],
+            reply=reply, criteria={}, missing=[], ready=False,
+            next_topic=None, asked=[],
+            quick_replies=["เทียบจุดเด่นของรุ่นนี้ให้หน่อย", "รุ่นนี้มีปัญหาที่คนใช้บ่นไหม?"],
             engine="llm:" + provider if provider else "rules", done=False, links=car_links,
         )
 
@@ -1194,12 +1198,13 @@ def consult_turn(req):
         history = [{"role": m.role, "content": m.content} for m in req.messages[-MAX_HISTORY:]]
         system = (
             PERSONA
-            + "\n\n=== โหมดคุยปรึกษาเรื่องรถอิสระ (ยังไม่เริ่มทำแบบสอบถาม 5 ข้อ) ===\n"
-            "- คุณกำลังคุยกับผู้ใช้แบบเพื่อนซี้ด้านรถยนต์ ตอบคำถามให้เข้าใจง่าย เป็นกันเอง อบอุ่น ลงท้าย 'ครับ'\n"
-            "- ความยาวกระชับ 3-7 บรรทัด (ไม่เกิน 900 ตัวอักษร) อ่านง่าย ไม่ต้องร่ายรายการสเปกยืดยาว\n"
-            "- ไม่ต้องบังคับถามงบหรือเริ่ม 5 คำถามเอง รอให้ลูกค้าอยากเริ่มค่อยเริ่ม แต่ตอนท้ายชวนเบาๆ ได้ว่าถ้าอยากให้ช่วยคัดรถที่ใช่บอกได้เลย\n"
-            "- กฎเหล็กเรื่องข้อมูล: ห้ามเดาราคา ห้ามแต่งสเปกเสริม และห้ามแต่งชื่อรุ่นรถเองเด็ดขาด! ใช้เฉพาะราคาและสเปกจริงจากฐานข้อมูล KUI CAR ด้านล่างเท่านั้น\n"
-            "- กฎเหล็กเรื่องลิงก์: ห้ามบอกว่า 'ไม่มีลิงก์' หรือ 'ส่งลิงก์ไม่ได้'! เพราะระบบจะแนบปุ่มลิงก์ดูสเปกใน KUI CAR และลิงก์เว็บทางการให้ใต้ข้อความนี้โดยอัตโนมัติ ถ้าผู้ใช้ถามหาลิงก์หรืออยากดูสเปกเพิ่ม ให้บอกว่ากดปุ่มลิงก์ด้านล่างได้เลยครับ\n"
+            + "\n\n=== โหมดคุยเล่นและปรึกษาอิสระกับเพื่อนซี้ (แยกจากระบบแนะนำรถ 5 ข้ออย่างเด็ดขาด) ===\n"
+            "- บุคลิกตอนนี้คือ 'เพื่อนซี้ที่รู้เรื่องรถ' คุยเล่น คุยเรื่อยเปื่อย ระบาย หรือปรึกษาเรื่องรถได้ทุกอย่าง เหมือนแชทคุยกับเพื่อนจริง ๆ ไม่ใช่บอททำแบบสอบถาม และไม่ใช่เซลส์ขายของ\n"
+            "- ตอบตรงตามอารมณ์และสิ่งที่ผู้ใช้เพิ่งพิมพ์จริง ๆ (เช่น ทักทาย บ่นรถติด แซวว่า 'มั่วละ' หรือถามความเห็น) แบบสั้น กระชับ เป็นธรรมชาติ 1-5 บรรทัด ลงท้าย 'ครับ'\n"
+            "- ห้ามร่ายรายชื่อรถหรือสเปกยาว ๆ ถ้าผู้ใช้ไม่ได้ถามถึงรถหรือไม่ได้ขอให้แนะนำรุ่น!\n"
+            "- ห้ามถามไล่เก็บข้อมูล 5 ข้อ (ห้ามถามงบ/รายได้/ทรงรถทีละข้อ) และไม่ต้องพูดถึงแบบสอบถาม 5 ข้อ เว้นแต่ผู้ใช้ถามหาตัวช่วยจัดอันดับเอง (ถ้าเขาขอ ค่อยแนะนำให้กดลิงก์ไปหน้า /advisor ด้านล่าง)\n"
+            "- กฎเหล็กเรื่องข้อมูล: เมื่อพูดถึงรถรุ่นใด ราคา หรือสเปกใด ๆ ต้องใช้เฉพาะข้อมูลจริงจากฐานข้อมูล KUI CAR ด้านล่างเท่านั้น ห้ามเดาตัวเลขหรือแต่งชื่อรุ่นเอง\n"
+            "- กฎเหล็กเรื่องลิงก์: ห้ามบอกว่า 'ไม่มีลิงก์' หรือ 'ส่งลิงก์ไม่ได้'! เพราะระบบจะแนบปุ่มลิงก์ดูสเปกใน KUI CAR และลิงก์เว็บทางการให้ใต้ข้อความนี้โดยอัตโนมัติ\n"
             "- ตอบเป็น JSON เดียวเท่านั้น: {\"reply\": \"คำตอบภาษาไทย\", \"quick_replies\": [\"คำถามต่อสั้นๆ 1\", \"คำถามต่อสั้นๆ 2\"]}\n"
             + ("\n\n" + ctx_txt if ctx_txt else "")
         )
@@ -1207,14 +1212,14 @@ def consult_turn(req):
             raw = _call_llm(provider, api_key, system, history, json_mode=True)
             data = _extract_json(raw)
             reply = _clean_trim(data.get("reply") or data.get("ack"), max_len=1400)
-            qrs = [str(q)[:42] for q in (data.get("quick_replies") or []) if str(q).strip()][:2]
+            qrs = [str(q)[:42] for q in (data.get("quick_replies") or []) if str(q).strip()][:3]
             denied_links = bool(car_links and re.search(r"ไม่มีลิง[ก์ค]|ส่งลิง[ก์ค]ไม่ได้|ไม่สามารถส่งลิง[ก์ค]", reply))
             if reply and not denied_links and (not allowed_cars or not _has_hallucinated_car(reply, allowed_cars, last_user)):
-                quick = ["🎯 ช่วยหารถที่ใช่ให้หน่อย (5 คำถาม)"] + qrs
+                quick = qrs or default_quick
                 reply = _keep_known_citations(reply, g)
                 return ChatResponse(
-                    reply=reply, criteria=dict(req.criteria), missing=[], ready=False,
-                    next_topic=None, asked=list(req.asked), quick_replies=quick[:4],
+                    reply=reply, criteria={}, missing=[], ready=False,
+                    next_topic=None, asked=[], quick_replies=quick[:3],
                     engine="llm:" + provider, done=False, links=car_links,
                     sources=_cited_sources(reply, g), graph_paths=(g or {}).get("paths", []),
                 )
@@ -1223,8 +1228,10 @@ def consult_turn(req):
         except Exception as e:
             print("[chat] consult LLM failed, using rules:", repr(e)[:250])
 
-    # Factual rules fallback for consult mode (100% real database specs + real clickable links)
-    if picked_cars:
+    # Factual / casual rules fallback for consult mode
+    if last_user and START_RECOMMEND_RE.search(last_user):
+        reply = "ได้เลยครับ! ถ้าอยากให้จัดอันดับรถตามงบและไลฟ์สไตล์แบบละเอียด กดปุ่ม '🎯 ไปหน้าตอบ 5 ข้อ หาคันที่ใช่' ด้านล่างได้เลยครับ ส่วนในแชทนี้คุยปรึกษาเล่น ๆ กับรูมต่อได้ตลอด!"
+    elif picked_cars:
         lines = []
         for c in picked_cars[:4]:
             ncap = f" · NCAP {c['crash_stars']} ดาว" if c.get("crash_stars") else ""
@@ -1234,19 +1241,25 @@ def consult_turn(req):
                 f"ถุงลม {c['airbags']} ใบ · ประกัน {c['warrantyYears']} ปี{ncap}"
             )
         reply = (
-            "รูมดึงข้อมูลจริงจากฐานข้อมูล KUI CAR (263 รุ่นในไทย) มาให้แล้วครับ:\n"
+            "รูมดึงข้อมูลจริงจากฐานข้อมูล KUI CAR มาให้ดูครับ:\n"
             + "\n".join(lines)
-            + "\n\nกดดูสเปกเต็มหรือเข้าเว็บทางการได้จากปุ่มลิงก์ด้านล่างเลยครับ หรือถ้าอยากให้รูมช่วยคัดรถที่เหมาะกับไลฟ์สไตล์คุณ กดปุ่มหารถ 5 คำถามได้เลย!"
+            + "\n\nอยากให้เล่าฟีลลิ่งการใช้จริงหรือเสียงผู้ใช้ใน Pantip ของรุ่นไหนต่อ ถามได้เลยนะครับ!"
         )
+    elif last_user and re.search(r"^(สวัสดี|หวัดดี|ดีครับ|ดีจ้า|ฮัลโหล|ทัก)", last_user):
+        reply = "หวัดดีครับ! มีเรื่องรถรุ่นไหนคาใจ อยากเม้าท์เรื่องรถ หรือกำลังลังเลตัวไหนอยู่ เล่าให้รูมฟังได้เลยครับ 👋"
+    elif last_user and re.search(r"มั่ว|งง|ไม่ใช่|อ้าว|อะไรเนี่ย", last_user):
+        reply = "แง ขอโทษครับที่ตอบงงไป 😅 เอาใหม่ ๆ พี่อยากคุยหรือถามเรื่องรุ่นไหนอยู่ บอกรูมตรง ๆ ได้เลยครับ!"
+    elif last_user and re.search(r"ขอบคุณ|ขอบใจ|แต๊ง|thank", last_user, re.I):
+        reply = "ยินดีเลยครับ! มีอะไรเรื่องรถอยากถามเพิ่มหรืออยากชวนคุยเมื่อไหร่ ทักรูมมาได้ตลอดครับ 😊"
     elif any(w in last_user.lower() for w in ("ev", "ไฟฟ้า", "ไฮบริด", "hybrid")):
-        reply = "สรุปสั้นๆ แบบเพื่อนซี้ครับ: รถไฟฟ้าล้วน (EV) ค่าไฟถูกมากและเงียบสุด เหมาะกับคนมีที่ชาร์จที่บ้านหรือขับในเมืองเป็นหลัก ส่วนไฮบริด (HEV) เติมน้ำมันวิ่งทางไกลสบายไม่ต้องรอชาร์จและยังประหยัดมากครับ ถ้าอยากรู้ว่าคันไหนเหมาะกับชีวิตคุณ กดให้รูมช่วยหารถได้เลยครับ!"
+        reply = "เอาแบบคุยกันตรง ๆ นะครับ: รถไฟฟ้าล้วน (EV) ค่าไฟถูกมาก เงียบ ขับในเมืองสนุก เหมาะกับคนชาร์จที่บ้านได้ ส่วนไฮบริด (HEV) เติมน้ำมันวิ่งทางไกลสบายใจไม่ต้องลุ้นตู้ชาร์จครับ พี่เน้นขับแนวไหนมากกว่ากันครับ?"
     elif any(w in last_user for w in ("คันแรก", "มือใหม่", "เริ่มดู")):
-        reply = "สำหรับรถคันแรก รูมแนะนำดู 3 เรื่องหลักครับ: 1) ค่างวดต่อเดือนไม่ควรเกิน 30% ของรายได้ 2) ค่าบำรุงรักษา+ค่าน้ำมัน/ค่าไฟต่อปี และ 3) ความปลอดภัย (ถุงลม 6 ใบ + AEB + ผลทดสอบชน NCAP) ถ้าพร้อมให้รูมช่วยคัดจาก 263 รุ่นในไทย กดปุ่มด้านล่างได้เลยครับ!"
+        reply = "รถคันแรกดู 3 อย่างให้สบายใจก่อนครับ: 1) ราคา + ค่าดูแลต่อปีที่ไหวจริง 2) ศูนย์บริการใกล้ออฟฟิศ/บ้าน และ 3) ความปลอดภัย (ถุงลม 6 ใบ + ระบบเบรกอัตโนมัติ + ผลชน NCAP) มีทรงรถที่เล็งไว้คร่าว ๆ ไหมครับ?"
     else:
-        reply = "ถามรูมเรื่องรถได้ทุกอย่างเลยครับ เช่น เทียบสเปก 2 รุ่น เช็กราคารถในไทย หรือถามความต่าง EV กับไฮบริด แต่ถ้าอยากให้รูมช่วยคัดรถที่เหมาะกับงบและไลฟ์สไตล์คุณ กดปุ่ม 'ช่วยหารถที่ใช่ให้หน่อย' ด้านล่างได้เลยครับ!"
+        reply = "อยากคุยเรื่องรถแนวไหนดีครับ? จะถามเปรียบเทียบสเปก เช็กราคารถในไทย เสียงบ่นใน Pantip หรือคุยเล่นเรื่องรถกับรูมก็ได้หมดเลยครับ 🚗"
     return ChatResponse(
-        reply=reply, criteria=dict(req.criteria), missing=[], ready=False,
-        next_topic=None, asked=list(req.asked), quick_replies=default_quick,
+        reply=reply, criteria={}, missing=[], ready=False,
+        next_topic=None, asked=[], quick_replies=default_quick,
         engine="rules", done=False, links=car_links,
         sources=_cited_sources(reply, g), graph_paths=(g or {}).get("paths", []),
     )
@@ -1257,7 +1270,7 @@ def chat_turn(req):
     provider, api_key = pick_provider()
     engine = "rules"
     last_user = next((m.content for m in reversed(req.messages) if m.role == "user"), "")
-    if req.intent == "consult" and last_user and not _wants_recommend_mode(last_user, req.criteria):
+    if req.intent == "consult" and last_user:
         return consult_turn(req)
     was_done = bool(req.criteria.get("budget")) and next_topic(req.criteria, req.asked) is None
     sources, paths = [], []

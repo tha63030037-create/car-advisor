@@ -2,14 +2,12 @@
 
 /**
  * /chat — Optional AI Car Companion ("ตัวเสริม" separated from the 5-step guided advisor flow).
- * Reads the buyer's saved criteria from sessionStorage when available, answers open questions
- * with GraphRAG [S#] sources and graph paths, and links back to the main advisor/compare flow.
+ * Pure friendly chat with VROOMI: answers open questions, car comparisons, Pantip owner voices,
+ * and casual car chat with GraphRAG [S#] sources — never mixes with /advisor criteria.
  */
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  baht, GraphPath, GraphSource, loadLastCriteria, postJSON, SOURCE_KIND_TH,
-} from "../lib/api";
+import { GraphPath, GraphSource, postJSON, SOURCE_KIND_TH } from "../lib/api";
 
 type Msg = {
   kind: "bot" | "user";
@@ -23,36 +21,22 @@ const START_CHIPS = [
   "EV กับไฮบริดเลือกอะไรดี?",
   "รถคันแรกควรดูอะไรบ้าง?",
   "Corolla Cross กับ HR-V ต่างกันยังไง?",
-  "มีลูก 2 คน ขับในเมือง แนะนำรุ่นไหนดี?",
-];
-
-const CONTEXT_CHIPS = [
-  "เปรียบเทียบตัวเลือกยอดนิยมในงบนี้ให้หน่อย",
-  "ไปโชว์รูมควรถามเซลส์เรื่องอะไรบ้าง?",
-  "ค่าใช้จ่ายต่อเดือนกับค่าบำรุงรักษาประมาณเท่าไร?",
+  "ไปโชว์รูมควรถามเซลส์เรื่องอะไรดี?",
 ];
 
 export default function ChatPage() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [engine, setEngine] = useState("");
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [savedCriteria, setSavedCriteria] = useState<any | null>(null);
   const [quick, setQuick] = useState<string[]>(START_CHIPS);
   const streamRef = useRef<HTMLDivElement | null>(null);
   const autoAsked = useRef(false);
 
   useEffect(() => {
-    const c = loadLastCriteria();
-    if (c) {
-      setSavedCriteria(c);
-      setQuick(CONTEXT_CHIPS);
-    }
     const q = new URLSearchParams(window.location.search).get("q");
     if (q && q.trim() && !autoAsked.current) {
       autoAsked.current = true;
-      askQuestion(q.trim(), c);
+      void askQuestion(q.trim());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -63,19 +47,9 @@ export default function ChatPage() {
     st.scrollTo({ top: st.scrollHeight, behavior: "smooth" });
   }, [msgs, busy]);
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const apiCriteria = (c: any | null) => {
-    if (!c) return undefined;
-    const { _ui: _ignored, ...rest } = c;
-    void _ignored;
-    return rest.budget ? rest : undefined;
-  };
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const askQuestion = async (text: string, criteriaOverride?: any) => {
+  const askQuestion = async (text: string) => {
     const t = text.trim();
     if (!t || busy) return;
-    const activeCrit = criteriaOverride !== undefined ? criteriaOverride : savedCriteria;
     const history = [
       ...msgs.map((m) => ({ role: m.kind === "user" ? "user" : "assistant", content: m.text })),
       { role: "user", content: t },
@@ -85,18 +59,13 @@ export default function ChatPage() {
     setQuick([]);
     setBusy(true);
     try {
-      const hasContext = !!apiCriteria(activeCrit);
-      const asked = hasContext
-        ? ["budget", "income", "stretch", "usage", "design", "fuel", "brand", "priorities"].flatMap((x) => [x, x])
-        : [];
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const r: any = await postJSON("/api/chat", {
         messages: history.slice(-12),
-        criteria: apiCriteria(activeCrit) || {},
-        asked,
-        intent: hasContext ? "refine" : "consult",
+        criteria: {},
+        asked: [],
+        intent: "consult",
       });
-      setEngine(r.engine || "");
       setMsgs((cur) => [
         ...cur,
         {
@@ -109,8 +78,8 @@ export default function ChatPage() {
       ]);
       setQuick(
         Array.isArray(r.quick_replies) && r.quick_replies.length
-          ? r.quick_replies.slice(0, 4)
-          : (hasContext ? CONTEXT_CHIPS : START_CHIPS),
+          ? r.quick_replies.slice(0, 3)
+          : START_CHIPS,
       );
     } catch {
       setMsgs((cur) => [...cur, { kind: "bot", text: "ขอโทษครับ ตอนนี้รูมตอบไม่ได้ ลองพิมพ์ใหม่อีกครั้งนะครับ" }]);
@@ -127,8 +96,8 @@ export default function ChatPage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/mascot/room-avatar.png" alt="น้องรูม" className="ch-av" />
           <div className="ch-title">
-            <b>คุยกับน้องรูม (VROOMI) · ผู้ช่วยเสริม AI</b>
-            <span>{busy ? "กำลังค้นข้อมูลจาก 263 รุ่น…" : "ถามเรื่องสเปก ราคา ปัญหา Pantip และคำแนะนำได้ตลอด"}</span>
+            <b>คุยกับน้องรูม (VROOMI) · เพื่อนซี้คุยเรื่องรถ</b>
+            <span>{busy ? "กำลังค้นข้อมูลจาก 263 รุ่น…" : "คุยเล่น ปรึกษาเรื่องรถ เช็กราคา ผลชน และเสียง Pantip"}</span>
           </div>
           <div className="ch-acts">
             <Link href="/advisor" className="ch-main-btn">🎯 ตอบ 5 ข้อแนะนำรถ</Link>
@@ -136,19 +105,12 @@ export default function ChatPage() {
           </div>
         </header>
 
-        {savedCriteria?.budget && (
-          <div className="ch-ctx">
-            <span>📌 ใช้งบจากโจทย์ล่าสุดของคุณ: <b>{baht(savedCriteria.budget)} บาท</b></span>
-            <Link href="/advisor">กลับไปแก้โจทย์ 5 ข้อ →</Link>
-          </div>
-        )}
-
         <div className="ch-stream" ref={streamRef} aria-live="polite">
           <div className="ch-row bot">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/mascot/room-avatar.png" alt="" className="av" />
             <div className="bubble">
-              หวัดดีครับ ผมรูม (VROOMI) 👋 หน้านี้เป็นโหมดคุยปรึกษาอิสระ ถามเรื่องรถรุ่นไหน ค่าน้ำมัน/ไฟ ผลชน หรือเสียงผู้ใช้ใน Pantip ได้เลยครับ
+              หวัดดีครับ ผมรูม (VROOMI) เพื่อนซี้คุยเรื่องรถ 👋 คุยเล่น ปรึกษาเรื่องรถ เช็กราคา เทียบรุ่น หรือถามปัญหาจากคนใช้จริง ทักมาคุยกันได้เต็มที่เลยครับ
               ถ้าอยากจัดอันดับรถเป็นขั้นตอน กดปุ่ม <b>“🎯 ตอบ 5 ข้อแนะนำรถ”</b> ด้านบนได้ทันทีครับ
             </div>
           </div>
@@ -217,17 +179,16 @@ export default function ChatPage() {
           </div>
         )}
 
-        <form className="ch-ask" onSubmit={(e) => { e.preventDefault(); askQuestion(input); }}>
+        <form className="ch-ask" onSubmit={(e) => { e.preventDefault(); void askQuestion(input); }}>
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
             maxLength={500}
             aria-label="ถามน้องรูม AI"
-            placeholder="พิมพ์ถามน้องรูม เช่น BYD Atto 3 กับ Deepal S07 คันไหนลุยน้ำดีกว่า..."
+            placeholder="ทักมาคุยหรือถามเรื่องรถได้เลย เช่น BYD Atto 3 กับ Deepal S07 คันไหนลุยน้ำดีกว่า..."
           />
           <button type="submit" disabled={busy || !input.trim()}>ส่ง</button>
         </form>
-        {engine === "rules" && <p className="tiny center">โหมดอ่านคำสำคัญ (ไม่ได้เชื่อม LLM)</p>}
       </div>
 
       <style jsx global>{`
@@ -279,18 +240,6 @@ export default function ChatPage() {
         .chat-page .ch-sec-btn { background: rgba(255, 255, 255, 0.14); font-weight: 600; }
         .chat-page .ch-main-btn:hover,
         .chat-page .ch-sec-btn:hover { background: rgba(255, 255, 255, 0.34); }
-        .chat-page .ch-ctx {
-          padding: 8px 16px;
-          background: #f3ecff;
-          border-bottom: 1px solid #e2d6ff;
-          font-size: 13px;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 8px;
-          flex-wrap: wrap;
-        }
-        .chat-page .ch-ctx a { color: #5a00d6; font-weight: 700; text-decoration: none; }
         .chat-page .ch-stream {
           flex: 1;
           overflow-y: auto;
@@ -344,7 +293,6 @@ export default function ChatPage() {
           padding: 0 20px; font: inherit; font-weight: 700; cursor: pointer;
         }
         .chat-page .ch-ask button:disabled { opacity: 0.4; }
-        .chat-page .tiny.center { font-size: 12px; color: #64748b; text-align: center; margin: 0 0 8px; }
         @media (max-width: 700px) {
           .chat-page { padding: 8px 6px 20px; }
           .chat-page .chat-shell { height: calc(100vh - 82px); border-radius: 18px; }
