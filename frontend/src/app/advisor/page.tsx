@@ -11,7 +11,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CarPhoto, crashLabel, Stars, useCatalogue } from "../components/Site";
+import { CarPhoto, useCatalogue } from "../components/Site";
+import { FlowCompareDetails } from "../components/FlowCompareDetails";
 import { FlowStepper } from "../components/FlowStepper";
 import {
   baht, BODY_TH, CARDS, CarDetail, clearLastCriteria, COMPARE_MAX, CompareExplainResponse,
@@ -924,83 +925,8 @@ export default function Advisor() {
                 );
               })()}
 
-              {/* Side-by-side Key Buyer Specs (NO installment prices) */}
-              <div className="cmp3-panel">
-                <h3>เทียบสเปกสำคัญข้างกัน</h3>
-                <div className="cmp3-tscroll">
-                  <table className="track">
-                    <thead>
-                      <tr>
-                        <th>หัวข้อ</th>
-                        {pickedCompareCars.map((x) => <th key={x.id}>{x.base.name}</th>)}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>💰 ราคาเริ่มต้น</td>
-                        {pickedCompareCars.map(({ id, base }) => <td key={id} className="num"><b>{baht(base.price)} บ.</b></td>)}
-                      </tr>
-                      <tr>
-                        <td>⚡ ค่าพลังงาน + บำรุงรักษา/ปี</td>
-                        {pickedCompareCars.map(({ id, r, d, ac }) => {
-                          const total = ac?.annual_cost_total ?? r?.annual_cost?.total ?? d?.annual_cost?.total;
-                          return <td key={id} className="num">{total ? `~${baht(total)} บ./ปี` : "ไม่มีข้อมูล"}</td>;
-                        })}
-                      </tr>
-                      <tr>
-                        <td>🔋 อัตราสิ้นเปลือง</td>
-                        {pickedCompareCars.map(({ id, r, d }) => {
-                          const eco = d?.economy ?? r?.economy;
-                          const unit = (d?.economy_unit ?? r?.economy_unit) === "km/kWh" ? "กม./kWh" : "กม./ลิตร";
-                          return <td key={id}>{eco ? `${eco} ${unit}` : (d?.consumption ?? r?.consumption ?? "ไม่มีข้อมูล")}</td>;
-                        })}
-                      </tr>
-                      <tr>
-                        <td>🏎️ พละกำลัง · เกียร์</td>
-                        {pickedCompareCars.map(({ id, base, d }) => (
-                          <td key={id}>{base.horsepower} แรงม้า{d?.transmission ? ` · ${d.transmission}` : ""}</td>
-                        ))}
-                      </tr>
-                      <tr>
-                        <td>🧳 ที่นั่ง · ท้ายรถ</td>
-                        {pickedCompareCars.map(({ id, base, r, d }) => {
-                          const bed = d?.has_cargo_bed ?? r?.has_cargo_bed;
-                          const cargo = d?.cargo_l ?? r?.cargo_l;
-                          return <td key={id}>{base.seats} ที่ · {bed ? "กระบะท้าย" : cargo ? `${cargo} ลิตร` : "–"}</td>;
-                        })}
-                      </tr>
-                      <tr>
-                        <td>⛰️ ใต้ท้องรถ · ขับเคลื่อน</td>
-                        {pickedCompareCars.map(({ id, r, d }) => {
-                          const gc = d?.ground_clearance_mm ?? r?.ground_clearance_mm;
-                          const dt = d?.drivetrain ?? r?.drivetrain;
-                          return <td key={id}>{gc ? `${gc} มม.` : "–"}{dt ? ` · ${dt}` : ""}</td>;
-                        })}
-                      </tr>
-                      <tr>
-                        <td>🛡️ ความปลอดภัย (แยกตามสถาบัน)</td>
-                        {pickedCompareCars.map(({ id, base, r, d }) => {
-                          const ct = d?.crash_test ?? r?.crash_test ?? base.crash_test;
-                          const stars = d?.crash_stars ?? r?.crash_stars ?? base.crash_stars;
-                          return (
-                            <td key={id}>
-                              <Stars n={stars} program={ct?.program} />
-                              {ct && <div className="tiny">{crashLabel(ct)}</div>}
-                              <div className="tiny">ถุงลม {base.airbags} ใบ</div>
-                            </td>
-                          );
-                        })}
-                      </tr>
-                      <tr>
-                        <td>📄 รับประกันตัวรถ</td>
-                        {pickedCompareCars.map(({ id, base }) => (
-                          <td key={id}>{base.warrantyYears} ปี{base.warrantyKm && base.warrantyKm < 999999 ? ` / ${baht(base.warrantyKm)} กม.` : ""}</td>
-                        ))}
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+              {/* Rich 5-Group Decision Comparison + Pantip Owner Voices (NO installment prices) */}
+              <FlowCompareDetails items={pickedCompareCars} uses={a.uses} />
             </>
           )}
         </section>
