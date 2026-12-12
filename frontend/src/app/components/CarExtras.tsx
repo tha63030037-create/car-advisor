@@ -27,7 +27,7 @@ interface ChecklistSummary {
 interface Checklist {
   name: string;
   engine: string;
-  sections: { key: string; title: string; items: string[]; sources?: string[] }[];
+  sections: { key: string; title: string; share?: number | null; applies?: boolean; must?: string[]; must_src?: string[] }[];
   summary?: ChecklistSummary;
 }
 
@@ -103,133 +103,124 @@ export function OwnerVoices({ id, name }: { id: number; name: string }) {
   );
 }
 
-/** What to ask, what to try and what not to pay before visiting a showroom. Ticks stay on this device. */
-export function ShowroomPrep({ id, budget }: { id: number; budget?: number | null }) {
+/** Formal question form for the showroom visit: the must-ask questions in 5 topic parts, answers written on the sheet.
+ *  Print shows only this form (body.print-prep). Typed answers stay on this device. */
+export function ShowroomPrep({ id }: { id: number; budget?: number | null }) {
   const [d, setD] = useState<Checklist | null>(null);
   const [err, setErr] = useState(false);
-  const [done, setDone] = useState<Record<string, boolean>>({});
-  const key = `car-advisor:prep:${id}`;
+  const [vals, setVals] = useState<Record<string, string>>({});
+  const key = `car-advisor:prep-form:${id}`;
   useEffect(() => {
-    getJSON<Checklist>(`/api/v2/cars/${id}/checklist${budget ? `?budget=${budget}` : ""}`).then(setD).catch(() => setErr(true));
-    try { setDone(JSON.parse(localStorage.getItem(key) || "{}")); } catch { /* storage unavailable */ }
-  }, [id, budget, key]);
-  const toggle = (k: string) => {
-    const n = { ...done, [k]: !done[k] };
-    setDone(n);
+    getJSON<Checklist>(`/api/v2/cars/${id}/checklist`).then(setD).catch(() => setErr(true));
+    try { setVals(JSON.parse(localStorage.getItem(key) || "{}")); } catch { /* storage unavailable */ }
+  }, [id, key]);
+  useEffect(() => {
+    const off = () => document.body.classList.remove("print-prep");
+    window.addEventListener("afterprint", off);
+    return () => { window.removeEventListener("afterprint", off); off(); };
+  }, []);
+  const set = (k: string, v: string) => {
+    const n = { ...vals, [k]: v };
+    setVals(n);
     try { localStorage.setItem(key, JSON.stringify(n)); } catch { /* storage unavailable */ }
   };
+  const print = () => { document.body.classList.add("print-prep"); window.print(); };
   if (err) return null;
-  const total = d ? d.sections.reduce((s, x) => s + x.items.length, 0) : 0;
-  const ticked = Object.values(done).filter(Boolean).length;
+  let n = 0;
+  const parts = (d?.sections || []).filter((s) => s.must && s.must.length);
+  const today = new Date().toLocaleDateString("th-TH", { day: "numeric", month: "long", year: "numeric" });
   return (
     <section className="panel prep" id="prep">
-      <div className="prep-head">
+      <div className="prep-bar no-print">
         <div>
-          <span className="sheet-kicker">KUI CAR · 1-PAGE SHOWROOM BATTLE SHEET</span>
-          <h2 className="h2">คู่มือเตรียมตัวไปโชว์รูม &amp; ไฟแนนซ์ (ใบสรุป 1 แผ่น)</h2>
+          <h2 className="h2">แบบบันทึกคำถามก่อนตัดสินใจซื้อรถยนต์</h2>
+          <p className="muted small">เตรียมคำถามไปถามที่โชว์รูม พิมพ์ออกมาเขียนคำตอบ หรือกรอกในหน้านี้ก็ได้ (เก็บไว้ในเครื่องนี้เท่านั้น)</p>
         </div>
-        <div className="prep-head-acts">
-          {d && <span className="prep-pct num">เช็กแล้ว {Math.min(ticked, total)}/{total}</span>}
-          {d && (
-            <button type="button" className="btn btn-primary btn-s no-print" onClick={() => window.print()}>
-              🖨️ พิมพ์ / บันทึก PDF 1 แผ่น
-            </button>
-          )}
-        </div>
+        {d && <button type="button" className="btn btn-primary btn-s" onClick={print}>พิมพ์ / บันทึก PDF</button>}
       </div>
-      {d && total > 0 && (
-        <div className="prep-bar no-print" role="progressbar" aria-valuenow={Math.round((Math.min(ticked, total) / total) * 100)} aria-valuemin={0} aria-valuemax={100}>
-          <span style={{ width: `${Math.round((Math.min(ticked, total) / total) * 100)}%` }} />
-        </div>
-      )}
-      <p className="muted small no-print" style={{ margin: "0 0 12px" }}>
-        ถือใบนี้เข้าโชว์รูมและคุยไฟแนนซ์ได้เลย — ทุกข้อระบุแหล่งที่มาจริง ไม่หลุดงบและไม่ลืมถามจุดสำคัญ (ติ๊กเก็บไว้ในเครื่องนี้ได้)
-      </p>
-      {d?.summary && (
-        <div className="sheet-summary" aria-label="สรุปสเปกอ้างอิงบนใบโชว์รูม">
-          <div><span>รุ่นรถ</span><b>{d.summary.name}</b></div>
-          <div>
-            <span>ราคาทางการ</span>
-            <b className="num">
-              {d.summary.price.toLocaleString("th-TH")} บ.
-              {budget ? (d.summary.price > budget ? ` (เกินงบ +${(d.summary.price - budget).toLocaleString("th-TH")})` : ` (อยู่ในงบ)`) : ""}
-            </b>
-          </div>
-          {d.summary.warrantyYears && (
-            <div><span>รับประกัน</span><b>{d.summary.warrantyYears} ปี{d.summary.warrantyKm && d.summary.warrantyKm < 999999 ? ` / ${d.summary.warrantyKm.toLocaleString("th-TH")} กม.` : ""}</b></div>
-          )}
-          {d.summary.ground_clearance_mm && (
-            <div><span>ใต้ท้องรถ</span><b className="num">{d.summary.ground_clearance_mm} มม.</b></div>
-          )}
-          {d.summary.registrations && (
-            <div><span>รถจดใหม่ปี 69</span><b className="num">{d.summary.registrations.toLocaleString("th-TH")} คัน</b></div>
-          )}
-          {typeof d.summary.pantip_count === "number" && (
-            <div><span>กระทู้ผู้ใช้ Pantip</span><b className="num">{d.summary.pantip_count} กระทู้</b></div>
-          )}
-        </div>
-      )}
       {!d && <div className="skeleton" style={{ height: 160 }} />}
-      {d && (
-        <div className="prep-grid">
-          {d.sections.map((s) => (
-            <div key={s.key} className={`prep-sec ${s.key}`}>
-              <h3 className="h3">{s.title}</h3>
-              <ul>
-                {s.items.map((it, i) => {
-                  const k = `${s.key}:${i}`;
-                  const src = s.sources?.[i];
-                  return (
-                    <li key={k}>
-                      <label>
-                        <input type="checkbox" checked={!!done[k]} onChange={() => toggle(k)} />
-                        <span className={done[k] ? "done" : ""}>
-                          {it}
-                          {src && <em className="src-tag">ที่มา: {src}</em>}
-                        </span>
-                      </label>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
-      )}
-      {d && (
-        <div className="sheet-sources">
-          <b>แหล่งข้อมูลอ้างอิงในใบสรุปนี้:</b> สเปกและราคาทางการผู้ผลิตไทย · สถาบันทดสอบชนสากล (ASEAN NCAP / Euro NCAP / ANCAP / IIHS / JNCAP / C-NCAP / NHTSA) · {d.summary?.registrations_source || "ยอดจดทะเบียนกรมการขนส่งทางบก 2569"} · หัวข้อผู้ใช้จริงจาก Pantip · เช็กลิสต์แยกส่วนโชว์รูมและไฟแนนซ์
+      {d && d.summary && (
+        <div className="pf" aria-label="แบบบันทึกคำถามก่อนตัดสินใจซื้อรถยนต์">
+          <div className="pf-top">
+            <div><div className="pf-org">KUI CAR</div><div className="pf-title">แบบบันทึกคำถามก่อนตัดสินใจซื้อรถยนต์</div></div>
+            <div className="pf-date">ข้อมูล ณ วันที่ {today}<br />สำหรับนำไปใช้ที่โชว์รูม</div>
+          </div>
+          <table className="pf-info">
+            <tbody>
+              <tr><th>รุ่นรถ</th><td>{d.summary.name}</td><th>ราคาป้าย (รุ่นเริ่มต้น)</th><td>{d.summary.price.toLocaleString("th-TH")} บาท</td></tr>
+              <tr><th>โชว์รูม / สาขา</th><td><input aria-label="โชว์รูม / สาขา" value={vals.showroom || ""} onChange={(e) => set("showroom", e.target.value)} /></td><th>วันที่เข้าพบ</th><td><input aria-label="วันที่เข้าพบ" value={vals.visit || ""} onChange={(e) => set("visit", e.target.value)} /></td></tr>
+              <tr><th>ชื่อพนักงานขาย</th><td><input aria-label="ชื่อพนักงานขาย" value={vals.sales || ""} onChange={(e) => set("sales", e.target.value)} /></td><th>เบอร์ติดต่อ</th><td><input aria-label="เบอร์ติดต่อ" value={vals.tel || ""} onChange={(e) => set("tel", e.target.value)} /></td></tr>
+            </tbody>
+          </table>
+          <p className="pf-note">คำถามจัดเป็น 5 ส่วน ตามประเด็นที่ผู้ซื้อรถสอบถามจริงบน Pantip (วิเคราะห์จากกระทู้ 1,358 กระทู้ของรถ 120 รุ่น) โปรดบันทึกคำตอบไว้เพื่อเปรียบเทียบระหว่างโชว์รูม</p>
+          <table className="pf-q">
+            <thead><tr><th className="c-no">ข้อ</th><th className="c-q">คำถาม</th><th>คำตอบที่ได้รับ</th></tr></thead>
+            <tbody>
+              {parts.map((s) => (
+                <React.Fragment key={s.key}>
+                  <tr className="pf-sec"><td colSpan={3}>ส่วนที่ {s.title.replace(/\.\s*/, "  ")}{s.share ? <span> (ผู้ซื้อถามถึง {s.share}% ของกระทู้)</span> : null}</td></tr>
+                  {(s.must || []).map((q, i) => {
+                    n += 1;
+                    const k = `${s.key}:${i}`;
+                    return (
+                      <tr key={k}>
+                        <td className="c-no">{n}</td>
+                        <td className="c-q">{q}<div className="pf-src">ที่มา: {s.must_src?.[i]}</div></td>
+                        <td><textarea aria-label={`คำตอบข้อ ${n}`} rows={2} value={vals[k] || ""} onChange={(e) => set(k, e.target.value)} /></td>
+                      </tr>
+                    );
+                  })}
+                </React.Fragment>
+              ))}
+            </tbody>
+          </table>
+          <div className="pf-sign"><div><div className="pf-line" />ผู้ซื้อ</div><div><div className="pf-line" />พนักงานขาย (ถ้ายินดีลงชื่อ)</div></div>
+          <p className="pf-foot">ที่มาของคำถาม: Pantip = กระทู้ของผู้ซื้อจริง · Motor Expo = คู่มือผู้จัดงาน · สคบ. / ธปท. = ประกาศเกี่ยวกับสัญญาเช่าซื้อ · ราคาและโปรโมชันอาจเปลี่ยนแปลง โปรดยืนยันกับโชว์รูมก่อนชำระเงินจอง</p>
         </div>
       )}
       <style jsx>{`
-        .prep-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
-        .sheet-kicker { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .05em; color: var(--accent-ink); background: var(--accent-wash); padding: 2px 8px; border-radius: 999px; margin-bottom: 4px; }
-        .prep-head-acts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-        .prep-pct { font-size: 13px; font-weight: 700; color: var(--accent-ink); background: var(--accent-wash); padding: 4px 10px; border-radius: 999px; }
-        .prep-bar { height: 6px; border-radius: 999px; background: var(--line-soft); overflow: hidden; margin: 0 0 10px; }
-        .prep-bar span { display: block; height: 100%; background: var(--kc-gradient-brand, linear-gradient(110deg, #5A00D6 0%, #8B3DFF 58%, #00E5FF 100%)); border-radius: 999px; transition: width .25s ease; }
-        .sheet-summary { display: flex; flex-wrap: wrap; gap: 10px 20px; padding: 10px 14px; border-radius: 14px; background: #0B1B3B; color: #fff; margin-bottom: 14px; }
-        .sheet-summary div { display: grid; gap: 1px; }
-        .sheet-summary span { font-size: 11px; color: #B4C2DC; }
-        .sheet-summary b { font-size: 13.5px; font-weight: 700; }
-        .prep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; margin-bottom: 14px; }
-        @media (max-width: 800px) { .prep-grid { grid-template-columns: 1fr; } }
-        .prep-sec.tips { grid-column: 1 / -1; background: var(--accent-wash); border-radius: 14px; padding: 12px 14px; }
-        .prep-sec.money { grid-column: 1 / -1; background: #F7F9FB; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
-        .prep-sec ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-        .prep-sec label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 14px; line-height: 1.55; }
-        .prep-sec input { margin-top: 4px; width: 17px; height: 17px; accent-color: var(--accent); flex: none; }
-        .src-tag { display: inline-block; font-style: normal; font-size: 11px; font-weight: 600; color: var(--accent-ink); background: var(--accent-wash); padding: 0 7px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
-        .done { color: var(--muted); text-decoration: line-through; }
-        .sheet-sources { font-size: 12px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; line-height: 1.5; }
+        .prep-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+        .pf { background: #fff; color: #111; border: 1px solid #444; padding: 18px 20px; font-size: 14.5px; line-height: 1.5; }
+        .pf-top { display: flex; justify-content: space-between; gap: 12px; border-bottom: 2px solid #111; padding-bottom: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+        .pf-org { font-size: 12px; font-weight: 700; letter-spacing: .06em; }
+        .pf-title { font-size: 20px; font-weight: 700; }
+        .pf-date { font-size: 12px; text-align: right; color: #333; }
+        .pf-info { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+        .pf-info th { text-align: left; font-weight: 600; white-space: nowrap; padding: 4px 8px 4px 0; width: 1%; }
+        .pf-info td { border-bottom: 1px dotted #555; padding: 4px 14px 4px 0; }
+        .pf-info td:last-child { padding-right: 0; }
+        .pf-info input { width: 100%; border: 0; background: transparent; font: inherit; color: inherit; padding: 0; outline: none; }
+        .pf-note { font-size: 13px; color: #333; margin: 0 0 8px; }
+        .pf-q { width: 100%; border-collapse: collapse; }
+        .pf-q th, .pf-q td { border: 1px solid #444; padding: 5px 8px; vertical-align: top; text-align: left; }
+        .pf-q th { background: #e5e5e5; font-weight: 700; }
+        .pf-q .c-no { width: 38px; text-align: center; }
+        .pf-q .c-q { width: 52%; }
+        .pf-sec td { background: #f2f2f2; font-weight: 700; }
+        .pf-sec span { font-weight: 400; font-size: 12.5px; color: #444; }
+        .pf-src { font-size: 12px; color: #555; }
+        .pf-q textarea { width: 100%; border: 0; background: transparent; font: inherit; color: inherit; resize: vertical; outline: none; padding: 0; }
+        .pf-sign { display: flex; justify-content: space-between; margin-top: 18px; }
+        .pf-sign > div { width: 44%; text-align: center; }
+        .pf-line { border-bottom: 1px dotted #555; height: 26px; margin-bottom: 4px; }
+        .pf-foot { font-size: 12px; color: #444; border-top: 1px solid #999; padding-top: 6px; margin: 12px 0 0; }
+        @media (max-width: 640px) { .pf { padding: 12px; } .pf-q .c-q { width: auto; } }
+      `}</style>
+      <style jsx global>{`
         @media print {
-          .no-print { display: none !important; }
-          .prep { border: 0 !important; padding: 0 !important; box-shadow: none !important; }
-          .sheet-summary { background: #F3F5F7 !important; color: #0B1B3B !important; border: 1px solid #CBD5E1; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-          .sheet-summary span { color: #475569 !important; }
-          .prep-grid { gap: 10px 18px; }
-          .prep-sec label { font-size: 11.5pt; line-height: 1.4; }
-          .src-tag { border: 1px solid #CBD5E1; background: #fff !important; color: #334155 !important; font-size: 9pt; }
+          @page { size: A4; margin: 11mm 13mm; }
+          body.print-prep *:not(#prep):not(#prep *):not(:has(#prep)) { display: none !important; }
+          body.print-prep, body.print-prep :has(#prep) { margin: 0 !important; padding: 0 !important; min-height: 0 !important; border: 0 !important; box-shadow: none !important; background: #fff !important; }
+          body.print-prep .prep-bar { display: none !important; }
+          body.print-prep .prep { border: 0 !important; padding: 0 !important; box-shadow: none !important; margin: 0 !important; }
+          body.print-prep .pf { border: 0; padding: 0; font-size: 9.6pt; line-height: 1.28; }
+          body.print-prep .prep { background: #fff !important; }
+          body.print-prep .pf-sign { margin-top: 10px; }
+          body.print-prep .pf-foot { margin-top: 8px; }
+          body.print-prep .pf-q th, body.print-prep .pf-q td { padding: 2px 6px; }
+          body.print-prep .pf-q th, body.print-prep .pf-sec td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          body.print-prep .pf-q tr { break-inside: avoid; }
+          body.print-prep .pf-q textarea { min-height: 2em; height: 2em; resize: none; }
         }
       `}</style>
     </section>
