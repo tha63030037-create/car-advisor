@@ -53,7 +53,7 @@ export function FlowStepper({
       <Link href={chatHref} className="fs-chat">
         💬 ถามน้องรูม AI
       </Link>
-      <style jsx>{`
+      <style jsx global>{`
         .flow-stepper {
           max-width: 1120px;
           margin: 0 auto 14px;
@@ -87,7 +87,7 @@ export function FlowStepper({
           margin-left: 6px;
           font-weight: 700;
         }
-        .fs-btn {
+        .flow-stepper .fs-btn {
           display: inline-flex;
           align-items: center;
           gap: 6px;
@@ -101,16 +101,17 @@ export function FlowStepper({
           color: #64748b;
           text-decoration: none;
         }
-        button.fs-btn,
-        a.fs-btn {
+        .flow-stepper button.fs-btn,
+        .flow-stepper a.fs-btn {
           cursor: pointer;
+          text-decoration: none;
         }
-        button.fs-btn:hover,
-        a.fs-btn:hover {
+        .flow-stepper button.fs-btn:hover,
+        .flow-stepper a.fs-btn:hover {
           background: #f3ecff;
           color: #5a00d6;
         }
-        .fs-num {
+        .flow-stepper .fs-num {
           width: 22px;
           height: 22px;
           border-radius: 50%;
@@ -121,35 +122,37 @@ export function FlowStepper({
           background: #eef0f4;
           color: #64748b;
         }
-        .fs-item.now .fs-btn {
+        .flow-stepper .fs-item.now .fs-btn {
           background: #f3ecff;
           border-color: #d9ccff;
           color: #5a00d6;
           font-weight: 700;
         }
-        .fs-item.now .fs-num {
+        .flow-stepper .fs-item.now .fs-num {
           background: #5a00d6;
           color: #fff;
         }
-        .fs-item.done .fs-btn {
+        .flow-stepper .fs-item.done .fs-btn {
           color: #0b1b3b;
         }
-        .fs-item.done .fs-num {
+        .flow-stepper .fs-item.done .fs-num {
           background: #ddf5ec;
           color: #0f9d74;
         }
-        .fs-chat {
+        .flow-stepper .fs-chat {
           border: 1.5px solid #d9ccff;
           background: #fff;
           color: #5a00d6;
           border-radius: 999px;
-          padding: 6px 13px;
+          padding: 6px 14px;
           font-size: 13px;
           font-weight: 700;
           text-decoration: none;
           white-space: nowrap;
+          display: inline-flex;
+          align-items: center;
         }
-        .fs-chat:hover {
+        .flow-stepper .fs-chat:hover {
           background: #f3ecff;
         }
         @media (max-width: 640px) {

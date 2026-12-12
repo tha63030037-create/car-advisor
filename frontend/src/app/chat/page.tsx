@@ -230,14 +230,14 @@ export default function ChatPage() {
         {engine === "rules" && <p className="tiny center">โหมดอ่านคำสำคัญ (ไม่ได้เชื่อม LLM)</p>}
       </div>
 
-      <style jsx>{`
+      <style jsx global>{`
         .chat-page {
           min-height: calc(100vh - 64px);
           background: linear-gradient(180deg, #f7f3ff 0%, #f6f8fb 45%);
           padding: 18px 12px 32px;
           color: #0b1b3b;
         }
-        .chat-shell {
+        .chat-page .chat-shell {
           max-width: 860px;
           margin: 0 auto;
           background: #fff;
@@ -250,7 +250,7 @@ export default function ChatPage() {
           min-height: 560px;
           overflow: hidden;
         }
-        .ch-head {
+        .chat-page .ch-head {
           display: flex;
           align-items: center;
           gap: 10px;
@@ -259,23 +259,27 @@ export default function ChatPage() {
           color: #fff;
           flex-wrap: wrap;
         }
-        .ch-av { width: 40px; height: 40px; border-radius: 50%; background: #fff; }
-        .ch-title { flex: 1; min-width: 200px; display: grid; line-height: 1.25; }
-        .ch-title b { font-size: 16px; }
-        .ch-title span { font-size: 12px; opacity: 0.88; }
-        .ch-acts { display: flex; gap: 6px; flex-wrap: wrap; }
-        .ch-main-btn,
-        .ch-sec-btn {
+        .chat-page .ch-av { width: 40px; height: 40px; border-radius: 50%; background: #fff; }
+        .chat-page .ch-title { flex: 1; min-width: 200px; display: grid; line-height: 1.25; }
+        .chat-page .ch-title b { font-size: 16px; }
+        .chat-page .ch-title span { font-size: 12px; opacity: 0.88; }
+        .chat-page .ch-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+        .chat-page .ch-main-btn,
+        .chat-page .ch-sec-btn {
           border-radius: 999px;
-          padding: 7px 13px;
+          padding: 7px 14px;
           font-size: 13px;
           font-weight: 700;
           text-decoration: none;
           color: #fff;
+          display: inline-flex;
+          align-items: center;
         }
-        .ch-main-btn { background: rgba(255, 255, 255, 0.22); }
-        .ch-sec-btn { background: rgba(255, 255, 255, 0.12); font-weight: 600; }
-        .ch-ctx {
+        .chat-page .ch-main-btn { background: rgba(255, 255, 255, 0.24); }
+        .chat-page .ch-sec-btn { background: rgba(255, 255, 255, 0.14); font-weight: 600; }
+        .chat-page .ch-main-btn:hover,
+        .chat-page .ch-sec-btn:hover { background: rgba(255, 255, 255, 0.34); }
+        .chat-page .ch-ctx {
           padding: 8px 16px;
           background: #f3ecff;
           border-bottom: 1px solid #e2d6ff;
@@ -286,8 +290,8 @@ export default function ChatPage() {
           gap: 8px;
           flex-wrap: wrap;
         }
-        .ch-ctx a { color: #5a00d6; font-weight: 700; text-decoration: none; }
-        .ch-stream {
+        .chat-page .ch-ctx a { color: #5a00d6; font-weight: 700; text-decoration: none; }
+        .chat-page .ch-stream {
           flex: 1;
           overflow-y: auto;
           padding: 18px 16px 10px;
@@ -296,10 +300,10 @@ export default function ChatPage() {
           gap: 10px;
           background: #fbfafe;
         }
-        .ch-row { display: flex; gap: 8px; align-items: flex-end; max-width: 100%; }
-        .ch-row.user { justify-content: flex-end; }
-        .av { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; }
-        .bubble {
+        .chat-page .ch-row { display: flex; gap: 8px; align-items: flex-end; max-width: 100%; }
+        .chat-page .ch-row.user { justify-content: flex-end; }
+        .chat-page .av { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; }
+        .chat-page .bubble {
           padding: 10px 14px;
           border-radius: 18px;
           max-width: min(620px, 86%);
@@ -307,43 +311,43 @@ export default function ChatPage() {
           line-height: 1.55;
           white-space: pre-wrap;
         }
-        .ch-row.bot .bubble { background: #fff; border: 1px solid #e6e8ef; border-bottom-left-radius: 6px; }
-        .ch-row.user .bubble { background: linear-gradient(110deg, #5a00d6, #8b3dff); color: #fff; border-bottom-right-radius: 6px; }
-        .blinks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-        .blinks a {
+        .chat-page .ch-row.bot .bubble { background: #fff; border: 1px solid #e6e8ef; border-bottom-left-radius: 6px; }
+        .chat-page .ch-row.user .bubble { background: linear-gradient(110deg, #5a00d6, #8b3dff); color: #fff; border-bottom-right-radius: 6px; }
+        .chat-page .blinks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .chat-page .blinks a {
           font-size: 13px; padding: 4px 10px; border-radius: 999px;
           background: #f3ecff; color: #5a00d6; text-decoration: none; font-weight: 600;
         }
-        .gsrc { margin-top: 8px; font-size: 12.5px; color: #64748b; }
-        .gsrc summary { cursor: pointer; font-weight: 600; color: #5a00d6; }
-        .gsrc ol, .gsrc ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
-        .gsrc a { color: #5a00d6; }
-        .gk { display: inline-block; padding: 0 6px; border-radius: 6px; background: #f3ecff; font-size: 11.5px; }
-        .typing { display: inline-flex; gap: 4px; }
-        .typing span { width: 7px; height: 7px; border-radius: 50%; background: #b8a6e8; animation: blink 1s infinite; }
-        .typing span:nth-child(2) { animation-delay: 0.2s; }
-        .typing span:nth-child(3) { animation-delay: 0.4s; }
-        @keyframes blink { 50% { opacity: 0.3; } }
-        .ch-quick { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px 0; border-top: 1px solid #e6e8ef; }
-        .ch-quick button {
+        .chat-page .gsrc { margin-top: 8px; font-size: 12.5px; color: #64748b; }
+        .chat-page .gsrc summary { cursor: pointer; font-weight: 600; color: #5a00d6; }
+        .chat-page .gsrc ol, .chat-page .gsrc ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+        .chat-page .gsrc a { color: #5a00d6; }
+        .chat-page .gk { display: inline-block; padding: 0 6px; border-radius: 6px; background: #f3ecff; font-size: 11.5px; }
+        .chat-page .typing { display: inline-flex; gap: 4px; }
+        .chat-page .typing span { width: 7px; height: 7px; border-radius: 50%; background: #b8a6e8; animation: chBlink 1s infinite; }
+        .chat-page .typing span:nth-child(2) { animation-delay: 0.2s; }
+        .chat-page .typing span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes chBlink { 50% { opacity: 0.3; } }
+        .chat-page .ch-quick { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px 0; border-top: 1px solid #e6e8ef; }
+        .chat-page .ch-quick button {
           flex-shrink: 0; border: 1.5px solid #d9ccff; background: #fff; color: #5a00d6;
           border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
         }
-        .ch-ask { display: flex; gap: 8px; padding: 10px 12px 12px; }
-        .ch-ask input {
+        .chat-page .ch-ask { display: flex; gap: 8px; padding: 10px 12px 12px; }
+        .chat-page .ch-ask input {
           flex: 1; min-height: 44px; border: 1.5px solid #e6e8ef; border-radius: 999px;
           padding: 0 16px; font: inherit; font-size: 15px;
         }
-        .ch-ask input:focus { outline: 2px solid #8b3dff; border-color: transparent; }
-        .ch-ask button {
+        .chat-page .ch-ask input:focus { outline: 2px solid #8b3dff; border-color: transparent; }
+        .chat-page .ch-ask button {
           border: 0; background: #5a00d6; color: #fff; border-radius: 999px;
           padding: 0 20px; font: inherit; font-weight: 700; cursor: pointer;
         }
-        .ch-ask button:disabled { opacity: 0.4; }
-        .tiny.center { font-size: 12px; color: #64748b; text-align: center; margin: 0 0 8px; }
+        .chat-page .ch-ask button:disabled { opacity: 0.4; }
+        .chat-page .tiny.center { font-size: 12px; color: #64748b; text-align: center; margin: 0 0 8px; }
         @media (max-width: 700px) {
           .chat-page { padding: 8px 6px 20px; }
-          .chat-shell { height: calc(100vh - 82px); border-radius: 18px; }
+          .chat-page .chat-shell { height: calc(100vh - 82px); border-radius: 18px; }
         }
       `}</style>
     </div>
