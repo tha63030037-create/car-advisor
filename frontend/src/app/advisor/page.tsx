@@ -16,19 +16,21 @@ import { FlowCompareDetails } from "../components/FlowCompareDetails";
 import { FlowStepper } from "../components/FlowStepper";
 import {
   baht, BODY_TH, CARDS, CarDetail, clearLastCriteria, COMPARE_MAX, CompareExplainResponse,
-  CRIT_COLOR, ExplainResponse, formatMissingFeature, FUEL_TH, getJSON, Key, logResultClick,
-  postJSON, RecommendResponse as Resp, Result, ResultClickAction, saveLastCriteria,
-  SearchSource, searchLogHeaders, SOURCE_KIND_TH, Zone,
+  CRIT_COLOR, ExplainResponse, formatMissingFeature, FUEL_TH, getJSON, Key, loadLastCriteria,
+  logResultClick, postJSON, RecommendResponse as Resp, Result, ResultClickAction,
+  saveLastCriteria, SearchSource, searchLogHeaders, SOURCE_KIND_TH, Zone,
 } from "../lib/api";
 import {
-  Answers, BODY_CHOICES, budgetOf, buyerSpecs, DEFAULT_ZONES, FUEL_CHOICES, matchRows,
-  POPULAR_BRANDS, QUICK_BUDGETS, STATUS_ICON, STATUS_TH, STRETCHES, USES,
+  Answers, answersFromCriteria, BODY_CHOICES, budgetOf, buyerSpecs, DEFAULT_ZONES,
+  FUEL_CHOICES, matchRows, POPULAR_BRANDS, QUICK_BUDGETS, STATUS_ICON, STATUS_TH,
+  STRETCHES, USES,
 } from "../lib/trackback";
 
 /** Post-test SUS questionnaire */
 const SURVEY_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeFlb8KdO_-gOIWddgO8DWi0PsbJsBVtLvRrRMWX6vopiq3kg/viewform";
 const SURVEY_SEEN_KEY = "kuicar:survey-prompted";
 const SURVEY_DELAY_MS = 60000;
+const ADVISOR_STATE_KEY = "kuicar:advisor-state";
 
 const ZONES: { z: Zone; label: string }[] = [
   { z: 3, label: "สำคัญที่สุด" },
@@ -70,18 +72,106 @@ export default function Advisor() {
   const [openWhy, setOpenWhy] = useState<number | null>(null);
   const [customBudgetText, setCustomBudgetText] = useState("");
   const [surveyOpen, setSurveyOpen] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   const srcRef = useRef<SearchSource>("steps");
-
-  // Redirect legacy ?mode=chat links to the dedicated /chat companion page
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("mode") === "chat") {
-      window.location.replace("/chat");
-    }
-  }, []);
+  const hasBudgetRef = useRef(false);
+  const flowCompareRef = useRef<number[]>([]);
 
   const budget = budgetOf(a.budgetKey);
   const customB = !budget && a.customBudget && a.customBudget >= 50000 ? a.customBudget : null;
   const hasBudget = !!budget || !!customB;
+  hasBudgetRef.current = hasBudget;
+  flowCompareRef.current = flowCompareIds;
+
+  // Restore saved 5-step state from sessionStorage & sync with URL/Browser Back button
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mode") === "chat") {
+      window.location.replace("/chat");
+      return;
+    }
+
+    let restoredA = EMPTY;
+    let restoredZones = DEFAULT_ZONES;
+    let restoredCompare: number[] = [];
+    let savedStep = 1;
+
+    try {
+      const raw = window.sessionStorage.getItem(ADVISOR_STATE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.a) restoredA = { ...EMPTY, ...parsed.a };
+        if (parsed?.zones) restoredZones = { ...DEFAULT_ZONES, ...parsed.zones };
+        if (Array.isArray(parsed?.flowCompareIds)) {
+          restoredCompare = parsed.flowCompareIds.filter((n: unknown) => typeof n === "number" && n > 0).slice(0, COMPARE_MAX);
+        }
+        if (parsed?.step === 2 || parsed?.step === 3) savedStep = parsed.step;
+      } else {
+        const lc = loadLastCriteria();
+        const ans = answersFromCriteria(lc);
+        if (ans) restoredA = { ...EMPTY, ...ans };
+        if (lc?.priorities) restoredZones = { ...DEFAULT_ZONES, ...lc.priorities };
+      }
+    } catch { /* ignore storage errors */ }
+
+    const validBudget = !!(budgetOf(restoredA.budgetKey) || (restoredA.customBudget && restoredA.customBudget >= 50000));
+    const urlStepParam = Number(params.get("step"));
+    const requestedStep = urlStepParam === 1 || urlStepParam === 2 || urlStepParam === 3 ? urlStepParam : savedStep;
+    const targetStep: 1 | 2 | 3 =
+      requestedStep === 3 && validBudget && restoredCompare.length >= 2
+        ? 3
+        : requestedStep >= 2 && validBudget
+          ? 2
+          : 1;
+
+    setA(restoredA);
+    if (!restoredA.budgetKey && restoredA.customBudget && restoredA.customBudget >= 50000) {
+      setCustomBudgetText(baht(restoredA.customBudget));
+    }
+    setZones(restoredZones);
+    setFlowCompareIds(restoredCompare);
+    setStep(targetStep);
+    hasBudgetRef.current = validBudget;
+    flowCompareRef.current = restoredCompare;
+    window.history.replaceState({ step: targetStep }, "", targetStep === 1 ? "/advisor" : `/advisor?step=${targetStep}`);
+    setHydrated(true);
+
+    const onPopState = () => {
+      const sp = Number(new URLSearchParams(window.location.search).get("step"));
+      const next: 1 | 2 | 3 =
+        sp === 3 && hasBudgetRef.current && flowCompareRef.current.length >= 2
+          ? 3
+          : sp >= 2 && hasBudgetRef.current
+            ? 2
+            : 1;
+      setStep(next);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  // Persist 5-step progress so Back / reload / car detail round-trip keeps everything intact
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.sessionStorage.setItem(ADVISOR_STATE_KEY, JSON.stringify({ a, zones, step, flowCompareIds }));
+    } catch { /* ignore storage errors */ }
+  }, [hydrated, a, zones, step, flowCompareIds]);
+
+  const goToStep = (next: 1 | 2 | 3) => {
+    const valid: 1 | 2 | 3 =
+      next === 3 && (!hasBudget || flowCompareIds.length < 2)
+        ? (hasBudget ? 2 : 1)
+        : next === 2 && !hasBudget
+          ? 1
+          : next;
+    setStep(valid);
+    const targetUrl = valid === 1 ? "/advisor" : `/advisor?step=${valid}`;
+    if (window.location.pathname + window.location.search !== targetUrl) {
+      window.history.pushState({ step: valid }, "", targetUrl);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const criteria = useMemo(() => ({
     budget: customB || (budget ? budget.max : null),
@@ -194,12 +284,12 @@ export default function Advisor() {
   const submitAllFive = (skipExtras = false) => {
     if (!hasBudget) return;
     srcRef.current = skipExtras ? "quick" : "steps";
-    setStep(2);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    goToStep(2);
   };
 
   const restart = () => {
     clearLastCriteria();
+    try { window.sessionStorage.removeItem(ADVISOR_STATE_KEY); } catch { /* ignore */ }
     setA(EMPTY);
     setZones(DEFAULT_ZONES);
     setStep(1);
@@ -210,6 +300,7 @@ export default function Advisor() {
     setErr(null);
     setCustomBudgetText("");
     setDrawer(false);
+    window.history.replaceState({ step: 1 }, "", "/advisor");
   };
 
   const clickResult = (r: Result, action: ResultClickAction) =>
@@ -228,11 +319,9 @@ export default function Advisor() {
   };
 
   const removeCompareCar = (id: number) => {
-    setFlowCompareIds((prev) => {
-      const next = prev.filter((x) => x !== id);
-      if (step === 3 && next.length < 2) setStep(2);
-      return next;
-    });
+    const next = flowCompareIds.filter((x) => x !== id);
+    setFlowCompareIds(next);
+    if (step === 3 && next.length < 2) goToStep(2);
   };
 
   const toggle = (k: keyof Pick<Answers, "uses" | "fuels" | "bodies" | "brands">, v: string) =>
@@ -402,7 +491,7 @@ export default function Advisor() {
     <div className="adv">
       <FlowStepper
         active={step}
-        onStepClick={(s) => { if (s === 1 || s === 2) setStep(s); }}
+        onStepClick={(s) => { if (s === 1 || s === 2) goToStep(s); }}
       />
 
       {step === 1 && (
@@ -494,7 +583,7 @@ export default function Advisor() {
               </div>
             </div>
             <div className="res-acts">
-              <button type="button" className="sbtn" onClick={() => setStep(1)}>← กลับแก้ 5 ข้อ</button>
+              <button type="button" className="sbtn" onClick={() => goToStep(1)}>← กลับแก้ 5 ข้อ</button>
               <button type="button" className="sbtn pri" onClick={() => setDrawer(true)}>🎛️ ปรับเงื่อนไขสด</button>
               <button type="button" className="sbtn ghost" onClick={restart}>↺ เริ่มใหม่</button>
             </div>
@@ -737,7 +826,7 @@ export default function Advisor() {
               </div>
             </div>
             <div className="res-acts">
-              <button type="button" className="sbtn" onClick={() => setStep(2)}>← กลับไปดูอันดับรถ</button>
+              <button type="button" className="sbtn" onClick={() => goToStep(2)}>← กลับไปดูอันดับรถ</button>
               <button type="button" className="sbtn pri" onClick={() => setDrawer(true)}>🎛️ ปรับเงื่อนไขสด</button>
               <button type="button" className="sbtn ghost" onClick={restart}>↺ เริ่มใหม่</button>
             </div>
@@ -746,7 +835,7 @@ export default function Advisor() {
           {pickedCompareCars.length < 2 ? (
             <div className="alert">
               กรุณาเลือกอย่างน้อย 2 คันจากผลการจัดอันดับเพื่อเทียบด้วย AI{" "}
-              <button type="button" className="sbtn" onClick={() => setStep(2)}>กลับไปเลือกเพิ่ม</button>
+              <button type="button" className="sbtn" onClick={() => goToStep(2)}>กลับไปเลือกเพิ่ม</button>
             </div>
           ) : (
             <>
@@ -952,7 +1041,7 @@ export default function Advisor() {
                 type="button"
                 className="go"
                 disabled={flowCompareIds.length < 2}
-                onClick={() => { setStep(3); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                onClick={() => goToStep(3)}
               >
                 ⚖️ เทียบด้วย AI ({flowCompareIds.length} คัน) →
               </button>
