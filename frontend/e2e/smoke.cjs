@@ -49,7 +49,7 @@ function check(ok, label) {
     skip.click(),
   ]);
   const body = JSON.parse(rec.postData() || "{}");
-  check(body.budget > 0 && body.budget < 10000000 && body.budget_min === null, `recommend sends the chosen budget (budget ${body.budget}, min ${body.budget_min})`);
+  check(body.budget === 1000000 && body.budget_min === null, `recommend sends the chosen budget (budget ${body.budget}, min ${body.budget_min})`);
   await page.waitForSelector(".deck", { timeout: 20000 });
   check(await page.locator(".deck").isVisible(), "match cards show after submitting");
 

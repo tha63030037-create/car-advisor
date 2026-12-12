@@ -56,6 +56,8 @@ const EMPTY: Answers = { budgetKey: null, customBudget: null, stretch: 0.15, use
 export default function Advisor() {
   const { cars } = useCatalogue();
   const allBrands = useMemo(() => Array.from(new Set((cars || []).map((c) => c.brand))).sort((a, b) => a.localeCompare(b)), [cars]);
+  const maxCarPrice = useMemo(() => (cars || []).reduce((m, c) => Math.max(m, c.price || 0), 0), [cars]);
+  const sliderMax = Math.max(13000000, Math.ceil(maxCarPrice / 500000) * 500000);
   const cmp = useCompare();
 
   const [flow, setFlow] = useState<Flow>("steps");
@@ -380,14 +382,14 @@ export default function Advisor() {
           type="range"
           className="budget-slider"
           min={300000}
-          max={6000000}
+          max={sliderMax}
           step={50000}
-          value={Math.min(6000000, Math.max(300000, customB || 900000))}
+          value={Math.min(sliderMax, Math.max(300000, customB || 900000))}
           onChange={(e) => setDirectBudget(Number(e.target.value))}
           aria-label="เลื่อนเลือกงบซื้อรถ"
         />
         <div className="budget-scale">
-          <span>3 แสน</span><span>1.5 ล้าน</span><span>3 ล้าน</span><span>6 ล้าน+</span>
+          <span>3 แสน</span><span>3 ล้าน</span><span>6 ล้าน</span><span>10 ล้าน</span><span>{Math.round(sliderMax / 1000000)} ล้าน</span>
         </div>
       </div>
       <div className="sub">หรือแตะตัวเลขยอดนิยม</div>

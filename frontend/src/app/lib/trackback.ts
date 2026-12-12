@@ -24,9 +24,10 @@ export const QUICK_BUDGETS: { v: number; label: string }[] = [
   { v: 2000000, label: "2 ล้าน" },
   { v: 3000000, label: "3 ล้าน" },
   { v: 5000000, label: "5 ล้าน" },
+  { v: 10000000, label: "10 ล้าน" },
 ];
-/** budget sent to the engine when the buyer skips the budget question: effectively no limit */
-export const NO_BUDGET = 10000000;
+/** sentinel budget representing unlimited (must exceed highest car price in catalog) */
+export const NO_BUDGET = 100000000;
 
 export const STRETCHES: { v: number; label: string }[] = [
   { v: 0, label: "ห้ามเกินงบ" },
