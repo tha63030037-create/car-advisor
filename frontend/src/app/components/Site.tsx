@@ -34,10 +34,10 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        {!path.startsWith("/chat") && (
-          <Link href="/chat" className="sh-cta">
+        {!path.startsWith("/advisor") && (
+          <Link href="/advisor" className="sh-cta">
             <span className="sh-cta-dot" aria-hidden />
-            💬 ถามน้องรูม AI
+            เริ่มหาคันที่ใช่
           </Link>
         )}
         <button type="button" className="sh-menu" aria-label={open ? "ปิดเมนู" : "เปิดเมนู"} aria-controls="site-navigation" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "✕" : "☰"}</button>
@@ -76,7 +76,7 @@ export function SiteFooter() {
             <Link href="/advisor">ตอบ 5 ข้อ หาคันที่ใช่</Link>
             <Link href="/compare">เทียบรถ 3 มุมพร้อมกัน</Link>
             <Link href="/cars">รถทั้งหมด 263 รุ่น</Link>
-            <Link href="/chat">💬 ถามน้องรูม AI (ตัวเสริม)</Link>
+            <Link href="/chat">💬 ถามน้องรูม AI (เต็มจอ)</Link>
           </div>
           <div>
             <h3>ความโปร่งใส</h3>

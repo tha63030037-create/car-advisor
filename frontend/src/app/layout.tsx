@@ -3,6 +3,7 @@ import "./kui-car-design-tokens.css";
 import "./ui.css";
 import "./home.css";
 import { CompareTray, SiteFooter, SiteHeader } from "./components/Site";
+import FloatingRoomChat from "./components/FloatingRoomChat";
 
 export const metadata: Metadata = {
   title: "KUI CAR (คุยคาร์) — Your Vibe. Your Ride. | AI Car Advisor",
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <main id="main">{children}</main>
         <SiteFooter />
         <CompareTray />
+        <FloatingRoomChat />
       </body>
     </html>
   );
