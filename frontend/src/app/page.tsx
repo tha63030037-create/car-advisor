@@ -151,7 +151,7 @@ export default function Home() {
             </div>
             <ul className="cw-hero-meta" aria-label="จุดเด่นของ KUI CAR">
               <li><span>✓</span> ฐานข้อมูล {cars ? cars.length : 263} รุ่นทางการในไทย</li>
-              <li><span>✓</span> เทียบสเปก 3 มุม + ค่างวดจริง</li>
+              <li><span>✓</span> เทียบสเปก 3 มุม + ค่าใช้จ่ายต่อปี</li>
               <li><span>✓</span> ฟรี ไม่ต้องสมัครสมาชิก</li>
             </ul>
           </div>

@@ -145,9 +145,7 @@ export default function Cars() {
 
       <div className="grid">
         {!cars && !err && Array.from({ length: 8 }).map((_, i) => <div key={i} className="skeleton" style={{ aspectRatio: "4 / 3.4" }} />)}
-        {visible.map((c) => {
-          const estMonthly = Math.round((c.price * 0.75 * 1.15) / 60);
-          return (
+        {visible.map((c) => (
             <article key={c.id} className="tile">
               <Link href={`/car/${c.id}`} className="t-photo" aria-label={`ดูรายละเอียด ${c.name}`}>
                 <CarPhoto photo={c.photo} alt="" />
@@ -164,7 +162,6 @@ export default function Cars() {
                 <h2 className="t-name"><Link href={`/car/${c.id}`}>{c.name}</Link></h2>
                 <div className="t-price-row">
                   <span className="t-price num">{baht(c.price)} บาท</span>
-                  <span className="t-mo num">ผ่อน ~{baht(estMonthly)}/ด.</span>
                 </div>
                 <div className="t-meta">
                   <span>{BODY_TH[c.bodyType] || c.bodyType}</span>
@@ -175,8 +172,7 @@ export default function Cars() {
                 <div className="t-act"><CompareButton id={c.id} compact /></div>
               </div>
             </article>
-          );
-        })}
+        ))}
       </div>
 
       {list.length > shown && (

@@ -200,7 +200,6 @@ export function buyerSpecs(car: CarLike, d?: CarDetail | null, annual?: { total:
   const est = new Set(d?.estimated || []);
   const tiles: SpecTile[] = [
     { key: "price", label: "ราคาเริ่มต้น", value: `${baht(car.price)} บ.` },
-    { key: "monthly", label: "ผ่อนราว", value: `~${baht(estMonthly(car.price))} บ./ด.`, sub: "ดาวน์ 25% · 5 ปี", est: true },
   ];
   const yearly = annual?.total ?? d?.annual_cost?.total;
   if (yearly) tiles.push({ key: "run", label: "ค่าใช้รถต่อปี", value: `~${baht(yearly)} บ.`, sub: "พลังงาน + บำรุงรักษา", est: true });

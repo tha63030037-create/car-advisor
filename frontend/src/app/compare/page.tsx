@@ -23,22 +23,13 @@ type GroupDef = {
   rows: Row[];
 };
 
-const estMonthly = (price: number) => Math.round((price * 0.75 * 1.15) / 60);
-
 const ROWS: GroupDef[] = [
   {
     id: "grp-price",
     icon: "💰",
-    group: "ราคา ค่างวด และขุมพลัง",
+    group: "ราคา และขุมพลัง",
     rows: [
       { label: "ราคาเริ่มต้น", get: (c) => `${baht(c.price)} บาท`, best: "min", value: (c) => c.price, bar: true },
-      {
-        label: "ผ่อนประมาณ (ดาวน์ 25% · 5 ปี)",
-        get: (c) => `~${baht(estMonthly(c.price))} บ./เดือน`,
-        best: "min",
-        value: (c) => estMonthly(c.price),
-        bar: true,
-      },
       { label: "ขุมพลัง", get: (c) => FUEL_TH[c.fuelType] || c.fuelType },
       { label: "ประเภทตัวถัง", get: (c) => BODY_TH[c.bodyType] || c.bodyType },
       { label: "จำนวนที่นั่ง", get: (c) => `${c.seats} ที่นั่ง`, best: "max", value: (c) => c.seats },
@@ -57,10 +48,10 @@ const ROWS: GroupDef[] = [
         bar: true,
       },
       {
-        label: "รวมภาระต่อเดือน (ผ่อน + ใช้รถ)",
-        get: (c) => (c.annual_cost ? `~${baht(estMonthly(c.price) + Math.round(c.annual_cost.total / 12))} บ./เดือน` : null),
+        label: "ค่าพลังงาน + บำรุงรักษาต่อเดือน (เฉลี่ย)",
+        get: (c) => (c.annual_cost ? `~${baht(Math.round(c.annual_cost.total / 12))} บ./เดือน` : null),
         best: "min",
-        value: (c) => (c.annual_cost ? estMonthly(c.price) + Math.round(c.annual_cost.total / 12) : null),
+        value: (c) => (c.annual_cost ? Math.round(c.annual_cost.total / 12) : null),
         bar: true,
       },
       {
@@ -367,7 +358,7 @@ export default function Compare() {
           <div>
             <p className="cmp-kicker"><span className="cmp-dot" aria-hidden /> เปรียบเทียบรถแบบเจาะลึกสูงสุด {COMPARE_MAX} คัน</p>
             <h1>เทียบรถข้างกัน 3 มุม</h1>
-            <p className="cmp-sub">หมุนดูสัดส่วนหน้า–ข้าง–ท้ายพร้อมกัน เทียบราคา ค่างวด ค่าใช้จ่ายต่อปี และระบบความปลอดภัยครบทุกจุด</p>
+            <p className="cmp-sub">หมุนดูสัดส่วนหน้า–ข้าง–ท้ายพร้อมกัน เทียบราคา ค่าใช้จ่ายต่อปี และระบบความปลอดภัยครบทุกจุด</p>
           </div>
           <div className="cmp-hero-acts">
             {list.length > 0 && (
@@ -511,7 +502,6 @@ export default function Compare() {
                         <Link href={`/car/${c.id}`} className="slot-name">{c.name}</Link>
                         <div className="slot-price-row">
                           <b className="slot-price num">{baht(c.price)} บาท</b>
-                          <span className="slot-mo num">ผ่อน ~{baht(estMonthly(c.price))}/ด.</span>
                         </div>
                         <div className="slot-meta">
                           <span>{BODY_TH[c.bodyType] || c.bodyType}</span>
@@ -723,15 +713,15 @@ export default function Compare() {
                     <h3>2. แยกส่วนคุยกับไฟแนนซ์ (เทียบเงื่อนไขเดียวกันทุกคัน)</h3>
                     <ul>
                       <li>
-                        <b>เทียบดอกเบี้ยสุทธิ (Effective Rate):</b> ให้ไฟแนนซ์คำนวณเงินดาวน์ {Math.round(0.25 * 100)}% ผ่อน 5 ปี เหมือนกันทั้ง {list.length} คัน (ค่างวดประมาณ {list.map((c) => `${c.name.split(" ").slice(-1)[0]} ~${baht(estMonthly(c.price))} บ.`).join(" vs ")})
-                        <em className="cs-src">ที่มา: สูตรประมาณการ KUI CAR</em>
-                      </li>
-                      <li>
-                        <b>ถามส่วนลดปิดบัญชีก่อนกำหนด &amp; ประกันสินเชื่อ:</b> เช็กว่าหากโปะปิดก่อน 5 ปีได้ลดดอกเบี้ยกี่ % และยืนยันไม่รับประกันสินเชื่อที่ไม่บังคับ
+                        <b>เทียบดอกเบี้ยสุทธิ (Effective Rate):</b> ให้ไฟแนนซ์คำนวณบนเงินดาวน์และจำนวนปีเท่ากันทั้ง {list.length} คัน (ควรเช็กใบเสนอราคาจริงจากไฟแนนซ์โดยตรง)
                         <em className="cs-src">ที่มา: คุยกับไฟแนนซ์ (แยกจากเซลส์)</em>
                       </li>
                       <li>
-                        <b>รวมค่าใช้จ่ายต่อเดือนจริง:</b> รวมค่างวด + ค่าพลังงานและบำรุงรักษา ({list.map((c) => c.annual_cost ? `${c.name.split(" ").slice(-1)[0]} ~${baht(estMonthly(c.price) + Math.round(c.annual_cost.total / 12))} บ./ด.` : "").filter(Boolean).join(" vs ") || "ดูในตาราง"}) เพื่อเทียบภาระจริงรายเดือน
+                        <b>ถามส่วนลดปิดบัญชีก่อนกำหนด &amp; ประกันสินเชื่อ:</b> เช็กว่าหากโปะปิดก่อนกำหนดได้ลดดอกเบี้ยกี่ % และยืนยันไม่รับประกันสินเชื่อที่ไม่บังคับ
+                        <em className="cs-src">ที่มา: คุยกับไฟแนนซ์ (แยกจากเซลส์)</em>
+                      </li>
+                      <li>
+                        <b>เทียบค่าใช้จ่ายใช้งานจริงรายเดือน:</b> ค่าพลังงาน + บำรุงรักษาเฉลี่ย ({list.map((c) => c.annual_cost ? `${c.name.split(" ").slice(-1)[0]} ~${baht(Math.round(c.annual_cost.total / 12))} บ./ด.` : "").filter(Boolean).join(" vs ") || "ดูในตาราง"}) เพื่อนำไปบวกกับค่างวดที่ไฟแนนซ์เสนอ
                         <em className="cs-src">ที่มา: สเปกผู้ผลิต + ค่าไฟ/น้ำมันคงที่</em>
                       </li>
                     </ul>
@@ -877,7 +867,6 @@ export default function Compare() {
         .cmp-page :global(.slot-name:hover) { text-decoration: underline; }
         .slot-price-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
         .slot-price { font-size: 16px; color: var(--ink); }
-        .slot-mo { font-size: 12px; font-weight: 600; color: var(--accent-ink); background: var(--accent-wash); padding: 1px 7px; border-radius: 6px; }
         .slot-meta { display: flex; flex-wrap: wrap; gap: 5px; font-size: 12.5px; color: var(--muted); }
         .slot-acts { margin-top: auto; padding-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
         .cmp-page :global(.slot-btn) { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 600; transition: .12s; }
