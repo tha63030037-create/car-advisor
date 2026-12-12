@@ -209,7 +209,8 @@ def test_checklist_trims_and_rivals_from_real_data():
     labels = [f["label"] for f in trim["facts"]]
     assert any("Yaris Ativ HEV" in l for l in labels)          # sibling trim in the catalogue
     assert any("Honda City" in l for l in labels)              # rival named in real thread titles
-    assert out["sections"][4]["applies"] is False              # petrol car: no battery section
+    ev = out["sections"][4]                                    # petrol car: tank range, no battery
+    assert "ถัง" in ev["title"] and "ถัง" in " ".join(ev["must"]) and "แบต" not in " ".join(ev["must"])
 
 
 def test_powertrain_card_match_neighbour_any():
