@@ -34,10 +34,10 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        {!path.startsWith("/advisor") && (
-          <Link href="/advisor?mode=chat" className="sh-cta">
+        {!path.startsWith("/chat") && (
+          <Link href="/chat" className="sh-cta">
             <span className="sh-cta-dot" aria-hidden />
-            คุยกับน้องรูม ↗
+            💬 ถามน้องรูม AI
           </Link>
         )}
         <button type="button" className="sh-menu" aria-label={open ? "ปิดเมนู" : "เปิดเมนู"} aria-controls="site-navigation" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "✕" : "☰"}</button>
@@ -73,10 +73,10 @@ export function SiteFooter() {
         <div className="sf-cols">
           <div>
             <h3>เริ่มใช้งาน</h3>
-            <Link href="/advisor?mode=chat">คุยกับน้องรูม (VROOMI)</Link>
-            <Link href="/advisor?mode=manual">ตอบคำถามสั้นๆ</Link>
+            <Link href="/advisor">ตอบ 5 ข้อ หาคันที่ใช่</Link>
+            <Link href="/compare">เทียบรถ (AI) 3 มุมพร้อมกัน</Link>
             <Link href="/cars">รถทั้งหมด 263 รุ่น</Link>
-            <Link href="/compare">เทียบรถ 3 มุมพร้อมกัน</Link>
+            <Link href="/chat">💬 ถามน้องรูม AI (ตัวเสริม)</Link>
           </div>
           <div>
             <h3>ความโปร่งใส</h3>
@@ -156,7 +156,7 @@ export function CompareTray() {
   const { cars } = useCatalogue();
   const router = useRouter();
   const path = usePathname() || "";
-  if (cmp.ids.length === 0 || path.startsWith("/compare")) return null;
+  if (cmp.ids.length === 0 || path.startsWith("/compare") || path.startsWith("/advisor")) return null;
   const picked = cmp.ids.map((id) => cars?.find((c) => c.id === id)).filter(Boolean) as CarSummary[];
   return (
     <div className="tray" role="region" aria-label="รถที่เลือกไว้เทียบ">

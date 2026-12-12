@@ -25,7 +25,7 @@ function check(ok, label) {
   page.on("pageerror", (e) => pageErrors.push(e.message));
 
   // 1. landing + static pages
-  for (const path of ["/", "/cars", "/compare", "/how-it-works", "/feedback"]) {
+  for (const path of ["/", "/cars", "/compare", "/chat", "/how-it-works", "/feedback"]) {
     const res = await page.goto(BASE + path);
     check(res && res.status() === 200, `GET ${path} -> 200`);
   }
@@ -50,8 +50,10 @@ function check(ok, label) {
   ]);
   const body = JSON.parse(rec.postData() || "{}");
   check(body.budget === 1000000 && body.budget_min === null, `recommend sends the chosen budget (budget ${body.budget}, min ${body.budget_min})`);
-  await page.waitForSelector(".deck", { timeout: 20000 });
-  check(await page.locator(".deck").isVisible(), "match cards show after submitting");
+  await page.waitForSelector(".rank-list", { timeout: 20000 });
+  check(await page.locator(".rank-list").isVisible(), "ranked match cards show after submitting");
+  await page.waitForSelector(".ai-explain", { timeout: 20000 });
+  check(await page.locator(".ai-explain").isVisible(), "AI top-3 explanation card shows");
 
   // 3. car detail: ORA 5 EV price and photo
   await page.goto(BASE + "/car/148");
@@ -83,7 +85,7 @@ function check(ok, label) {
   // 6. mobile: no horizontal page scroll
   const phone = await browser.newContext({ ...devices["iPhone 13"] });
   const m = await phone.newPage();
-  for (const path of ["/", "/advisor", "/cars", "/car/148", "/compare"]) {
+  for (const path of ["/", "/advisor", "/chat", "/cars", "/car/148", "/compare"]) {
     await m.goto(BASE + path);
     await sleep(1500);
     const over = await m.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

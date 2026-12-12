@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from fastapi import FastAPI, Header
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from typing import List, Optional
@@ -8,7 +8,7 @@ from app.models import QuizState, RecommendationResult, Car
 from app.services import generate_recommendations
 from app import matching_config as match_cfg
 from app.matching import Criteria, recommend as recommend_v2
-from app.explain import explain as explain_top3
+from app.explain import CompareExplainRequest, explain as explain_top3, explain_compare
 from app.chat import pick_provider
 from app.chat import ChatRequest, ChatResponse, chat_turn
 from app.feedback_db import init_db, db_backend
@@ -272,3 +272,15 @@ def explain_endpoint(criteria: Criteria):
     exactly those cars; otherwise a template from the same numbers is returned.
     """
     return explain_top3(criteria)
+
+
+@app.post("/api/compare/explain")
+def explain_compare_endpoint(req: CompareExplainRequest):
+    """
+    AI comparison verdict for 2-3 buyer-selected cars (optionally personalized with Criteria),
+    backed by matching scores and GraphRAG [S#] evidence.
+    """
+    try:
+        return explain_compare(req)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))

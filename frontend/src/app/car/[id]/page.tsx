@@ -4,9 +4,10 @@ import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { OwnerVoices, ShowroomPrep } from "../../components/CarExtras";
 import { CarGallery } from "../../components/CarGallery";
+import { FlowStepper } from "../../components/FlowStepper";
 import { CompareButton, crashLabel, Stars } from "../../components/Site";
 import {
-  ADAS_TH, baht, BODY_TH, CarDetail, CARDS, clearLastCriteria, CRIT_COLOR, formatMissingFeature, FUEL_TH, getJSON, loadLastCriteria, parseCredit, postJSON,
+  ADAS_TH, baht, BODY_TH, CarDetail, CARDS, clearLastCriteria, CRIT_COLOR, formatMissingFeature, FUEL_TH, getJSON, loadLastCriteria, logResultClick, parseCredit, postJSON,
   RecommendResponse, Result,
 } from "../../lib/api";
 import { recommendationReason } from "../../lib/recommendationReason";
@@ -40,6 +41,11 @@ export default function CarPage({ params }: { params: { id: string } }) {
   const [downPct, setDownPct] = useState(0.25);
   const [loanYears, setLoanYears] = useState(5);
   const [ratePct, setRatePct] = useState(3.0);
+  const [selected, setSelected] = useState(false);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("selected") === "1") setSelected(true);
+  }, []);
 
   useEffect(() => {
     getJSON<CarDetail>(`/api/v2/cars/${id}`)
@@ -93,8 +99,36 @@ export default function CarPage({ params }: { params: { id: string } }) {
   const monthlyInstallment = Math.round((loanPrincipal * (1 + (ratePct / 100) * loanYears)) / (12 * loanYears));
   const monthlyRunning = car.annual_cost ? Math.round(car.annual_cost.total / 12) : null;
 
+  const selectThisCar = () => {
+    if (!car) return;
+    logResultClick({ car_id: car.id, rank: fit?.r?.rank || 1, action: "select", source: "form", car_name: car.name });
+    setSelected(true);
+    document.getElementById("prep")?.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
     <div className="wrap page cp">
+      {selected && <FlowStepper active={4} chatHref={`/chat?q=${encodeURIComponent(`เลือก ${car.name} แล้ว ไปโชว์รูมควรถามหรือเช็กอะไรเป็นพิเศษ?`)}`} />}
+      {selected && (
+        <section className="selected-banner no-print" aria-label="คันที่คุณเลือก">
+          <div className="sb-copy">
+            <span className="sb-kicker">🎉 ขั้นตอนที่ 4 · คันที่คุณเลือก</span>
+            <strong>คุณเลือก {car.name} ({baht(car.price)} บาท) — พร้อมถือคู่มือไปโชว์รูมแล้ว!</strong>
+            <p>ด้านล่างนี้รวมเช็กลิสต์ถามเซลส์ การทดลองขับ คำนวณผ่อนไฟแนนซ์ และเสียงผู้ใช้ Pantip ครบในหน้าเดียว</p>
+          </div>
+          <div className="sb-acts">
+            <button type="button" className="btn btn-primary btn-s" onClick={() => { document.getElementById("prep")?.scrollIntoView({ behavior: "smooth" }); window.print(); }}>
+              🖨️ พิมพ์คู่มือโชว์รูม 1 แผ่น
+            </button>
+            <Link href={`/chat?q=${encodeURIComponent(`เลือก ${car.name} แล้ว ช่วยเตรียมคำถามไปคุยกับโชว์รูมและไฟแนนซ์ให้หน่อย`)}`} className="btn btn-ghost btn-s">
+              💬 ถามน้องรูมเรื่องคันนี้
+            </Link>
+            <Link href="/feedback" className="btn btn-ghost btn-s">
+              📝 ประเมิน SUS 2 นาที
+            </Link>
+          </div>
+        </section>
+      )}
       <nav className="crumbs small" aria-label="ตำแหน่งหน้า">
         <Link href="/cars">รถทั้งหมด</Link> <span aria-hidden>/</span> <Link href={`/cars?brand=${encodeURIComponent(car.brand)}`}>{car.brand}</Link>
       </nav>
@@ -140,6 +174,11 @@ export default function CarPage({ params }: { params: { id: string } }) {
             </div>
           ) : null}
           <div className="top-acts">
+            {!selected && (
+              <button type="button" className="btn btn-s btn-pick" onClick={selectThisCar}>
+                ✅ เลือกคันนี้ไปโชว์รูม
+              </button>
+            )}
             {car.official_url && (
               <a
                 href={car.official_url}
@@ -477,6 +516,12 @@ export default function CarPage({ params }: { params: { id: string } }) {
         dt { font-size: 13px; color: var(--muted); }
         dd { margin: 2px 0 0; font-weight: 600; }
         .top-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+        .btn-pick { background: linear-gradient(110deg, #0F9D74, #059669); color: #fff; border: 0; font-weight: 700; cursor: pointer; }
+        .selected-banner { margin-bottom: 18px; padding: 16px 20px; border-radius: 20px; background: linear-gradient(135deg, #E8FBF3 0%, #F3ECFF 100%); border: 1.5px solid #0F9D74; display: grid; gap: 12px; }
+        .sb-kicker { display: inline-block; font-size: 12px; font-weight: 800; color: #0F9D74; background: #fff; padding: 2px 10px; border-radius: 999px; margin-bottom: 4px; }
+        .sb-copy strong { display: block; font-size: 17px; color: #0B1B3B; }
+        .sb-copy p { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
+        .sb-acts { display: flex; flex-wrap: wrap; gap: 8px; }
         .block { margin-top: 28px; }
         .fit-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
         .big { font-size: 34px; color: var(--accent); letter-spacing: -.5px; }

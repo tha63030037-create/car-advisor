@@ -531,90 +531,104 @@ def preference_notes(cars, rows, c):
 
 
 # ------------------------------------------------------------------ main
+def _score_car(car, c, weights, cost):
+    """Score one car against criteria + weights without dropping cars that fail filters."""
+    s_budget = score_budget(car["price"], c.budget, c.budget_stretch, c.budget_min)
+    s_life, life_detail = score_lifestyle(car, c.lifestyles)
+    scores = {
+        "budget": s_budget,
+        "lifestyle": s_life,
+        "design": score_design(car, c.body_preferred),
+        "powertrain": score_powertrain(car, c.fuel_preferred),
+        "brand": score_brand(car, c.brand_preferred),
+    }
+    # every card always counts with its full weight; no data / no input = the middle score
+    scores = {k: (cfg.UNKNOWN_SCORE if v is None else v) for k, v in scores.items()}
+    contrib = {k: weights[k] * scores[k] for k in cfg.CRITERIA}
+    total = 100 * sum(contrib.values())
+
+    # Separated non-budget spec/lifestyle fit score (for side-by-side comparison vs budget)
+    fit_keys = [k for k in cfg.CRITERIA if k != "budget"]
+    fit_w_sum = sum(weights[k] for k in fit_keys) or 1.0
+    fit_score = 100.0 * sum(weights[k] * scores[k] for k in fit_keys) / fit_w_sum
+
+    over = None
+    if car["price"] > c.budget:
+        amt = car["price"] - c.budget
+        over = {"amount": amt, "pct": round(100.0 * amt / c.budget, 1),
+                "label": "เกินงบ %.1f%% (+%s บาท)" % (100.0 * amt / c.budget, format(amt, ","))}
+
+    top2 = sorted(contrib, key=lambda k: -contrib[k])[:2]
+    return {
+        "id": car["id"],
+        "name": car["name"],
+        "brand": car["brand"],
+        "price": car["price"],
+        "bodyType": car["bodyType"],
+        "fuelType": car["fuelType"],
+        "seats": car["seats"],
+        "photo": car["photo"],
+        "official_url": car.get("official_url"),
+        "official_url_scope": car.get("official_url_scope"),
+        "score": round(total, 1),
+        "price_score": round(100 * scores["budget"], 1),
+        "fit_score": round(fit_score, 1),
+        "points": {k: {"got": round(100 * contrib[k], 1), "max": round(100 * weights[k], 1)} for k in cfg.CRITERIA},
+        "budget_diff": car["price"] - c.budget,
+        "match_label": "เข้ากัน %d%%" % round(total),
+        "criteria": {k: (None if v is None else round(v, 3)) for k, v in scores.items()},
+        "contribution": {k: round(100 * v, 1) for k, v in contrib.items()},
+        "top_criteria": [{"key": k, "label": cfg.CRITERIA_TH[k]} for k in top2],
+        "over_budget": over,
+        "asean_ncap_stars": car.get("asean_ncap_stars"),
+        "crash_stars": car.get("crash_stars"),
+        "crash_test": car.get("crash_test"),
+        "crash_tests": car.get("crash_tests", []),
+        "safety_warning": safety_warning(car),
+        "annual_cost": cost,
+        "monthly": None if c.payment == "cash" else affordability(car["price"], c.monthly_income, cost["total"] if cost else None, c.down_payment_pct, c.loan_years),
+        "lifestyle_detail": life_detail,
+        "estimated_fields": car.get("estimated", []),
+        "consumption": car.get("consumption"),
+        "economy": car.get("economy"),
+        "economy_unit": car.get("economy_unit"),
+        "ev_range_km": car.get("ev_range_km"),
+        "warrantyYears": car.get("warrantyYears"),
+        "warrantyKm": car.get("warrantyKm"),
+        "horsepower": car.get("horsepower"),
+        "airbags": car.get("airbags"),
+        "ground_clearance_mm": car.get("ground_clearance_mm"),
+        "length_mm": car.get("length_mm"),
+        "cargo_l": car.get("cargo_l"),
+        "has_cargo_bed": car.get("has_cargo_bed"),
+        "drivetrain": car.get("drivetrain"),
+        "aftersales_registrations": cfg.BRAND_REGISTRATIONS_2569.get(car["brand"]),
+    }
+
+
+def score_specific_cars(car_ids, c, cars=None):
+    """Score a specific list of car IDs for side-by-side comparison without dropping over-budget cars."""
+    cars = CARS_V2 if cars is None else cars
+    by_id = {car["id"]: car for car in cars}
+    weights = weights_from_priorities(c.priorities)
+    seen = []
+    for cid in car_ids:
+        if cid in by_id and cid not in seen:
+            seen.append(cid)
+    rows = [_score_car(by_id[cid], c, weights, annual_cost(by_id[cid], c.km_per_year)) for cid in seen]
+    rows.sort(key=lambda r: (-r["score"], abs(r["price"] - c.budget)))
+    for i, r in enumerate(rows, 1):
+        r["rank"] = i
+    return rows
+
+
 def recommend(c, cars=None):
     cars = CARS_V2 if cars is None else cars
     weights = weights_from_priorities(c.priorities)
     passed, removed_by = apply_filters(cars, c)
 
     costs = {car["id"]: annual_cost(car, c.km_per_year) for car in passed}
-
-    # every card counts once the user has given input for it, even when it does not separate the cars
-    body_pref = c.body_preferred
-
-    rows = []
-    for car in passed:
-        s_budget = score_budget(car["price"], c.budget, c.budget_stretch, c.budget_min)
-        s_life, life_detail = score_lifestyle(car, c.lifestyles)
-        cost = costs[car["id"]]  # shown on the card only; the running-cost card was removed 2 Dec 2026
-        scores = {
-            "budget": s_budget,
-            "lifestyle": s_life,
-            "design": score_design(car, body_pref),
-            "powertrain": score_powertrain(car, c.fuel_preferred),
-            "brand": score_brand(car, c.brand_preferred),
-        }
-        # every card always counts with its full weight; no data / no input = the middle score
-        scores = {k: (cfg.UNKNOWN_SCORE if v is None else v) for k, v in scores.items()}
-        contrib = {k: weights[k] * scores[k] for k in cfg.CRITERIA}
-        total = 100 * sum(contrib.values())
-
-        # Separated non-budget spec/lifestyle fit score (for side-by-side comparison vs budget)
-        fit_keys = [k for k in cfg.CRITERIA if k != "budget"]
-        fit_w_sum = sum(weights[k] for k in fit_keys) or 1.0
-        fit_score = 100.0 * sum(weights[k] * scores[k] for k in fit_keys) / fit_w_sum
-
-        over = None
-        if car["price"] > c.budget:
-            amt = car["price"] - c.budget
-            over = {"amount": amt, "pct": round(100.0 * amt / c.budget, 1),
-                    "label": "เกินงบ %.1f%% (+%s บาท)" % (100.0 * amt / c.budget, format(amt, ","))}
-
-        top2 = sorted(contrib, key=lambda k: -contrib[k])[:2]
-        rows.append({
-            "id": car["id"],
-            "name": car["name"],
-            "brand": car["brand"],
-            "price": car["price"],
-            "bodyType": car["bodyType"],
-            "fuelType": car["fuelType"],
-            "seats": car["seats"],
-            "photo": car["photo"],
-            "official_url": car.get("official_url"),
-            "official_url_scope": car.get("official_url_scope"),
-            "score": round(total, 1),
-            "price_score": round(100 * scores["budget"], 1),
-            "fit_score": round(fit_score, 1),
-            "points": {k: {"got": round(100 * contrib[k], 1), "max": round(100 * weights[k], 1)} for k in cfg.CRITERIA},
-            "budget_diff": car["price"] - c.budget,
-            "match_label": "เข้ากัน %d%%" % round(total),
-            "criteria": {k: (None if v is None else round(v, 3)) for k, v in scores.items()},
-            "contribution": {k: round(100 * v, 1) for k, v in contrib.items()},
-            "top_criteria": [{"key": k, "label": cfg.CRITERIA_TH[k]} for k in top2],
-            "over_budget": over,
-            "asean_ncap_stars": car.get("asean_ncap_stars"),
-            "crash_stars": car.get("crash_stars"),
-            "crash_test": car.get("crash_test"),
-            "crash_tests": car.get("crash_tests", []),
-            "safety_warning": safety_warning(car),
-            "annual_cost": cost,
-            "monthly": None if c.payment == "cash" else affordability(car["price"], c.monthly_income, cost["total"] if cost else None, c.down_payment_pct, c.loan_years),
-            "lifestyle_detail": life_detail,
-            "estimated_fields": car.get("estimated", []),
-            "consumption": car.get("consumption"),
-            "economy": car.get("economy"),
-            "economy_unit": car.get("economy_unit"),
-            "ev_range_km": car.get("ev_range_km"),
-            "warrantyYears": car.get("warrantyYears"),
-            "warrantyKm": car.get("warrantyKm"),
-            "horsepower": car.get("horsepower"),
-            "airbags": car.get("airbags"),
-            "ground_clearance_mm": car.get("ground_clearance_mm"),
-            "length_mm": car.get("length_mm"),
-            "cargo_l": car.get("cargo_l"),
-            "has_cargo_bed": car.get("has_cargo_bed"),
-            "drivetrain": car.get("drivetrain"),
-            "aftersales_registrations": cfg.BRAND_REGISTRATIONS_2569.get(car["brand"]),
-        })
+    rows = [_score_car(car, c, weights, costs[car["id"]]) for car in passed]
 
 
     # ties: the car whose price sits closest to the budget first (it uses the money the buyer set aside)

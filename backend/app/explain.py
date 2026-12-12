@@ -10,12 +10,14 @@ a template built from the same numbers is returned, so the page never goes blank
 """
 import json
 import re
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
+from pydantic import BaseModel, Field
 
-from app import matching_config as cfg
+from app import matching_config as match_cfg
 from app.chat import PERSONA, _call_llm, pick_provider
 from app.database import CARS
-from app.matching import Criteria, recommend
+from app.matching import CARS_V2, Criteria, annual_cost, recommend, safety_warning, score_specific_cars
+cfg = match_cfg
 
 EXPLAIN_PROMPT = PERSONA + """
 
@@ -131,6 +133,27 @@ def near_miss_text(res) -> str:
     return "\n\n".join(lines)
 
 
+def _run_llm_grounded(prompt: str, payload: Dict[str, Any], allowed: List[Dict[str, Any]], g: Any):
+    """Call LLM and accept the reply only when it names every allowed car and invents none."""
+    from app.chat import _cited_sources, _keep_known_citations
+    provider, key = pick_provider()
+    if not provider:
+        return None, None, None
+    msgs = [{"role": "user", "content": json.dumps(payload, ensure_ascii=False)}]
+    try:
+        text = _call_llm(provider, key, prompt, msgs).strip()
+        text = re.sub(r"[*#`]", "", text)
+        # small models sometimes emit a stray glyph from another script inside Thai words
+        text = re.sub(r"[^\u0000-\u024F\u0E00-\u0E7F\u2000-\u206F\u20AC\u0E3F]", "", text)[:2500]
+        if text and text_is_grounded(text, allowed):
+            text = _keep_known_citations(text, g)
+            return text, "llm:" + provider, _cited_sources(text, g)
+        print("[explain] LLM text failed the grounding check, using template")
+    except Exception as e:
+        print("[explain] LLM failed, using template:", repr(e)[:400])
+    return None, None, None
+
+
 def explain(criteria: Criteria) -> Dict[str, Any]:
     c = criteria.model_copy(update={"top_n": 3})
     res = recommend(c)
@@ -138,24 +161,207 @@ def explain(criteria: Criteria) -> Dict[str, Any]:
     note = near_miss_text(res)
     if not top:
         return {"text": note or "ยังไม่มีรถที่ผ่านเงื่อนไขครับ ลองผ่อนเงื่อนไขดูนะครับ", "engine": "template", "ids": []}
-    from app.chat import _graph_context, _keep_known_citations, _cited_sources
+    from app.chat import _graph_context
     g = _graph_context({"lifestyles": c.lifestyles}, "", [r["id"] for r in top])
     extra = {"sources": g["sources"] if g else [], "graph_paths": g["paths"] if g else []}
-    provider, key = pick_provider()
-    if provider:
-        payload = {"criteria": c.model_dump(exclude={"top_n"}), "cars": [_facts(r) for r in top],
-                   "evidence": g["context"] if g else ""}
-        msgs = [{"role": "user", "content": json.dumps(payload, ensure_ascii=False)}]
-        try:
-            text = _call_llm(provider, key, EXPLAIN_PROMPT, msgs).strip()
-            text = re.sub(r"[*#`]", "", text)
-            # small models sometimes emit a stray glyph from another script inside Thai words
-            text = re.sub(r"[^\u0000-\u024F\u0E00-\u0E7F\u2000-\u206F\u20AC\u0E3F]", "", text)[:2500]
-            if text and text_is_grounded(text, top):
-                text = _keep_known_citations(text, g)
-                extra["sources"] = _cited_sources(text, g)
-                return {"text": text + ("\n\n" + note if note else ""), "engine": "llm:" + provider, "ids": [r["id"] for r in top], **extra}
-            print("[explain] LLM text failed the grounding check, using template")
-        except Exception as e:
-            print("[explain] LLM failed, using template:", repr(e)[:400])
+    payload = {"criteria": c.model_dump(exclude={"top_n"}), "cars": [_facts(r) for r in top],
+               "evidence": g["context"] if g else ""}
+    text, engine, cited = _run_llm_grounded(EXPLAIN_PROMPT, payload, top, g)
+    if text and engine:
+        extra["sources"] = cited
+        return {"text": text + ("\n\n" + note if note else ""), "engine": engine, "ids": [r["id"] for r in top], **extra}
     return {"text": template_text(top) + ("\n\n" + note if note else ""), "engine": "template", "ids": [r["id"] for r in top], **extra}
+
+
+# ---------------------------------------------------------------- compare AI
+class CompareExplainRequest(BaseModel):
+    car_ids: List[int] = Field(..., min_length=2, max_length=3)
+    criteria: Optional[Criteria] = None
+
+
+COMPARE_EXPLAIN_PROMPT = PERSONA + """
+
+ตอนนี้ลูกค้ากำลังเปรียบเทียบรถ 2–3 คันด้วยตัวเอง และอยากให้คุณช่วยเปรียบเทียบและฟันธงจากข้อมูลจริงเท่านั้น
+
+สิ่งที่ต้องเขียน
+- ถ้ามี criteria (โหมดส่วนตัว): ย่อหน้าแรกฟันธงให้ชัดว่า "ถ้าเน้นโจทย์ของคุณ คันไหนคุ้ม/เหมาะที่สุด และเพราะอะไร" อิงงบประมาณและการใช้งานจริงของลูกค้า
+- ถ้าไม่มี criteria (เทียบกลางๆ): ย่อหน้าแรกสรุปภาพรวมความต่างของรถกลุ่มนี้ว่าแต่ละคันเด่นสำหรับคนใช้แบบไหน โดยไม่แต่งตั้งผู้ชนะลอยๆ
+- ถัดมาเทียบจุดเด่นและข้อที่ต้องแลก (trade-off) ของทุกคันที่ส่งมาให้ครบทุกชื่อรุ่น และระบุตรงๆ ถ้าคันไหนเกินงบ หรือมี safety_warning
+- ปิดท้ายด้วย 1 ย่อหน้า เปรียบเทียบค่าใช้จ่ายต่อปี (พลังงาน + บำรุงรักษา) และการรับประกัน/ขนาดรถ ของทั้งกลุ่ม
+
+กติกา
+- ต้องกล่าวถึงชื่อรุ่นของรถทุกคันที่ส่งมาให้ครบ และห้ามพูดถึงรถรุ่นอื่นนอกเหนือจากนี้เด็ดขาด
+- ใช้เฉพาะตัวเลขและคุณสมบัติที่อยู่ในข้อมูลที่ส่งมา ห้ามเดาเพิ่มเอง
+- ค่าที่อยู่ใน estimated_fields ต้องบอกว่าเป็นค่าประมาณ
+- ห้ามพูดเรื่องไฟแนนซ์หรือการจัดอันดับความน่าเชื่อถือของดาวชนข้ามสถาบัน NCAP
+- เขียนราคาและตัวเลขเป็นตัวเลขอารบิกพร้อมจุลภาค เช่น 1,399,000 บาท
+- ถ้ามี evidence (หลักฐานจาก GraphRAG) ให้ใส่รหัสหลักฐานต่อท้ายประโยคที่ใช้ข้อมูลนั้น เช่น [S2] ใช้เฉพาะรหัสที่ให้มา
+- ตอบเป็นข้อความธรรมดา ไม่ใช้ markdown ไม่เกิน 240 คำ"""
+
+
+def _unpersonalized_entry(car: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        "id": car["id"],
+        "name": car["name"],
+        "brand": car["brand"],
+        "price": car["price"],
+        "bodyType": car["bodyType"],
+        "fuelType": car["fuelType"],
+        "seats": car["seats"],
+        "score": None,
+        "price_score": None,
+        "fit_score": None,
+        "criteria": {},
+        "top_criteria": [],
+        "over_budget": None,
+        "crash_test": car.get("crash_test"),
+        "safety_warning": safety_warning(car),
+        "annual_cost": annual_cost(car, cfg.DEFAULT_KM_PER_YEAR),
+        "lifestyle_detail": [],
+        "estimated_fields": car.get("estimated", []),
+        "horsepower": car.get("horsepower"),
+        "economy": car.get("economy"),
+        "economy_unit": car.get("economy_unit"),
+        "warrantyYears": car.get("warrantyYears"),
+        "aftersales_registrations": cfg.BRAND_REGISTRATIONS_2569.get(car["brand"]),
+    }
+
+
+def _compare_facts(r: Dict[str, Any], personalized: bool) -> Dict[str, Any]:
+    out: Dict[str, Any] = {
+        "id": r["id"],
+        "name": r["name"],
+        "price": r["price"],
+        "fuel": r.get("fuelType"),
+        "body": r.get("bodyType"),
+        "seats": r.get("seats"),
+        "horsepower": r.get("horsepower"),
+        "warrantyYears": r.get("warrantyYears"),
+        "crash_test": r.get("crash_test"),
+        "safety_warning": r.get("safety_warning"),
+        "annual_cost": r.get("annual_cost"),
+        "estimated_fields": r.get("estimated_fields", []),
+    }
+    if personalized:
+        out.update({
+            "rank": r.get("rank"),
+            "match_pct": round(r["score"]) if r.get("score") is not None else None,
+            "price_score": round(r["price_score"]) if r.get("price_score") is not None else None,
+            "fit_score": round(r["fit_score"]) if r.get("fit_score") is not None else None,
+            "best_at": [t["label"] for t in r.get("top_criteria", [])],
+            "over_budget": r.get("over_budget"),
+            "lifestyle": [{"lifestyle": l["label"], "has": l["has"], "missing": l["missing"]}
+                          for l in r.get("lifestyle_detail", [])],
+        })
+    return out
+
+
+def compare_template_text(entries: List[Dict[str, Any]], personalized: bool) -> str:
+    parts = []
+    if personalized:
+        w = entries[0]
+        parts.append(
+            "สรุปสำหรับโจทย์ของคุณ: %s เข้ากับคุณที่สุด (%d%% · ด้านราคา %d/100 · การใช้งานและสเปก %d/100) ราคา %s บาท%s ครับ"
+            % (w["name"], round(w["score"]), round(w["price_score"]), round(w["fit_score"]),
+               _baht(w["price"]),
+               (" — " + w["over_budget"]["label"]) if w.get("over_budget") else "")
+        )
+    else:
+        cheapest = min(entries, key=lambda r: r["price"])
+        parts.append(
+            "เปรียบเทียบ %d รุ่นจากข้อมูลจริง: ราคาตั้งแต่ %s บาท (%s) ไปจนถึง %s บาทครับ"
+            % (len(entries), _baht(cheapest["price"]), cheapest["name"], _baht(max(r["price"] for r in entries)))
+        )
+
+    for r in entries:
+        bits = ["%s ราคา %s บาท" % (r["name"], _baht(r["price"]))]
+        if personalized and r.get("top_criteria"):
+            bits.append("เด่นเรื่อง" + " และ".join(t["label"] for t in r["top_criteria"]))
+        elif r.get("horsepower"):
+            bits.append("%d แรงม้า · %d ที่นั่ง" % (r["horsepower"], r["seats"]))
+        if personalized:
+            bits.append("ข้อควรรู้: " + _weakness(r))
+        elif r.get("safety_warning"):
+            bits.append("ข้อควรรู้: " + r["safety_warning"])
+        if r.get("estimated_fields"):
+            bits.append("(ข้อมูลบางส่วนเป็นค่าประมาณ)")
+        parts.append(" · ".join(bits) + " ครับ")
+
+    costs = [r for r in entries if r.get("annual_cost")]
+    if costs:
+        cheap = min(costs, key=lambda r: r["annual_cost"]["total"])
+        line = " · ".join("%s ~%s บาท/ปี" % (r["name"], _baht(r["annual_cost"]["total"])) for r in costs)
+        parts.append("ค่าใช้จ่ายต่อปี (พลังงาน + บำรุงรักษา): %s — %s ประหยัดที่สุดครับ" % (line, cheap["name"]))
+    return "\n\n".join(parts)
+
+
+def explain_compare(req: CompareExplainRequest) -> Dict[str, Any]:
+    by_id = {car["id"]: car for car in CARS_V2}
+    valid_ids: List[int] = []
+    for cid in req.car_ids:
+        if cid in by_id and cid not in valid_ids:
+            valid_ids.append(cid)
+    valid_ids = valid_ids[:3]
+    if len(valid_ids) < 2:
+        raise ValueError("ต้องเลือกรถที่ยังมีขายอย่างน้อย 2 รุ่นเพื่อเปรียบเทียบ")
+
+    personalized = req.criteria is not None
+    if personalized and req.criteria is not None:
+        entries = score_specific_cars(valid_ids, req.criteria)
+        top = entries[0]
+        top_labels = " และ".join(t["label"] for t in top.get("top_criteria", []))
+        winner_id: Optional[int] = top["id"]
+        winner_reason: Optional[str] = "เข้ากับคุณสูงสุด %d%% (ด้านราคา %d/100 · การใช้งานและสเปก %d/100%s)" % (
+            round(top["score"]), round(top["price_score"]), round(top["fit_score"]),
+            (" · เด่นเรื่อง" + top_labels) if top_labels else "",
+        )
+    else:
+        entries = [_unpersonalized_entry(by_id[cid]) for cid in valid_ids]
+        winner_id = None
+        winner_reason = None
+
+    ids = [e["id"] for e in entries]
+    lifestyles = list(req.criteria.lifestyles) if req.criteria else []
+    from app.chat import _graph_context
+    g = _graph_context({"lifestyles": lifestyles}, "", ids)
+    extra = {"sources": g["sources"] if g else [], "graph_paths": g["paths"] if g else []}
+
+    payload: Dict[str, Any] = {
+        "mode": "personalized" if personalized else "neutral",
+        "criteria": req.criteria.model_dump(exclude={"top_n"}) if req.criteria else None,
+        "cars": [_compare_facts(e, personalized) for e in entries],
+        "evidence": g["context"] if g else "",
+    }
+    text, engine, cited = _run_llm_grounded(COMPARE_EXPLAIN_PROMPT, payload, entries, g)
+    if text and engine:
+        extra["sources"] = cited
+    else:
+        text = compare_template_text(entries, personalized)
+        engine = "template"
+
+    cars_summary = [
+        {
+            "id": e["id"],
+            "name": e["name"],
+            "price": e["price"],
+            "fuelType": e["fuelType"],
+            "bodyType": e["bodyType"],
+            "score": e.get("score"),
+            "price_score": e.get("price_score"),
+            "fit_score": e.get("fit_score"),
+            "annual_cost_total": e["annual_cost"]["total"] if e.get("annual_cost") else None,
+            "over_budget": e.get("over_budget"),
+            "safety_warning": e.get("safety_warning"),
+        }
+        for e in entries
+    ]
+    return {
+        "text": text,
+        "engine": engine,
+        "ids": ids,
+        "personalized": personalized,
+        "winner_id": winner_id,
+        "winner_reason": winner_reason,
+        "cars": cars_summary,
+        **extra,
+    }

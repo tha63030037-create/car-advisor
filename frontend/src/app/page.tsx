@@ -227,7 +227,7 @@ export default function Home() {
           </form>
           <div className="cw-dock-foot">
             <span className="cw-dock-label">ทางลัดยอดนิยม:</span>
-            <Link href="/advisor?mode=manual" className="cw-dock-link">📝 ตอบคำถามสั้นๆ 5 ข้อ</Link>
+            <Link href="/advisor" className="cw-dock-link">📝 ตอบคำถามสั้นๆ 5 ข้อ</Link>
             <span className="cw-dock-sep" aria-hidden>·</span>
             <Link href="/compare" className="cw-dock-link">⚖️ เทียบรถ 3 มุมพร้อมกัน</Link>
             <span className="cw-dock-sep" aria-hidden>·</span>
@@ -350,7 +350,7 @@ export default function Home() {
           <span>อยากรู้ว่าคันไหนเหมาะกับชีวิตและงบของคุณจริงๆ?</span>
           <div className="demo-cta-acts">
             <Link href="/advisor" className="btn btn-primary btn-s">🎯 ตอบ 5 ข้อ ให้รูมช่วยเลือกรถ ↗</Link>
-            <Link href="/advisor?mode=chat" className="btn btn-ghost btn-s">💬 คุยกับน้องรูมเลย</Link>
+            <Link href="/chat" className="btn btn-ghost btn-s">💬 ถามน้องรูม AI (ตัวเสริม)</Link>
           </div>
         </div>
       </section>
@@ -419,7 +419,7 @@ export default function Home() {
               เพราะรถที่ดีที่สุดไม่จำเป็นต้องแพงที่สุด แต่คือรถที่เหมาะกับชีวิตคุณที่สุด — ลองคุยกับน้องรูม (VROOMI) เพื่อนซี้ AI ของ KUI CAR เพื่อจับคู่จากรถ {cars ? cars.length : 263} รุ่นในไทยพร้อมเหตุผลชัดเจนได้เลยครับ
             </p>
             <div className="cw-rb-acts">
-              <Link href="/advisor?mode=chat" className="cw-cta-mint">เริ่มคุยกับน้องรูม (VROOMI) ↗</Link>
+              <Link href="/chat" className="cw-cta-mint">💬 ถามน้องรูม AI (ตัวเสริม) ↗</Link>
               <Link href="/compare?ids=82,83,96" className="cw-outline-btn">ลองเทียบรถ 3 มุม</Link>
             </div>
           </div>

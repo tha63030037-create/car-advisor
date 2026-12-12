@@ -212,7 +212,65 @@ export async function getJSON<T>(path: string, init?: RequestInit): Promise<T> {
 export const postJSON = <T,>(path: string, body: unknown, extraHeaders?: Record<string, string>) =>
   getJSON<T>(path, { method: "POST", headers: { "Content-Type": "application/json", ...(extraHeaders || {}) }, body: JSON.stringify(body) });
 
-export type SearchSource = "form" | "chat" | "refine" | "quick" | "steps";
+export type SearchSource = "form" | "chat" | "refine" | "quick" | "steps" | "compare";
+
+export interface GraphSource {
+  id: string;
+  source_kind: string;
+  text: string;
+  url?: string | null;
+  date?: string | null;
+  estimated?: boolean;
+}
+export interface GraphPath {
+  need_label: string;
+  attribute_label: string;
+  weight: number;
+  car: string;
+  value?: string | null;
+  estimated?: boolean;
+  source?: string | null;
+}
+export const SOURCE_KIND_TH: Record<string, string> = {
+  spec_sheet: "สเปก",
+  official_price: "ราคา",
+  crash_test: "ผลทดสอบชน",
+  pantip: "Pantip",
+};
+
+export interface ExplainResponse {
+  text: string;
+  engine: string;
+  ids: number[];
+  sources?: GraphSource[];
+  graph_paths?: GraphPath[];
+}
+
+export interface CompareExplainCarSummary {
+  id: number;
+  name: string;
+  price: number;
+  fuelType: string;
+  bodyType: string;
+  score: number | null;
+  price_score: number | null;
+  fit_score: number | null;
+  annual_cost_total: number | null;
+  over_budget: { amount: number; pct: number; label: string } | null;
+  safety_warning: string | null;
+}
+
+export interface CompareExplainResponse {
+  text: string;
+  engine: string;
+  ids: number[];
+  personalized: boolean;
+  winner_id: number | null;
+  winner_reason: string | null;
+  cars: CompareExplainCarSummary[];
+  sources?: GraphSource[];
+  graph_paths?: GraphPath[];
+}
 
 /** Same anonymous random browser id the feedback buttons use (no name, email or IP). */
 export function anonSessionId(): string | null {
@@ -231,7 +289,7 @@ export function anonSessionId(): string | null {
   }
 }
 
-export type ResultClickAction = "detail" | "official" | "score" | "showroom" | "compare" | "chat_pick" | "like" | "pass" | "ask";
+export type ResultClickAction = "detail" | "official" | "score" | "showroom" | "compare" | "chat_pick" | "like" | "pass" | "ask" | "select";
 
 /**
  * Logs which ranked car the user opened after seeing the results (anonymous), so the report can say

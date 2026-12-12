@@ -50,10 +50,10 @@ const FLOW_LABEL: Record<string, string> = {
   three_main: "แค่ 3 เรื่องหลักแล้วคุยต่อ",
   chat_only: "คุยในแชทอย่างเดียว",
 };
-const USED_LABEL: Record<string, string> = { quick: "3 คำถามหลัก", steps: "ทีละข้อ", chat: "แชท", manual: "ตอบเอง", both: "ทั้งสองแบบ", unknown: "ไม่ระบุ" };
+const USED_LABEL: Record<string, string> = { quick: "3 คำถามหลัก", steps: "ทีละข้อ", chat: "แชท", manual: "ตอบเอง", both: "ทั้งสองแบบ", compare: "หน้าเทียบรถ", unknown: "ไม่ระบุ" };
 const ACTION_LABEL: Record<string, string> = {
   detail: "ดูรายละเอียด", official: "เว็บทางการ", score: "ที่มาคะแนน", showroom: "ใบโชว์รูม", compare: "เทียบ",
-  chat_pick: "เลือกจากแชท", like: "ถูกใจ", pass: "ข้าม", ask: "ถามต่อ",
+  chat_pick: "เลือกจากแชท", like: "ถูกใจ", pass: "ข้าม", ask: "ถามต่อ", select: "เลือกรถคันสุดท้าย",
 };
 
 const card: React.CSSProperties = { background: "#181b20", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "12px", padding: "16px 20px" };

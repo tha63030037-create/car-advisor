@@ -13,10 +13,10 @@ from typing import Optional
 
 from app.feedback_db import SessionLocal, ResultClickModel
 
-# like / pass / ask = the match-card buttons on /advisor (❤️ เก็บไว้ / ✕ ไม่ใช่ / 💬 ถามรูม)
-ALLOWED_ACTIONS = {"detail", "official", "score", "showroom", "compare", "chat_pick", "like", "pass", "ask"}
-# quick = the 3 main questions, steps = one question at a time (chat-first /advisor, 11 Dec 2026)
-ALLOWED_SOURCES = {"form", "chat", "refine", "advisor", "quick", "steps"}
+# like / pass / ask / select = match-card & final selection buttons
+ALLOWED_ACTIONS = {"detail", "official", "score", "showroom", "compare", "chat_pick", "like", "pass", "ask", "select"}
+# quick = the 3 main questions, steps = guided advisor steps, compare = /compare page
+ALLOWED_SOURCES = {"form", "chat", "refine", "advisor", "quick", "steps", "compare"}
 
 
 def _int(v, lo, hi):
