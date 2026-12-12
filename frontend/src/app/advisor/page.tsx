@@ -3,20 +3,21 @@
 /**
  * /advisor — Main Guided Car Advisor Flow (ตัวหลัก):
  * Step 1: Answer 5 concise questions (Budget required: input + slider + shortcuts, 7 usages, body/brand, powertrain, 5-card weights)
- * Step 2: AI-explained ranked matches (POST /api/v2/recommend + POST /api/explain with GraphRAG [S#]),
- *         Track-Back table, 9 buyer specs, Compare selection tray -> Step 3 (/compare), or Final Select -> Step 4 (/car/[id]?selected=1).
+ * Step 2: AI-explained ranked matches (POST /api/v2/recommend + POST /api/explain with GraphRAG [S#]) + select 2-3 to compare
+ * Step 3: In-flow AI Comparison (3-angle turntable + POST /api/compare/explain + Track-Back + Key Specs — separate from /compare)
+ * Step 4: Final Selection -> /car/[id]?selected=1#prep
  * Optional freeform AI chat lives cleanly in /chat ("ตัวเสริม").
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CarPhoto, useCatalogue } from "../components/Site";
+import { CarPhoto, crashLabel, Stars, useCatalogue } from "../components/Site";
 import { FlowStepper } from "../components/FlowStepper";
 import {
-  baht, CARDS, CarDetail, clearLastCriteria, COMPARE_MAX, CRIT_COLOR, ExplainResponse,
-  formatMissingFeature, getJSON, Key, logResultClick, postJSON, RecommendResponse as Resp,
-  Result, ResultClickAction, saveLastCriteria, SearchSource, searchLogHeaders,
-  SOURCE_KIND_TH, useCompare, Zone,
+  baht, BODY_TH, CARDS, CarDetail, clearLastCriteria, COMPARE_MAX, CompareExplainResponse,
+  CRIT_COLOR, ExplainResponse, formatMissingFeature, FUEL_TH, getJSON, Key, logResultClick,
+  postJSON, RecommendResponse as Resp, Result, ResultClickAction, saveLastCriteria,
+  SearchSource, searchLogHeaders, SOURCE_KIND_TH, Zone,
 } from "../lib/api";
 import {
   Answers, BODY_CHOICES, budgetOf, buyerSpecs, DEFAULT_ZONES, FUEL_CHOICES, matchRows,
@@ -35,6 +36,12 @@ const ZONES: { z: Zone; label: string }[] = [
 ];
 
 const EMPTY: Answers = { budgetKey: null, customBudget: null, stretch: 0.15, uses: [], fuels: [], bodies: [], brands: [] };
+type AngleKey = "front34" | "side" | "rear";
+const ANGLE_ITEMS: { key: AngleKey; label: string }[] = [
+  { key: "front34", label: "มุมหน้า 3/4" },
+  { key: "side", label: "มุมด้านข้าง" },
+  { key: "rear", label: "มุมด้านท้าย" },
+];
 
 export default function Advisor() {
   const router = useRouter();
@@ -42,11 +49,14 @@ export default function Advisor() {
   const allBrands = useMemo(() => Array.from(new Set((cars || []).map((c) => c.brand))).sort((a, b) => a.localeCompare(b)), [cars]);
   const maxCarPrice = useMemo(() => (cars || []).reduce((m, c) => Math.max(m, c.price || 0), 0), [cars]);
   const sliderMax = Math.max(13000000, Math.ceil(maxCarPrice / 500000) * 500000);
-  const cmp = useCompare();
 
   const [a, setA] = useState<Answers>(EMPTY);
   const [zones, setZones] = useState<Record<Key, Zone>>(DEFAULT_ZONES);
-  const [revealed, setRevealed] = useState(false);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [flowCompareIds, setFlowCompareIds] = useState<number[]>([]);
+  const [compareAngle, setCompareAngle] = useState<AngleKey>("front34");
+  const [aiCompare, setAiCompare] = useState<CompareExplainResponse | null>(null);
+  const [aiCompareBusy, setAiCompareBusy] = useState(false);
   const [data, setData] = useState<Resp | null>(null);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -100,7 +110,7 @@ export default function Advisor() {
 
   /* ---------------------------------------------------------- ranking + AI explain */
   useEffect(() => {
-    if (!revealed || !hasBudget) return;
+    if (step < 2 || !hasBudget) return;
     let alive = true;
     const t = setTimeout(async () => {
       setLoading(true);
@@ -125,18 +135,42 @@ export default function Advisor() {
     }, 200);
     return () => { alive = false; clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [criteria, revealed]);
+  }, [criteria, step]);
 
-  // Measured specs for the ranked cars
+  // Measured specs for the ranked + compared cars
   useEffect(() => {
-    (data?.results || []).filter((r) => !details[r.id]).forEach((r) =>
-      getJSON<CarDetail>(`/api/v2/cars/${r.id}`).then((d) => setDetails((m) => ({ ...m, [r.id]: d }))).catch(() => {}),
+    const idsToLoad = Array.from(new Set([
+      ...(data?.results || []).map((r) => r.id),
+      ...flowCompareIds,
+    ]));
+    idsToLoad.filter((id) => !details[id]).forEach((id) =>
+      getJSON<CarDetail>(`/api/v2/cars/${id}`).then((d) => setDetails((m) => ({ ...m, [id]: d }))).catch(() => {}),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data]);
+  }, [data, flowCompareIds]);
+
+  const flowCompareKey = flowCompareIds.join(",");
+  // In-flow Step 3 AI comparison (uses saved 5 answers directly)
+  useEffect(() => {
+    if (step !== 3 || flowCompareIds.length < 2 || !hasBudget) {
+      if (step !== 3) setAiCompareBusy(false);
+      return;
+    }
+    let alive = true;
+    setAiCompareBusy(true);
+    postJSON<CompareExplainResponse>("/api/compare/explain", {
+      car_ids: flowCompareIds,
+      criteria,
+    })
+      .then((res) => { if (alive) setAiCompare(res); })
+      .catch(() => { if (alive) setAiCompare(null); })
+      .finally(() => { if (alive) setAiCompareBusy(false); });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, flowCompareKey, criteria, hasBudget]);
 
   const results = data?.results || [];
-  const hasResults = revealed && results.length > 0;
+  const hasResults = step >= 2 && results.length > 0;
 
   useEffect(() => {
     if (!hasResults) return;
@@ -159,7 +193,7 @@ export default function Advisor() {
   const submitAllFive = (skipExtras = false) => {
     if (!hasBudget) return;
     srcRef.current = skipExtras ? "quick" : "steps";
-    setRevealed(true);
+    setStep(2);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -167,27 +201,37 @@ export default function Advisor() {
     clearLastCriteria();
     setA(EMPTY);
     setZones(DEFAULT_ZONES);
-    setRevealed(false);
+    setStep(1);
+    setFlowCompareIds([]);
+    setAiCompare(null);
     setData(null);
     setExplainData(null);
     setErr(null);
     setCustomBudgetText("");
     setDrawer(false);
-    cmp.clear();
   };
 
   const clickResult = (r: Result, action: ResultClickAction) =>
     logResultClick({ car_id: r.id, rank: r.rank, action, source: srcRef.current, car_name: r.name, search_id: data?.search_id });
 
-  const selectFinalCar = (r: Result) => {
-    clickResult(r, "select");
-    router.push(`/car/${r.id}?selected=1#prep`);
+  const selectFinalCar = (carId: number, carName: string, rank: number) => {
+    logResultClick({ car_id: carId, rank, action: "select", source: srcRef.current, car_name: carName, search_id: data?.search_id });
+    router.push(`/car/${carId}?selected=1#prep`);
   };
 
   const toggleCompareCar = (r: Result) => {
-    if (!cmp.has(r.id) && cmp.full) return;
-    cmp.toggle(r.id);
-    if (!cmp.has(r.id)) clickResult(r, "compare");
+    const exists = flowCompareIds.includes(r.id);
+    if (!exists && flowCompareIds.length >= COMPARE_MAX) return;
+    setFlowCompareIds((prev) => (prev.includes(r.id) ? prev.filter((id) => id !== r.id) : [...prev, r.id]));
+    if (!exists) clickResult(r, "compare");
+  };
+
+  const removeCompareCar = (id: number) => {
+    setFlowCompareIds((prev) => {
+      const next = prev.filter((x) => x !== id);
+      if (step === 3 && next.length < 2) setStep(2);
+      return next;
+    });
   };
 
   const toggle = (k: keyof Pick<Answers, "uses" | "fuels" | "bodies" | "brands">, v: string) =>
@@ -336,18 +380,31 @@ export default function Advisor() {
   );
 
   /* ---------------------------------------------------------- render */
-  const pickedCompareCars = cmp.ids
-    .map((id) => results.find((r) => r.id === id) || cars?.find((c) => c.id === id))
-    .filter(Boolean) as { id: number; name: string }[];
+  const pickedCompareCars = flowCompareIds
+    .map((id) => {
+      const r = results.find((x) => x.id === id) || null;
+      const d = details[id] || null;
+      const ac = aiCompare?.cars.find((x) => x.id === id) || null;
+      const base = r || d || cars?.find((x) => x.id === id);
+      if (!base) return null;
+      return { id, base, r, d, ac };
+    })
+    .filter(Boolean) as {
+      id: number;
+      base: NonNullable<typeof cars>[number];
+      r: Result | null;
+      d: CarDetail | null;
+      ac: CompareExplainResponse["cars"][number] | null;
+    }[];
 
   return (
     <div className="adv">
       <FlowStepper
-        active={revealed ? 2 : 1}
-        onStepClick={(s) => { if (s === 1) setRevealed(false); }}
+        active={step}
+        onStepClick={(s) => { if (s === 1 || s === 2) setStep(s); }}
       />
 
-      {!revealed ? (
+      {step === 1 && (
         <section className="stage-1">
           <header className="s1-hero">
             <span className="s1-kicker">🎯 KUI CAR · ขั้นตอนที่ 1 จาก 4</span>
@@ -420,7 +477,8 @@ export default function Advisor() {
             </div>
           </div>
         </section>
-      ) : (
+      )}
+      {step === 2 && (
         <section className="stage-2">
           {/* Criteria Summary & Controls */}
           <div className="res-bar">
@@ -435,7 +493,7 @@ export default function Advisor() {
               </div>
             </div>
             <div className="res-acts">
-              <button type="button" className="sbtn" onClick={() => setRevealed(false)}>← กลับแก้ 5 ข้อ</button>
+              <button type="button" className="sbtn" onClick={() => setStep(1)}>← กลับแก้ 5 ข้อ</button>
               <button type="button" className="sbtn pri" onClick={() => setDrawer(true)}>🎛️ ปรับเงื่อนไขสด</button>
               <button type="button" className="sbtn ghost" onClick={restart}>↺ เริ่มใหม่</button>
             </div>
@@ -535,7 +593,8 @@ export default function Advisor() {
                       ...(r.safety_warning ? [`⚠️ ${r.safety_warning}`] : []),
                     ];
                     const why = openWhy === r.id;
-                    const inCompare = cmp.has(r.id);
+                    const inCompare = flowCompareIds.includes(r.id);
+                    const compareFull = flowCompareIds.length >= COMPARE_MAX;
 
                     return (
                       <article key={r.id} className={`rcard ${r.rank <= 3 ? "top3" : ""}`}>
@@ -596,7 +655,7 @@ export default function Advisor() {
                                 <button
                                   type="button"
                                   className={`act-btn ${inCompare ? "cmp-on" : "cmp"}`}
-                                  disabled={!inCompare && cmp.full}
+                                  disabled={!inCompare && compareFull}
                                   onClick={() => toggleCompareCar(r)}
                                 >
                                   {inCompare ? "✓ เลือกเทียบแล้ว" : "⚖️ เลือกเทียบ"}
@@ -604,7 +663,7 @@ export default function Advisor() {
                                 <button
                                   type="button"
                                   className="act-btn pick"
-                                  onClick={() => selectFinalCar(r)}
+                                  onClick={() => selectFinalCar(r.id, r.name, r.rank)}
                                 >
                                   ✅ เลือกคันนี้ (ไปโชว์รูม)
                                 </button>
@@ -664,29 +723,312 @@ export default function Advisor() {
         </section>
       )}
 
-      {/* Sticky Bottom Compare Bar */}
-      {revealed && cmp.ids.length > 0 && (
-        <div className="cmp-tray" role="region" aria-label="รถที่เลือกไว้เทียบ">
+      {/* Step 3: In-flow AI Comparison (stays inside /advisor, never leaves the 5-step flow) */}
+      {step === 3 && (
+        <section className="stage-3" aria-label="เทียบรถที่เลือกด้วย AI">
+          <div className="res-bar">
+            <div className="res-sum">
+              <strong>ขั้นตอนที่ 3 · เทียบรถที่เลือกด้วย AI ({pickedCompareCars.length} คัน)</strong>
+              <div className="res-pills">
+                <span className="rpill hi">💰 {budgetText()}</span>
+                {a.uses.length > 0 && <span className="rpill">🧳 ใช้งาน {a.uses.length} ข้อ</span>}
+                {a.fuels.length > 0 && <span className="rpill">🔌 {a.fuels.map((f) => FUEL_CHOICES.find((x) => x.key === f)?.label).join("/")}</span>}
+              </div>
+            </div>
+            <div className="res-acts">
+              <button type="button" className="sbtn" onClick={() => setStep(2)}>← กลับไปดูอันดับรถ</button>
+              <button type="button" className="sbtn pri" onClick={() => setDrawer(true)}>🎛️ ปรับเงื่อนไขสด</button>
+              <button type="button" className="sbtn ghost" onClick={restart}>↺ เริ่มใหม่</button>
+            </div>
+          </div>
+
+          {pickedCompareCars.length < 2 ? (
+            <div className="alert">
+              กรุณาเลือกอย่างน้อย 2 คันจากผลการจัดอันดับเพื่อเทียบด้วย AI{" "}
+              <button type="button" className="sbtn" onClick={() => setStep(2)}>กลับไปเลือกเพิ่ม</button>
+            </div>
+          ) : (
+            <>
+              {/* 3-Angle Synchronized Showcase */}
+              <div className="cmp3-shell">
+                {pickedCompareCars.some((x) => Boolean(x.base.photo.angles)) && (
+                  <div className="cmp3-bar">
+                    <span className="cmp3-lbl">🎥 หมุนดูมุมรถพร้อมกันทั้ง {pickedCompareCars.length} คัน:</span>
+                    <div className="cmp3-pills" role="group" aria-label="สลับมุมมองรถพร้อมกัน">
+                      {ANGLE_ITEMS.map((item) => (
+                        <button
+                          key={item.key}
+                          type="button"
+                          className={compareAngle === item.key ? "on" : ""}
+                          onClick={() => setCompareAngle(item.key)}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="cmp3-grid" style={{ ["--cn" as string]: pickedCompareCars.length }}>
+                  {pickedCompareCars.map(({ id, base, r, d, ac }, idx) => {
+                    const photo = base.photo.angles
+                      ? { file: base.photo.angles[compareAngle], credit: base.photo.credit }
+                      : base.photo;
+                    const isWinner = !!(aiCompare?.personalized && aiCompare.winner_id === id);
+                    const score = ac?.score ?? r?.score ?? null;
+                    const priceScore = ac?.price_score ?? r?.price_score ?? null;
+                    const fitScore = ac?.fit_score ?? r?.fit_score ?? null;
+                    const overBudget = ac?.over_budget ?? r?.over_budget ?? null;
+                    const hp = r?.horsepower ?? d?.horsepower ?? base.horsepower;
+                    return (
+                      <article key={id} className={`cmp3-card ${isWinner ? "win" : ""}`}>
+                        <button type="button" className="cmp3-rm" aria-label={`เอา ${base.name} ออก`} onClick={() => removeCompareCar(id)}>✕</button>
+                        <Link href={`/car/${id}`} className="cmp3-photo">
+                          <CarPhoto photo={photo} alt={`${base.name} ${ANGLE_ITEMS.find((x) => x.key === compareAngle)?.label || ""}`} className="mimg" />
+                          {score != null && (
+                            <span className="mscore"><b>{Math.round(score)}%</b><small>เข้ากัน</small></span>
+                          )}
+                        </Link>
+                        <div className="cmp3-body">
+                          {isWinner && <span className="cmp3-win">🏆 AI แนะนำเหมาะสุด</span>}
+                          <Link href={`/car/${id}`} className="cmp3-name">{base.name}</Link>
+                          <div className="cmp3-price num">{baht(base.price)} บาท</div>
+                          {(priceScore != null || fitScore != null) && (
+                            <div className="split" style={{ marginTop: 2 }}>
+                              {priceScore != null && <span>💰 ราคา <b>{Math.round(priceScore)}</b>/100</span>}
+                              {fitScore != null && <span>🧩 สเปก <b>{Math.round(fitScore)}</b>/100</span>}
+                            </div>
+                          )}
+                          {overBudget && <span className="over-tag" style={{ alignSelf: "start" }}>{overBudget.label}</span>}
+                          <div className="cmp3-meta">
+                            <span>{BODY_TH[base.bodyType] || base.bodyType}</span>
+                            <span>·</span>
+                            <span>{FUEL_TH[base.fuelType] || base.fuelType}</span>
+                            <span>·</span>
+                            <span>{base.seats} ที่นั่ง</span>
+                            {hp ? <><span>·</span><span>{hp} แรงม้า</span></> : null}
+                          </div>
+                          <div className="cmp3-acts">
+                            <button
+                              type="button"
+                              className="act-btn pick"
+                              style={{ width: "100%" }}
+                              onClick={() => selectFinalCar(id, base.name, r?.rank || idx + 1)}
+                            >
+                              ✅ เลือกคันนี้ (ไปโชว์รูม)
+                            </button>
+                            <Link href={`/car/${id}`} className="cmp3-det">ดูรายละเอียดเต็ม →</Link>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* AI Compare Verdict Card */}
+              <div className="ai-explain" style={{ marginTop: 16 }}>
+                <div className="aie-head">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/mascot/room-avatar.png" alt="น้องรูม" className="aie-av" />
+                  <div className="aie-title">
+                    <b>🤖 น้องรูม AI ช่วยเทียบและฟันธงจากโจทย์ 5 ข้อของคุณ</b>
+                    <span>
+                      เทียบจากสเปกจริง + คะแนนตรงโจทย์รายคัน
+                      {aiCompare?.engine && ` · ${aiCompare.engine.startsWith("llm") ? "AI + GraphRAG" : "สรุปจากสูตรระบบ"}`}
+                    </span>
+                  </div>
+                  <Link
+                    href={`/chat?q=${encodeURIComponent(`ช่วยเทียบ ${pickedCompareCars.map((x) => x.base.name).join(" กับ ")} ตามงบ ${budgetText()} ให้หน่อย`)}`}
+                    className="aie-chat"
+                  >
+                    💬 ถามน้องรูมเพิ่มเรื่องคู่นี้
+                  </Link>
+                </div>
+                {aiCompareBusy && !aiCompare ? (
+                  <p className="aie-loading">น้องรูมกำลังวิเคราะห์จุดเด่น ข้อแลก และหลักฐาน GraphRAG…</p>
+                ) : aiCompare ? (
+                  <>
+                    {aiCompare.winner_reason && (
+                      <div className="cmp3-wbox">🏆 <b>เหมาะกับคุณที่สุด:</b> {aiCompare.winner_reason}</div>
+                    )}
+                    <div className="aie-text">{aiCompare.text}</div>
+                    {aiCompare.graph_paths && aiCompare.graph_paths.length > 0 && (
+                      <details className="gsrc">
+                        <summary>ดูเส้นทางเหตุผลในกราฟความรู้ ({aiCompare.graph_paths.length} จุด)</summary>
+                        <ul>
+                          {aiCompare.graph_paths.slice(0, 6).map((p, j) => (
+                            <li key={j}>
+                              {p.need_label} → {p.attribute_label} ({Math.round(p.weight * 100)}%) → {p.car}: {p.value || "ไม่มีข้อมูล"}
+                              {p.estimated ? " (ค่าประมาณ)" : ""}
+                              {p.source ? ` [${p.source}]` : ""}
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
+                    {aiCompare.sources && aiCompare.sources.length > 0 && (
+                      <details className="gsrc">
+                        <summary>แหล่งข้อมูลอ้างอิง GraphRAG ({aiCompare.sources.length})</summary>
+                        <ol>
+                          {aiCompare.sources.map((s) => (
+                            <li key={s.id}>
+                              <b>[{s.id}]</b> <span className="gk">{SOURCE_KIND_TH[s.source_kind] || s.source_kind}</span> {s.text}
+                              {s.estimated ? " (ค่าประมาณ)" : ""}
+                              {s.url && <> · <a href={s.url} target="_blank" rel="noopener noreferrer">เปิดลิงก์ ↗</a></>}
+                            </li>
+                          ))}
+                        </ol>
+                      </details>
+                    )}
+                  </>
+                ) : null}
+              </div>
+
+              {/* Side-by-side Track-Back */}
+              {(() => {
+                const perCar = pickedCompareCars.map(({ base, r, d }) => matchRows(a, base, d, r));
+                return (
+                  <div className="cmp3-panel">
+                    <h3>เทียบกับโจทย์ 5 ข้อที่คุณบอกไว้</h3>
+                    <div className="cmp3-tscroll">
+                      <table className="track">
+                        <thead>
+                          <tr>
+                            <th>โจทย์ของคุณ</th>
+                            {pickedCompareCars.map((x, i) => (
+                              <th key={x.id}>
+                                {x.base.name}{" "}
+                                <small style={{ color: "#0F9D74", fontWeight: 700 }}>
+                                  (ตรง {perCar[i].filter((r) => r.status === "ok").length}/{perCar[i].filter((r) => r.status !== "na").length})
+                                </small>
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {perCar[0].map((row, ri) => (
+                            <tr key={row.key}>
+                              <td><span aria-hidden>{row.icon}</span> <b>{row.dim}:</b> {row.you}</td>
+                              {perCar.map((rows, ci) => (
+                                <td key={pickedCompareCars[ci].id} className={rows[ri].status} title={STATUS_TH[rows[ri].status]}>
+                                  <b className="cmp3-st">{STATUS_ICON[rows[ri].status]}</b> {rows[ri].car}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Side-by-side Key Buyer Specs (NO installment prices) */}
+              <div className="cmp3-panel">
+                <h3>เทียบสเปกสำคัญข้างกัน</h3>
+                <div className="cmp3-tscroll">
+                  <table className="track">
+                    <thead>
+                      <tr>
+                        <th>หัวข้อ</th>
+                        {pickedCompareCars.map((x) => <th key={x.id}>{x.base.name}</th>)}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>💰 ราคาเริ่มต้น</td>
+                        {pickedCompareCars.map(({ id, base }) => <td key={id} className="num"><b>{baht(base.price)} บ.</b></td>)}
+                      </tr>
+                      <tr>
+                        <td>⚡ ค่าพลังงาน + บำรุงรักษา/ปี</td>
+                        {pickedCompareCars.map(({ id, r, d, ac }) => {
+                          const total = ac?.annual_cost_total ?? r?.annual_cost?.total ?? d?.annual_cost?.total;
+                          return <td key={id} className="num">{total ? `~${baht(total)} บ./ปี` : "ไม่มีข้อมูล"}</td>;
+                        })}
+                      </tr>
+                      <tr>
+                        <td>🔋 อัตราสิ้นเปลือง</td>
+                        {pickedCompareCars.map(({ id, r, d }) => {
+                          const eco = d?.economy ?? r?.economy;
+                          const unit = (d?.economy_unit ?? r?.economy_unit) === "km/kWh" ? "กม./kWh" : "กม./ลิตร";
+                          return <td key={id}>{eco ? `${eco} ${unit}` : (d?.consumption ?? r?.consumption ?? "ไม่มีข้อมูล")}</td>;
+                        })}
+                      </tr>
+                      <tr>
+                        <td>🏎️ พละกำลัง · เกียร์</td>
+                        {pickedCompareCars.map(({ id, base, d }) => (
+                          <td key={id}>{base.horsepower} แรงม้า{d?.transmission ? ` · ${d.transmission}` : ""}</td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <td>🧳 ที่นั่ง · ท้ายรถ</td>
+                        {pickedCompareCars.map(({ id, base, r, d }) => {
+                          const bed = d?.has_cargo_bed ?? r?.has_cargo_bed;
+                          const cargo = d?.cargo_l ?? r?.cargo_l;
+                          return <td key={id}>{base.seats} ที่ · {bed ? "กระบะท้าย" : cargo ? `${cargo} ลิตร` : "–"}</td>;
+                        })}
+                      </tr>
+                      <tr>
+                        <td>⛰️ ใต้ท้องรถ · ขับเคลื่อน</td>
+                        {pickedCompareCars.map(({ id, r, d }) => {
+                          const gc = d?.ground_clearance_mm ?? r?.ground_clearance_mm;
+                          const dt = d?.drivetrain ?? r?.drivetrain;
+                          return <td key={id}>{gc ? `${gc} มม.` : "–"}{dt ? ` · ${dt}` : ""}</td>;
+                        })}
+                      </tr>
+                      <tr>
+                        <td>🛡️ ความปลอดภัย (แยกตามสถาบัน)</td>
+                        {pickedCompareCars.map(({ id, base, r, d }) => {
+                          const ct = d?.crash_test ?? r?.crash_test ?? base.crash_test;
+                          const stars = d?.crash_stars ?? r?.crash_stars ?? base.crash_stars;
+                          return (
+                            <td key={id}>
+                              <Stars n={stars} program={ct?.program} />
+                              {ct && <div className="tiny">{crashLabel(ct)}</div>}
+                              <div className="tiny">ถุงลม {base.airbags} ใบ</div>
+                            </td>
+                          );
+                        })}
+                      </tr>
+                      <tr>
+                        <td>📄 รับประกันตัวรถ</td>
+                        {pickedCompareCars.map(({ id, base }) => (
+                          <td key={id}>{base.warrantyYears} ปี{base.warrantyKm && base.warrantyKm < 999999 ? ` / ${baht(base.warrantyKm)} กม.` : ""}</td>
+                        ))}
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
+          )}
+        </section>
+      )}
+
+      {/* Sticky Bottom Compare Bar (Step 2 only) */}
+      {step === 2 && flowCompareIds.length > 0 && (
+        <div className="cmp-tray" role="region" aria-label="รถที่เลือกไว้เทียบในขั้นตอนที่ 3">
           <div className="ct-in">
             <div className="ct-cars">
-              <b>⚖️ เทียบ ({cmp.ids.length}/{COMPARE_MAX})</b>
-              {pickedCompareCars.map((c) => (
-                <span key={c.id} className="ct-pill">
-                  {c.name}
-                  <button type="button" aria-label={`เอา ${c.name} ออก`} onClick={() => cmp.remove(c.id)}>×</button>
+              <b>⚖️ เลือกเทียบในขั้นถัดไป ({flowCompareIds.length}/{COMPARE_MAX})</b>
+              {pickedCompareCars.map(({ id, base }) => (
+                <span key={id} className="ct-pill">
+                  {base.name}
+                  <button type="button" aria-label={`เอา ${base.name} ออก`} onClick={() => removeCompareCar(id)}>×</button>
                 </span>
               ))}
-              {cmp.ids.length < 2 && <span className="ct-hint">เลือกอีกอย่างน้อย 1 คันเพื่อเทียบด้วย AI</span>}
+              {flowCompareIds.length < 2 && <span className="ct-hint">เลือกอีกอย่างน้อย 1 คันเพื่อเทียบด้วย AI</span>}
             </div>
             <div className="ct-acts">
-              <button type="button" className="ct-clear" onClick={() => cmp.clear()}>ล้าง</button>
+              <button type="button" className="ct-clear" onClick={() => setFlowCompareIds([])}>ล้าง</button>
               <button
                 type="button"
                 className="go"
-                disabled={cmp.ids.length < 2}
-                onClick={() => router.push(`/compare?ids=${cmp.ids.join(",")}`)}
+                disabled={flowCompareIds.length < 2}
+                onClick={() => { setStep(3); window.scrollTo({ top: 0, behavior: "smooth" }); }}
               >
-                ⚖️ เทียบด้วย AI ({cmp.ids.length} คัน) →
+                ⚖️ เทียบด้วย AI ({flowCompareIds.length} คัน) →
               </button>
             </div>
           </div>
@@ -740,7 +1082,7 @@ export default function Advisor() {
           padding: 18px 14px 96px;
           color: var(--ink);
         }
-        .adv .stage-1, .adv .stage-2 { max-width: 1120px; margin: 0 auto; }
+        .adv .stage-1, .adv .stage-2, .adv .stage-3 { max-width: 1120px; margin: 0 auto; }
         .adv .s1-hero { max-width: 900px; margin: 0 auto 14px; padding: 6px 4px; }
         .adv .s1-kicker { display: inline-block; font-size: 12.5px; font-weight: 700; color: var(--acc); background: var(--wash); padding: 4px 12px; border-radius: 999px; margin-bottom: 8px; }
         .adv .s1-hero h1 { font-size: clamp(24px, 3vw, 32px); margin: 0 0 6px; color: var(--ink); }
@@ -902,6 +1244,39 @@ export default function Advisor() {
         .adv .sv-frame { flex: 1; width: 100%; border: 0; }
         .adv .sv-foot { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 14px; }
         .adv .sv-foot button { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+
+        /* Stage 3: In-flow AI Comparison */
+        .adv .cmp3-shell { background: #fff; border: 1.5px solid var(--line); border-radius: 22px; padding: 16px; box-shadow: 0 8px 24px rgba(11,27,59,.06); }
+        .adv .cmp3-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #EEF0F4; }
+        .adv .cmp3-lbl { font-size: 14px; font-weight: 700; color: var(--ink); }
+        .adv .cmp3-pills { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--ink); }
+        .adv .cmp3-pills button { min-height: 34px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: rgba(255,255,255,.76); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .adv .cmp3-pills button.on { background: linear-gradient(110deg, var(--acc), var(--acc2)); color: #fff; font-weight: 700; }
+        .adv .cmp3-grid { display: grid; grid-template-columns: repeat(var(--cn, 3), minmax(0, 1fr)); gap: 14px; }
+        @media (max-width: 860px) { .adv .cmp3-grid { grid-template-columns: 1fr; } }
+        .adv .cmp3-card { position: relative; border: 1.5px solid var(--line); border-radius: 18px; background: #fff; overflow: hidden; display: flex; flex-direction: column; }
+        .adv .cmp3-card.win { border-color: var(--acc); box-shadow: 0 10px 26px rgba(90,0,214,.14); }
+        .adv .cmp3-rm { position: absolute; right: 10px; top: 10px; z-index: 3; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(11,27,59,.15); background: rgba(255,255,255,.92); font-weight: 700; cursor: pointer; display: grid; place-items: center; }
+        .adv .cmp3-photo { position: relative; display: block; aspect-ratio: 16 / 9; background: #E3E2DF; }
+        .adv .cmp3-photo .mimg { width: 100%; height: 100%; object-fit: contain; }
+        .adv .cmp3-photo .mscore { left: 10px; right: auto; top: 10px; }
+        .adv .cmp3-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .adv .cmp3-win { align-self: flex-start; font-size: 11.5px; font-weight: 800; color: var(--acc); background: var(--wash); border: 1px solid #D9CCFF; padding: 2px 9px; border-radius: 999px; }
+        .adv .cmp3-name { font-size: 17px; font-weight: 800; color: var(--ink); text-decoration: none; }
+        .adv .cmp3-price { font-size: 16px; font-weight: 800; color: var(--acc); }
+        .adv .cmp3-meta { display: flex; flex-wrap: wrap; gap: 5px; font-size: 12.5px; color: var(--mut); }
+        .adv .cmp3-acts { margin-top: auto; padding-top: 8px; display: grid; gap: 6px; justify-items: center; }
+        .adv .cmp3-det { font-size: 13px; color: var(--acc); font-weight: 700; text-decoration: none; }
+        .adv .cmp3-wbox { background: var(--wash); border: 1px solid #D9CCFF; color: var(--ink); padding: 9px 13px; border-radius: 12px; font-size: 14px; margin-bottom: 10px; }
+        .adv .cmp3-wbox b { color: var(--acc); }
+        .adv .cmp3-panel { margin-top: 16px; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; }
+        .adv .cmp3-panel h3 { margin: 0 0 10px; font-size: 16px; color: var(--ink); }
+        .adv .cmp3-tscroll { overflow-x: auto; }
+        .adv .cmp3-st { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; background: #EEF0F4; color: var(--mut); margin-right: 4px; }
+        .adv td.ok .cmp3-st { background: #DDF5EC; color: var(--ok); }
+        .adv td.mid .cmp3-st { background: #FCEFD6; color: var(--mid); }
+        .adv td.no .cmp3-st { background: #FCE3EC; color: var(--no); }
+
         @media (max-width: 700px) {
           .adv { padding: 10px 8px 110px; }
           .adv .qcard.all5 { padding: 14px; }

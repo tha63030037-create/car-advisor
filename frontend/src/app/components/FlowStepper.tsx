@@ -6,7 +6,7 @@ import Link from "next/link";
 const STEPS = [
   { n: 1 as const, label: "ตอบ 5 ข้อ", href: "/advisor" },
   { n: 2 as const, label: "จัดอันดับ (AI)", href: "/advisor" },
-  { n: 3 as const, label: "เทียบรถ (AI)", href: "/compare" },
+  { n: 3 as const, label: "เทียบรถ (AI)", href: null },
   { n: 4 as const, label: "เลือกรถ & โชว์รูม", href: null },
 ];
 
@@ -33,7 +33,7 @@ export function FlowStepper({
           );
           return (
             <li key={s.n} className={`fs-item ${state}`}>
-              {canClick && onStepClick && (s.n === 1 || s.n === 2) ? (
+              {canClick && onStepClick ? (
                 <button type="button" className="fs-btn" onClick={() => onStepClick(s.n)}>
                   {inner}
                 </button>
