@@ -278,11 +278,11 @@ export default function CarPage({ params }: { params: { id: string } }) {
           <h2 className="h2">ค่าใช้จ่ายหลังซื้อ</h2>
           {car.annual_cost ? (
             <>
-              <div className="cost-row"><span>{car.fuelType === "ev" ? "ค่าไฟ" : "ค่าน้ำมัน"} ต่อปี</span><b className="num">{car.annual_cost.energy !== null ? `${baht(car.annual_cost.energy)} บาท` : "ไม่มีข้อมูล"}</b></div>
+              <div className="cost-row"><span>{car.fuelType === "ev" ? "ค่าไฟ" : car.economy_unit === "km/kWh" ? "ค่าไฟ (โหมด EV)" : "ค่าน้ำมัน"} ต่อปี</span><b className="num">{car.annual_cost.energy !== null ? `${baht(car.annual_cost.energy)} บาท` : "ไม่มีข้อมูล"}</b></div>
               <div className="cost-row"><span>ค่าบำรุงรักษาต่อปี <E k="maintenance_5y_thb" /></span><b className="num">{car.annual_cost.maintenance !== null ? `${baht(car.annual_cost.maintenance)} บาท` : "ไม่มีข้อมูล"}</b></div>
               <div className="cost-row total"><span>รวมต่อปี</span><b className="num">{baht(car.annual_cost.total)} บาท</b></div>
               <div className="cost-row"><span>รวม 5 ปี</span><b className="num">{baht(car.annual_cost.total * 5)} บาท</b></div>
-              <p className="muted small">คิดที่ {baht(car.km_per_year)} กม. ต่อปี น้ำมัน 38 บาท/ลิตร ดีเซล 32 บาท/ลิตร ไฟฟ้า 6 บาท/kWh ไม่รวมประกันและค่าผ่อน</p>
+              <p className="muted small">คิดที่ {baht(car.km_per_year)} กม. ต่อปี จากอัตราสิ้นเปลืองทางการของผู้ผลิต (NEDC/WLTP/CLTC ตามที่ประกาศในไทย) · น้ำมัน 38 บาท/ลิตร ดีเซล 32 บาท/ลิตร ไฟฟ้า 6 บาท/kWh ไม่รวมประกันและค่าผ่อน</p>
             </>
           ) : <p className="muted">ยังไม่มีข้อมูลพอจะคำนวณ</p>}
           {car.aftersales && (
