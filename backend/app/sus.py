@@ -63,7 +63,7 @@ def latest_per_session(rows):
 
 def _mean(vals):
     vals = [v for v in vals if isinstance(v, (int, float))]
-    return round(statistics.fmean(vals), 2) if vals else None
+    return round(float(statistics.mean(vals)), 2) if vals else None
 
 
 def summarize(rows):
@@ -72,7 +72,7 @@ def summarize(rows):
     parsed = [(r, a) for r, a in parsed if a]
     scores = [sus_score(a["sus"]) for _, a in parsed]
     n = len(scores)
-    mean = round(statistics.fmean(scores), 1) if n else None
+    mean = round(float(statistics.mean(scores)), 1) if n else None
     return {
         "respondents": n,
         "total_submissions": len(rows),
@@ -111,7 +111,7 @@ def _by_flow(parsed):
     groups = {}
     for r, a in parsed:
         groups.setdefault(flow_of(r), []).append(sus_score(a["sus"]))
-    return {k: {"n": len(v), "sus_mean": round(statistics.fmean(v), 1)} for k, v in groups.items()}
+    return {k: {"n": len(v), "sus_mean": round(float(statistics.mean(v)), 1)} for k, v in groups.items()}
 
 
 def to_csv(rows) -> str:

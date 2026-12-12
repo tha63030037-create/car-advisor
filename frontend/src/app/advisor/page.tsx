@@ -16,8 +16,8 @@ import {
   postJSON, RecommendResponse as Resp, Result, ResultClickAction, saveLastCriteria, SearchSource, searchLogHeaders, useCompare, Zone,
 } from "../lib/api";
 import {
-  Answers, BODY_CHOICES, budgetOf, BUDGET_RANGES, buyerSpecs, DEFAULT_ZONES, FUEL_CHOICES, matchRows,
-  POPULAR_BRANDS, STATUS_ICON, STATUS_TH, STRETCHES, USES,
+  Answers, BODY_CHOICES, budgetOf, buyerSpecs, DEFAULT_ZONES, FUEL_CHOICES, matchRows,
+  POPULAR_BRANDS, QUICK_BUDGETS, STATUS_ICON, STATUS_TH, STRETCHES, USES,
 } from "../lib/trackback";
 
 /** Post-test SUS questionnaire (Google Form, owner: Thanaree) */
@@ -80,7 +80,6 @@ export default function Advisor() {
   const [showAllBrands, setShowAllBrands] = useState(false);
   const [flowPrefDone, setFlowPrefDone] = useState(false);
   const [openWhy, setOpenWhy] = useState<number | null>(null);
-  const [showCustomBudget, setShowCustomBudget] = useState(false);
   const [customBudgetText, setCustomBudgetText] = useState("");
   const srcRef = useRef<SearchSource>("steps");
   const endRef = useRef<HTMLDivElement | null>(null);
@@ -97,10 +96,10 @@ export default function Advisor() {
   const customB = !budget && a.customBudget && a.customBudget >= 50000 ? a.customBudget : null;
   const hasBudget = !!budget || !!customB;
   const criteria = useMemo(() => ({
-    // budget is required (no "no limit" option): null only until the buyer picks one, and nothing is ranked before that
-    budget: budget ? budget.max : (customB || null),
-    // bottom of the chosen price range: the new budget card scores cars inside the range in full
-    budget_min: budget ? budget.min : (customB ? null : 0),
+    // budget is required: null only until the buyer picks one, and nothing is ranked before that
+    budget: customB || (budget ? budget.max : null),
+    // null lets backend score_budget apply its [70%, 100%] band without arbitrary range cuts
+    budget_min: budget ? budget.min : null,
     budget_stretch: hasBudget ? a.stretch : 0,
     payment: null, monthly_income: null,
     brand_only: [], brand_exclude: [], brand_preferred: a.brands,
@@ -210,21 +209,23 @@ export default function Advisor() {
     setFlow("steps"); setA(EMPTY); setZones(DEFAULT_ZONES); setMsgs([]); setRevealed(false);
     srcRef.current = "steps";
     setData(null); setLiked([]); setPassed([]); setDeckIdx(0); setQuick([]); setInput(""); setErr(null);
-    setShowCustomBudget(false); setCustomBudgetText(""); flowPrefShown.current = false;
+    setCustomBudgetText(""); flowPrefShown.current = false;
   };
 
   /* ---------------------------------------------------------- chat */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const applyChatCriteria = (c: any) => {
     if (!c) return;
+    if (c.budget && c.budget !== criteria.budget) {
+      setCustomBudgetText(baht(Number(c.budget)));
+    }
     setA((x) => {
       const n = { ...x };
       if (c.budget && c.budget !== criteria.budget) {
-        const r = BUDGET_RANGES.find((b) => c.budget <= b.max) || BUDGET_RANGES[BUDGET_RANGES.length - 1];
-        n.budgetKey = r.key;
-        n.customBudget = null;
+        n.budgetKey = null;
+        n.customBudget = Number(c.budget);
       }
-      if (typeof c.budget_stretch === "number" && budget) n.stretch = Math.min(0.2, c.budget_stretch);
+      if (typeof c.budget_stretch === "number" && (n.customBudget || n.budgetKey)) n.stretch = Math.min(0.2, c.budget_stretch);
       if (Array.isArray(c.lifestyles)) n.uses = c.lifestyles.filter((u: string) => USES.some((x) => x.key === u));
       if (Array.isArray(c.fuel_preferred)) n.fuels = c.fuel_preferred.filter((f: string) => f !== "any");
       if (Array.isArray(c.body_preferred)) n.bodies = c.body_preferred;
@@ -350,56 +351,64 @@ export default function Advisor() {
     return q ? allBrands.filter((b) => b.toLowerCase().includes(q)) : allBrands;
   }, [showAllBrands, allBrands, brandQuery, a.brands]);
 
-  const setCustomBudgetFrom = (raw: string) => {
-    const n = Number(raw.replace(/[^\d]/g, "")) || 0;
-    setCustomBudgetText(n ? baht(n) : "");
-    setA((x) => ({ ...x, budgetKey: null, customBudget: n >= 50000 ? n : null }));
+  const setDirectBudget = (amount: number) => {
+    setCustomBudgetText(amount ? baht(amount) : "");
+    setA((x) => ({ ...x, budgetKey: null, customBudget: amount >= 50000 ? amount : null }));
   };
 
-  const BudgetChips = ({ compact = false }: { compact?: boolean }) => (
+  const setCustomBudgetFrom = (raw: string) => {
+    const n = Number(raw.replace(/[^\d]/g, "")) || 0;
+    setDirectBudget(n);
+  };
+
+  const BudgetChips = () => (
     <>
+      <div className="budget-box">
+        <input
+          type="text"
+          inputMode="numeric"
+          className="search cb-input"
+          placeholder="พิมพ์งบ เช่น 900,000"
+          value={customBudgetText}
+          onChange={(e) => setCustomBudgetFrom(e.target.value)}
+          aria-label="งบซื้อรถ (บาท)"
+        />
+        <span className="budget-unit">บาท</span>
+      </div>
+      <div className="budget-slider-wrap">
+        <input
+          type="range"
+          className="budget-slider"
+          min={300000}
+          max={6000000}
+          step={50000}
+          value={Math.min(6000000, Math.max(300000, customB || 900000))}
+          onChange={(e) => setDirectBudget(Number(e.target.value))}
+          aria-label="เลื่อนเลือกงบซื้อรถ"
+        />
+        <div className="budget-scale">
+          <span>3 แสน</span><span>1.5 ล้าน</span><span>3 ล้าน</span><span>6 ล้าน+</span>
+        </div>
+      </div>
+      <div className="sub">หรือแตะตัวเลขยอดนิยม</div>
       <div className="chips">
-        {BUDGET_RANGES.map((b) => (
+        {QUICK_BUDGETS.map((q) => (
           <button
-            key={b.key}
+            key={q.v}
             type="button"
-            className={`chip ${a.budgetKey === b.key ? "on" : ""}`}
-            onClick={() => {
-              setA((x) => ({ ...x, budgetKey: b.key, customBudget: null }));
-              setCustomBudgetText("");
-              setShowCustomBudget(false);
-            }}
+            className={`chip ${customB === q.v ? "on" : ""}`}
+            onClick={() => setDirectBudget(q.v)}
           >
-            {b.label}
+            {q.label}
           </button>
         ))}
       </div>
-      {!compact && (
-        <div className="cb-wrap">
-          <button type="button" className="cb-toggle" onClick={() => setShowCustomBudget((v) => !v)}>
-            {showCustomBudget ? "ซ่อนช่องระบุงบเอง" : "หรือระบุงบเอง (บาท)"}
-          </button>
-          {(showCustomBudget || !!customB) && (
-            <input
-              className="search cb-input"
-              inputMode="numeric"
-              placeholder="พิมพ์งบ เช่น 5,000,000"
-              value={customBudgetText}
-              onChange={(e) => setCustomBudgetFrom(e.target.value)}
-            />
-          )}
-        </div>
-      )}
-      {(hasBudget || !compact) && (
-        <>
-          <div className="sub">ยอมเกินงบได้แค่ไหน</div>
-          <div className="chips">
-            {STRETCHES.map((s) => (
-              <button key={s.v} type="button" className={`chip sm ${a.stretch === s.v ? "on" : ""}`} onClick={() => setA((x) => ({ ...x, stretch: s.v }))}>{s.label}</button>
-            ))}
-          </div>
-        </>
-      )}
+      <div className="sub">ยอมเกินงบได้แค่ไหน</div>
+      <div className="chips">
+        {STRETCHES.map((s) => (
+          <button key={s.v} type="button" className={`chip sm ${a.stretch === s.v ? "on" : ""}`} onClick={() => setA((x) => ({ ...x, stretch: s.v }))}>{s.label}</button>
+        ))}
+      </div>
     </>
   );
   const UseChips = () => (
@@ -460,8 +469,8 @@ export default function Advisor() {
       </div>
 
       <div className="qsec">
-        <div className="qsec-h"><span>1. งบซื้อรถ</span><small>จำเป็น · แตะช่วงราคา หรือระบุงบเอง</small></div>
-        {BudgetChips({ compact: false })}
+        <div className="qsec-h"><span>1. งบซื้อรถ</span><small>จำเป็น · พิมพ์งบ เลื่อนแถบ หรือแตะเลขเร็ว</small></div>
+        {BudgetChips()}
       </div>
 
       <div className="qsec">
@@ -665,7 +674,7 @@ export default function Advisor() {
           {liked.length >= 2 && <button type="button" className="go wide" onClick={compareLiked}>เทียบคันที่ถูกใจ</button>}
         </div>
       )}
-      <details open><summary>💰 งบ {budget ? `· ${budget.label}` : customB ? `· ${baht(customB)} บ.` : "· ยังไม่เลือก (จำเป็น)"}</summary>{BudgetChips({ compact: true })}</details>
+      <details open><summary>💰 งบ {budget ? `· ${budget.label}` : customB ? `· ${baht(customB)} บ.` : "· ยังไม่เลือก (จำเป็น)"}</summary>{BudgetChips()}</details>
       <details open={a.uses.length > 0}><summary>🧳 การใช้งาน {a.uses.length ? `· ${a.uses.length} ข้อ` : ""}</summary>{UseChips()}</details>
       <details open={a.fuels.length > 0}><summary>🔌 ขุมพลัง {a.fuels.length ? `· ${a.fuels.map((f) => FUEL_CHOICES.find((x) => x.key === f)?.label).join("/")}` : "· อะไรก็ได้"}</summary>{FuelChips()}</details>
       <details open={a.bodies.length > 0}><summary>🚗 ทรงรถ {a.bodies.length ? `· ${a.bodies.length} แบบ` : "· ไหนก็ได้"}</summary>{BodyChips()}</details>
@@ -950,9 +959,12 @@ export default function Advisor() {
         .adv .ask input:focus { outline: 2px solid var(--acc2); border-color: transparent; }
         .adv .ask button { border: 0; background: var(--acc); color: #fff; border-radius: 999px; padding: 0 20px; font: inherit; font-weight: 700; cursor: pointer; }
         .adv .ask button:disabled { opacity: .4; }
-        .adv .cb-wrap { display: grid; gap: 6px; margin-top: 2px; }
-        .adv .cb-toggle { justify-self: start; border: 0; background: none; padding: 0; font: inherit; font-size: 12.5px; color: var(--acc); font-weight: 600; cursor: pointer; text-decoration: underline; }
-        .adv .cb-input { max-width: 240px; }
+        .adv .budget-box { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+        .adv .budget-box .cb-input { margin-top: 0; max-width: 240px; font-weight: 700; font-size: 16px; color: var(--ink); }
+        .adv .budget-unit { font-size: 14px; font-weight: 700; color: var(--mut); white-space: nowrap; }
+        .adv .budget-slider-wrap { margin-top: 10px; max-width: 440px; }
+        .adv .budget-slider { width: 100%; accent-color: var(--acc); cursor: pointer; height: 6px; }
+        .adv .budget-scale { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--mut); margin-top: 2px; }
         .adv .side { display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(11,27,59,.45); justify-content: flex-end; }
         .adv .side.open { display: flex; }
         .adv .side-in { width: min(390px, 100%); height: 100%; max-height: 100vh; border-radius: 22px 0 0 22px; overflow: auto; background: #fff; border-left: 1px solid var(--line); padding: 16px; position: relative; box-shadow: -12px 0 36px rgba(11,27,59,.24); }

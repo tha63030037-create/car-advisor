@@ -31,23 +31,25 @@ function check(ok, label) {
   }
 
   // 2. advisor: the 5-question card in chat. Budget is required: no "ไม่จำกัด / ข้าม" chip and both
-  //    submit buttons stay disabled until a price range is picked; then ranked match cards arrive.
+  //    submit buttons stay disabled until a budget is chosen via input/slider/quick-fill; then ranked match cards arrive.
   await page.goto(BASE + "/advisor");
   await page.waitForSelector(".all5 .chip");
   const card = page.locator(".all5");
   check((await card.locator("text=ไม่จำกัด").count()) === 0, "budget question has no 'ไม่จำกัด / ข้าม' chip");
-  check(await card.locator("text=6 ล้านขึ้นไป").isVisible(), "'6 ล้านขึ้นไป' chip is still there");
+  check(await card.locator("input[aria-label='งบซื้อรถ (บาท)']").isVisible(), "direct budget input is visible");
+  check(await card.locator("input[type='range']").isVisible(), "budget slider is visible");
+  check(await card.locator(".chip", { hasText: "5 ล้าน" }).isVisible(), "'5 ล้าน' quick-fill chip is visible");
   const go = card.locator("button.go");
   const skip = card.locator("button.skip");
   check(await go.isDisabled() && await skip.isDisabled(), "submit + skip are disabled until a budget is picked");
-  await card.locator(".chip", { hasText: "ล้าน" }).first().click();
+  await card.locator(".chip", { hasText: "1 ล้าน" }).click();
   check(await go.isEnabled() && await skip.isEnabled(), "submit + skip enable after picking a budget");
   const [rec] = await Promise.all([
     page.waitForRequest((r) => r.url().includes("/api/v2/recommend") && r.method() === "POST", { timeout: 20000 }),
     skip.click(),
   ]);
   const body = JSON.parse(rec.postData() || "{}");
-  check(body.budget > 0 && body.budget < 10000000 && body.budget_min > 0, `recommend sends the chosen range (budget ${body.budget}, min ${body.budget_min})`);
+  check(body.budget > 0 && body.budget < 10000000 && body.budget_min === null, `recommend sends the chosen budget (budget ${body.budget}, min ${body.budget_min})`);
   await page.waitForSelector(".deck", { timeout: 20000 });
   check(await page.locator(".deck").isVisible(), "match cards show after submitting");
 

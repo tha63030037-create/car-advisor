@@ -16,6 +16,15 @@ export const BUDGET_RANGES: { key: string; label: string; min: number; max: numb
   { key: "3.5-6", label: "3.5 – 6 ล้าน", min: 3500000, max: 6000000 },
   { key: "6+", label: "6 ล้านขึ้นไป", min: 6000000, max: 10000000 },
 ];
+export const QUICK_BUDGETS: { v: number; label: string }[] = [
+  { v: 500000, label: "5 แสน" },
+  { v: 800000, label: "8 แสน" },
+  { v: 1000000, label: "1 ล้าน" },
+  { v: 1500000, label: "1.5 ล้าน" },
+  { v: 2000000, label: "2 ล้าน" },
+  { v: 3000000, label: "3 ล้าน" },
+  { v: 5000000, label: "5 ล้าน" },
+];
 /** budget sent to the engine when the buyer skips the budget question: effectively no limit */
 export const NO_BUDGET = 10000000;
 
@@ -220,7 +229,8 @@ export const STATUS_TH: Record<Status, string> = { ok: "ตรง", mid: "ใก
 export function answersFromCriteria(c: any): Answers | null {
   if (!c) return null;
   if (c._ui?.answers) return c._ui.answers as Answers;
-  const b = BUDGET_RANGES.find((x) => x.max === c.budget);
+  const useRange = c.budget_min != null;
+  const b = useRange ? BUDGET_RANGES.find((x) => x.max === c.budget) : null;
   const hasCustom = c.budget && c.budget < NO_BUDGET && !b;
   return {
     budgetKey: b ? b.key : null,

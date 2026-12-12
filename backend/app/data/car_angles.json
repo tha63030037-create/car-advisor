@@ -1308,5 +1308,20 @@
     "angle1": "angles/279-angle1.jpg",
     "angle2": "angles/279-angle2.jpg",
     "angle3": "angles/279-angle3.jpg"
+  },
+  "274": {
+    "angle1": "angles/274-angle1.jpg",
+    "angle2": "angles/274-angle2.jpg",
+    "angle3": "angles/274-angle3.jpg"
+  },
+  "280": {
+    "angle1": "angles/280-angle1.jpg",
+    "angle2": "angles/280-angle2.jpg",
+    "angle3": "angles/280-angle3.jpg"
+  },
+  "281": {
+    "angle1": "angles/281-angle1.jpg",
+    "angle2": "angles/281-angle2.jpg",
+    "angle3": "angles/281-angle3.jpg"
   }
 }
