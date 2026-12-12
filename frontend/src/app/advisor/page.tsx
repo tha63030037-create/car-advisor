@@ -2,7 +2,7 @@
 
 /**
  * /advisor — Main Guided Car Advisor Flow (ตัวหลัก):
- * Step 1: Answer 5 concise questions (Budget required: input + slider + shortcuts, 7 usages, body/brand, powertrain, 5-card weights)
+ * Step 1: Answer 5 concise questions (Budget required: input + shortcuts, 7 usages, body/brand, powertrain, 5-card weights)
  * Step 2: AI-explained ranked matches (POST /api/v2/recommend + POST /api/explain with GraphRAG [S#]) + select 2-3 to compare
  * Step 3: In-flow AI Comparison (3-angle turntable + POST /api/compare/explain + Track-Back + Key Specs — separate from /compare)
  * Step 4: Final Selection -> /car/[id]?selected=1#prep
@@ -50,8 +50,6 @@ export default function Advisor() {
   const router = useRouter();
   const { cars } = useCatalogue();
   const allBrands = useMemo(() => Array.from(new Set((cars || []).map((c) => c.brand))).sort((a, b) => a.localeCompare(b)), [cars]);
-  const maxCarPrice = useMemo(() => (cars || []).reduce((m, c) => Math.max(m, c.price || 0), 0), [cars]);
-  const sliderMax = Math.max(13000000, Math.ceil(maxCarPrice / 500000) * 500000);
 
   const [a, setA] = useState<Answers>(EMPTY);
   const [zones, setZones] = useState<Record<Key, Zone>>(DEFAULT_ZONES);
@@ -360,21 +358,6 @@ export default function Advisor() {
         />
         <span className="budget-unit">บาท</span>
       </div>
-      <div className="budget-slider-wrap">
-        <input
-          type="range"
-          className="budget-slider"
-          min={300000}
-          max={sliderMax}
-          step={50000}
-          value={Math.min(sliderMax, Math.max(300000, customB || 900000))}
-          onChange={(e) => setDirectBudget(Number(e.target.value))}
-          aria-label="เลื่อนเลือกงบซื้อรถ"
-        />
-        <div className="budget-scale">
-          <span>3 แสน</span><span>3 ล้าน</span><span>6 ล้าน</span><span>10 ล้าน</span><span>{Math.round(sliderMax / 1000000)} ล้าน</span>
-        </div>
-      </div>
       <div className="sub">หรือแตะตัวเลขยอดนิยม</div>
       <div className="chips">
         {QUICK_BUDGETS.map((q) => (
@@ -527,7 +510,7 @@ export default function Advisor() {
             </div>
 
             <div className="qsec">
-              <div className="qsec-h"><span>1. งบซื้อรถ</span><small>จำเป็น · พิมพ์งบ เลื่อนแถบ หรือแตะเลขเร็ว</small></div>
+              <div className="qsec-h"><span>1. งบซื้อรถ</span><small>จำเป็น · พิมพ์งบ หรือแตะเลขเร็ว</small></div>
               {BudgetChips()}
             </div>
 
@@ -1122,9 +1105,6 @@ export default function Advisor() {
         .adv .budget-box { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
         .adv .budget-box .cb-input { margin-top: 0; max-width: 240px; font-weight: 700; font-size: 16px; color: var(--ink); }
         .adv .budget-unit { font-size: 14px; font-weight: 700; color: var(--mut); white-space: nowrap; }
-        .adv .budget-slider-wrap { margin-top: 10px; max-width: 480px; }
-        .adv .budget-slider { width: 100%; accent-color: var(--acc); cursor: pointer; height: 6px; }
-        .adv .budget-scale { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--mut); margin-top: 2px; }
         .adv .weights { display: grid; gap: 8px; max-width: 560px; }
         .adv .wrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; }
         .adv .seg { display: inline-flex; gap: 4px; }
