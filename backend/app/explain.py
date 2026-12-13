@@ -35,6 +35,7 @@ EXPLAIN_PROMPT = PERSONA + """
 - ถ้าคันใดมี safety_warning ต้องบอกลูกค้าเรื่องผลทดสอบชนนั้นตรง ๆ ในเหตุผลของคันนั้น
 - ห้ามอนุมานต่อจากตัวเลข เช่น รถยาวกว่าไม่ได้แปลว่าห้องโดยสารกว้างกว่า และห้ามพูดถึงพื้นที่เก็บของ ความกว้างภายใน หรือความนุ่มนวล ถ้าข้อมูลไม่ได้บอกไว้ตรงๆ
 - "งบ" หมายถึงงบของลูกค้าเท่านั้น ห้ามเรียกราคารถว่างบ
+- รถไฟฟ้าให้เรียก "ค่าไฟ" ไม่ใช่ "ค่าน้ำมัน"
 - ไม่ต้องเขียนย่อหน้าสรุปค่าใช้จ่ายต่อปีของทั้ง 3 คัน ระบบจะต่อท้ายให้เอง
 
 กติกา
@@ -183,6 +184,20 @@ def _over_claims(text):
 
 
 _STARS_RE = re.compile(r"(\d)\s*ดาว")
+# "น้อยกว่า 948 บาท": a whole-baht difference, not a per-km figure
+_DIFF_RE = re.compile(r"(?:น้อย|มาก|แพง|ถูก|สูง|ต่ำ|ประหยัด)กว่า(?:อันดับ\s*\d|อยู่|ถึง|ราว|ประมาณ|\s)*?"
+                      r"(\d[\d,]*)(?![\d,]|\.\d)\s*บาท(?!\s*(?:/|ต่อ))")
+
+
+def _tiny_differences(text, top):
+    """A difference of a few baht that no two cars have: the model lost part of the real number."""
+    real = set()
+    for key in (lambda r: r["price"], lambda r: (r.get("annual_cost") or {}).get("total")):
+        vals = [key(r) for r in top if key(r) is not None]
+        real.update(abs(a - b) for a in vals for b in vals)
+    return ["ส่วนต่าง %s บาท ไม่ตรงกับข้อมูล ให้ใช้ตัวเลขใน vs_rank1" % m.group(1)
+            for m in _DIFF_RE.finditer(text)
+            if int(m.group(1).replace(",", "")) < 100 and int(m.group(1).replace(",", "")) not in real]
 _COMPARE_LEN_RE = re.compile(r"(?:(ยาว)|(สั้น))กว่า")
 _SHORTER_RE = re.compile(r"(?:สั้น|เล็ก)กว่า")
 _LONGER_RE = re.compile(r"(?:ยาว|ใหญ่)กว่า")
@@ -368,6 +383,7 @@ def explain_problems(text: str, top: List[Dict[str, Any]], budget: int, allowed_
                 elif metric == "price" and car not in cheapest_price:
                     problems.append("ราคาถูกที่สุดคือ %s ไม่ใช่ %s" % (" และ ".join(sorted(cheapest_price)), car))
     problems += _claim_problems(chunks, top, budget)
+    problems += _tiny_differences(text, top)
     if allowed_numbers is not None:
         bad = sorted({n for n in _numbers(text) if n >= 1000 and n not in allowed_numbers
                       and not (2000 <= n <= 2100 or 2500 <= n <= 2600)})

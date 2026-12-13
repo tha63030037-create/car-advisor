@@ -429,3 +429,12 @@ def test_needing_extra_money_counts_as_over_budget():
     c, top = _top_city_kids()
     assert ex.explain_problems("Omoda 4 EV อาจทำให้ต้องใช้เงินส่วนเกินเล็กน้อยครับ", top, c.budget)
     assert ex.explain_problems("Omoda 4 EV ไม่ต้องใช้เงินส่วนเกินครับ", top, c.budget) == []
+
+
+def test_a_difference_of_one_baht_is_caught():
+    c, top = _top_city_kids()
+    assert ex.explain_problems("Omoda 4 EV ค่าใช้จ่ายต่อปีน้อยกว่า 1 บาทครับ", top, c.budget)
+    for ok in ("Omoda 4 EV ค่าใช้จ่ายต่อปีน้อยกว่าอันดับ 1 อยู่ 948 บาทครับ",
+               "Omoda 4 EV แพงกว่าอันดับ 1 อยู่ 139,100 บาทครับ",
+               "Omoda 4 EV ค่าไฟต่อ กม. ต่ำกว่า 0.68 บาทครับ"):
+        assert ex.explain_problems(ok, top, c.budget) == [], ok
