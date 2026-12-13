@@ -438,6 +438,47 @@ def near_miss_text(res) -> str:
     return "\n\n".join(lines)
 
 
+# ------------------------------------------------ last resort: cut the wrong part, keep the rest
+_UNIT_SEP_RE = re.compile(r"(\n|(?<=ครับ)|(?<=ค่ะ)|(?<![\u0E00-\u0E7F0-9])\.(?=\s)|, | แต่ )")
+
+
+def drop_wrong_parts(text, allowed, check, max_cuts=4):
+    """
+    Remove the sentences or clauses that make `check` fail, one at a time. Returns (text, removed),
+    or (None, removed) when that cannot be done without losing a car or most of the reply.
+    """
+    names = sorted((r["name"] for r in allowed), key=len, reverse=True)
+    header = re.compile(r"\s*อันดับ\s*\d\s*(?:คือ|ได้แก่|:)?\s*(?:%s)" % "|".join(map(re.escape, names)))
+    parts = _UNIT_SEP_RE.split(text)  # units at even positions, separators at odd ones
+    removed = []
+    problems = check(text)
+    while problems and len(removed) < max_cuts:
+        best = None
+        for i in range(0, len(parts), 2):
+            unit = parts[i]
+            if not unit.strip():
+                continue
+            h = header.match(unit)
+            keep = h.group(0) if h else ""  # a rank heading stays, only what it says goes
+            if keep == unit:
+                continue
+            trial = parts[:i] + [keep] + parts[i + 1:]
+            left = check("".join(trial))
+            if len(left) < len(problems) and (best is None or (len(left), len(unit)) < best[0]):
+                best = ((len(left), len(unit)), trial, left, unit)
+        if best is None:
+            break
+        _, parts, problems, unit = best
+        removed.append(unit.strip())
+    out = "".join(parts)
+    out = re.sub(r"(?:, )+(?=, )", "", out)
+    out = re.sub(r"(?m)^[ \t]*, |, [ \t]*$", "", out)
+    out = re.sub(r"\n{3,}", "\n\n", out).strip()
+    if problems or check(out) or not text_is_grounded(out, allowed) or len(out) < 0.5 * len(text):
+        return None, removed
+    return out, removed
+
+
 def _run_llm_grounded(prompt: str, payload: Dict[str, Any], allowed: List[Dict[str, Any]], g: Any,
                       check=None, retries: int = 1):
     """Call LLM and accept the reply only when it names every allowed car and invents none.
@@ -456,18 +497,25 @@ def _run_llm_grounded(prompt: str, payload: Dict[str, Any], allowed: List[Dict[s
         text = _keep_known_citations(hit[0], g)
         return text, hit[1], _cited_sources(text, g)
     msgs = [{"role": "user", "content": content}]
+
+    def accept(text):
+        llm_cache.put(cache_key, text, "llm:" + provider)
+        text = _keep_known_citations(text, g)
+        return text, "llm:" + provider, _cited_sources(text, g)
+
+    candidate = None  # the latest reply that names the right cars but has a wrong fact
     for attempt in range(retries + 1):
         try:
             text = _call_llm(provider, key, prompt, msgs).strip()
         except Exception as e:
-            print("[explain] LLM failed, using template:", repr(e)[:400])
-            return None, None, None
+            print("[explain] LLM failed:", repr(e)[:400])
+            break
         text = re.sub(r"[*#`]", "", text)
         # small models sometimes emit a stray glyph from another script inside Thai words
         text = re.sub(r"[^\u0000-\u024F\u0E00-\u0E7F\u2000-\u206F\u20AC\u0E3F]", "", text)[:2500]
         text = _clean_reply(text)
         if not text:
-            return None, None, None
+            break
         if not text_is_grounded(text, allowed):
             print("[explain] names missing from reply:", [r["name"] for r in allowed if r["name"] not in text],
                   "| start:", ascii(text[:160]))
@@ -475,13 +523,18 @@ def _run_llm_grounded(prompt: str, payload: Dict[str, Any], allowed: List[Dict[s
                         % ", ".join(r["name"] for r in allowed)]
         else:
             problems = check(text) if check else []
-        if not problems:
-            llm_cache.put(cache_key, text, "llm:" + provider)
-            text = _keep_known_citations(text, g)
-            return text, "llm:" + provider, _cited_sources(text, g)
-        print("[explain] LLM text failed the fact check:", problems[:3], "| reply:", text[:600].replace("\n", " / "))
+            if not problems:
+                return accept(text)
+            candidate = text
+        print("[explain] LLM text failed the fact check:", problems[:3])
         msgs = msgs + [{"role": "assistant", "content": text},
-                       {"role": "user", "content": "\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E21\u0E35\u0E02\u0E49\u0E2D\u0E1C\u0E34\u0E14\u0E1E\u0E25\u0E32\u0E14 \u0E41\u0E01\u0E49\u0E41\u0E25\u0E49\u0E27\u0E40\u0E02\u0E35\u0E22\u0E19\u0E43\u0E2B\u0E21\u0E48\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14:\n- " + "\n- ".join(problems)}]
+                       {"role": "user", "content": "คำตอบมีข้อผิดพลาด แก้แล้วเขียนใหม่ทั้งหมด:\n- " + "\n- ".join(problems)}]
+    if candidate:
+        trimmed, removed = drop_wrong_parts(candidate, allowed, check)
+        print("[explain] cut from the reply:" if trimmed else "[explain] could not cut, using template:",
+              " || ".join(removed)[:900])
+        if trimmed:
+            return accept(trimmed)
     return None, None, None
 
 

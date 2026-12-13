@@ -112,8 +112,9 @@ def test_llm_gets_one_retry_with_the_problems_then_template(monkeypatch):
 
     calls.clear()
     monkeypatch.setattr(ex, "_call_llm", lambda *a: calls.append(1) or bad)
-    out = ex.explain(c)
-    assert out["engine"] == "template" and len(calls) == 2
+    out = ex.explain(c)  # still wrong twice: the wrong words are cut, the rank heading stays
+    assert out["engine"] == "llm:groq" and len(calls) == 2
+    assert "ขยายงบ" not in out["text"] and "อันดับ 2 Omoda 4 EV" in out["text"]
 
 
 def test_clean_reply_drops_zero_width_and_english_cargo():
@@ -316,3 +317,39 @@ def test_fact_check_metric_is_the_one_next_to_the_claim():
     # still caught: per-km mentioned first, the wrong claim is about the yearly cost
     probs = ex.explain_problems("BYD Atto 2 ค่าไฟต่อกม. 0.75 บาท ทำให้ค่าใช้จ่ายต่อปีต่ำที่สุดครับ", top, c.budget)
     assert probs == ["ค่าใช้จ่ายต่อปีน้อยที่สุดคือ Changan Nevo Q05 ไม่ใช่ BYD Atto 2"]
+
+
+def test_wrong_clause_is_cut_and_the_rest_kept():
+    c, top = _top_city_kids()
+    check = lambda t: ex.explain_problems(t, top, c.budget)
+    text = ("BYD Atto 2 คุ้มที่สุดครับ\n"
+            "- BYD Atto 2 ราคา 629,900 บาท, ค่าใช้จ่ายต่อปีน้อยที่สุด, มี ISOFIX\n"
+            "- Omoda 4 EV ยาว 4,424 มม., 218 แรงม้า\n"
+            "- Changan Nevo Q05 ได้ Euro NCAP 5 ดาว")
+    out, removed = ex.drop_wrong_parts(text, top, check)
+    assert removed == ["ค่าใช้จ่ายต่อปีน้อยที่สุด"]
+    assert "BYD Atto 2 ราคา 629,900 บาท, มี ISOFIX" in out and check(out) == []
+
+
+def test_reply_that_cannot_be_cut_safely_uses_template():
+    c, top = _top_city_kids()
+    check = lambda t: ex.explain_problems(t, top, c.budget)
+    only_mention = "BYD Atto 2 ดีครับ Omoda 4 EV เกินงบครับ Changan Nevo Q05 ดีครับ"
+    assert ex.drop_wrong_parts(only_mention, top, check)[0] is None  # cutting would lose a car
+
+
+def test_first_reply_is_trimmed_when_the_retry_hits_the_rate_limit(monkeypatch):
+    c, top = _top_city_kids()
+    bad = ("อันดับ 1 BYD Atto 2 ตัวรถสั้น จอดง่ายครับ\nอันดับ 2 Omoda 4 EV แรงกว่าครับ ต้องขยายงบครับ\n"
+           "อันดับ 3 Changan Nevo Q05 ได้ผลชน 5 ดาวครับ")
+    calls = []
+
+    def fake(*a):
+        calls.append(1)
+        if len(calls) == 1:
+            return bad
+        raise RuntimeError("429")
+    monkeypatch.setattr(ex, "pick_provider", lambda: ("groq", "k"))
+    monkeypatch.setattr(ex, "_call_llm", fake)
+    out = ex.explain(c)
+    assert out["engine"] == "llm:groq" and "ขยายงบ" not in out["text"] and "แรงกว่าครับ" in out["text"]
