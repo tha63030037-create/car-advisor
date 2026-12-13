@@ -280,9 +280,9 @@ export default function Advisor() {
         ? `${baht(customB)} บ.${a.stretch ? ` (เกินได้ ${Math.round(a.stretch * 100)}%)` : " (ห้ามเกินงบ)"}`
         : "ยังไม่ระบุงบ";
 
-  const submitAllFive = (skipExtras = false) => {
+  const submitAllFive = () => {
     if (!hasBudget) return;
-    srcRef.current = skipExtras ? "quick" : "steps";
+    srcRef.current = "steps";
     goToStep(2);
   };
 
@@ -533,18 +533,17 @@ export default function Advisor() {
               {FuelChips()}
             </div>
 
-            <div className="qsec">
-              <div className="qsec-h"><span>5. น้ำหนักความสำคัญ 5 ด้าน</span><small>แตะ 1–3 หรือใช้ค่าตั้งต้น</small></div>
+            <details className="qsec qsec-more">
+              <summary className="qsec-h"><span>5. ตั้งค่าเพิ่มเติม: ให้น้ำหนักแต่ละด้าน</span><small>ไม่บังคับ ไม่เปิดก็ใช้ค่าตั้งต้น</small></summary>
               {WeightPicker()}
-            </div>
+            </details>
 
             <div className="qacts all5-acts">
               <span className="tiny">
                 {hasBudget ? "พร้อมจัดอันดับแล้ว · กดดูผลลัพธ์ได้เลย" : "กรุณาระบุงบในข้อ 1 ก่อนกดดูอันดับรถ"}
               </span>
               <div className="qacts-r">
-                <button type="button" className="skip" disabled={!hasBudget} onClick={() => submitAllFive(true)}>ข้ามข้ออื่นไปดูรถ ⏭</button>
-                <button type="button" className="go" disabled={!hasBudget} onClick={() => submitAllFive(false)}>
+                <button type="button" className="go" disabled={!hasBudget} onClick={submitAllFive}>
                   🎯 จัดอันดับรถให้เลย →
                 </button>
               </div>
@@ -1141,6 +1140,9 @@ export default function Advisor() {
         .adv .qsec { padding-top: 14px; border-top: 1px solid #EEF0F4; }
         .adv .qsec:first-of-type { padding-top: 0; border-top: 0; }
         .adv .qsec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 15.5px; font-weight: 700; color: var(--ink); }
+        .adv summary.qsec-h { cursor: pointer; }
+        .adv summary.qsec-h > span::after { content: " ▾"; color: var(--mut); }
+        .adv .qsec-more[open] summary.qsec-h > span::after { content: " ▴"; }
         .adv .qsec-h small { font-weight: 500; font-size: 12.5px; color: var(--mut); }
         .adv .qhead { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--mut); font-weight: 700; }
         .adv .dots { display: flex; gap: 4px; } .adv .dots i { width: 20px; height: 5px; border-radius: 3px; background: var(--line); } .adv .dots i.done { background: var(--acc2); }
@@ -1162,8 +1164,6 @@ export default function Advisor() {
         .adv .seg button.on { color: #fff; }
         .adv .qacts { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid #EEF0F4; gap: 10px; flex-wrap: wrap; }
         .adv .qacts-r { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .adv .skip { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 10px 18px; font: inherit; cursor: pointer; color: var(--mut); font-weight: 600; }
-        .adv .skip:disabled { opacity: .45; cursor: default; }
         .adv .go { border: 0; background: linear-gradient(110deg, #5A00D6, #8B3DFF); color: #fff; border-radius: 999px; padding: 10px 22px; font: inherit; font-weight: 700; cursor: pointer; }
         .adv .go:disabled { opacity: .45; cursor: default; }
         .adv .go.wide { width: 100%; margin-top: 10px; }

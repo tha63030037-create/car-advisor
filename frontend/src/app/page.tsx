@@ -143,14 +143,14 @@ export default function Home() {
             <div className="cw-hero-acts">
               <Link href="/advisor" className="cw-hero-primary">
                 <span className="cw-dot" aria-hidden />
-                ให้รูมช่วยเลือกรถ ↗
+                ให้รูมช่วยเลือกรถ →
               </Link>
               <Link href="/cars" className="cw-hero-secondary">
                 สำรวจรถทั้งหมด {cars ? cars.length : 263} รุ่น
               </Link>
             </div>
             <ul className="cw-hero-meta" aria-label="จุดเด่นของ KUI CAR">
-              <li><span>✓</span> ฐานข้อมูล {cars ? cars.length : 263} รุ่นทางการในไทย</li>
+              <li><span>✓</span> ฐานข้อมูล {cars ? cars.length : 263} รุ่นที่ขายในไทย</li>
               <li><span>✓</span> เทียบสเปก 3 มุม + ค่าใช้จ่ายต่อปี</li>
               <li><span>✓</span> ฟรี ไม่ต้องสมัครสมาชิก</li>
             </ul>
@@ -161,7 +161,7 @@ export default function Home() {
               <div className="cw-match-pill">
                 <span className="cw-match-star">✦</span>
                 <div>
-                  <strong>96% Your Vibe Match</strong>
+                  <strong>ตัวอย่างผลจับคู่</strong>
                   <span>ขับในเมือง · ประหยัด · ค่างวดสบาย</span>
                 </div>
               </div>
@@ -252,7 +252,7 @@ export default function Home() {
         <div className="cw-browse-head">
           <div>
             <h2 id="browse-deals-title" className="cw-section-title">เลือกดูตามงบและสไตล์</h2>
-            <p className="cw-section-sub">คัดหมวดยอดฮิตจากรถใหม่ทางการในไทย พร้อมภาพสตูดิโอ 3 มุมและราคาอัปเดตล่าสุด</p>
+            <p className="cw-section-sub">คัดหมวดยอดฮิตจากรถใหม่ที่ขายในไทย พร้อมภาพสตูดิโอ 3 มุมและราคาอัปเดตล่าสุด</p>
           </div>
           <Link href="/cars" className="link cw-browse-all">ดูรถทั้งหมด {cars ? cars.length : 263} รุ่น →</Link>
         </div>
@@ -261,7 +261,7 @@ export default function Home() {
             <Link key={card.label} href={card.href} className={`cw-card ${card.rear ? "is-rear" : ""}`}>
               <div className="cw-card-top">
                 <span className="cw-card-tag">{card.tag}</span>
-                <span className="cw-card-arr" aria-hidden>↗</span>
+                <span className="cw-card-arr" aria-hidden>→</span>
               </div>
               <div className="cw-card-stage">
                 <span className="cw-card-shadow" aria-hidden />
@@ -342,14 +342,14 @@ export default function Home() {
                   </li>
                 ))}
               </ol>
-              <Link href={`/car/${lead.id}`} className="link v-more">ดูรายละเอียด {lead.name} ↗</Link>
+              <Link href={`/car/${lead.id}`} className="link v-more">ดูรายละเอียด {lead.name} →</Link>
             </div>
           )}
         </div>
         <div className="demo-cta">
           <span>อยากรู้ว่าคันไหนเหมาะกับชีวิตและงบของคุณจริงๆ?</span>
           <div className="demo-cta-acts">
-            <Link href="/advisor" className="btn btn-primary btn-s">🎯 ตอบ 5 ข้อ ให้รูมช่วยเลือกรถ ↗</Link>
+            <Link href="/advisor" className="btn btn-primary btn-s">🎯 ตอบ 5 ข้อ ให้รูมช่วยเลือกรถ →</Link>
             <Link href="/chat" className="btn btn-ghost btn-s">💬 ถามน้องรูม AI (ตัวเสริม)</Link>
           </div>
         </div>
@@ -419,7 +419,7 @@ export default function Home() {
               เพราะรถที่ดีที่สุดไม่จำเป็นต้องแพงที่สุด แต่คือรถที่เหมาะกับชีวิตคุณที่สุด — ลองคุยกับน้องรูม (VROOMI) เพื่อนซี้ AI ของ KUI CAR เพื่อจับคู่จากรถ {cars ? cars.length : 263} รุ่นในไทยพร้อมเหตุผลชัดเจนได้เลยครับ
             </p>
             <div className="cw-rb-acts">
-              <Link href="/chat" className="cw-cta-mint">💬 ถามน้องรูม AI (ตัวเสริม) ↗</Link>
+              <Link href="/chat" className="cw-cta-mint">💬 ถามน้องรูม AI (ตัวเสริม) →</Link>
               <Link href="/compare?ids=82,83,96" className="cw-outline-btn">ลองเทียบรถ 3 มุม</Link>
             </div>
           </div>
@@ -434,7 +434,7 @@ export default function Home() {
       <section className="wrap block">
         <div className="trust">
           <div><b className="num">{cars ? cars.length : "–"}</b><span>รุ่นที่ยังขายในไทย จาก {brands || "–"} แบรนด์</span></div>
-          <div><b>ธ.ค. 2569</b><span>ราคาขายปกติจากรายการราคาทางการ</span></div>
+          <div><b>ธ.ค. 2569</b><span>ราคาป้ายที่บันทึกไว้ โปรดยืนยันกับโชว์รูม</span></div>
           <div><b className="num">{cars?.filter((c) => c.crash_test).length ?? "–"}</b><span>รุ่นมีผลทดสอบชนจริงจาก ASEAN NCAP, ANCAP, Euro NCAP, IIHS, JNCAP, C-NCAP และ NHTSA</span></div>
           <div><b className="num">{studioCount || cars?.length || "–"}</b><span>รุ่นครบภาพสตูดิโอ 3 มุม (หน้า 3/4 · ข้าง · ท้าย) อ้างอิงจากรุ่นขายจริง</span></div>
         </div>
