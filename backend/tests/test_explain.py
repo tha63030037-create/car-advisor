@@ -259,3 +259,48 @@ def test_short_car_names_get_one_retry_before_template(monkeypatch):
 
 def test_clean_reply_normalises_special_spaces_and_hyphens_in_car_names():
     assert ex._clean_reply("BYD\u202fAtto\u00a02 กับ Isuzu D\u2011Max") == "BYD Atto 2 กับ Isuzu D-Max"
+
+
+def test_identical_request_is_served_from_cache_without_calling_the_model(monkeypatch):
+    from app import llm_cache
+    c, top = _top_city_kids()
+    good = "อันดับ 1 BYD Atto 2 ดีครับ อันดับ 2 Omoda 4 EV ดีครับ อันดับ 3 Changan Nevo Q05 ดีครับ"
+    calls = []
+    store = {}
+    monkeypatch.setenv("LLM_CACHE", "1")
+    monkeypatch.setattr(llm_cache, "_MEMORY", {})
+    monkeypatch.setattr(llm_cache, "_db_get", store.get)
+    monkeypatch.setattr(llm_cache, "_db_put", lambda k, t, e: store.__setitem__(k, (t, e)))
+    monkeypatch.setattr(ex, "pick_provider", lambda: ("groq", "k"))
+    monkeypatch.setattr(ex, "_call_llm", lambda *a: calls.append(1) or good)
+    first = ex.explain(c)
+    llm_cache._MEMORY.clear()  # another serverless instance: only the database has it
+    second = ex.explain(c)
+    assert first["text"] == second["text"] and second["engine"] == "llm:groq" and len(calls) == 1
+
+
+def test_cache_database_roundtrip():
+    import uuid
+    from app import llm_cache
+    key = llm_cache.key_for("prompt", uuid.uuid4().hex)
+    assert llm_cache._db_get(key) is None
+    llm_cache._db_put(key, "ข้อความ", "llm:groq")
+    assert llm_cache._db_get(key) == ("ข้อความ", "llm:groq")
+
+
+def test_groq_requests_reserve_only_what_a_reply_needs(monkeypatch):
+    from app import chat
+    seen = []
+
+    class R:
+        status_code = 429
+        text = "rate"
+
+    monkeypatch.setattr(chat.httpx, "post", lambda url, json, **kw: seen.append((json["model"], json["max_tokens"])) or R())
+    monkeypatch.setattr(chat.time, "sleep", lambda s: None)
+    monkeypatch.delenv("CHAT_MODEL", raising=False)
+    try:
+        chat._call_one("groq", "k", "s", [])
+    except RuntimeError:
+        pass
+    assert dict(seen) == {"openai/gpt-oss-120b": 1800, "openai/gpt-oss-20b": 1800, "qwen/qwen3.8-27b": 950}

@@ -13,6 +13,7 @@ import re
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 
+from app import llm_cache
 from app import matching_config as match_cfg
 from app.chat import PERSONA, _call_llm, pick_provider
 from app.database import CARS
@@ -52,6 +53,19 @@ def _baht(n):
     return format(int(round(n)), ",")
 
 
+# estimated values a reply may actually talk about; the other field names only cost tokens
+_MENTIONABLE = ("length_mm", "cargo_l", "ground_clearance_mm", "drivetrain", "isofix", "doors",
+                "maintenance_5y_thb", "economy", "seats", "adas")
+
+
+def _mentioned(fields):
+    return [f for f in fields or [] if f in _MENTIONABLE]
+
+
+def _compact(d):
+    return {k: v for k, v in d.items() if v not in (None, [], {}, "")}
+
+
 def _facts(r: Dict[str, Any]) -> Dict[str, Any]:
     """Only the fields the explanation may use."""
     return {
@@ -66,7 +80,7 @@ def _facts(r: Dict[str, Any]) -> Dict[str, Any]:
         "annual_cost": r["annual_cost"],
         "lifestyle": [{"lifestyle": l["label"], "has": l["has"], "missing": l["missing"]}
                       for l in r["lifestyle_detail"]],
-        "estimated_fields": r["estimated_fields"],
+        "estimated_fields": _mentioned(r["estimated_fields"]),
         "length_mm": r.get("length_mm"),
         "energy_cost_baht_per_km": _per_km(r),
     }
@@ -414,7 +428,13 @@ def _run_llm_grounded(prompt: str, payload: Dict[str, Any], allowed: List[Dict[s
     provider, key = pick_provider()
     if not provider:
         return None, None, None
-    msgs = [{"role": "user", "content": json.dumps(payload, ensure_ascii=False)}]
+    content = json.dumps(payload, ensure_ascii=False)
+    cache_key = llm_cache.key_for(prompt, content)
+    hit = llm_cache.get(cache_key)
+    if hit and text_is_grounded(hit[0], allowed) and not (check(hit[0]) if check else []):
+        text = _keep_known_citations(hit[0], g)
+        return text, hit[1], _cited_sources(text, g)
+    msgs = [{"role": "user", "content": content}]
     for attempt in range(retries + 1):
         try:
             text = _call_llm(provider, key, prompt, msgs).strip()
@@ -435,6 +455,7 @@ def _run_llm_grounded(prompt: str, payload: Dict[str, Any], allowed: List[Dict[s
         else:
             problems = check(text) if check else []
         if not problems:
+            llm_cache.put(cache_key, text, "llm:" + provider)
             text = _keep_known_citations(text, g)
             return text, "llm:" + provider, _cited_sources(text, g)
         print("[explain] LLM text failed the fact check:", problems[:3], "| reply:", text[:600].replace("\n", " / "))
@@ -459,7 +480,7 @@ def explain(criteria: Criteria) -> Dict[str, Any]:
         f["budget_status"] = _budget_status(r, c.budget)
         f["vs_rank1"] = _vs_first(r, top[0])
         cars.append(f)
-    payload = {"criteria": c.model_dump(exclude={"top_n"}), "cars": cars,
+    payload = {"criteria": _compact(c.model_dump(exclude={"top_n"})), "cars": cars,
                "group_facts": _group_facts(top), "evidence": g["context"] if g else ""}
     allowed_numbers = _numbers(json.dumps(payload, ensure_ascii=False))
     check = lambda t: explain_problems(t, top, c.budget, allowed_numbers)
@@ -544,7 +565,7 @@ def _compare_facts(r: Dict[str, Any], personalized: bool) -> Dict[str, Any]:
         "crash_test": r.get("crash_test"),
         "safety_warning": r.get("safety_warning"),
         "annual_cost": r.get("annual_cost"),
-        "estimated_fields": r.get("estimated_fields", []),
+        "estimated_fields": _mentioned(r.get("estimated_fields", [])),
         "length_mm": r.get("length_mm"),
         "energy_cost_baht_per_km": _per_km(r),
     }
@@ -634,7 +655,7 @@ def explain_compare(req: CompareExplainRequest) -> Dict[str, Any]:
 
     payload: Dict[str, Any] = {
         "mode": "personalized" if personalized else "neutral",
-        "criteria": req.criteria.model_dump(exclude={"top_n"}) if req.criteria else None,
+        "criteria": _compact(req.criteria.model_dump(exclude={"top_n"})) if req.criteria else None,
         "cars": [_compare_facts(e, personalized) for e in entries],
         "evidence": g["context"] if g else "",
     }

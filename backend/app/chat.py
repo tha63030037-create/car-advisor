@@ -653,6 +653,10 @@ def _call_one(provider, api_key, system, history, json_mode=False):
             # thinking tokens count against max_tokens and slow the reply; keep them low
             body["max_tokens"] = 4096
             body["reasoning_effort"] = "low"
+        if provider == "groq":
+            # the free tier counts the reserved max_tokens against the per-minute quota, so ask only
+            # for what a reply needs (qwen allows 1,000 output tokens a minute)
+            body["max_tokens"] = 950 if "qwen" in model else 1800
         if provider == "groq" and json_mode:
             body["response_format"] = {"type": "json_object"}  # guarantees parseable JSON
         r = None
