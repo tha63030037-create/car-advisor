@@ -194,8 +194,8 @@ def test_checklist_five_pantip_topics():
     from app.checklist import checklist
     out = checklist(93, budget=800000)
     keys = [s["key"] for s in out["sections"]]
-    assert keys == ["trim", "ev", "after", "money", "resale"]   # order chosen by Thanaree 12 Dec and out["engine"] == "rules"
-    money = out["sections"][3]
+    assert keys == ["model", "trim", "ev", "after", "money", "resale"]   # order chosen by Thanaree 12 Dec and out["engine"] == "rules"
+    money = out["sections"][4]
     assert money["facts"][0]["value"] == "899,000 บาท" and "99,000" in money["facts"][0]["note"]
     for s in out["sections"]:   # every question names the research finding behind it
         assert len(s["items"]) == len(s["sources"]) and all(s["sources"])
@@ -205,11 +205,11 @@ def test_checklist_five_pantip_topics():
 def test_checklist_trims_and_rivals_from_real_data():
     from app.checklist import checklist
     out = checklist(1)
-    trim = out["sections"][0]
+    trim = out["sections"][1]
     labels = [f["label"] for f in trim["facts"]]
     assert any("Yaris Ativ HEV" in l for l in labels)          # sibling trim in the catalogue
     assert any("Honda City" in l for l in labels)              # rival named in real thread titles
-    ev = out["sections"][1]                                    # petrol car: tank range, no battery
+    ev = out["sections"][2]                                    # petrol car: tank range, no battery
     assert "ถัง" in ev["title"] and "ถัง" in " ".join(ev["must"]) and "แบต" not in " ".join(ev["must"])
 
 
@@ -298,3 +298,14 @@ def test_checklist_includes_sources_flood_parts_and_finance(monkeypatch):
     assert "น้ำ" in by["after"] and "อะไหล่" in by["after"]
     assert "แบต" in by["ev"] and "wallbox" in by["ev"]
     assert "เงินจอง" in by["money"] and "effective" in by["money"]
+
+
+def test_checklist_first_section_is_about_this_model():
+    from app.checklist import checklist
+    atto, v27, cross = (checklist(i)["sections"][0] for i in (139, 216, 3))
+    assert atto["key"] == "model" and atto["items"] != v27["items"]
+    assert any("629,900" in q for q in atto["items"])
+    assert any("กินน้ำมัน" in q for q in v27["items"])            # fuel is not in its yearly cost
+    assert any("กระทู้ Pantip" in s for s in cross["sources"])    # quotes a thread about this model
+    for s in (atto, v27, cross):
+        assert 1 <= len(s["must"]) <= 5 and len(s["items"]) == len(s["sources"])

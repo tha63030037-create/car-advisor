@@ -16,11 +16,12 @@ FUEL_TH = {"ev": "ไฟฟ้า", "hybrid": "ไฮบริด", "petrol": "�
 
 # Topic shares: Pantip thread titles of 120 models (1,358 threads, fetched 7 Dec 2026), research doc 11 Dec 2026.
 TOPIC_META = {
-    "trim":   ("1. เลือกรุ่นย่อย", 24.7, "Pantip 24.7% ของกระทู้ถามว่ารุ่นย่อยไหนคุ้ม และเทียบกับคู่แข่งรุ่นไหน"),
-    "ev":     ("2. EV: แบต / ชาร์จ / ระยะทาง", 3.5, "Pantip 3.5% (แบต ชาร์จ วิ่งได้กี่ กม.) · เกณฑ์ประกันภัย EV 1 มิ.ย. 2567"),
-    "after":  ("3. ปัญหาและการดูแลหลังซื้อ", 17.5, "Pantip 17.5% (เช็กระยะ ยาง อาการ ศูนย์) · J.D. Power IQS 2025: เจ้าของรถใหม่ 89% เจอปัญหา จอ/อินโฟเทนเมนต์มากสุด · สคบ. รับเรื่องร้องเรียน EV กว่า 1,300 เรื่อง"),
-    "money":  ("4. เรื่องเงิน", 9.9, "Pantip 9.9% (ส่วนลด ผ่อน 0% ดาวน์) · Motor Expo: โต๊ะเจรจาวนที่ส่วนลด ของแถม ดอกเบี้ย · เกณฑ์ สคบ. / ธปท."),
-    "resale": ("5. มูลค่าขายต่อ", 5.9, "Pantip 5.9% (มือสอง ขายต่อ ราคาตก เทิร์นรถ) · สคบ.: ราคา EV ตกเร็วเป็นเรื่องร้องเรียนหลัก"),
+    "model":  ("1. ถามเฉพาะรุ่นนี้", None, "มาจากข้อมูลของรุ่นนี้: ค่าที่ยังไม่ยืนยัน ผลทดสอบชน และกระทู้เจ้าของรถ"),
+    "trim":   ("2. เลือกรุ่นย่อย", 24.7, "Pantip 24.7% ของกระทู้ถามว่ารุ่นย่อยไหนคุ้ม และเทียบกับคู่แข่งรุ่นไหน"),
+    "ev":     ("3. EV: แบต / ชาร์จ / ระยะทาง", 3.5, "Pantip 3.5% (แบต ชาร์จ วิ่งได้กี่ กม.) · เกณฑ์ประกันภัย EV 1 มิ.ย. 2567"),
+    "after":  ("4. ปัญหาและการดูแลหลังซื้อ", 17.5, "Pantip 17.5% (เช็กระยะ ยาง อาการ ศูนย์) · J.D. Power IQS 2025: เจ้าของรถใหม่ 89% เจอปัญหา จอ/อินโฟเทนเมนต์มากสุด · สคบ. รับเรื่องร้องเรียน EV กว่า 1,300 เรื่อง"),
+    "money":  ("5. เรื่องเงิน", 9.9, "Pantip 9.9% (ส่วนลด ผ่อน 0% ดาวน์) · Motor Expo: โต๊ะเจรจาวนที่ส่วนลด ของแถม ดอกเบี้ย · เกณฑ์ สคบ. / ธปท."),
+    "resale": ("6. มูลค่าขายต่อ", 5.9, "Pantip 5.9% (มือสอง ขายต่อ ราคาตก เทิร์นรถ) · สคบ.: ราคา EV ตกเร็วเป็นเรื่องร้องเรียนหลัก"),
 }
 
 ADAS_TH = {"aeb": "เบรกฉุกเฉินอัตโนมัติ", "lane_assist": "ช่วยรักษาเลน", "adaptive_cruise": "ครูซคอนโทรลอัตโนมัติ",
@@ -89,15 +90,79 @@ def _threads_box(ths, key):
             "samples": [{"title": t["title"], "date": t.get("date"), "url": "https://pantip.com/topic/" + t["id"]} for t in hit[:2]]}
 
 
+# words in an owner's thread title -> what to check on this model at the showroom
+OWNER_CHECKS = (
+    (("สตาร์ทไม่ติด",), "เรื่องสตาร์ทไม่ติด", "สาเหตุคืออะไร แก้แล้วหรือยัง"),
+    (("เบรค", "เบรก"), "เรื่องระบบเบรก", "ศูนย์มีอัปเดตหรือเรียกคืนไหม และขอลองเบรกตอนลองขับ"),
+    (("กล้อง", "หน้าจอ", "จอดับ", "จอไม่"), "เรื่องกล้องหรือหน้าจอ", "ศูนย์แก้อาการนี้แล้วหรือยัง และขอลองเปิดใช้จริง"),
+    (("แอร์",), "เรื่องแอร์", "เป็นปัญหาที่ศูนย์เคยแก้ไหม ขอลองเปิดตอนลองขับ"),
+    (("เสียง", "ช่วงล่าง", "โช้ค"), "เรื่องเสียงหรือช่วงล่าง", "ขอลองขับบนทางขรุขระและความเร็วสูงเพื่อฟังเอง"),
+    (("แบตหมด", "แบตเสื่อม", "ชาร์จไม่"), "เรื่องแบตหรือการชาร์จ", "ประกันครอบคลุมไหม"),
+)
+MODEL_QUESTIONS = 5
+
+
+def _owner_checks(car, ths):
+    """Questions from threads that name this model and a symptom, each quoting its title."""
+    token = car["model"].split()[0].lower()
+    if car["model"].split()[0] in GENERIC_FIRST or len(token) < 2:
+        token = car["model"].lower()
+    out, seen = [], set()
+    for t in sorted(ths, key=lambda t: t.get("date") or "", reverse=True):
+        title = " ".join(t["title"].split())
+        low = title.lower()
+        if token not in low or "problem" not in reviews.themes_of(title) and "noise" not in reviews.themes_of(title):
+            continue
+        for words, topic, ask in OWNER_CHECKS:
+            if topic not in seen and any(w in low for w in words):
+                seen.add(topic)
+                short = title if len(title) <= 70 else title[:70] + "…"
+                out.append(_q(f"มีเจ้าของรถตั้งกระทู้{topic} {ask}", f"กระทู้ Pantip: “{short}”", "Pantip"))
+                break
+    return out[:2]
+
+
+def _model_questions(car, raw, ths):
+    """What only this model raises: values we could not confirm, its crash result, its owners' threads."""
+    name, price = car["name"], car["price"]
+    est = set(raw.get("estimated") or [])
+    adas = raw.get("adas") or {}
+    qs = []
+    unsure = [ADAS_TH[k] for k in ADAS_TH if adas.get(k) is None or "adas" in est]
+    absent = [ADAS_TH[k] for k in ADAS_TH if adas.get(k) is False and "adas" not in est]
+    if unsure:
+        qs.append(_q(f"{name} รุ่นราคา {BAHT(price)} บาท มี{', '.join(unsure)}ไหม ขอดูในเอกสารสเปก",
+                     "ข้อมูลของเรายังไม่ยืนยันกับผู้ผลิต", "ยังไม่ยืนยัน"))
+    elif absent:
+        qs.append(_q(f"ถ้าต้องการ{', '.join(absent)} ต้องซื้อรุ่นย่อยไหน เพิ่มเงินเท่าไร",
+                     "ข้อมูลผู้ผลิต: รุ่นราคาเริ่มต้นไม่มี", "สเปกผู้ผลิต"))
+    if car["fuelType"] != "ev" and raw.get("economy_unit") == "km/kWh":
+        qs.append(_q("ถ้าแบตหมดแล้ววิ่งด้วยเครื่องยนต์ กินน้ำมันกี่กม./ลิตร และถังจุกี่ลิตร",
+                     "ค่าใช้จ่ายต่อปีในแอปคิดเฉพาะตอนใช้ไฟ", "ข้อมูลในแอป"))
+    stars = raw.get("crash_stars")
+    if not raw.get("crash_test"):
+        qs.append(_q("รุ่นนี้เคยทดสอบการชนกับหน่วยงานไหน ได้ผลอย่างไร และรุ่นที่ซื้อมีถุงลมกี่ใบ",
+                     "เรายังไม่พบผลทดสอบชนของรุ่นนี้", "ASEAN NCAP"))
+    elif stars is not None and stars <= 3:
+        qs.append(_q(f"รุ่นนี้ได้ผลทดสอบชน {stars} ดาว รถที่ขายตอนนี้เพิ่มอุปกรณ์ความปลอดภัยจากคันที่ทดสอบไหม",
+                     f"{raw['crash_test']['program']} {stars} ดาว", raw["crash_test"]["program"]))
+    qs += _owner_checks(car, ths)
+    if "isofix" in est and raw.get("isofix"):
+        qs.append(_q("มีจุดยึดเบาะเด็ก ISOFIX กี่ตำแหน่ง ขอดูของจริงในรถ", "ข้อมูลของเรายังเป็นค่าประมาณ", "ยังไม่ยืนยัน"))
+    price_q = _q(f"ราคา {BAHT(price)} บาทยังเป็นราคาปัจจุบันไหม มีราคาโปรถึงวันไหน และเป็นรถปีผลิตอะไร",
+                 "ราคาในแอปเป็นราคาป้ายที่บันทึกไว้ ราคาจริงเปลี่ยนตามแคมเปญ", "ข้อมูลในแอป")
+    return qs[:MODEL_QUESTIONS - 1] + [price_q]
+
+
 def _topics(car, raw, budget=None):
     from app.matching import energy_cost_per_km
     price, fuel = car["price"], car["fuelType"]
     est = set(car.get("estimated") or [])
     ths = reviews.threads(car["id"]) or []
     plug = fuel == "ev" or car.get("economy_unit") == "km/kWh"
-    secs = {}
+    secs = {"model": ([], _model_questions(car, raw, ths))}
 
-    # 1. trims
+    # trims
     facts, qs = [], []
     for s in siblings(car):
         d = s["price"] - price
@@ -197,7 +262,7 @@ def _topics(car, raw, budget=None):
     for key, (title, share, research) in TOPIC_META.items():
         facts, qs = secs[key]
         if key == "ev" and fuel != "ev":
-            title = "2. ระยะวิ่งต่อถัง" + (" & แบตไฮบริด" if fuel == "hybrid" else "")
+            title = "3. ระยะวิ่งต่อถัง" + (" & แบตไฮบริด" if fuel == "hybrid" else "")
             share = None   # the 3.5% counts battery/charging threads only
         out.append({"key": key, "title": title, "share": share, "research": research,
                     "applies": True,
