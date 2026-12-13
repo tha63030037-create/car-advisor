@@ -124,7 +124,7 @@ export default function Advisor() {
     const validBudget = !!(budgetOf(restoredA.budgetKey) || (restoredA.customBudget && restoredA.customBudget >= 50000));
     const urlStepParam = Number(params.get("step"));
     const requestedStep = urlStepParam === 1 || urlStepParam === 2 || urlStepParam === 3 ? urlStepParam : savedStep;
-    const ready = validBudget && restoredPicked.length === CARDS.length;
+    const ready = validBudget && (restoredA.uses?.length || 0) > 0 && restoredPicked.length === CARDS.length;
     const targetStep: 1 | 2 | 3 =
       requestedStep === 3 && ready && restoredCompare.length >= 2
         ? 3
@@ -292,8 +292,11 @@ export default function Advisor() {
 
   const allPicked = picked.length === CARDS.length;
 
+  const hasUse = a.uses.length > 0;
+  const canRank = hasBudget && hasUse && allPicked;
+
   const submitAllFive = () => {
-    if (!hasBudget || !allPicked) return;
+    if (!canRank) return;
     srcRef.current = "steps";
     goToStep(2);
   };
@@ -509,7 +512,7 @@ export default function Advisor() {
 
           <div className="qcard all5" aria-label="แบบสอบถาม 5 ข้อหลัก">
             <div className="qhead">
-              <span>โจทย์ของคุณ (ข้อ 1 และ 5 ต้องตอบ)</span>
+              <span>โจทย์ของคุณ (ข้อ 1, 2 และ 5 ต้องตอบ)</span>
               <span className="dots">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <i
@@ -534,7 +537,7 @@ export default function Advisor() {
             </div>
 
             <div className="qsec">
-              <div className="qsec-h"><span>2. การใช้งานหลัก (7 แบบ)</span><small>เลือกได้หลายข้อ</small></div>
+              <div className="qsec-h"><span>2. การใช้งานหลัก (7 แบบ)</span><small>จำเป็น · เลือกอย่างน้อย 1 ข้อ เลือกได้หลายข้อ</small></div>
               {UseChips()}
             </div>
 
@@ -558,10 +561,10 @@ export default function Advisor() {
 
             <div className="qacts all5-acts">
               <span className="tiny">
-                {!hasBudget ? "กรุณาระบุงบในข้อ 1 ก่อนกดดูอันดับรถ" : !allPicked ? `เลือกความสำคัญในข้อ 5 อีก ${CARDS.length - picked.length} ด้าน` : "พร้อมจัดอันดับแล้ว · กดดูผลลัพธ์ได้เลย"}
+                {!hasBudget ? "กรุณาระบุงบในข้อ 1 ก่อนกดดูอันดับรถ" : !hasUse ? "เลือกการใช้งานในข้อ 2 อย่างน้อย 1 ข้อ" : !allPicked ? `เลือกความสำคัญในข้อ 5 อีก ${CARDS.length - picked.length} ด้าน` : "พร้อมจัดอันดับแล้ว · กดดูผลลัพธ์ได้เลย"}
               </span>
               <div className="qacts-r">
-                <button type="button" className="go" disabled={!hasBudget || !allPicked} onClick={submitAllFive}>
+                <button type="button" className="go" disabled={!canRank} onClick={submitAllFive}>
                   🎯 จัดอันดับรถให้เลย →
                 </button>
               </div>
