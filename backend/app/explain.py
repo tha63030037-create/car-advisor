@@ -159,6 +159,9 @@ _PER_KM_RE = re.compile(r"ต่อ\s*(?:กม|กิโล)|/\s*กม")
 _KM_NUM_RE = re.compile(r"(\d+(?:\.\d+)?)\s*บาท\s*(?:/|ต่อ)\s*(?:กม|กิโล)")
 
 
+_NAMED_AFTER_RE = re.compile(r"\s*(?:คือ|ได้แก่|เป็นของ)\s*")
+
+
 def _numbers_before_per_km(sent):
     return [float(x) for x in _KM_NUM_RE.findall(sent)]
 
@@ -229,31 +232,41 @@ def explain_problems(text: str, top: List[Dict[str, Any]], budget: int, allowed_
     km_values = [v for v in (_per_km(r) for r in top) if v]
     # sentences with the car they talk about: the first car named in the sentence, else the car of its paragraph
     chunks = [(by_rank[k]["name"] if k in by_rank else None, seg) for k, seg in segs.items()] or [(None, text)]
+    # longest names first in one pattern, so "Toyota Yaris" is not read inside "Toyota Yaris Cross"
+    name_re = re.compile("|".join(re.escape(n) for n in names)) if names else None
     for owner, chunk in chunks:
         for sent in _sentences(chunk):
-            first_named, pos = owner, len(sent)
-            for n in names:
-                i = sent.find(n)
-                if 0 <= i < pos:
-                    first_named, pos = n, i
             per_km = bool(_PER_KM_RE.search(sent))
             if per_km and km_values:
                 for v in _numbers_before_per_km(sent):
                     if all(abs(v - k) > 0.02 for k in km_values):
                         problems.append("ค่าพลังงาน %.2f บาท/กม. ไม่ตรงกับข้อมูล (มีแค่ %s)"
                                         % (v, ", ".join("%.2f" % k for k in km_values)))
-            if not first_named or not _LOWEST_RE.search(sent):
-                continue
-            if per_km:
-                if cheapest_km and first_named not in cheapest_km:
-                    problems.append("ค่าน้ำมันหรือค่าไฟต่อ กม. ต่ำที่สุดคือ %s ไม่ใช่ %s"
-                                    % (" และ ".join(sorted(cheapest_km)), first_named))
-            elif "ต่อปี" in sent:
-                ok = cheapest_cost_in_budget if "ในงบ" in sent else cheapest_cost
-                if ok and first_named not in ok:
-                    problems.append("ค่าใช้จ่ายต่อปีน้อยที่สุดคือ %s ไม่ใช่ %s" % (" และ ".join(sorted(ok)), first_named))
-            elif "ราคา" in sent and first_named not in cheapest_price:
-                problems.append("ราคาถูกที่สุดคือ %s ไม่ใช่ %s" % (" และ ".join(sorted(cheapest_price)), first_named))
+            found = [(m.start(), m.group(0)) for m in name_re.finditer(sent)] if name_re else []
+            for m in _LOWEST_RE.finditer(sent):
+                lead = sent[max(0, m.start() - 30):m.start()]
+                if "คะแนน" in lead:  # "คะแนนการใช้งานต่ำสุด" is about a score, not a cost
+                    continue
+                after = _NAMED_AFTER_RE.match(sent[m.end():])
+                car = None
+                if after and name_re:
+                    hit = name_re.match(sent[m.end() + after.end():])
+                    car = hit.group(0) if hit else None
+                if not car:  # the car named closest before the claim, else the paragraph's car
+                    before = [n for i, n in found if i < m.start()]
+                    car = before[-1] if before else owner
+                if not car:
+                    continue
+                if per_km:
+                    if cheapest_km and car not in cheapest_km:
+                        problems.append("ค่าน้ำมันหรือค่าไฟต่อ กม. ต่ำที่สุดคือ %s ไม่ใช่ %s"
+                                        % (" และ ".join(sorted(cheapest_km)), car))
+                elif "ต่อปี" in sent:
+                    ok = cheapest_cost_in_budget if "ในงบ" in sent else cheapest_cost
+                    if ok and car not in ok:
+                        problems.append("ค่าใช้จ่ายต่อปีน้อยที่สุดคือ %s ไม่ใช่ %s" % (" และ ".join(sorted(ok)), car))
+                elif ("ราคา" in lead[-15:] or m.group(0).startswith("ถูก")) and car not in cheapest_price:
+                    problems.append("ราคาถูกที่สุดคือ %s ไม่ใช่ %s" % (" และ ".join(sorted(cheapest_price)), car))
     if allowed_numbers is not None:
         bad = sorted({n for n in _numbers(text) if n >= 1000 and n not in allowed_numbers
                       and not (2000 <= n <= 2100 or 2500 <= n <= 2600)})

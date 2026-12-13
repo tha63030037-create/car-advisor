@@ -149,3 +149,25 @@ def test_fact_check_per_km_correct_and_invented_values():
     assert ex.explain_problems(good, top, c.budget) == []
     wrong = good.replace("0.68 บาท/กม.", "0.55 บาท/กม.")
     assert any("0.55" in p for p in ex.explain_problems(wrong, top, c.budget))
+
+
+def test_fact_check_has_no_false_alarms_across_every_car():
+    # the template is built from the data, so the checker must accept it for any 3 cars
+    from app.matching import CARS_V2, score_specific_cars
+    crit = _C(budget=900000, lifestyles=["city", "kids"])
+    ids = [car["id"] for car in CARS_V2]
+    flagged = []
+    for i in range(len(ids)):
+        top = score_specific_cars([ids[i], ids[(i + 1) % len(ids)], ids[(i + 2) % len(ids)]], crit)
+        problems = ex.explain_problems(ex.template_text(top), top, crit.budget)
+        if problems:
+            flagged.append((ids[i], problems[:2]))
+    assert flagged == []
+
+
+def test_fact_check_cheapest_named_after_the_claim():
+    c, top = _top_city_kids()
+    ok = "อันดับ 1 BYD Atto 2 คันที่ค่าใช้จ่ายต่อปีน้อยที่สุดคือ Changan Nevo Q05 ครับ"
+    assert ex.explain_problems(ok, top, c.budget) == []
+    wrong = "คันที่ค่าใช้จ่ายต่อปีน้อยที่สุดคือ Omoda 4 EV ครับ"
+    assert ex.explain_problems(wrong, top, c.budget)
