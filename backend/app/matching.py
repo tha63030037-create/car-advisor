@@ -448,10 +448,10 @@ def safety_warning(car):
 
 
 def score_design(car, preferred):
-    """Body type match: 1 for a chosen body type, 0.5 for a close one, else 0. None when no body type
-    was chosen (scored as the middle value; the card still counts)."""
+    """Body type match: 1 for a chosen body type, 0.5 for a close one, else 0; no body type chosen =
+    any shape will do, so every car alike at full marks (same as the fuel and brand cards)."""
     if not preferred:
-        return None
+        return cfg.BODY_NO_PREFERENCE
     body = car["bodyType"]
     if body in preferred:
         return 1.0
@@ -559,7 +559,10 @@ def _score_car(car, c, weights, cost):
         over = {"amount": amt, "pct": round(100.0 * amt / c.budget, 1),
                 "label": "เกินงบ %.1f%% (+%s บาท)" % (100.0 * amt / c.budget, format(amt, ","))}
 
-    top2 = sorted(contrib, key=lambda k: -contrib[k])[:2]
+    # a card the buyer has no preference on gives every car full marks: never a car's strong point
+    neutral = {k for k, none in (("design", not c.body_preferred), ("brand", not c.brand_preferred),
+                                 ("powertrain", not c.fuel_preferred or "any" in c.fuel_preferred)) if none}
+    top2 = sorted((k for k in contrib if k not in neutral), key=lambda k: -contrib[k])[:2]
     return {
         "id": car["id"],
         "name": car["name"],

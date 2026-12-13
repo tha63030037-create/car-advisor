@@ -22,13 +22,13 @@ def test_untested_cars_never_beat_a_well_equipped_five_star_car():
 
 
 def test_every_card_always_counts():
-    # Thanaree 2 Dec 2026: no card is ever left out; no input / no data = the middle score 0.5
+    # Thanaree 2 Dec 2026: no card is ever left out; no usage = the middle score 0.5
     r = run(lifestyles=[], body_preferred=[])
     assert r["inactive_criteria"] == []
     assert sum(r["effective_weights_pct"].values()) in (99, 100, 101)
     for row in r["results"]:
         assert set(row["contribution"]) == {"budget", "lifestyle", "design", "powertrain", "brand"}
-        assert row["criteria"]["lifestyle"] == 0.5 and row["criteria"]["design"] == 0.5
+        assert row["criteria"]["lifestyle"] == 0.5 and row["criteria"]["design"] == 1.0
         assert all(v is not None for v in row["criteria"].values())
 
 
@@ -309,3 +309,10 @@ def test_checklist_first_section_is_about_this_model():
     assert any("กระทู้ Pantip" in s for s in cross["sources"])    # quotes a thread about this model
     for s in (atto, v27, cross):
         assert 1 <= len(s["must"]) <= 5 and len(s["items"]) == len(s["sources"])
+
+
+def test_no_preference_is_full_marks_but_never_a_strong_point():
+    r = run(body_preferred=[], brand_preferred=[], fuel_preferred=["any"])
+    for row in r["results"]:
+        assert row["criteria"]["design"] == row["criteria"]["brand"] == row["criteria"]["powertrain"] == 1.0
+        assert [t["key"] for t in row["top_criteria"]] and {t["key"] for t in row["top_criteria"]} <= {"budget", "lifestyle"}

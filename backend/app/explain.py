@@ -443,6 +443,8 @@ def _weakness(r):
     scored = [(v, k) for k, v in r["criteria"].items() if v is not None]
     if scored:
         v, k = min(scored)
+        if v >= 1:
+            return "ไม่พบข้อด้อยจากเกณฑ์ที่ให้คะแนน"
         return "คะแนน%sต่ำสุดในทุกเกณฑ์ของคันนี้ (%d/100)" % (cfg.CRITERIA_TH[k], round(v * 100))
     return "ข้อมูลบางส่วนยังไม่ครบ"
 

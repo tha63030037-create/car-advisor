@@ -154,6 +154,8 @@ UNKNOWN_SCORE = 0.5
 # Brand card: a brand the buyer likes = 1, any other brand = 0. No brand picked = no preference, so
 # every car scores this (like "ไม่สนใจ" on the powertrain card); the card still keeps its weight.
 BRAND_NO_PREFERENCE = 1.0
+# Body type, same rule (Thanaree, 14 Dec 2026): "any shape" = full marks for every car.
+BODY_NO_PREFERENCE = 1.0
 
 MIN_RESULTS = 3
 DEFAULT_TOP_N = 10
