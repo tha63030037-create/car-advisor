@@ -142,7 +142,7 @@ def _model_questions(car, raw, ths):
     stars = raw.get("crash_stars")
     if not raw.get("crash_test"):
         qs.append(_q("รุ่นนี้เคยทดสอบการชนกับหน่วยงานไหน ได้ผลอย่างไร และรุ่นที่ซื้อมีถุงลมกี่ใบ",
-                     "เรายังไม่พบผลทดสอบชนของรุ่นนี้", "ASEAN NCAP"))
+                     "เรายังไม่พบผลทดสอบชนของรุ่นนี้", "ยังไม่พบผลทดสอบในข้อมูล"))
     elif stars is not None and stars <= 3:
         qs.append(_q(f"รุ่นนี้ได้ผลทดสอบชน {stars} ดาว รถที่ขายตอนนี้เพิ่มอุปกรณ์ความปลอดภัยจากคันที่ทดสอบไหม",
                      f"{raw['crash_test']['program']} {stars} ดาว", raw["crash_test"]["program"]))
