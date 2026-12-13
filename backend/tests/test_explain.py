@@ -353,3 +353,9 @@ def test_first_reply_is_trimmed_when_the_retry_hits_the_rate_limit(monkeypatch):
     monkeypatch.setattr(ex, "_call_llm", fake)
     out = ex.explain(c)
     assert out["engine"] == "llm:groq" and "ขยายงบ" not in out["text"] and "แรงกว่าครับ" in out["text"]
+
+
+def test_clean_reply_removes_field_names_quoted_to_the_customer():
+    raw = ("ค่าใช้จ่ายน้อยที่สุดตาม group_facts. ไม่มีข้อมูลการทดสอบชน (ไม่มี safety_warning).  \n"
+           "- ค่าไฟ  0.75 บาท")
+    assert ex._clean_reply(raw) == "ค่าใช้จ่ายน้อยที่สุด. ไม่มีข้อมูลการทดสอบชน. \n- ค่าไฟ 0.75 บาท"

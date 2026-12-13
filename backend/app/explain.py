@@ -360,6 +360,10 @@ def explain_problems(text: str, top: List[Dict[str, Any]], budget: int, allowed_
     return list(dict.fromkeys(problems))
 
 
+_FIELDS = ("group_facts|vs_rank1|budget_status|safety_warning|estimated_fields|annual_cost|"
+           "energy_cost_baht_per_km|match_pct|price_score|fit_score|criteria_scores_0_100|over_budget|crash_test")
+
+
 def _clean_reply(text):
     # models write car names with no-break spaces / hyphens ("BYD\u202fAtto\u202f2", "D\u2011Max"),
     # which then fail the name check
@@ -369,6 +373,11 @@ def _clean_reply(text):
     # field names the model sometimes cites as if they were sources, e.g. "[vs_rank1]"
     text = re.sub(r"\[\s*(S\d+)\s*\]", r"[\1]", text)  # "[ S1 ]" -> "[S1]"
     text = re.sub(r"\s*\[(?!S\d+\])\s*[A-Za-z_][\w ]{0,30}\]", "", text)
+    # names of the data fields, which the model sometimes quotes to the customer
+    text = re.sub(r"\s*[\(（][^\(\)（）]{0,20}\b(?:%s)\b[^\(\)（）]{0,20}[\)）]" % _FIELDS, "", text)
+    text = re.sub(r"\s*(?:ตาม|จาก)(?:ข้อมูล)?\s*\b(?:%s)\b" % _FIELDS, "", text)
+    text = re.sub(r"\s*\b(?:%s)\b" % _FIELDS, "", text)
+    text = re.sub(r"(?<=\S) {2,}", " ", text)
     for en, th in _EN_WORDS.items():
         text = re.sub(r"\b" + re.escape(en) + r"\b", th, text, flags=re.I)
     return text
@@ -493,6 +502,8 @@ def _run_llm_grounded(prompt: str, payload: Dict[str, Any], allowed: List[Dict[s
     content = json.dumps(payload, ensure_ascii=False)
     cache_key = llm_cache.key_for(prompt, content)
     hit = llm_cache.get(cache_key)
+    if hit:
+        hit = (_clean_reply(hit[0]), hit[1])
     if hit and text_is_grounded(hit[0], allowed) and not (check(hit[0]) if check else []):
         text = _keep_known_citations(hit[0], g)
         return text, hit[1], _cited_sources(text, g)
