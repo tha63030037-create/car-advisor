@@ -150,7 +150,9 @@ def _cost_line(top):
 
 
 _NUM_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
-_OVER_CLAIM_RE = re.compile(r"เกินงบ|ขยายงบ|งบ(?:ประมาณ)?[^\n]{0,25}(?:ขยาย|บานปลาย)|เกิน\s*[\d,]{5,}\s*บาท")
+_OVER_CLAIM_RE = re.compile(r"(?<!ไม่)(?<!ไม่ได้)(?:เกินงบ|ขยายงบ|เกิน\s*[\d,]{5,}\s*บาท)|งบ(?:ประมาณ)?[^\n]{0,25}(?:ต้องขยาย|บานปลาย)")
+_STARS_RE = re.compile(r"(\d)\s*ดาว")
+_COMPARE_LEN_RE = re.compile(r"(?:(ยาว)|(สั้น))กว่า")
 _SHORTER_RE = re.compile(r"(?:สั้น|เล็ก)กว่า")
 _LONGER_RE = re.compile(r"(?:ยาว|ใหญ่)กว่า")
 _LENGTH_WORD_RE = re.compile(r"ยาว|มม|ตัวรถ|ขนาด")
@@ -198,17 +200,63 @@ def _sentences(s):
     return [x for x in re.split(r"(?<=ครับ)|(?<=ค่ะ)|\n|(?<![\u0E00-\u0E7F0-9])\.", s) if x and x.strip()]
 
 
+def _valid_stars(r):
+    vals = {r.get("crash_stars"), r.get("asean_ncap_stars")}
+    vals.update(t.get("stars") for t in (r.get("crash_tests") or []) if isinstance(t, dict))
+    return {int(v) for v in vals if v}
+
+
+def _claim_problems(chunks, top, budget):
+    """Checks tied to the car a sentence talks about; works with or without "อันดับ N" paragraphs."""
+    problems = []
+    by_name = {r["name"]: r for r in top}
+    names = sorted(by_name, key=len, reverse=True)
+    if not names:
+        return problems
+    name_re = re.compile("|".join(re.escape(n) for n in names))
+    for owner, chunk in chunks:
+        for sent in _sentences(chunk):
+            found = [(m.start(), m.group(0)) for m in name_re.finditer(sent)]
+
+            def subject(pos):
+                before = [n for i, n in found if i < pos]
+                return by_name.get(before[-1] if before else owner)
+
+            for m in _STARS_RE.finditer(sent):
+                r = subject(m.start())
+                if r and int(m.group(1)) not in _valid_stars(r):
+                    have = ", ".join(str(v) for v in sorted(_valid_stars(r)))
+                    problems.append("%s %s ห้ามบอกว่าได้ %s ดาว"
+                                    % (r["name"], ("มีผลชน " + have + " ดาว") if have else "ยังไม่มีผลทดสอบชน", m.group(1)))
+            if budget:
+                for m in _OVER_CLAIM_RE.finditer(sent):
+                    r = subject(m.start())
+                    if r and r["price"] <= budget:
+                        problems.append("%s ราคา %s บาท อยู่ในงบ %s บาท ห้ามบอกว่าเกินงบหรือต้องขยายงบ"
+                                        % (r["name"], _baht(r["price"]), _baht(budget)))
+            for m in _COMPARE_LEN_RE.finditer(sent):  # "A ... ยาวกว่า B": check only when both cars are clear
+                a = subject(m.start())
+                after = [n for i, n in found if i >= m.end()]
+                b = by_name.get(after[0]) if after else None
+                if a and b and a is not b and a.get("length_mm") and b.get("length_mm"):
+                    wrong = a["length_mm"] <= b["length_mm"] if m.group(1) else a["length_mm"] >= b["length_mm"]
+                    if wrong:
+                        problems.append("%s ยาว %s มม. ส่วน %s ยาว %s มม. เทียบความยาวผิดด้าน"
+                                        % (a["name"], _baht(a["length_mm"]), b["name"], _baht(b["length_mm"])))
+    return problems
+
+
 def explain_problems(text: str, top: List[Dict[str, Any]], budget: int, allowed_numbers=None) -> List[str]:
     """Factual checks on the model's wording. Returns what is wrong, in Thai, so the model can retry."""
     problems = []
-    by_rank = {r["rank"]: r for r in top}
+    by_rank = {r["rank"]: r for r in top if r.get("rank")}
     first = by_rank.get(1)
     segs = _segments(text, top)
     for rank, seg in segs.items():
         r = by_rank.get(rank)
         if not r:
             continue
-        if r["price"] <= budget and _OVER_CLAIM_RE.search(seg):
+        if budget and r["price"] <= budget and _OVER_CLAIM_RE.search(seg):
             problems.append("%s ราคา %s บาท อยู่ในงบ %s บาท ห้ามบอกว่าเกินงบหรือต้องขยายงบ"
                             % (r["name"], _baht(r["price"]), _baht(budget)))
         if first is not None and r is not first and r.get("length_mm") and first.get("length_mm"):
@@ -225,7 +273,7 @@ def explain_problems(text: str, top: List[Dict[str, Any]], budget: int, allowed_
                     break
     names = sorted((r["name"] for r in top), key=len, reverse=True)
     cheapest_cost = set(_lowest(top, lambda r: (r.get("annual_cost") or {}).get("total")))
-    in_budget = [r for r in top if r["price"] <= budget]
+    in_budget = [r for r in top if budget and r["price"] <= budget]
     cheapest_cost_in_budget = set(_lowest(in_budget, lambda r: (r.get("annual_cost") or {}).get("total")))
     cheapest_price = set(_lowest(top, lambda r: r["price"]))
     cheapest_km = set(_lowest(top, _per_km))
@@ -267,6 +315,7 @@ def explain_problems(text: str, top: List[Dict[str, Any]], budget: int, allowed_
                         problems.append("ค่าใช้จ่ายต่อปีน้อยที่สุดคือ %s ไม่ใช่ %s" % (" และ ".join(sorted(ok)), car))
                 elif ("ราคา" in lead[-15:] or m.group(0).startswith("ถูก")) and car not in cheapest_price:
                     problems.append("ราคาถูกที่สุดคือ %s ไม่ใช่ %s" % (" และ ".join(sorted(cheapest_price)), car))
+    problems += _claim_problems(chunks, top, budget)
     if allowed_numbers is not None:
         bad = sorted({n for n in _numbers(text) if n >= 1000 and n not in allowed_numbers
                       and not (2000 <= n <= 2100 or 2500 <= n <= 2600)})
@@ -433,6 +482,7 @@ COMPARE_EXPLAIN_PROMPT = PERSONA + """
 - ต้องกล่าวถึงชื่อรุ่นของรถทุกคันที่ส่งมาให้ครบ และห้ามพูดถึงรถรุ่นอื่นนอกเหนือจากนี้เด็ดขาด
 - ใช้เฉพาะตัวเลขและคุณสมบัติที่อยู่ในข้อมูลที่ส่งมา ห้ามเดาเพิ่มเอง
 - ค่าที่อยู่ใน estimated_fields ต้องบอกว่าเป็นค่าประมาณ
+- เรื่องงบ ให้ใช้ budget_status ของคันนั้นเท่านั้น และคำว่า "ที่สุด" ให้ใช้ตาม group_facts เท่านั้น ห้ามคำนวณส่วนต่างเอง
 - ห้ามพูดเรื่องไฟแนนซ์หรือการจัดอันดับความน่าเชื่อถือของดาวชนข้ามสถาบัน NCAP
 - เขียนราคาและตัวเลขเป็นตัวเลขอารบิกพร้อมจุลภาค เช่น 1,399,000 บาท
 - ถ้ามี evidence (หลักฐานจาก GraphRAG) ให้ใส่รหัสหลักฐานต่อท้ายประโยคที่ใช้ข้อมูลนั้น เช่น [S2] ใช้เฉพาะรหัสที่ให้มา
@@ -459,6 +509,10 @@ def _unpersonalized_entry(car: Dict[str, Any]) -> Dict[str, Any]:
         "annual_cost": annual_cost(car, cfg.DEFAULT_KM_PER_YEAR),
         "lifestyle_detail": [],
         "estimated_fields": car.get("estimated", []),
+        "crash_stars": car.get("crash_stars"),
+        "crash_tests": car.get("crash_tests", []),
+        "asean_ncap_stars": car.get("asean_ncap_stars"),
+        "length_mm": car.get("length_mm"),
         "horsepower": car.get("horsepower"),
         "economy": car.get("economy"),
         "economy_unit": car.get("economy_unit"),
@@ -481,6 +535,8 @@ def _compare_facts(r: Dict[str, Any], personalized: bool) -> Dict[str, Any]:
         "safety_warning": r.get("safety_warning"),
         "annual_cost": r.get("annual_cost"),
         "estimated_fields": r.get("estimated_fields", []),
+        "length_mm": r.get("length_mm"),
+        "energy_cost_baht_per_km": _per_km(r),
     }
     if personalized:
         out.update({
@@ -572,7 +628,15 @@ def explain_compare(req: CompareExplainRequest) -> Dict[str, Any]:
         "cars": [_compare_facts(e, personalized) for e in entries],
         "evidence": g["context"] if g else "",
     }
-    text, engine, cited = _run_llm_grounded(COMPARE_EXPLAIN_PROMPT, payload, entries, g)
+    budget = req.criteria.budget if req.criteria else None
+    if budget:
+        for f, e in zip(payload["cars"], entries):
+            f["budget_status"] = _budget_status(e, budget)
+    payload["group_facts"] = _group_facts(entries)
+    allowed_numbers = _numbers(json.dumps(payload, ensure_ascii=False))
+    text, engine, cited = _run_llm_grounded(
+        COMPARE_EXPLAIN_PROMPT, payload, entries, g,
+        check=lambda t: explain_problems(t, entries, budget, allowed_numbers))
     if text and engine:
         extra["sources"] = cited
     else:

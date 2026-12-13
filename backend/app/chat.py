@@ -1206,6 +1206,24 @@ def _fix_terms(reply):
     return t
 
 
+def _fact_problems(reply, last_user, picked_cars):
+    """Same factual checks as the ranking text, for the cars this reply names."""
+    from app.explain import explain_problems
+    from app.matching import annual_cost
+    rows, text = [], reply or ""
+    for c in picked_cars or []:
+        if not _car_named_in(c, text):
+            continue
+        # "Atto 2" -> "BYD Atto 2", so the checker can tell which car a sentence is about
+        model = (c.get("model") or "").strip()
+        if c["name"] not in text and len(model) >= 3:
+            text = re.sub(r"(?<![A-Za-z0-9])" + re.escape(model) + r"(?![A-Za-z0-9])", lambda _: c["name"], text, flags=re.I)
+        rows.append(dict(c, annual_cost=annual_cost(c, cfg.DEFAULT_KM_PER_YEAR)))
+    if not rows:
+        return []
+    return explain_problems(text, rows, parse_budget(last_user or ""))
+
+
 def _clean_trim(text, max_len=1400):
     """Trim reply cleanly without slicing mid-word or mid-sentence."""
     t = re.sub(r"[^\u0000-\u024F\u0E00-\u0E7F\u2000-\u206F\u0E3F]", "", str(text or "")).strip()
@@ -1431,30 +1449,42 @@ def consult_turn(req):
             "- ตอบเป็น JSON เดียวเท่านั้น: {\"reply\": \"คำตอบภาษาไทย\", \"quick_replies\": [\"คำถามต่อสั้นๆ 1\", \"คำถามต่อสั้นๆ 2\"]}\n"
             + ("\n\n" + ctx_txt if ctx_txt else "")
         )
-        try:
-            raw = _call_llm(provider, api_key, system, history, json_mode=True)
-            data = _extract_json(raw)
-            reply = _clean_trim(data.get("reply") or data.get("ack"), max_len=1400)
-            qrs = [
-                str(q)[:42]
-                for q in (data.get("quick_replies") or [])
-                if str(q).strip() and not BANNED_CONSULT_QUICK_RE.search(str(q))
-            ][:3]
-            denied_links = bool(car_links and re.search(r"ไม่มีลิง[ก์ค]|ส่งลิง[ก์ค]ไม่ได้|ไม่สามารถส่งลิง[ก์ค]", reply))
-            if reply and not denied_links and (not allowed_cars or not _has_hallucinated_car(reply, allowed_cars, last_user)):
-                quick = qrs or default_quick
-                reply = _fix_terms(_keep_known_citations(reply, g))
-                return ChatResponse(
-                    reply=reply, criteria={}, missing=[], ready=False,
-                    next_topic=None, asked=[], quick_replies=quick[:3],
-                    engine="llm:" + provider, done=False,
-                    links=_links_for_reply(reply, last_user, picked_cars, extra_links),
-                    sources=_cited_sources(reply, g), graph_paths=(g or {}).get("paths", []),
-                )
-            elif reply:
-                print("[chat] consult guardrail caught wrong price/link denial, using factual fallback")
-        except Exception as e:
-            print("[chat] consult LLM failed, using rules:", repr(e)[:250])
+        for attempt in range(2):  # one retry when the reply gets a fact wrong
+            try:
+                raw = _call_llm(provider, api_key, system, history, json_mode=True)
+                data = _extract_json(raw)
+                reply = _clean_trim(data.get("reply") or data.get("ack"), max_len=1400)
+                qrs = [
+                    str(q)[:42]
+                    for q in (data.get("quick_replies") or [])
+                    if str(q).strip() and not BANNED_CONSULT_QUICK_RE.search(str(q))
+                ][:3]
+                denied_links = bool(car_links and re.search(r"ไม่มีลิง[ก์ค]|ส่งลิง[ก์ค]ไม่ได้|ไม่สามารถส่งลิง[ก์ค]", reply))
+                ok = reply and not denied_links and (not allowed_cars or not _has_hallucinated_car(reply, allowed_cars, last_user))
+                problems = _fact_problems(reply, last_user, picked_cars) if ok else []
+                if problems:
+                    print("[chat] consult reply failed the fact check:", problems[:3])
+                    history = history + [
+                        {"role": "assistant", "content": reply},
+                        {"role": "user", "content": "คำตอบมีข้อผิดพลาด แก้แล้วตอบใหม่เป็น JSON แบบเดิม:\n- " + "\n- ".join(problems)},
+                    ]
+                    continue
+                if ok:
+                    quick = qrs or default_quick
+                    reply = _fix_terms(_keep_known_citations(reply, g))
+                    return ChatResponse(
+                        reply=reply, criteria={}, missing=[], ready=False,
+                        next_topic=None, asked=[], quick_replies=quick[:3],
+                        engine="llm:" + provider, done=False,
+                        links=_links_for_reply(reply, last_user, picked_cars, extra_links),
+                        sources=_cited_sources(reply, g), graph_paths=(g or {}).get("paths", []),
+                    )
+                if reply:
+                    print("[chat] consult guardrail caught wrong price/link denial, using factual fallback")
+                break
+            except Exception as e:
+                print("[chat] consult LLM failed, using rules:", repr(e)[:250])
+                break
 
     # Factual / casual rules fallback for consult mode
     if asks_scoring:

@@ -171,3 +171,66 @@ def test_fact_check_cheapest_named_after_the_claim():
     assert ex.explain_problems(ok, top, c.budget) == []
     wrong = "คันที่ค่าใช้จ่ายต่อปีน้อยที่สุดคือ Omoda 4 EV ครับ"
     assert ex.explain_problems(wrong, top, c.budget)
+
+
+def test_fact_check_within_budget_phrases_are_not_over_budget_claims():
+    c, top = _top_city_kids()
+    ok = "Omoda 4 EV ราคา 769,000 บาท ไม่เกินงบ และไม่เกิน 900,000 บาท ครับ"
+    assert ex.explain_problems(ok, top, c.budget) == []
+
+
+def test_fact_check_crash_stars_and_pairwise_length_without_rank_headers():
+    c, top = _top_city_kids()
+    good = "Changan Nevo Q05 ได้ Euro NCAP 5 ดาว และ Changan Nevo Q05 ยาวกว่า BYD Atto 2 ครับ"
+    assert ex.explain_problems(good, top, c.budget) == []
+    probs = " | ".join(ex.explain_problems(
+        "BYD Atto 2 ได้คะแนนชน 5 ดาวครับ\nOmoda 4 EV สั้นกว่า BYD Atto 2 ครับ\nOmoda 4 EV เกินงบครับ", top, c.budget))
+    assert "BYD Atto 2 ยังไม่มีผลทดสอบชน" in probs
+    assert "เทียบความยาวผิดด้าน" in probs
+    assert "Omoda 4 EV ราคา 769,000 บาท อยู่ในงบ" in probs
+
+
+def test_compare_ai_retries_then_uses_template(monkeypatch):
+    c, top = _top_city_kids()
+    req = ex.CompareExplainRequest(car_ids=[r["id"] for r in top], criteria=c)
+    bad = "BYD Atto 2 ดีครับ Omoda 4 EV เกินงบครับ Changan Nevo Q05 ดีครับ"
+    calls = []
+    monkeypatch.setattr(ex, "pick_provider", lambda: ("groq", "k"))
+    monkeypatch.setattr(ex, "_call_llm", lambda *a: calls.append(1) or bad)
+    out = ex.explain_compare(req)
+    assert out["engine"] == "template" and len(calls) == 2
+
+
+def test_compare_template_passes_the_checker_across_every_car():
+    from app.matching import CARS_V2, score_specific_cars
+    crit = _C(budget=900000, lifestyles=["city", "kids"])
+    ids = [car["id"] for car in CARS_V2]
+    flagged = []
+    for i in range(len(ids)):
+        group = [ids[i], ids[(i + 1) % len(ids)], ids[(i + 2) % len(ids)]]
+        entries = score_specific_cars(group, crit)
+        problems = ex.explain_problems(ex.compare_template_text(entries, True), entries, crit.budget)
+        if problems:
+            flagged.append((ids[i], problems[:2]))
+    assert flagged == []
+
+
+def test_chat_retries_a_reply_with_a_wrong_fact_then_falls_back(monkeypatch):
+    from app import chat
+    good = '{"reply": "BYD Atto 2 ยังไม่มีผลทดสอบชนครับ"}'
+    bad = '{"reply": "BYD Atto 2 ได้ 5 ดาวครับ"}'
+    calls = []
+
+    def fake(provider, key, system, history, json_mode=False):
+        calls.append(history)
+        return bad if len(calls) == 1 else good
+    monkeypatch.setattr(chat, "pick_provider", lambda: ("groq", "k"))
+    monkeypatch.setattr(chat, "_call_llm", fake)
+    body = {"intent": "consult", "messages": [{"role": "user", "content": "BYD Atto 2 ปลอดภัยไหม"}]}
+    out = client.post("/api/chat", json=body).json()
+    assert out["engine"] == "llm:groq" and len(calls) == 2 and "ยังไม่มีผล" in out["reply"]
+
+    calls.clear()
+    monkeypatch.setattr(chat, "_call_llm", lambda *a, **k: calls.append(1) or bad)
+    out = client.post("/api/chat", json=body).json()
+    assert out["engine"] == "rules" and len(calls) == 2
