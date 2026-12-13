@@ -27,13 +27,16 @@ EXPLAIN_PROMPT = PERSONA + """
 - เหตุผลของแต่ละคัน 2–3 ประโยค โยงกับชีวิตจริงและสิ่งที่ลูกค้าบอกว่าสำคัญที่สุด ขึ้นต้นแต่ละคันด้วย "อันดับ N <ชื่อรุ่นตามที่ให้มา>"
 - คันอันดับ 1 เขียนให้ชัดว่าทำไมรูมแนะนำคันนี้ อันดับ 2–3 บอกว่าเหมาะกับใครที่อาจชอบมากกว่า
 - ตัวอย่างที่ดี: "รูมเลือกรุ่น A ให้คุณครับ ตัวรถที่สั้นกว่าและวงเลี้ยวที่แคบกว่าน่าจะช่วยตอนหักเข้าช่องจอดคอนโดได้ทุกวัน ส่วนที่ต้องแลกคือพื้นที่ท้ายรถ ถ้าของที่ขนเดือนละครั้งมีชิ้นใหญ่ ลองวัดชิ้นนั้นเทียบกับช่องเก็บของก่อนตัดสินใจครับ" ; ตัวอย่างที่แย่: "ทั้งสองรุ่นตอบโจทย์ไลฟ์สไตล์ที่แตกต่างกันครับ คุณสามารถเลือกได้ตามความชอบเลยครับ"
-- ถ้าคันใดเกินงบ ให้บอกตรง ๆ ว่าเกินเท่าไร และได้อะไรเพิ่มมา
+- เรื่องงบ ให้ใช้ budget_status ของคันนั้นตามที่ให้มาเท่านั้น: ถ้าบอกว่าอยู่ในงบ ห้ามพูดว่าเกินงบหรือต้องขยายงบ (budget_stretch คือเพดานที่ลูกค้ายอมเกินได้ ไม่ได้แปลว่ารถเกินงบ) ถ้าเกินงบ ให้บอกตามตัวเลขใน budget_status และบอกว่าได้อะไรเพิ่มมา
+- การเทียบกับอันดับ 1 (แพงกว่า/ถูกกว่า, ยาวกว่า/สั้นกว่า, ค่าใช้จ่ายต่อปีมากกว่า/น้อยกว่า) ให้ใช้ประโยคใน vs_rank1 ห้ามคำนวณส่วนต่างเอง
+- คำว่า "ที่สุด" ในกลุ่ม 3 คัน (ถูกที่สุด สั้นที่สุด ประหยัดที่สุด) ให้ใช้ตาม group_facts เท่านั้น
 - ถ้าคันใดมี safety_warning ต้องบอกลูกค้าเรื่องผลทดสอบชนนั้นตรง ๆ ในเหตุผลของคันนั้น
 - บอกข้อที่ต้องแลก (ข้อด้อย) ของแต่ละคันอย่างน้อย 1 ข้อ
-- ปิดท้ายด้วย 1 ย่อหน้า เปรียบเทียบค่าใช้จ่ายต่อปี (พลังงาน + บำรุงรักษา) ของทั้ง 3 คัน
+- ไม่ต้องเขียนย่อหน้าสรุปค่าใช้จ่ายต่อปีของทั้ง 3 คัน ระบบจะต่อท้ายให้เอง
 
 กติกา
 - ใช้เฉพาะตัวเลขและคุณสมบัติที่อยู่ในข้อมูลที่ส่งมา ห้ามใช้ความรู้อื่นเกี่ยวกับรถรุ่นนั้น
+- เขียนภาษาไทยทั้งหมด ยกเว้นชื่อรุ่นรถและคำย่อ เช่น ISOFIX, EV, NCAP (ห้ามใช้คำอังกฤษอย่าง cargo, trunk)
 - ค่าที่อยู่ใน estimated_fields ต้องบอกว่าเป็นค่าประมาณ
 - ห้ามเปลี่ยนลำดับของรถ และห้ามพูดถึงรถรุ่นอื่นนอกจาก 3 คันนี้
 - ห้ามพูดเรื่องไฟแนนซ์
@@ -64,7 +67,168 @@ def _facts(r: Dict[str, Any]) -> Dict[str, Any]:
         "lifestyle": [{"lifestyle": l["label"], "has": l["has"], "missing": l["missing"]}
                       for l in r["lifestyle_detail"]],
         "estimated_fields": r["estimated_fields"],
+        "length_mm": r.get("length_mm"),
     }
+
+
+# ------------------------------------------------ precomputed comparisons (LLM must not do arithmetic)
+def _budget_status(r, budget):
+    diff = r["price"] - budget
+    if diff > 0:
+        return "เกินงบ %s บาท (%d%% ของงบ %s บาท)" % (_baht(diff), round(100.0 * diff / budget), _baht(budget))
+    if diff < 0:
+        return "อยู่ในงบ ต่ำกว่างบ %s บาท" % _baht(-diff)
+    return "อยู่ในงบ ราคาเท่ากับงบพอดี"
+
+
+def _vs_first(r, first):
+    """Thai sentences comparing a car with the rank-1 car, computed here so the model only words them."""
+    if r is first:
+        return []
+    out = []
+    d = r["price"] - first["price"]
+    out.append("ราคาเท่ากับอันดับ 1" if d == 0 else
+               "ราคา%sอันดับ 1 อยู่ %s บาท" % ("แพงกว่า" if d > 0 else "ถูกกว่า", _baht(abs(d))))
+    la, lb = r.get("length_mm"), first.get("length_mm")
+    if la and lb:
+        dl = la - lb
+        out.append("ความยาวเท่ากับอันดับ 1" if dl == 0 else
+                   "ตัวรถ%sอันดับ 1 อยู่ %s มม. (%s มม. เทียบกับ %s มม.)"
+                   % ("ยาวกว่า" if dl > 0 else "สั้นกว่า", _baht(abs(dl)), _baht(la), _baht(lb)))
+    ca, cb = (r.get("annual_cost") or {}).get("total"), (first.get("annual_cost") or {}).get("total")
+    if ca and cb:
+        dc = ca - cb
+        out.append("ค่าใช้จ่ายต่อปีเท่ากับอันดับ 1" if dc == 0 else
+                   "ค่าใช้จ่ายต่อปี%sอันดับ 1 อยู่ %s บาท" % ("มากกว่า" if dc > 0 else "น้อยกว่า", _baht(abs(dc))))
+    return out
+
+
+def _lowest(top, key):
+    vals = [(key(r), r["name"]) for r in top if key(r)]
+    if not vals:
+        return []
+    low = min(v for v, _ in vals)
+    return [n for v, n in vals if v == low]
+
+
+def _group_facts(top):
+    facts = {}
+    for label, key in (("ราคาถูกที่สุด", lambda r: r["price"]),
+                       ("ค่าใช้จ่ายต่อปีน้อยที่สุด", lambda r: (r.get("annual_cost") or {}).get("total")),
+                       ("ตัวรถสั้นที่สุด", lambda r: r.get("length_mm"))):
+        names = _lowest(top, key)
+        if names:
+            facts[label] = " และ ".join(names)
+    return facts
+
+
+def _cost_line(top):
+    costs = [r for r in top if r["annual_cost"]]
+    if not costs:
+        return ""
+    cheap = " และ ".join(_lowest(costs, lambda r: r["annual_cost"]["total"]))
+    line = " · ".join("%s ~%s บาท/ปี" % (r["name"], _baht(r["annual_cost"]["total"])) for r in costs)
+    return "ค่าใช้จ่ายต่อปี (พลังงาน + บำรุงรักษา): %s — %s ประหยัดที่สุดครับ" % (line, cheap)
+
+
+_NUM_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
+_OVER_CLAIM_RE = re.compile(r"เกินงบ|ขยายงบ|งบ(?:ประมาณ)?[^\n]{0,25}(?:ขยาย|บานปลาย)|เกิน\s*[\d,]{5,}\s*บาท")
+_SHORTER_RE = re.compile(r"(?:สั้น|เล็ก)กว่า")
+_LONGER_RE = re.compile(r"(?:ยาว|ใหญ่)กว่า")
+_LENGTH_WORD_RE = re.compile(r"ยาว|มม|ตัวรถ|ขนาด")
+_LOWEST_RE = re.compile(r"(?:ต่ำ|ถูก|ประหยัด|น้อย)(?:ที่)?สุด")
+_EN_WORDS = {"พื้นที่ cargo": "พื้นที่ท้ายรถ", "cargo": "พื้นที่ท้ายรถ", "trunk": "ท้ายรถ", "boot space": "พื้นที่ท้ายรถ"}
+
+
+def _numbers(s):
+    out = set()
+    for m in _NUM_RE.findall(s or ""):
+        try:
+            out.add(float(m.replace(",", "")))
+        except ValueError:
+            pass
+    return out
+
+
+def _segments(text, top):
+    """Split the reply into one chunk per car, keyed by rank ("อันดับ N ...")."""
+    # a rank header is "อันดับ N <car name>"; "แพงกว่าอันดับ 1 อยู่ ..." inside a paragraph is not
+    names = [re.escape(r["name"]) for r in top]
+    head = re.compile(r"อันดับ\s*(\d)\s*(?:คือ|ได้แก่|:)?\s*(?=" + "|".join(names) + ")") if names else None
+    marks = [(m.start(), int(m.group(1))) for m in head.finditer(text)] if head else []
+    segs = {}
+    for i, (pos, rank) in enumerate(marks):
+        end = marks[i + 1][0] if i + 1 < len(marks) else len(text)
+        if rank not in segs:
+            segs[rank] = text[pos:end]
+    return segs
+
+
+def _sentences(s):
+    return [x for x in re.split(r"(?<=ครับ)|(?<=ค่ะ)|[\n.]", s) if x and x.strip()]
+
+
+def explain_problems(text: str, top: List[Dict[str, Any]], budget: int, allowed_numbers=None) -> List[str]:
+    """Factual checks on the model's wording. Returns what is wrong, in Thai, so the model can retry."""
+    problems = []
+    by_rank = {r["rank"]: r for r in top}
+    first = by_rank.get(1)
+    segs = _segments(text, top)
+    for rank, seg in segs.items():
+        r = by_rank.get(rank)
+        if not r:
+            continue
+        if r["price"] <= budget and _OVER_CLAIM_RE.search(seg):
+            problems.append("%s ราคา %s บาท อยู่ในงบ %s บาท ห้ามบอกว่าเกินงบหรือต้องขยายงบ"
+                            % (r["name"], _baht(r["price"]), _baht(budget)))
+        if first is not None and r is not first and r.get("length_mm") and first.get("length_mm"):
+            for sent in _sentences(seg):
+                if not _LENGTH_WORD_RE.search(sent):
+                    continue
+                if _SHORTER_RE.search(sent) and r["length_mm"] > first["length_mm"]:
+                    problems.append("%s ยาว %s มม. ซึ่งยาวกว่าอันดับ 1 (%s มม.) ห้ามบอกว่าสั้นหรือเล็กกว่า"
+                                    % (r["name"], _baht(r["length_mm"]), _baht(first["length_mm"])))
+                    break
+                if _LONGER_RE.search(sent) and r["length_mm"] < first["length_mm"]:
+                    problems.append("%s ยาว %s มม. ซึ่งสั้นกว่าอันดับ 1 (%s มม.) ห้ามบอกว่ายาวหรือใหญ่กว่า"
+                                    % (r["name"], _baht(r["length_mm"]), _baht(first["length_mm"])))
+                    break
+    names = sorted((r["name"] for r in top), key=len, reverse=True)
+    cheapest_cost = set(_lowest(top, lambda r: (r.get("annual_cost") or {}).get("total")))
+    in_budget = [r for r in top if r["price"] <= budget]
+    cheapest_cost_in_budget = set(_lowest(in_budget, lambda r: (r.get("annual_cost") or {}).get("total")))
+    cheapest_price = set(_lowest(top, lambda r: r["price"]))
+    for sent in _sentences(text):
+        if not _LOWEST_RE.search(sent):
+            continue
+        first_named = None
+        pos = len(sent)
+        for n in names:
+            i = sent.find(n)
+            if 0 <= i < pos:
+                first_named, pos = n, i
+        if not first_named:
+            continue
+        if "ต่อปี" in sent:
+            ok = cheapest_cost_in_budget if "ในงบ" in sent else cheapest_cost
+            if ok and first_named not in ok:
+                problems.append("ค่าใช้จ่ายต่อปีน้อยที่สุดคือ %s ไม่ใช่ %s" % (" และ ".join(sorted(ok)), first_named))
+        elif "ราคา" in sent and first_named not in cheapest_price:
+            problems.append("ราคาถูกที่สุดคือ %s ไม่ใช่ %s" % (" และ ".join(sorted(cheapest_price)), first_named))
+    if allowed_numbers is not None:
+        bad = sorted({n for n in _numbers(text) if n >= 1000 and n not in allowed_numbers
+                      and not (2000 <= n <= 2100 or 2500 <= n <= 2600)})
+        if bad:
+            problems.append("ตัวเลขเหล่านี้ไม่มีในข้อมูลที่ให้ไป ห้ามคำนวณหรือแต่งเอง: %s"
+                            % ", ".join(_baht(b) for b in bad[:5]))
+    return list(dict.fromkeys(problems))
+
+
+def _clean_reply(text):
+    text = re.sub(r"[​-‏⁠﻿]", "", text)
+    for en, th in _EN_WORDS.items():
+        text = re.sub(r"\b" + re.escape(en) + r"\b", th, text, flags=re.I)
+    return text
 
 
 def _weakness(r):
@@ -92,11 +256,9 @@ def template_text(top: List[Dict[str, Any]]) -> str:
         if r["estimated_fields"]:
             s += " (ข้อมูลบางส่วนเป็นค่าประมาณ)"
         parts.append(s + " ครับ")
-    costs = [r for r in top if r["annual_cost"]]
-    if costs:
-        cheap = min(costs, key=lambda r: r["annual_cost"]["total"])
-        line = " · ".join("%s ~%s บาท/ปี" % (r["name"], _baht(r["annual_cost"]["total"])) for r in costs)
-        parts.append("ค่าใช้จ่ายต่อปี (พลังงาน + บำรุงรักษา): %s — %s ประหยัดที่สุดครับ" % (line, cheap["name"]))
+    cost = _cost_line(top)
+    if cost:
+        parts.append(cost)
     return "\n\n".join(parts)
 
 
@@ -133,24 +295,38 @@ def near_miss_text(res) -> str:
     return "\n\n".join(lines)
 
 
-def _run_llm_grounded(prompt: str, payload: Dict[str, Any], allowed: List[Dict[str, Any]], g: Any):
-    """Call LLM and accept the reply only when it names every allowed car and invents none."""
+def _run_llm_grounded(prompt: str, payload: Dict[str, Any], allowed: List[Dict[str, Any]], g: Any,
+                      check=None, retries: int = 1):
+    """Call LLM and accept the reply only when it names every allowed car and invents none.
+
+    `check(text) -> [problems]` adds factual checks; on a failure the model gets one retry with
+    the problems listed, and if that still fails the caller falls back to the template.
+    """
     from app.chat import _cited_sources, _keep_known_citations
     provider, key = pick_provider()
     if not provider:
         return None, None, None
     msgs = [{"role": "user", "content": json.dumps(payload, ensure_ascii=False)}]
-    try:
-        text = _call_llm(provider, key, prompt, msgs).strip()
+    for attempt in range(retries + 1):
+        try:
+            text = _call_llm(provider, key, prompt, msgs).strip()
+        except Exception as e:
+            print("[explain] LLM failed, using template:", repr(e)[:400])
+            return None, None, None
         text = re.sub(r"[*#`]", "", text)
         # small models sometimes emit a stray glyph from another script inside Thai words
         text = re.sub(r"[^\u0000-\u024F\u0E00-\u0E7F\u2000-\u206F\u20AC\u0E3F]", "", text)[:2500]
-        if text and text_is_grounded(text, allowed):
+        text = _clean_reply(text)
+        if not (text and text_is_grounded(text, allowed)):
+            print("[explain] LLM text failed the grounding check, using template")
+            return None, None, None
+        problems = check(text) if check else []
+        if not problems:
             text = _keep_known_citations(text, g)
             return text, "llm:" + provider, _cited_sources(text, g)
-        print("[explain] LLM text failed the grounding check, using template")
-    except Exception as e:
-        print("[explain] LLM failed, using template:", repr(e)[:400])
+        print("[explain] LLM text failed the fact check:", problems[:3])
+        msgs = msgs + [{"role": "assistant", "content": text},
+                       {"role": "user", "content": "\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E21\u0E35\u0E02\u0E49\u0E2D\u0E1C\u0E34\u0E14\u0E1E\u0E25\u0E32\u0E14 \u0E41\u0E01\u0E49\u0E41\u0E25\u0E49\u0E27\u0E40\u0E02\u0E35\u0E22\u0E19\u0E43\u0E2B\u0E21\u0E48\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14:\n- " + "\n- ".join(problems)}]
     return None, None, None
 
 
@@ -164,11 +340,21 @@ def explain(criteria: Criteria) -> Dict[str, Any]:
     from app.chat import _graph_context
     g = _graph_context({"lifestyles": c.lifestyles}, "", [r["id"] for r in top])
     extra = {"sources": g["sources"] if g else [], "graph_paths": g["paths"] if g else []}
-    payload = {"criteria": c.model_dump(exclude={"top_n"}), "cars": [_facts(r) for r in top],
-               "evidence": g["context"] if g else ""}
-    text, engine, cited = _run_llm_grounded(EXPLAIN_PROMPT, payload, top, g)
+    cars = []
+    for r in top:
+        f = _facts(r)
+        f["budget_status"] = _budget_status(r, c.budget)
+        f["vs_rank1"] = _vs_first(r, top[0])
+        cars.append(f)
+    payload = {"criteria": c.model_dump(exclude={"top_n"}), "cars": cars,
+               "group_facts": _group_facts(top), "evidence": g["context"] if g else ""}
+    allowed_numbers = _numbers(json.dumps(payload, ensure_ascii=False))
+    check = lambda t: explain_problems(t, top, c.budget, allowed_numbers)
+    text, engine, cited = _run_llm_grounded(EXPLAIN_PROMPT, payload, top, g, check=check)
     if text and engine:
         extra["sources"] = cited
+        cost = _cost_line(top)
+        text = text + ("\n\n" + cost if cost else "")
         return {"text": text + ("\n\n" + note if note else ""), "engine": engine, "ids": [r["id"] for r in top], **extra}
     return {"text": template_text(top) + ("\n\n" + note if note else ""), "engine": "template", "ids": [r["id"] for r in top], **extra}
 

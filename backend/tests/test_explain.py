@@ -39,3 +39,82 @@ def test_chat_done_flag_and_health():
     assert "done" in r
     h = client.get("/api/health").json()
     assert h["llm"].startswith("none")
+
+
+# ---- fact checks on the ranking explanation (bugs seen live 13 Dec 2026)
+from app import explain as ex
+from app.matching import Criteria as _C, recommend as _rec
+
+
+def _top_city_kids():
+    c = _C(budget=900000, lifestyles=["city", "kids"], body_preferred=["suv"], top_n=3)
+    return c, _rec(c)["results"][:3]
+
+
+def test_payload_carries_precomputed_comparisons():
+    c, top = _top_city_kids()
+    names = [r["name"] for r in top]
+    assert names == ["BYD Atto 2", "Omoda 4 EV", "Changan Nevo Q05"]
+    assert ex._budget_status(top[1], c.budget).startswith("อยู่ในงบ")
+    vs = " ".join(ex._vs_first(top[1], top[0]))
+    assert "แพงกว่าอันดับ 1 อยู่ 139,100 บาท" in vs
+    assert "ยาวกว่าอันดับ 1 อยู่ 114 มม." in vs
+    assert ex._group_facts(top)["ค่าใช้จ่ายต่อปีน้อยที่สุด"] == "Changan Nevo Q05"
+    assert ex._group_facts(top)["ราคาถูกที่สุด"] == "BYD Atto 2 และ Changan Nevo Q05"
+
+
+def test_fact_check_catches_the_live_mistakes():
+    c, top = _top_city_kids()
+    bad = ("อันดับ 1 BYD Atto 2 ราคา 629,900 บาท ตัวรถสั้นเหมาะกับเมืองครับ\n"
+           "อันดับ 2 Omoda 4 EV ราคา 769,000 บาท อาจทำให้งบต้องขยาย 15% (เกิน 900,000 บาท) "
+           "ตัวรถเล็กกว่าเล็กน้อย 4,424 มม. ครับ\n"
+           "อันดับ 3 Changan Nevo Q05 ราคา 629,900 บาท มีผลชน 5 ดาวครับ\n"
+           "Omoda 4 EV มีค่าใช้จ่ายต่อปีต่ำที่สุด 12,874 บาทครับ")
+    probs = " | ".join(ex.explain_problems(bad, top, c.budget))
+    assert "Omoda 4 EV ราคา 769,000 บาท อยู่ในงบ" in probs
+    assert "ห้ามบอกว่าสั้นหรือเล็กกว่า" in probs
+    assert "ค่าใช้จ่ายต่อปีน้อยที่สุดคือ Changan Nevo Q05" in probs
+
+
+def test_fact_check_passes_correct_text_and_rank1_mentions_inside_paragraph():
+    c, top = _top_city_kids()
+    good = ("อันดับ 1 BYD Atto 2 ราคา 629,900 บาท ต่ำกว่างบ 270,100 บาท ตัวรถสั้น จอดง่ายครับ\n"
+            "อันดับ 2 Omoda 4 EV ราคาแพงกว่าอันดับ 1 อยู่ 139,100 บาท แต่ยังอยู่ในงบ "
+            "ตัวรถยาวกว่าอันดับ 1 อยู่ 114 มม. ครับ\n"
+            "อันดับ 3 Changan Nevo Q05 ราคาเท่ากับอันดับ 1 ค่าใช้จ่ายต่อปีน้อยที่สุดในกลุ่มครับ")
+    assert ex.explain_problems(good, top, c.budget) == []
+
+
+def test_fact_check_flags_invented_numbers():
+    c, top = _top_city_kids()
+    text = "อันดับ 1 BYD Atto 2 ประหยัดกว่า 48,000 บาทครับ อันดับ 2 Omoda 4 EV อันดับ 3 Changan Nevo Q05"
+    probs = ex.explain_problems(text, top, c.budget, allowed_numbers={629900.0})
+    assert any("48,000" in p for p in probs)
+
+
+def test_llm_gets_one_retry_with_the_problems_then_template(monkeypatch):
+    c, top = _top_city_kids()
+    bad = ("อันดับ 1 BYD Atto 2 ดีครับ อันดับ 2 Omoda 4 EV ต้องขยายงบครับ "
+           "อันดับ 3 Changan Nevo Q05 ดีครับ")
+    good = ("อันดับ 1 BYD Atto 2 ดีครับ อันดับ 2 Omoda 4 EV อยู่ในงบครับ "
+            "อันดับ 3 Changan Nevo Q05 ดีครับ")
+    calls = []
+
+    def fake(provider, key, prompt, msgs):
+        calls.append(msgs)
+        return bad if len(calls) == 1 else good
+    monkeypatch.setattr(ex, "pick_provider", lambda: ("groq", "k"))
+    monkeypatch.setattr(ex, "_call_llm", fake)
+    out = ex.explain(c)
+    assert out["engine"] == "llm:groq" and len(calls) == 2
+    assert "ขยายงบ" in calls[1][-1]["content"]
+    assert "Changan Nevo Q05 ประหยัดที่สุด" in out["text"]
+
+    calls.clear()
+    monkeypatch.setattr(ex, "_call_llm", lambda *a: calls.append(1) or bad)
+    out = ex.explain(c)
+    assert out["engine"] == "template" and len(calls) == 2
+
+
+def test_clean_reply_drops_zero_width_and_english_cargo():
+    assert ex._clean_reply("พื้นที่ cargo [\u200bS16]") == "พื้นที่ท้ายรถ [S16]"
