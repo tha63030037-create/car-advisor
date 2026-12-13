@@ -33,6 +33,9 @@ const SURVEY_SEEN_KEY = "kuicar:survey-prompted";
 const SURVEY_DELAY_MS = 60000;
 const ADVISOR_STATE_KEY = "kuicar:advisor-state";
 
+/** [S1]-style evidence markers are for tracing, not for reading. */
+const readable = (text: string) => text.replace(/[ \t]*\[S\d+(?:\s*,\s*S?\d+)*\]/g, "");
+
 const ZONES: { z: Zone; label: string }[] = [
   { z: 3, label: "สำคัญที่สุด" },
   { z: 2, label: "สำคัญ" },
@@ -69,6 +72,7 @@ export default function Advisor() {
   const [brandQuery, setBrandQuery] = useState("");
   const [showAllBrands, setShowAllBrands] = useState(false);
   const [openWhy, setOpenWhy] = useState<number | null>(null);
+  const [openCards, setOpenCards] = useState<number[]>([]); // ranks 4+ start folded
   const [customBudgetText, setCustomBudgetText] = useState("");
   const [surveyOpen, setSurveyOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
@@ -587,7 +591,7 @@ export default function Advisor() {
                     <b>🤖 น้องรูม AI วิเคราะห์อันดับ Top 3 จากโจทย์ของคุณ</b>
                     <span>
                       เจอรถที่เข้าเกณฑ์ <b>{data.passed_filters}</b> คัน (แสดง Top {results.length})
-                      {explainData?.engine && ` · ${explainData.engine.startsWith("llm") ? "AI + GraphRAG" : "สรุปจากสูตรคะแนน"}`}
+                      {explainData?.engine && ` · ${explainData.engine.startsWith("llm") ? "เขียนโดย AI" : "สรุปจากสูตรคะแนน"}`}
                       {loading && " · กำลังอัปเดต…"}
                     </span>
                   </div>
@@ -600,10 +604,10 @@ export default function Advisor() {
                 </div>
 
                 {explainBusy && !explainData ? (
-                  <p className="aie-loading">น้องรูมกำลังอ่านสเปกและหลักฐาน GraphRAG สำหรับ Top 3…</p>
+                  <p className="aie-loading">น้องรูมกำลังอ่านสเปกและข้อมูลอ้างอิง สำหรับ Top 3…</p>
                 ) : explainData ? (
                   <>
-                    <div className="aie-text">{explainData.text}</div>
+                    <div className="aie-text">{readable(explainData.text)}</div>
                     {explainData.graph_paths && explainData.graph_paths.length > 0 && (
                       <details className="gsrc">
                         <summary>ดูเส้นทางเหตุผลในกราฟความรู้ ({explainData.graph_paths.length} จุด)</summary>
@@ -620,7 +624,7 @@ export default function Advisor() {
                     )}
                     {explainData.sources && explainData.sources.length > 0 && (
                       <details className="gsrc">
-                        <summary>แหล่งข้อมูลอ้างอิง GraphRAG ({explainData.sources.length})</summary>
+                        <summary>แหล่งข้อมูลอ้างอิง · GraphRAG ({explainData.sources.length})</summary>
                         <ol>
                           {explainData.sources.map((s) => (
                             <li key={s.id}>
@@ -651,6 +655,13 @@ export default function Advisor() {
                 <div className="alert">ยังไม่มีรถที่ผ่านเงื่อนไข ลองขยายงบหรือปรับเงื่อนไขที่ปุ่ม “ปรับเงื่อนไขสด” ด้านบน</div>
               ) : (
                 <div className="rank-list" aria-label="ผลการจัดอันดับรถ">
+                  {a.uses.length === 0 && results.length > 2 && Math.round(results[0].score) === Math.round(results[2].score) && (
+                    <div className="more-info">
+                      <b>คะแนนยังเท่ากัน เพราะยังไม่รู้ว่าคุณใช้รถแบบไหน</b>
+                      <span>ตอบข้อ 2 (การใช้งานหลัก) เพิ่ม แล้วอันดับจะแยกกันชัดขึ้น</span>
+                      <button type="button" className="sbtn pri" onClick={() => goToStep(1)}>ตอบข้อ 2 เพิ่ม →</button>
+                    </div>
+                  )}
                   <CloseCall
                     cars={results.map((r) => {
                       const d = details[r.id];
@@ -681,6 +692,7 @@ export default function Advisor() {
                     const why = openWhy === r.id;
                     const inCompare = flowCompareIds.includes(r.id);
                     const compareFull = flowCompareIds.length >= COMPARE_MAX;
+                    const full = r.rank <= 3 || openCards.includes(r.id);
 
                     return (
                       <article key={r.id} className={`rcard ${r.rank <= 3 ? "top3" : ""}`}>
@@ -697,6 +709,8 @@ export default function Advisor() {
                               <span className="mprice num">{baht(r.price)} บาท</span>
                             </div>
 
+                            {full && (
+                              <>
                             {(r.price_score != null || r.fit_score != null) && (
                               <div className="split">
                                 {r.price_score != null && <span>💰 ด้านราคา <b>{Math.round(r.price_score)}</b>/100</span>}
@@ -732,8 +746,22 @@ export default function Advisor() {
                               {!d && <div className="spec loading">กำลังโหลดสเปก…</div>}
                             </div>
 
+                              </>
+                            )}
+
                             {cons.length > 0 && (
                               <div className="cons"><b>ควรรู้ก่อนไปโชว์รูม:</b> {cons.slice(0, 3).join(" · ")}</div>
+                            )}
+
+                            {r.rank > 3 && (
+                              <button
+                                type="button"
+                                className="more-btn"
+                                aria-expanded={full}
+                                onClick={() => setOpenCards((ids) => (full ? ids.filter((x) => x !== r.id) : [...ids, r.id]))}
+                              >
+                                {full ? "ย่อ ↑" : "ดูสเปกและเทียบกับที่คุณบอก ↓"}
+                              </button>
                             )}
 
                             <div className="rc-foot">
@@ -933,7 +961,7 @@ export default function Advisor() {
                     <b>🤖 น้องรูม AI ช่วยเทียบจากโจทย์ 5 ข้อของคุณ</b>
                     <span>
                       เทียบจากสเปกจริง + คะแนนตรงโจทย์รายคัน
-                      {aiCompare?.engine && ` · ${aiCompare.engine.startsWith("llm") ? "AI + GraphRAG" : "สรุปจากสูตรระบบ"}`}
+                      {aiCompare?.engine && ` · ${aiCompare.engine.startsWith("llm") ? "เขียนโดย AI" : "สรุปจากสูตรระบบ"}`}
                     </span>
                   </div>
                   <Link
@@ -950,7 +978,7 @@ export default function Advisor() {
                     {aiCompare.winner_reason && (
                       <div className="cmp3-wbox">{aiCompare.tie_ids?.length ? <>🤝 <b>สูสีกัน เลือกตามที่คุณให้ความสำคัญ:</b></> : <>🏆 <b>เหมาะกับคุณที่สุด:</b></>} {aiCompare.winner_reason}</div>
                     )}
-                    <div className="aie-text">{aiCompare.text}</div>
+                    <div className="aie-text">{readable(aiCompare.text)}</div>
                     {aiCompare.graph_paths && aiCompare.graph_paths.length > 0 && (
                       <details className="gsrc">
                         <summary>ดูเส้นทางเหตุผลในกราฟความรู้ ({aiCompare.graph_paths.length} จุด)</summary>
@@ -967,7 +995,7 @@ export default function Advisor() {
                     )}
                     {aiCompare.sources && aiCompare.sources.length > 0 && (
                       <details className="gsrc">
-                        <summary>แหล่งข้อมูลอ้างอิง GraphRAG ({aiCompare.sources.length})</summary>
+                        <summary>แหล่งข้อมูลอ้างอิง · GraphRAG ({aiCompare.sources.length})</summary>
                         <ol>
                           {aiCompare.sources.map((s) => (
                             <li key={s.id}>
@@ -1156,6 +1184,8 @@ export default function Advisor() {
         .adv .sbtn.pri { border-color: #D9CCFF; background: var(--wash); color: var(--acc); }
         .adv .sbtn.ghost { color: var(--mut); }
 
+        .adv .more-info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; background: #F1ECFF; border: 1.5px solid #CDBBFF; border-radius: 16px; padding: 12px 16px; margin: 14px 0; font-size: 13.5px; color: var(--ink); }
+        .adv .more-btn { align-self: flex-start; background: none; border: 0; padding: 6px 0; font: inherit; font-size: 13.5px; font-weight: 600; color: #5B21B6; cursor: pointer; }
         .adv .close-call { background: #FFF8E6; border: 1.5px solid #F2D58A; border-radius: 16px; padding: 12px 16px; margin: 14px 0; font-size: 13.5px; color: var(--ink); }
         .adv .close-call .cc-title { font-size: 15px; }
         .adv .close-call p { margin: 4px 0 0; color: var(--mut); }
