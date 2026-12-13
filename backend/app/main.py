@@ -3,6 +3,7 @@ from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from typing import List, Optional
+from app import car_store
 from app.database import CARS
 from app.models import QuizState, RecommendationResult, Car
 from app.services import generate_recommendations
@@ -117,7 +118,7 @@ def health_check():
     provider, _ = pick_provider()
     # shows WHICH AI provider is configured (never the key) so a deploy can be checked from a phone
     return {"status": "ok", "message": "KUI CAR (คุยคาร์) API is up and running.", "llm": provider or "none (rules mode)",
-            "feedback_db": db_backend()}
+            "feedback_db": db_backend(), "cars_source": car_store.source()}
 
 @app.get("/api/cars", response_model=List[Car])
 def get_all_cars():

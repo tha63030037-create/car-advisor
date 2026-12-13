@@ -18,6 +18,7 @@ from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field, field_validator
 
 from app import matching_config as cfg
+from app import car_store
 from app.database import CARS
 
 DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "car_specs.json")
@@ -228,7 +229,7 @@ def lifestyle_fit(car):
     return fit, feats
 
 
-CARS_V2 = _load_cars()
+CARS_V2 = car_store.load(_load_cars(), CARS)
 # Pre-computed once at import (spec 3: stored, not recomputed per request)
 for _c in CARS_V2:
     _c["lifestyle_fit"], _c["_features"] = lifestyle_fit(_c)
