@@ -225,7 +225,9 @@ def explain_problems(text: str, top: List[Dict[str, Any]], budget: int, allowed_
 
 
 def _clean_reply(text):
-    text = re.sub(r"[​-‏⁠﻿]", "", text)
+    text = re.sub(r"[\u200b-\u200f\u2060\ufeff]", "", text)
+    # field names the model sometimes cites as if they were sources, e.g. "[vs_rank1]"
+    text = re.sub(r"\s*\[(?!S\d+\])[A-Za-z_][\w ]{0,30}\]", "", text)
     for en, th in _EN_WORDS.items():
         text = re.sub(r"\b" + re.escape(en) + r"\b", th, text, flags=re.I)
     return text

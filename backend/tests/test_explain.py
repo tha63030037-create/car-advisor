@@ -118,3 +118,8 @@ def test_llm_gets_one_retry_with_the_problems_then_template(monkeypatch):
 
 def test_clean_reply_drops_zero_width_and_english_cargo():
     assert ex._clean_reply("พื้นที่ cargo [\u200bS16]") == "พื้นที่ท้ายรถ [S16]"
+
+
+def test_clean_reply_drops_payload_field_names_used_as_citations():
+    out = ex._clean_reply("แพงกว่าอันดับ 1 อยู่ 139,100 บาท [vs_rank1] ครับ [S16]")
+    assert out == "แพงกว่าอันดับ 1 อยู่ 139,100 บาท ครับ [S16]"
