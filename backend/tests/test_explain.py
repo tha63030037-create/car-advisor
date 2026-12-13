@@ -240,3 +240,18 @@ def test_chat_question_about_a_named_car_is_not_off_topic():
     for q in ("BYD Atto 2 ปลอดภัยไหม", "BYD Atto 2 ดีไหม"):
         out = client.post("/api/chat", json={"intent": "consult", "messages": [{"role": "user", "content": q}]}).json()
         assert not out["engine"].startswith("guardrail"), q
+
+
+def test_clean_reply_handles_spaced_brackets():
+    assert ex._clean_reply("ถูกกว่า [ vs_rank1 ] ครับ [ S1 ][ S2 ]") == "ถูกกว่า ครับ [S1][S2]"
+
+
+def test_short_car_names_get_one_retry_before_template(monkeypatch):
+    c, top = _top_city_kids()
+    short = "อันดับ 1 Atto 2 ดีครับ อันดับ 2 Omoda ดีครับ อันดับ 3 Nevo ดีครับ"
+    full = "อันดับ 1 BYD Atto 2 ดีครับ อันดับ 2 Omoda 4 EV ดีครับ อันดับ 3 Changan Nevo Q05 ดีครับ"
+    calls = []
+    monkeypatch.setattr(ex, "pick_provider", lambda: ("groq", "k"))
+    monkeypatch.setattr(ex, "_call_llm", lambda *a: calls.append(1) or (short if len(calls) == 1 else full))
+    out = ex.explain(c)
+    assert out["engine"] == "llm:groq" and len(calls) == 2

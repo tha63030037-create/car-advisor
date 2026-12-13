@@ -328,7 +328,8 @@ def explain_problems(text: str, top: List[Dict[str, Any]], budget: int, allowed_
 def _clean_reply(text):
     text = re.sub(r"[\u200b-\u200f\u2060\ufeff]", "", text)
     # field names the model sometimes cites as if they were sources, e.g. "[vs_rank1]"
-    text = re.sub(r"\s*\[(?!S\d+\])[A-Za-z_][\w ]{0,30}\]", "", text)
+    text = re.sub(r"\[\s*(S\d+)\s*\]", r"[\1]", text)  # "[ S1 ]" -> "[S1]"
+    text = re.sub(r"\s*\[(?!S\d+\])\s*[A-Za-z_][\w ]{0,30}\]", "", text)
     for en, th in _EN_WORDS.items():
         text = re.sub(r"\b" + re.escape(en) + r"\b", th, text, flags=re.I)
     return text
@@ -420,10 +421,13 @@ def _run_llm_grounded(prompt: str, payload: Dict[str, Any], allowed: List[Dict[s
         # small models sometimes emit a stray glyph from another script inside Thai words
         text = re.sub(r"[^\u0000-\u024F\u0E00-\u0E7F\u2000-\u206F\u20AC\u0E3F]", "", text)[:2500]
         text = _clean_reply(text)
-        if not (text and text_is_grounded(text, allowed)):
-            print("[explain] LLM text failed the grounding check, using template")
+        if not text:
             return None, None, None
-        problems = check(text) if check else []
+        if not text_is_grounded(text, allowed):
+            problems = ["ต้องเขียนชื่อรุ่นเต็มตามที่ให้มาให้ครบทุกคัน (%s) และห้ามพูดถึงรถรุ่นอื่น"
+                        % ", ".join(r["name"] for r in allowed)]
+        else:
+            problems = check(text) if check else []
         if not problems:
             text = _keep_known_citations(text, g)
             return text, "llm:" + provider, _cited_sources(text, g)
