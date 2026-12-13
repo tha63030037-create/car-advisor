@@ -165,6 +165,21 @@ def _cost_line(top):
 
 _NUM_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
 _OVER_CLAIM_RE = re.compile(r"(?<!ไม่)(?<!ไม่ได้)(?:เกินงบ|ขยายงบ|เกิน\s*[\d,]{5,}\s*บาท)|งบ(?:ประมาณ)?[^\n]{0,25}(?:ต้องขยาย|บานปลาย)")
+_OVER_WORD_RE = re.compile(r"ต้องขยาย|ขยายงบ|เกินงบ|บานปลาย|เกิน")
+_DENIED_RE = re.compile(r"(?:ไม่|ไม่ได้|ไม่ต้อง|ไม่จำเป็น(?:ต้อง)?|ไม่มีทาง|ไม่ถึงกับต้อง|ไม่ทำให้)\s*(?:ต้อง)?\s*$")
+
+
+def _over_claims(text):
+    """Where the text says a car costs more than the budget. "ไม่ต้องขยายงบ" says the opposite."""
+    out = []
+    for m in _OVER_CLAIM_RE.finditer(text):
+        word = list(_OVER_WORD_RE.finditer(m.group(0)))
+        start = m.start() + (word[-1].start() if word else 0)
+        if not _DENIED_RE.search(text[:start]):
+            out.append(m)
+    return out
+
+
 _STARS_RE = re.compile(r"(\d)\s*ดาว")
 _COMPARE_LEN_RE = re.compile(r"(?:(ยาว)|(สั้น))กว่า")
 _SHORTER_RE = re.compile(r"(?:สั้น|เล็ก)กว่า")
@@ -261,7 +276,7 @@ def _claim_problems(chunks, top, budget):
                     problems.append("%s %s ห้ามบอกว่าได้ %s ดาว"
                                     % (r["name"], ("มีผลชน " + have + " ดาว") if have else "ยังไม่มีผลทดสอบชน", m.group(1)))
             if budget:
-                for m in _OVER_CLAIM_RE.finditer(sent):
+                for m in _over_claims(sent):
                     r = subject(m.start())
                     if r and r["price"] <= budget:
                         problems.append("%s ราคา %s บาท อยู่ในงบ %s บาท ห้ามบอกว่าเกินงบหรือต้องขยายงบ"
@@ -288,7 +303,7 @@ def explain_problems(text: str, top: List[Dict[str, Any]], budget: int, allowed_
         r = by_rank.get(rank)
         if not r:
             continue
-        if budget and r["price"] <= budget and _OVER_CLAIM_RE.search(seg):
+        if budget and r["price"] <= budget and _over_claims(seg):
             problems.append("%s ราคา %s บาท อยู่ในงบ %s บาท ห้ามบอกว่าเกินงบหรือต้องขยายงบ"
                             % (r["name"], _baht(r["price"]), _baht(budget)))
         if first is not None and r is not first and r.get("length_mm") and first.get("length_mm"):
@@ -361,7 +376,7 @@ def explain_problems(text: str, top: List[Dict[str, Any]], budget: int, allowed_
 
 
 _FIELDS = ("group_facts|vs_rank1|budget_status|safety_warning|estimated_fields|annual_cost|"
-           "energy_cost_baht_per_km|close_call|choose_by|max_gap_pct|match_pct|price_score|fit_score|criteria_scores_0_100|over_budget|crash_test")
+           "energy_cost_baht_per_km|close_call|choose_by|score_behind|max_gap_pct|match_pct|price_score|fit_score|criteria_scores_0_100|over_budget|crash_test")
 
 
 def _clean_reply(text):
@@ -451,6 +466,23 @@ def near_miss_text(res) -> str:
 _UNIT_SEP_RE = re.compile(r"(\n|(?<=ครับ)|(?<=ค่ะ)|(?<![\u0E00-\u0E7F0-9])\.(?=\s)|, | แต่ )")
 
 
+def _emptied(text, header, names):
+    """Cars this text mentions by heading or bullet with nothing said about them."""
+    heads = list(header.finditer(text))
+    empty = set()
+    for i, m in enumerate(heads):
+        body = text[m.end():heads[i + 1].start() if i + 1 < len(heads) else len(text)]
+        body = re.sub(r"^[ \t:\-–]*\n?", "", body).split("\n\n")[0]
+        if not body.strip():
+            empty.add(m.group(0).strip())
+    bare = re.compile(r"[\s\-–•·:,.\d)]*(?:%s)[\s\-–:,.]*" % "|".join(map(re.escape, names)))
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
+        if bare.fullmatch(line) and not header.match(line) and (i + 1 == len(lines) or not lines[i + 1].strip()):
+            empty.add(line.strip())
+    return empty
+
+
 def drop_wrong_parts(text, allowed, check, max_cuts=4):
     """
     Remove the sentences or clauses that make `check` fail, one at a time. Returns (text, removed),
@@ -483,7 +515,8 @@ def drop_wrong_parts(text, allowed, check, max_cuts=4):
     out = re.sub(r"(?:, )+(?=, )", "", out)
     out = re.sub(r"(?m)^[ \t]*, |, [ \t]*$", "", out)
     out = re.sub(r"\n{3,}", "\n\n", out).strip()
-    if problems or check(out) or not text_is_grounded(out, allowed) or len(out) < 0.5 * len(text):
+    if (problems or check(out) or not text_is_grounded(out, allowed) or len(out) < 0.5 * len(text)
+            or _emptied(out, header, names) - _emptied(text, header, names)):
         return None, removed
     return out, removed
 
@@ -603,7 +636,7 @@ COMPARE_EXPLAIN_PROMPT = PERSONA + """
 - เขียนราคาและตัวเลขเป็นตัวเลขอารบิกพร้อมจุลภาค เช่น 1,399,000 บาท
 - ถ้ามี evidence (หลักฐานจาก GraphRAG) ให้ใส่รหัสหลักฐานต่อท้ายประโยคที่ใช้ข้อมูลนั้น เช่น [S2] ใช้เฉพาะรหัสที่ให้มา
 - ตอบเป็นข้อความธรรมดา ไม่ใช้ markdown ไม่เกิน 240 คำ
-ถ้าข้อมูลมี close_call: รถเหล่านั้นสูสีกัน ห้ามฟันธงว่าคันใดดีที่สุด คุ้มที่สุด หรือเหมาะที่สุด ให้บอกว่าสูสีกัน แล้วบอกตาม choose_by ว่าคันไหนเหมาะถ้าเน้นเรื่องไหน โดยเขียนชื่อรุ่นขึ้นต้นประโยค
+ถ้าข้อมูลมี close_call: รถเหล่านั้นสูสีกัน ห้ามฟันธงว่าคันใดดีที่สุด คุ้มที่สุด หรือเหมาะที่สุด ให้บอกว่าสูสีกัน แล้วบอกตาม choose_by ว่าคันไหนเหมาะถ้าเน้นเรื่องไหน โดยเขียนชื่อรุ่นขึ้นต้นประโยค ถ้าคันนั้น score_behind เป็น true ให้บอกด้วยว่าคะแนนตามหลังกลุ่มที่สูสี
 """
 
 
@@ -700,8 +733,22 @@ def _edges(cars: List[Dict[str, Any]]) -> List[Tuple[str, Dict[str, Any]]]:
     return out
 
 
-def _trade_offs(edges: List[Tuple[str, Dict[str, Any]]]) -> str:
-    return "; ".join("%s เหมาะถ้าเน้น%s" % (car["name"], label) for label, car in edges)
+_WINNER_RE = re.compile(r"(?:คุ้ม(?:ค่า)?|เหมาะ(?:สม)?(?:กับ(?:คุณ|โจทย์(?:ของคุณ)?))?|ดี|ตอบโจทย์(?:คุณ)?(?:ได้)?)ที่สุด|ฟันธง")
+
+
+def _winner_claims(text):
+    """Problems for a reply that crowns one car although the cars are tied."""
+    for m in _WINNER_RE.finditer(text):
+        if not re.search(r"ไม่[^\n.;]{0,25}$", text[:m.start()]):
+            return ["รถกลุ่มนี้สูสีกัน ห้ามฟันธงหรือบอกว่าคันใดคุ้ม เหมาะ หรือดีที่สุด ให้บอกว่าสูสีกัน"]
+    return []
+
+
+def _trade_offs(edges: List[Tuple[str, Dict[str, Any]]], close: List[Dict[str, Any]] = ()) -> str:
+    """With `close` given, a car outside the tie is marked, so the advice does not read as part of it."""
+    tied = {e["id"] for e in close}
+    return "; ".join("%s%s เหมาะถ้าเน้น%s" % (car["name"], " (คะแนนตามหลัง)" if tied and car["id"] not in tied else "", label)
+                     for label, car in edges)
 
 
 def _names(cars: List[Dict[str, Any]]) -> str:
@@ -746,11 +793,9 @@ def compare_template_text(entries: List[Dict[str, Any]], personalized: bool) -> 
             bits.append("(ข้อมูลบางส่วนเป็นค่าประมาณ)")
         parts.append(" · ".join(bits) + " ครับ")
 
-    costs = [r for r in entries if r.get("annual_cost")]
-    if costs:
-        cheap = min(costs, key=lambda r: r["annual_cost"]["total"])
-        line = " · ".join("%s ~%s บาท/ปี" % (r["name"], _baht(r["annual_cost"]["total"])) for r in costs)
-        parts.append("ค่าใช้จ่ายต่อปี (พลังงาน + บำรุงรักษา): %s — %s ประหยัดที่สุดครับ" % (line, cheap["name"]))
+    line = _cost_line(entries)
+    if line:
+        parts.append(line)
     return "\n\n".join(parts)
 
 
@@ -772,7 +817,7 @@ def explain_compare(req: CompareExplainRequest) -> Dict[str, Any]:
         close = _close_cars(entries)
         if close:  # no winner to announce: say so and give the real choice between them
             winner_id: Optional[int] = None
-            edges = _trade_offs(_edges(entries))
+            edges = _trade_offs(_edges(entries), close)
             winner_reason: Optional[str] = "%s คะแนนห่างกันไม่เกิน %d%% · %s" % (
                 _names(close), CLOSE_GAP, edges or "สเปกหลักใกล้กันมาก ลองนั่งและขับจริงก่อนตัดสินใจ")
         else:
@@ -811,12 +856,13 @@ def explain_compare(req: CompareExplainRequest) -> Dict[str, Any]:
         payload["close_call"] = {
             "cars": [e["name"] for e in close],
             "max_gap_pct": CLOSE_GAP,
-            "choose_by": [{"priority": label, "car": car["name"]} for label, car in _edges(entries)],
+            "choose_by": [{"priority": label, "car": car["name"], "score_behind": car not in close}
+                          for label, car in _edges(entries)],
         }
     allowed_numbers = _numbers(json.dumps(payload, ensure_ascii=False))
     text, engine, cited = _run_llm_grounded(
         COMPARE_EXPLAIN_PROMPT, payload, entries, g,
-        check=lambda t: explain_problems(t, entries, budget, allowed_numbers))
+        check=lambda t: explain_problems(t, entries, budget, allowed_numbers) + (_winner_claims(t) if close else []))
     if text and engine:
         extra["sources"] = cited
     else:

@@ -111,10 +111,16 @@ def test_llm_gets_one_retry_with_the_problems_then_template(monkeypatch):
     assert "Changan Nevo Q05 ประหยัดที่สุด" in out["text"]
 
     calls.clear()
-    monkeypatch.setattr(ex, "_call_llm", lambda *a: calls.append(1) or bad)
-    out = ex.explain(c)  # still wrong twice: the wrong words are cut, the rank heading stays
+    partly = bad.replace("Omoda 4 EV ต้อง", "Omoda 4 EV แรงกว่าครับ ต้อง")
+    monkeypatch.setattr(ex, "_call_llm", lambda *a: calls.append(1) or partly)
+    out = ex.explain(c)  # still wrong twice: only the wrong sentence is cut
     assert out["engine"] == "llm:groq" and len(calls) == 2
-    assert "ขยายงบ" not in out["text"] and "อันดับ 2 Omoda 4 EV" in out["text"]
+    assert "ขยายงบ" not in out["text"] and "อันดับ 2 Omoda 4 EV แรงกว่าครับ" in out["text"]
+
+    calls.clear()
+    monkeypatch.setattr(ex, "_call_llm", lambda *a: calls.append(1) or bad)
+    out = ex.explain(c)  # cutting would leave rank 2 with a bare heading: use the template
+    assert out["engine"] == "template" and len(calls) == 2
 
 
 def test_clean_reply_drops_zero_width_and_english_cargo():
@@ -380,3 +386,40 @@ def test_compare_names_the_winner_and_its_trade_off_when_clearly_ahead(monkeypat
     out = ex.explain_compare(ex.CompareExplainRequest(car_ids=[top[0]["id"], far["id"]], criteria=c))
     assert out["winner_id"] == top[0]["id"] and out["tie_ids"] == []
     assert "ข้อแลก" in out["winner_reason"] and "เข้ากับคุณที่สุด" in out["text"]
+
+
+def test_denying_an_over_budget_is_not_a_claim():
+    c, top = _top_city_kids()
+    for words in ("ไม่ต้องขยายงบ", "ไม่จำเป็นต้องขยายงบ", "ไม่มีทางเกินงบ", "ไม่ได้เกินงบ", "ราคาไม่บานปลาย"):
+        assert ex.explain_problems("BYD Atto 2 %s ครับ" % words, top, c.budget) == [], words
+    assert ex.explain_problems("BYD Atto 2 ต้องขยายงบครับ", top, c.budget)
+
+
+def test_cut_never_leaves_a_car_with_only_its_heading():
+    c, top = _top_city_kids()
+    check = lambda t: ex.explain_problems(t, top, c.budget)
+    text = ("อันดับ 1 BYD Atto 2 ตัวรถสั้น จอดง่าย มีระบบยึดเบาะเด็กและประตูหลังครบครับ\n"
+            "อันดับ 2 Omoda 4 EV\nแรง 218 แรงม้า แต่ต้องขยายงบครับ\n"
+            "อันดับ 3 Changan Nevo Q05 ราคา 629,900 บาท มีผลทดสอบชน 5 ดาว ตัวถังยาว 4,435 มม. ครับ")
+    assert ex.drop_wrong_parts(text, top, check)[0] is None
+
+
+def test_tied_compare_rejects_a_crowned_winner():
+    assert ex._winner_claims("BYD Atto 2 เหมาะกับคุณที่สุดครับ")
+    assert ex._winner_claims("ฟันธงเลือกคันนี้ครับ")
+    assert ex._winner_claims("Changan Nevo Q05 คุ้มที่สุด")
+    assert ex._winner_claims("ยังไม่มีคันที่ชนะชัดครับ BYD Atto 2 เหมาะถ้าเน้นตัวรถสั้น") == []
+    assert ex._winner_claims("จึงไม่ฟันธงว่าคันไหนดีที่สุดครับ") == []
+
+
+def test_template_names_every_car_that_shares_the_lowest_yearly_cost():
+    from app.matching import score_specific_cars
+    e = score_specific_cars([128, 99, 206], _C(budget=900000, lifestyles=["city", "kids"]))
+    cheap = ex._lowest(e, lambda r: r["annual_cost"]["total"])
+    assert "%s ประหยัดที่สุด" % " และ ".join(cheap) in ex.compare_template_text(e, True)
+
+
+def test_verdict_marks_a_recommended_car_that_is_not_in_the_tie():
+    c, top = _top_city_kids()
+    text = ex._trade_offs([("ราคาถูกสุด", top[1])], [top[0], top[2]])
+    assert text == "%s (คะแนนตามหลัง) เหมาะถ้าเน้นราคาถูกสุด" % top[1]["name"]
