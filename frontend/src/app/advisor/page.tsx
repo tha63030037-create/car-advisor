@@ -39,6 +39,8 @@ const ZONES: { z: Zone; label: string }[] = [
 ];
 
 const EMPTY: Answers = { budgetKey: null, customBudget: null, stretch: 0.15, uses: [], fuels: [], bodies: [], brands: [] };
+type AnyKey = "bodies" | "brands" | "fuels";
+const ANY_KEYS: AnyKey[] = ["bodies", "brands", "fuels"];
 type AngleKey = "front34" | "side" | "rear";
 const ANGLE_ITEMS: { key: AngleKey; label: string }[] = [
   { key: "front34", label: "มุมหน้า 3/4" },
@@ -54,6 +56,8 @@ export default function Advisor() {
   const [a, setA] = useState<Answers>(EMPTY);
   const [zones, setZones] = useState<Record<Key, Zone>>(DEFAULT_ZONES);
   const [picked, setPicked] = useState<Key[]>([]); // weights the buyer has chosen; all five are required
+  const [anyPicked, setAnyPicked] = useState<AnyKey[]>([]); // "anything is fine" tapped by the buyer
+  const [stretchPicked, setStretchPicked] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [flowCompareIds, setFlowCompareIds] = useState<number[]>([]);
   const [compareAngle, setCompareAngle] = useState<AngleKey>("front34");
@@ -95,6 +99,8 @@ export default function Advisor() {
     let restoredZones = DEFAULT_ZONES;
     let restoredCompare: number[] = [];
     let restoredPicked: Key[] = [];
+    let restoredAny: AnyKey[] = [];
+    let restoredStretch = false;
     let savedStep = 1;
 
     try {
@@ -107,6 +113,8 @@ export default function Advisor() {
           restoredCompare = parsed.flowCompareIds.filter((n: unknown) => typeof n === "number" && n > 0).slice(0, COMPARE_MAX);
         }
         if (parsed?.step === 2 || parsed?.step === 3) savedStep = parsed.step;
+        if (Array.isArray(parsed?.anyPicked)) restoredAny = ANY_KEYS.filter((k) => parsed.anyPicked.includes(k));
+        restoredStretch = parsed?.stretchPicked === true;
         if (Array.isArray(parsed?.picked)) restoredPicked = CARDS.map((c) => c.key).filter((k) => parsed.picked.includes(k));
       } else {
         const lc = loadLastCriteria();
@@ -116,7 +124,11 @@ export default function Advisor() {
           restoredZones = { ...DEFAULT_ZONES, ...lc.priorities };
           // only weights that already produced a ranking count as answered
           const flow = (lc as { _ui?: { flow?: string } })._ui?.flow;
-          if (flow === "steps" || Number(params.get("step")) >= 2) restoredPicked = CARDS.map((c) => c.key);
+          if (flow === "steps" || Number(params.get("step")) >= 2) {
+            restoredPicked = CARDS.map((c) => c.key);
+            restoredAny = ANY_KEYS;
+            restoredStretch = true;
+          }
         }
       }
     } catch { /* ignore storage errors */ }
@@ -124,7 +136,9 @@ export default function Advisor() {
     const validBudget = !!(budgetOf(restoredA.budgetKey) || (restoredA.customBudget && restoredA.customBudget >= 50000));
     const urlStepParam = Number(params.get("step"));
     const requestedStep = urlStepParam === 1 || urlStepParam === 2 || urlStepParam === 3 ? urlStepParam : savedStep;
-    const ready = validBudget && (restoredA.uses?.length || 0) > 0 && restoredPicked.length === CARDS.length;
+    const ready = validBudget && restoredStretch && (restoredA.uses?.length || 0) > 0
+      && ANY_KEYS.every((k) => (restoredA[k]?.length || 0) > 0 || restoredAny.includes(k))
+      && restoredPicked.length === CARDS.length;
     const targetStep: 1 | 2 | 3 =
       requestedStep === 3 && ready && restoredCompare.length >= 2
         ? 3
@@ -138,6 +152,8 @@ export default function Advisor() {
     }
     setZones(restoredZones);
     setPicked(restoredPicked);
+    setAnyPicked(restoredAny);
+    setStretchPicked(restoredStretch);
     setFlowCompareIds(restoredCompare);
     setStep(targetStep);
     hasBudgetRef.current = validBudget;
@@ -163,9 +179,9 @@ export default function Advisor() {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      window.sessionStorage.setItem(ADVISOR_STATE_KEY, JSON.stringify({ a, zones, step, flowCompareIds, picked }));
+      window.sessionStorage.setItem(ADVISOR_STATE_KEY, JSON.stringify({ a, zones, step, flowCompareIds, picked, anyPicked, stretchPicked }));
     } catch { /* ignore storage errors */ }
-  }, [hydrated, a, zones, step, flowCompareIds, picked]);
+  }, [hydrated, a, zones, step, flowCompareIds, picked, anyPicked, stretchPicked]);
 
   const goToStep = (next: 1 | 2 | 3) => {
     const valid: 1 | 2 | 3 =
@@ -293,7 +309,21 @@ export default function Advisor() {
   const allPicked = picked.length === CARDS.length;
 
   const hasUse = a.uses.length > 0;
-  const canRank = hasBudget && hasUse && allPicked;
+  const answered = (k: AnyKey) => a[k].length > 0 || anyPicked.includes(k);
+  const missing: { n: number; what: string }[] = [
+    !hasBudget && { n: 1, what: "ข้อ 1 งบ" },
+    !stretchPicked && { n: 1, what: "ข้อ 1 ยอมเกินงบได้แค่ไหน" },
+    !hasUse && { n: 2, what: "ข้อ 2 การใช้งาน" },
+    !answered("bodies") && { n: 3, what: "ข้อ 3 ทรงรถ" },
+    !answered("brands") && { n: 3, what: "ข้อ 3 แบรนด์" },
+    !answered("fuels") && { n: 4, what: "ข้อ 4 ขุมพลัง" },
+    !allPicked && { n: 5, what: `ข้อ 5 ความสำคัญอีก ${CARDS.length - picked.length} ด้าน` },
+  ].filter(Boolean) as { n: number; what: string }[];
+  const canRank = missing.length === 0;
+  const pickAny = (k: AnyKey) => {
+    setA((x) => ({ ...x, [k]: [] }));
+    setAnyPicked((x) => (x.includes(k) ? x : [...x, k]));
+  };
 
   const submitAllFive = () => {
     if (!canRank) return;
@@ -307,6 +337,8 @@ export default function Advisor() {
     setA(EMPTY);
     setZones(DEFAULT_ZONES);
     setPicked([]);
+    setAnyPicked([]);
+    setStretchPicked(false);
     setStep(1);
     setFlowCompareIds([]);
     setAiCompare(null);
@@ -339,8 +371,10 @@ export default function Advisor() {
     if (step === 3 && next.length < 2) goToStep(2);
   };
 
-  const toggle = (k: keyof Pick<Answers, "uses" | "fuels" | "bodies" | "brands">, v: string) =>
+  const toggle = (k: keyof Pick<Answers, "uses" | "fuels" | "bodies" | "brands">, v: string) => {
+    if (k !== "uses") setAnyPicked((x) => x.filter((y) => y !== k));
     setA((x) => ({ ...x, [k]: x[k].includes(v) ? x[k].filter((y) => y !== v) : [...x[k], v] }));
+  };
 
   const brandList = useMemo(() => {
     if (!showAllBrands) {
@@ -391,7 +425,7 @@ export default function Advisor() {
       <div className="sub">ยอมเกินงบได้แค่ไหน</div>
       <div className="chips">
         {STRETCHES.map((s) => (
-          <button key={s.v} type="button" className={`chip sm ${a.stretch === s.v ? "on" : ""}`} onClick={() => setA((x) => ({ ...x, stretch: s.v }))}>{s.label}</button>
+          <button key={s.v} type="button" className={`chip sm ${stretchPicked && a.stretch === s.v ? "on" : ""}`} onClick={() => { setStretchPicked(true); setA((x) => ({ ...x, stretch: s.v })); }}>{s.label}</button>
         ))}
       </div>
     </>
@@ -414,7 +448,7 @@ export default function Advisor() {
           {f.icon} {f.label}
         </button>
       ))}
-      <button type="button" className={`chip ${a.fuels.length === 0 ? "on" : ""}`} onClick={() => setA((x) => ({ ...x, fuels: [] }))}>อะไรก็ได้</button>
+      <button type="button" className={`chip ${a.fuels.length === 0 && anyPicked.includes("fuels") ? "on" : ""}`} onClick={() => pickAny("fuels")}>อะไรก็ได้</button>
     </div>
   );
 
@@ -425,7 +459,7 @@ export default function Advisor() {
           {b.label}
         </button>
       ))}
-      <button type="button" className={`chip ${a.bodies.length === 0 ? "on" : ""}`} onClick={() => setA((x) => ({ ...x, bodies: [] }))}>ทรงไหนก็ได้</button>
+      <button type="button" className={`chip ${a.bodies.length === 0 && anyPicked.includes("bodies") ? "on" : ""}`} onClick={() => pickAny("bodies")}>ทรงไหนก็ได้</button>
     </div>
   );
 
@@ -435,7 +469,7 @@ export default function Advisor() {
         {brandList.map((b) => (
           <button key={b} type="button" className={`chip ${a.brands.includes(b) ? "on" : ""}`} onClick={() => toggle("brands", b)}>{b}</button>
         ))}
-        <button type="button" className={`chip ${a.brands.length === 0 ? "on" : ""}`} onClick={() => setA((x) => ({ ...x, brands: [] }))}>ไม่ยึดติดแบรนด์</button>
+        <button type="button" className={`chip ${a.brands.length === 0 && anyPicked.includes("brands") ? "on" : ""}`} onClick={() => pickAny("brands")}>ไม่ยึดติดแบรนด์</button>
         {!showAllBrands && allBrands.length > POPULAR_BRANDS.length && (
           <button type="button" className="chip more" onClick={() => setShowAllBrands(true)}>+ ดูทั้งหมด {allBrands.length} แบรนด์</button>
         )}
@@ -512,21 +546,10 @@ export default function Advisor() {
 
           <div className="qcard all5" aria-label="แบบสอบถาม 5 ข้อหลัก">
             <div className="qhead">
-              <span>โจทย์ของคุณ (ข้อ 1, 2 และ 5 ต้องตอบ)</span>
+              <span>โจทย์ของคุณ (ตอบครบทุกข้อ)</span>
               <span className="dots">
                 {[1, 2, 3, 4, 5].map((n) => (
-                  <i
-                    key={n}
-                    className={
-                      (n === 1 && hasBudget) ||
-                      (n === 2 && a.uses.length > 0) ||
-                      (n === 3 && (a.bodies.length > 0 || a.brands.length > 0)) ||
-                      (n === 4 && a.fuels.length > 0) ||
-                      (n === 5 && allPicked)
-                        ? "done"
-                        : ""
-                    }
-                  />
+                  <i key={n} className={missing.some((m) => m.n === n) ? "" : "done"} />
                 ))}
               </span>
             </div>
@@ -542,7 +565,7 @@ export default function Advisor() {
             </div>
 
             <div className="qsec">
-              <div className="qsec-h"><span>3. ทรงรถและแบรนด์ที่ชอบ</span><small>ไม่บังคับ · ไม่ตัดรุ่นอื่น</small></div>
+              <div className="qsec-h"><span>3. ทรงรถและแบรนด์ที่ชอบ</span><small>จำเป็น · เลือกทั้งสองอย่าง · ไม่ตัดรุ่นอื่น</small></div>
               <div className="sub" style={{ marginTop: 2 }}>ทรงรถ</div>
               {BodyChips()}
               <div className="sub">แบรนด์</div>
@@ -550,7 +573,7 @@ export default function Advisor() {
             </div>
 
             <div className="qsec">
-              <div className="qsec-h"><span>4. ขุมพลังที่อยากได้</span><small>เลือกได้หลายแบบ หรืออะไรก็ได้</small></div>
+              <div className="qsec-h"><span>4. ขุมพลังที่อยากได้</span><small>จำเป็น · เลือกได้หลายแบบ หรืออะไรก็ได้</small></div>
               {FuelChips()}
             </div>
 
@@ -561,7 +584,7 @@ export default function Advisor() {
 
             <div className="qacts all5-acts">
               <span className="tiny">
-                {!hasBudget ? "กรุณาระบุงบในข้อ 1 ก่อนกดดูอันดับรถ" : !hasUse ? "เลือกการใช้งานในข้อ 2 อย่างน้อย 1 ข้อ" : !allPicked ? `เลือกความสำคัญในข้อ 5 อีก ${CARDS.length - picked.length} ด้าน` : "พร้อมจัดอันดับแล้ว · กดดูผลลัพธ์ได้เลย"}
+                {canRank ? "พร้อมจัดอันดับแล้ว · กดดูผลลัพธ์ได้เลย" : `ยังไม่ได้ตอบ: ${missing.map((m) => m.what).join(" · ")}`}
               </span>
               <div className="qacts-r">
                 <button type="button" className="go" disabled={!canRank} onClick={submitAllFive}>
