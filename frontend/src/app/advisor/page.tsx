@@ -53,6 +53,7 @@ export default function Advisor() {
 
   const [a, setA] = useState<Answers>(EMPTY);
   const [zones, setZones] = useState<Record<Key, Zone>>(DEFAULT_ZONES);
+  const [picked, setPicked] = useState<Key[]>([]); // weights the buyer has chosen; all five are required
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [flowCompareIds, setFlowCompareIds] = useState<number[]>([]);
   const [compareAngle, setCompareAngle] = useState<AngleKey>("front34");
@@ -93,6 +94,7 @@ export default function Advisor() {
     let restoredA = EMPTY;
     let restoredZones = DEFAULT_ZONES;
     let restoredCompare: number[] = [];
+    let restoredPicked: Key[] = [];
     let savedStep = 1;
 
     try {
@@ -105,21 +107,28 @@ export default function Advisor() {
           restoredCompare = parsed.flowCompareIds.filter((n: unknown) => typeof n === "number" && n > 0).slice(0, COMPARE_MAX);
         }
         if (parsed?.step === 2 || parsed?.step === 3) savedStep = parsed.step;
+        if (Array.isArray(parsed?.picked)) restoredPicked = CARDS.map((c) => c.key).filter((k) => parsed.picked.includes(k));
       } else {
         const lc = loadLastCriteria();
         const ans = answersFromCriteria(lc);
         if (ans) restoredA = { ...EMPTY, ...ans };
-        if (lc?.priorities) restoredZones = { ...DEFAULT_ZONES, ...lc.priorities };
+        if (lc?.priorities) {
+          restoredZones = { ...DEFAULT_ZONES, ...lc.priorities };
+          // only weights that already produced a ranking count as answered
+          const flow = (lc as { _ui?: { flow?: string } })._ui?.flow;
+          if (flow === "steps" || Number(params.get("step")) >= 2) restoredPicked = CARDS.map((c) => c.key);
+        }
       }
     } catch { /* ignore storage errors */ }
 
     const validBudget = !!(budgetOf(restoredA.budgetKey) || (restoredA.customBudget && restoredA.customBudget >= 50000));
     const urlStepParam = Number(params.get("step"));
     const requestedStep = urlStepParam === 1 || urlStepParam === 2 || urlStepParam === 3 ? urlStepParam : savedStep;
+    const ready = validBudget && restoredPicked.length === CARDS.length;
     const targetStep: 1 | 2 | 3 =
-      requestedStep === 3 && validBudget && restoredCompare.length >= 2
+      requestedStep === 3 && ready && restoredCompare.length >= 2
         ? 3
-        : requestedStep >= 2 && validBudget
+        : requestedStep >= 2 && ready
           ? 2
           : 1;
 
@@ -128,6 +137,7 @@ export default function Advisor() {
       setCustomBudgetText(baht(restoredA.customBudget));
     }
     setZones(restoredZones);
+    setPicked(restoredPicked);
     setFlowCompareIds(restoredCompare);
     setStep(targetStep);
     hasBudgetRef.current = validBudget;
@@ -153,9 +163,9 @@ export default function Advisor() {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      window.sessionStorage.setItem(ADVISOR_STATE_KEY, JSON.stringify({ a, zones, step, flowCompareIds }));
+      window.sessionStorage.setItem(ADVISOR_STATE_KEY, JSON.stringify({ a, zones, step, flowCompareIds, picked }));
     } catch { /* ignore storage errors */ }
-  }, [hydrated, a, zones, step, flowCompareIds]);
+  }, [hydrated, a, zones, step, flowCompareIds, picked]);
 
   const goToStep = (next: 1 | 2 | 3) => {
     const valid: 1 | 2 | 3 =
@@ -280,8 +290,10 @@ export default function Advisor() {
         ? `${baht(customB)} บ.${a.stretch ? ` (เกินได้ ${Math.round(a.stretch * 100)}%)` : " (ห้ามเกินงบ)"}`
         : "ยังไม่ระบุงบ";
 
+  const allPicked = picked.length === CARDS.length;
+
   const submitAllFive = () => {
-    if (!hasBudget) return;
+    if (!hasBudget || !allPicked) return;
     srcRef.current = "steps";
     goToStep(2);
   };
@@ -291,6 +303,7 @@ export default function Advisor() {
     try { window.sessionStorage.removeItem(ADVISOR_STATE_KEY); } catch { /* ignore */ }
     setA(EMPTY);
     setZones(DEFAULT_ZONES);
+    setPicked([]);
     setStep(1);
     setFlowCompareIds([]);
     setAiCompare(null);
@@ -432,16 +445,21 @@ export default function Advisor() {
     <div className="weights">
       {CARDS.map((c) => (
         <div key={c.key} className="wrow">
-          <span>{c.icon} {c.label} <b style={{ color: CRIT_COLOR[c.key] }}>{weights[c.key]}%</b></span>
+          <span>{c.icon} {c.label} {allPicked && <b style={{ color: CRIT_COLOR[c.key] }}>{weights[c.key]}%</b>}</span>
           <span className="seg">
             {ZONES.map(({ z, label }) => (
               <button
                 key={z}
                 type="button"
                 title={label}
-                className={zones[c.key] === z ? "on" : ""}
-                style={zones[c.key] === z ? { background: CRIT_COLOR[c.key], borderColor: CRIT_COLOR[c.key] } : undefined}
-                onClick={() => setZones({ ...zones, [c.key]: z })}
+                aria-pressed={picked.includes(c.key) && zones[c.key] === z}
+                aria-label={`${c.label}: ${label}`}
+                className={picked.includes(c.key) && zones[c.key] === z ? "on" : ""}
+                style={picked.includes(c.key) && zones[c.key] === z ? { background: CRIT_COLOR[c.key], borderColor: CRIT_COLOR[c.key] } : undefined}
+                onClick={() => {
+                  setZones({ ...zones, [c.key]: z });
+                  setPicked((x) => (x.includes(c.key) ? x : [...x, c.key]));
+                }}
               >
                 {z}
               </button>
@@ -491,7 +509,7 @@ export default function Advisor() {
 
           <div className="qcard all5" aria-label="แบบสอบถาม 5 ข้อหลัก">
             <div className="qhead">
-              <span>โจทย์ของคุณ (ข้อ 1 งบต้องเลือก ข้ออื่นข้ามได้)</span>
+              <span>โจทย์ของคุณ (ข้อ 1 และ 5 ต้องตอบ)</span>
               <span className="dots">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <i
@@ -501,7 +519,7 @@ export default function Advisor() {
                       (n === 2 && a.uses.length > 0) ||
                       (n === 3 && (a.bodies.length > 0 || a.brands.length > 0)) ||
                       (n === 4 && a.fuels.length > 0) ||
-                      n === 5
+                      (n === 5 && allPicked)
                         ? "done"
                         : ""
                     }
@@ -533,17 +551,17 @@ export default function Advisor() {
               {FuelChips()}
             </div>
 
-            <details className="qsec qsec-more">
-              <summary className="qsec-h"><span>5. ตั้งค่าเพิ่มเติม: ให้น้ำหนักแต่ละด้าน</span><small>ไม่บังคับ ไม่เปิดก็ใช้ค่าตั้งต้น</small></summary>
+            <div className="qsec">
+              <div className="qsec-h"><span>5. แต่ละด้านสำคัญกับคุณแค่ไหน</span><small>จำเป็น · เลือกให้ครบ 5 ด้าน ({picked.length}/{CARDS.length})</small></div>
               {WeightPicker()}
-            </details>
+            </div>
 
             <div className="qacts all5-acts">
               <span className="tiny">
-                {hasBudget ? "พร้อมจัดอันดับแล้ว · กดดูผลลัพธ์ได้เลย" : "กรุณาระบุงบในข้อ 1 ก่อนกดดูอันดับรถ"}
+                {!hasBudget ? "กรุณาระบุงบในข้อ 1 ก่อนกดดูอันดับรถ" : !allPicked ? `เลือกความสำคัญในข้อ 5 อีก ${CARDS.length - picked.length} ด้าน` : "พร้อมจัดอันดับแล้ว · กดดูผลลัพธ์ได้เลย"}
               </span>
               <div className="qacts-r">
-                <button type="button" className="go" disabled={!hasBudget} onClick={submitAllFive}>
+                <button type="button" className="go" disabled={!hasBudget || !allPicked} onClick={submitAllFive}>
                   🎯 จัดอันดับรถให้เลย →
                 </button>
               </div>
@@ -1140,9 +1158,6 @@ export default function Advisor() {
         .adv .qsec { padding-top: 14px; border-top: 1px solid #EEF0F4; }
         .adv .qsec:first-of-type { padding-top: 0; border-top: 0; }
         .adv .qsec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 15.5px; font-weight: 700; color: var(--ink); }
-        .adv summary.qsec-h { cursor: pointer; }
-        .adv summary.qsec-h > span::after { content: " ▾"; color: var(--mut); }
-        .adv .qsec-more[open] summary.qsec-h > span::after { content: " ▴"; }
         .adv .qsec-h small { font-weight: 500; font-size: 12.5px; color: var(--mut); }
         .adv .qhead { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--mut); font-weight: 700; }
         .adv .dots { display: flex; gap: 4px; } .adv .dots i { width: 20px; height: 5px; border-radius: 3px; background: var(--line); } .adv .dots i.done { background: var(--acc2); }
