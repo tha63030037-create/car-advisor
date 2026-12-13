@@ -139,6 +139,8 @@ const ROWS: GroupDef[] = [
         get: (c) => {
           const v = c.adas?.[k];
           if (v === true) return <span className="adas-yes">✓ มี</span>;
+          // an unverified estimate is not proof the car lacks it
+          if (v === false && c.estimated?.includes("adas")) return <span className="adas-no">ไม่มีข้อมูลยืนยัน</span>;
           if (v === false) return <span className="adas-no">– ไม่มี</span>;
           return null;
         },

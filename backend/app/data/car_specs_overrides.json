@@ -142,12 +142,22 @@
   },
   "93": {
     "price_thb_entry": 899000,
-    "source": "Price: The New ZEEKR X 2026 from 899,000: autospinn.com/2026/06/zeekr-x-2026-official-price-and-specification-thailand-149770 · ASEAN NCAP 5 stars, 94.64 pts (Nov 2025): aseancap.org/v4/?p=12579 · Specs checked 26 Nov 2026 — Length 4,432: zeekrlife.com/th-th/models/x · ground clearance 191 / boot 362 L: pcauto.com/th/car-compare/zeekr-x-vs-zeekr-009 · EV range 450 km NEDC (Zeekr X Standard RWD): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026",
+    "source": "Price: The New ZEEKR X 2026 from 899,000: autospinn.com/2026/06/zeekr-x-2026-official-price-and-specification-thailand-149770 · ASEAN NCAP 5 stars, 94.64 pts (Nov 2025): aseancap.org/v4/?p=12579 · Specs checked 26 Nov 2026 — Length 4,432: zeekrlife.com/th-th/models/x · ground clearance 191 / boot 362 L: pcauto.com/th/car-compare/zeekr-x-vs-zeekr-009 · EV range 450 km NEDC (Zeekr X Standard RWD): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 · ADAS checked 14 Dec 2026 from press lists only (autospinn.com ZEEKR X 2026, zigwheels.co.th): AEB and 360 camera not confirmed",
     "collected_on": "2026-11-26",
     "asean_ncap_stars": 5,
     "ground_clearance_mm": 191,
     "cargo_l": 362,
-    "ev_range_km": 450
+    "ev_range_km": 450,
+    "adas": {
+      "aeb": null,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": null
+    },
+    "estimated": [
+      "adas"
+    ]
   },
   "94": {
     "price_thb_entry": 549000,
@@ -729,11 +739,18 @@
   },
   "139": {
     "price_thb_entry": 629900,
-    "source": "New model added 25 Nov 2026. Price 629,900: car250.com/?p=292626 (BYD price table, updated 19 May 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 410 km NEDC (ATTO 2 Dynamic): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 · Consumption calculated 12.5 kWh/100km = battery 51.13 kWh / official range 410 km NEDC (not a published consumption figure): reverautomotive.com/en/model/atto2/tech-spec (Thai distributor), read 5 Dec 2026",
+    "source": "New model added 25 Nov 2026. Price 629,900: car250.com/?p=292626 (BYD price table, updated 19 May 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 410 km NEDC (ATTO 2 Dynamic): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 · Consumption calculated 12.5 kWh/100km = battery 51.13 kWh / official range 410 km NEDC (not a published consumption figure): reverautomotive.com/en/model/atto2/tech-spec (Thai distributor), read 5 Dec 2026 · ADAS (Dynamic) checked 14 Dec 2026: reverautomotive.com/en/model/atto2/tech-spec (parking = rear radars)",
     "collected_on": "2026-11-25",
     "estimated": [],
     "ev_range_km": 410,
-    "economy": 8.02
+    "economy": 8.02,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": false
+    }
   },
   "140": {
     "price_thb_entry": 599900,
@@ -862,14 +879,23 @@
   },
   "154": {
     "price_thb_entry": 699900,
-    "source": "Price 699,900 (official): chery-thailand.com/models/v23 (checked 5 Dec 2026) · New model added 25 Nov 2026. Price 759,900: car250.com/chery-q-ev-2026-11.html (Chery Q QLICK 469,900 regular); thansettakij.com/motor/654699 (V23 759,900). Not yet verified: horsepower, airbags, consumption, warranty · ASEAN NCAP 5★ (CHERY iCAUR V23): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026) · Specs checked 26 Nov 2026 — Length 4,220, boot 234 L: paultan.org/cn/2025/10/02/chery-v23-ev-launched-in-thailand · ground clearance 212 (China launch): carsguide.com.au · EV range 370 km NEDC (Chery V23 Plus 2WD): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 · Consumption 20.0 kWh/100km (maker figure, NEDC): https://www.autospinn.com/2026/04/chery-v23-official-price-and-specification-thailand-148952, read 5 Dec 2026 · EV range corrected 370 -> 360 km NEDC to match the same trim",
+    "source": "Price 699,900 (official): chery-thailand.com/models/v23 (checked 5 Dec 2026) · New model added 25 Nov 2026. Price 759,900: car250.com/chery-q-ev-2026-11.html (Chery Q QLICK 469,900 regular); thansettakij.com/motor/654699 (V23 759,900). Not yet verified: horsepower, airbags, consumption, warranty · ASEAN NCAP 5★ (CHERY iCAUR V23): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026) · Specs checked 26 Nov 2026 — Length 4,220, boot 234 L: paultan.org/cn/2025/10/02/chery-v23-ev-launched-in-thailand · ground clearance 212 (China launch): carsguide.com.au · EV range 370 km NEDC (Chery V23 Plus 2WD): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 · Consumption 20.0 kWh/100km (maker figure, NEDC): https://www.autospinn.com/2026/04/chery-v23-official-price-and-specification-thailand-148952, read 5 Dec 2026 · EV range corrected 370 -> 360 km NEDC to match the same trim · ADAS checked 14 Dec 2026, assuming the entry grade PLAY: chery-thailand.com V23 brochure 30 Sep 2025",
     "collected_on": "2026-11-26",
-    "estimated": [],
+    "estimated": [
+      "adas"
+    ],
     "asean_ncap_stars": 5,
     "ground_clearance_mm": 212,
     "cargo_l": 234,
     "ev_range_km": 360,
-    "economy": 5.0
+    "economy": 5.0,
+    "adas": {
+      "aeb": false,
+      "lane_assist": false,
+      "adaptive_cruise": false,
+      "parking_sensors": true,
+      "camera_360": false
+    }
   },
   "155": {
     "price_thb_entry": 649000,
@@ -1387,10 +1413,17 @@
   "209": {
     "price_thb_entry": 599900,
     "collected_on": "2026-12-02",
-    "source": "New model added 2 Dec 2026. Price 599,900 — Long Range Urban: car250.com/2569-2026-th-news-11-1.html (OMODA 4 EV Long Range Urban 599,900; 218 hp; 65.05 kWh; 570 km NEDC; Nov 2026). Not yet verified: airbags, consumption, warranty · EV range 570 km NEDC: car250.com/?p=494704 Omoda 4 EV Long Range Urban, read 3 Dec 2026 · Consumption calculated 11.4 kWh/100km = battery 65.05 kWh / official range 570 km NEDC (not a published consumption figure): https://www.car250.com/?p=494704, read 5 Dec 2026",
+    "source": "New model added 2 Dec 2026. Price 599,900 — Long Range Urban: car250.com/2569-2026-th-news-11-1.html (OMODA 4 EV Long Range Urban 599,900; 218 hp; 65.05 kWh; 570 km NEDC; Nov 2026). Not yet verified: airbags, consumption, warranty · EV range 570 km NEDC: car250.com/?p=494704 Omoda 4 EV Long Range Urban, read 3 Dec 2026 · Consumption calculated 11.4 kWh/100km = battery 65.05 kWh / official range 570 km NEDC (not a published consumption figure): https://www.car250.com/?p=494704, read 5 Dec 2026 · ADAS checked 14 Dec 2026: omodajaecoo.co.th/th/model/omoda-4-ev (parking sensors and surround camera not listed)",
     "estimated": [],
     "ev_range_km": 570,
-    "economy": 8.76
+    "economy": 8.76,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": null,
+      "camera_360": null
+    }
   },
   "210": {
     "price_thb_entry": 1699000,
