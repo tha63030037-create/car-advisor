@@ -1158,6 +1158,41 @@ def _car_links_for(picked_cars, limit=3):
     return links
 
 
+_LINK_GENERIC_MODEL = {"ev", "hev", "hybrid", "phev", "gt", "rs", "pro", "max", "plus", "mini", "s", "x", "e"}
+
+
+def _car_named_in(car, text):
+    """True when the car's full name, or its distinctive model name, appears in the text."""
+    low = re.sub(r"[  ]+", " ", (text or "").lower())
+    if car["name"].lower() in low:
+        return True
+    model = car.get("model", "").lower().strip()
+    if len(model) < 3 or model in _LINK_GENERIC_MODEL or model.isdigit():
+        return False
+    return bool(re.search(r"(?<![a-z0-9])" + re.escape(model) + r"(?![a-z0-9])", low))
+
+
+def _links_for_reply(reply, last_user, picked_cars, extra_links=(), limit=3):
+    """Car buttons must match what Roomi actually talked about. picked_cars is only the context sent to
+    the model (a budget browse can hold 8 cars, a scoring question can carry cars from earlier turns),
+    so show buttons for the cars named in the reply, else the cars the user named in this message."""
+    shown = [c for c in (picked_cars or []) if _car_named_in(c, reply)]
+    if not shown:
+        shown = [c for c in (picked_cars or []) if _car_named_in(c, last_user)]
+    links = _car_links_for(shown, limit=limit)
+    for extra in extra_links:
+        if extra["url"] == "/advisor":
+            links.insert(0, extra)
+        else:
+            links.append(extra)
+    return links
+
+
+def _fix_terms(reply):
+    """The model sometimes transliterates 'domain' badly (ดอมิน / โดมิน); use the plain word the site uses (7 แบบ)."""
+    return re.sub(r"ดอมิน|โดมิน|โดเมน", "แบบ", reply or "")
+
+
 def _clean_trim(text, max_len=1400):
     """Trim reply cleanly without slicing mid-word or mid-sentence."""
     t = re.sub(r"[^\u0000-\u024F\u0E00-\u0E7F\u2000-\u206F\u0E3F]", "", str(text or "")).strip()
@@ -1218,7 +1253,7 @@ HOW_IT_WORKS_CONTEXT = (
     "\n\n=== วิธีคิดคะแนนจับคู่ของ KUI CAR (จาก matching_config.py — อ้างอิงให้ตรงห้ามแต่งเกณฑ์อื่น) ===\n"
     "1) โครงสร้าง 5 ด้านหลัก + น้ำหนักที่ผู้ใช้เลือกเอง (3 = สำคัญที่สุด, 2 = สำคัญ, 1 = ไม่ค่อยสำคัญ):\n"
     "   - งบประมาณ (budget): ราคาระหว่าง 70%–100% ของงบ ได้เต็ม 100%; เกินงบคะแนนลดเป็นเส้นตรงถึง 0% ที่เพดานงบ (0% / +10% / +15% / +20% ตามที่เลือก); ต่ำกว่าช่วง 70% ก็ทยอยลดลงตามสัดส่วน\n"
-    "   - การใช้งานจริง 7 โดเมน (lifestyle) วัดจากสเปกกายภาพล้วนๆ ไม่เดา: "
+    "   - การใช้งานจริง 7 แบบ (lifestyle — เรียกว่า '7 แบบ' เสมอ ห้ามใช้คำทับศัพท์ domain) วัดจากสเปกกายภาพล้วนๆ ไม่เดา: "
     "ขับในเมือง (ค่าพลังงาน/กม. น้ำหนัก 2x + ความยาวรถเทียบซองจอด 5 ม.), "
     "ขับทางไกล (ระยะวิ่ง EV + ท้ายรถ 250–400 ลิตร + ค่าพลังงานทางไกล/กม.), "
     "ทางลุย/น้ำท่วม (ใต้ท้อง 150–210 มม. + ขับเคลื่อน AWD/4WD), "
@@ -1326,15 +1361,16 @@ def consult_turn(req):
     if guardrail_resp is not None:
         return guardrail_resp
     car_links = _car_links_for(picked_cars, limit=3)
+    extra_links = []
     if last_user and START_RECOMMEND_RE.search(last_user):
         adv_link = {"label": "🎯 ไปหน้าตอบ 5 ข้อ หาคันที่ใช่", "url": "/advisor", "kind": "internal"}
-        if not any(l.get("url") == "/advisor" for l in car_links):
-            car_links = [adv_link] + car_links
+        extra_links.append(adv_link)
+        car_links = [adv_link] + car_links
     asks_scoring = bool(last_user and SCORING_DOMAIN_RE.search(last_user))
     if asks_scoring:
         hw_link = {"label": "📐 ดูสูตรคิดคะแนนเต็มของ KUI CAR", "url": "/how-it-works", "kind": "internal"}
-        if not any(l.get("url") == "/how-it-works" for l in car_links):
-            car_links.append(hw_link)
+        extra_links.append(hw_link)
+        car_links.append(hw_link)
     g = _graph_context({}, last_user, [c["id"] for c in picked_cars[:3]]) if picked_cars else None
     if g:
         ctx_txt = (ctx_txt + GRAPH_RULES + g["context"]).strip()
@@ -1393,11 +1429,12 @@ def consult_turn(req):
             denied_links = bool(car_links and re.search(r"ไม่มีลิง[ก์ค]|ส่งลิง[ก์ค]ไม่ได้|ไม่สามารถส่งลิง[ก์ค]", reply))
             if reply and not denied_links and (not allowed_cars or not _has_hallucinated_car(reply, allowed_cars, last_user)):
                 quick = qrs or default_quick
-                reply = _keep_known_citations(reply, g)
+                reply = _fix_terms(_keep_known_citations(reply, g))
                 return ChatResponse(
                     reply=reply, criteria={}, missing=[], ready=False,
                     next_topic=None, asked=[], quick_replies=quick[:3],
-                    engine="llm:" + provider, done=False, links=car_links,
+                    engine="llm:" + provider, done=False,
+                    links=_links_for_reply(reply, last_user, picked_cars, extra_links),
                     sources=_cited_sources(reply, g), graph_paths=(g or {}).get("paths", []),
                 )
             elif reply:
@@ -1410,7 +1447,7 @@ def consult_turn(req):
         reply = (
             "KUI CAR คิดคะแนนจาก 5 ด้านหลักตามน้ำหนักความสำคัญ 3/2/1 ที่ผู้ใช้เลือกครับ:\n"
             "1) งบประมาณ (70%–100% ของงบได้เต็ม เกินงบลดเป็นเส้นตรงถึง 0% ตามเพดานที่ยอมรับ)\n"
-            "2) การใช้งานจริง 7 โดเมน (ขับในเมือง, ทางไกล, ทางลุย/น้ำท่วม, บรรทุกของ, พาคนเยอะ, มีเด็กเล็ก, ขนของใหญ่) วัดจากสเปกกายภาพล้วนๆ\n"
+            "2) การใช้งานจริง 7 แบบ (ขับในเมือง, ทางไกล, ทางลุย/น้ำท่วม, บรรทุกของ, พาคนเยอะ, มีเด็กเล็ก, ขนของใหญ่) วัดจากสเปกกายภาพล้วนๆ\n"
             "3) รูปทรงและดีไซน์ 4) ขุมพลัง (น้ำมัน/ดีเซล/ไฮบริด/EV) 5) แบรนด์รถ\n"
             "ส่วนผลทดสอบชน NCAP กับค่าใช้จ่ายรายปีจะแสดงให้ดูแยกต่างหาก ไม่ได้นำไปบวก/หักในคะแนนรวมครับ ดูรายละเอียดเต็มได้จากลิงก์ด้านล่างเลย!"
         )
@@ -1445,7 +1482,8 @@ def consult_turn(req):
     return ChatResponse(
         reply=reply, criteria={}, missing=[], ready=False,
         next_topic=None, asked=[], quick_replies=default_quick,
-        engine="rules", done=False, links=car_links,
+        engine="rules", done=False,
+        links=_links_for_reply(reply, last_user, picked_cars, extra_links),
         sources=_cited_sources(reply, g), graph_paths=(g or {}).get("paths", []),
     )
 

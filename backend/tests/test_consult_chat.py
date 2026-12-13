@@ -221,3 +221,51 @@ def test_consult_comparison_followup_retains_both_cars_and_passes_guardrail(monk
     assert data["engine"] == "rules"
     assert any(l.get("url") == "/how-it-works" for l in data.get("links", []))
 
+
+
+def test_consult_links_follow_cars_named_in_reply_not_whole_budget_browse(monkeypatch):
+    """A budget browse sends up to 8 cars to the model; the buttons must show the car Roomi recommends,
+    not the first cars of the browse list (pickups appeared under a family-car answer)."""
+    import app.chat as chat
+
+    msgs = [chat.ChatMessage(role="user", content="งบ 9 แสน มีลูก 2 คน ขับในเมือง แนะนำหน่อย")]
+    _, _, picked = chat._consult_car_context(msgs)
+    assert len(picked) >= 4
+    chosen = picked[3]
+
+    monkeypatch.setattr(chat, "pick_provider", lambda: ("fake", "k"))
+    monkeypatch.setattr(
+        chat, "_call_llm",
+        lambda *a, **k: '{"reply": "แนะนำ %s ครับ เหมาะกับครอบครัวในเมือง", "quick_replies": []}' % chosen["name"],
+    )
+    r = client.post(
+        "/api/chat",
+        json={"messages": [m.model_dump() for m in msgs], "criteria": {}, "asked": [], "intent": "consult"},
+    )
+    assert r.status_code == 200
+    data = r.json()
+    car_urls = [l["url"] for l in data.get("links", []) if l["url"].startswith("/car/")]
+    assert car_urls == ["/car/%s" % chosen["id"]], car_urls
+
+
+def test_consult_scoring_question_does_not_show_car_buttons_from_earlier_turns(monkeypatch):
+    import app.chat as chat
+
+    monkeypatch.setattr(chat, "pick_provider", lambda: (None, None))
+    msgs = [
+        {"role": "user", "content": "Omoda 4 EV ดีไหม"},
+        {"role": "assistant", "content": "Omoda 4 EV เหมาะกับขับในเมืองครับ"},
+        {"role": "user", "content": "KUI CAR ให้คะแนนรถยังไง"},
+    ]
+    r = client.post("/api/chat", json={"messages": msgs, "criteria": {}, "asked": [], "intent": "consult"})
+    assert r.status_code == 200
+    links = r.json().get("links", [])
+    assert not any(l["url"].startswith("/car/") for l in links), links
+    assert any(l["url"] == "/how-it-works" for l in links)
+
+
+def test_fix_terms_replaces_bad_domain_transliteration():
+    import app.chat as chat
+
+    assert chat._fix_terms("การใช้งานจริง (7 ดอมิน)") == "การใช้งานจริง (7 แบบ)"
+    assert chat._fix_terms("7 โดเมน") == "7 แบบ"
