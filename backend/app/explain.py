@@ -326,6 +326,10 @@ def explain_problems(text: str, top: List[Dict[str, Any]], budget: int, allowed_
 
 
 def _clean_reply(text):
+    # models write car names with no-break spaces / hyphens ("BYD\u202fAtto\u202f2", "D\u2011Max"),
+    # which then fail the name check
+    text = re.sub(r"[\u00a0\u2000-\u200a\u202f]", " ", text)
+    text = re.sub(r"[\u2010-\u2012]", "-", text)
     text = re.sub(r"[\u200b-\u200f\u2060\ufeff]", "", text)
     # field names the model sometimes cites as if they were sources, e.g. "[vs_rank1]"
     text = re.sub(r"\[\s*(S\d+)\s*\]", r"[\1]", text)  # "[ S1 ]" -> "[S1]"
@@ -424,6 +428,8 @@ def _run_llm_grounded(prompt: str, payload: Dict[str, Any], allowed: List[Dict[s
         if not text:
             return None, None, None
         if not text_is_grounded(text, allowed):
+            print("[explain] names missing from reply:", [r["name"] for r in allowed if r["name"] not in text],
+                  "| start:", ascii(text[:160]))
             problems = ["ต้องเขียนชื่อรุ่นเต็มตามที่ให้มาให้ครบทุกคัน (%s) และห้ามพูดถึงรถรุ่นอื่น"
                         % ", ".join(r["name"] for r in allowed)]
         else:
@@ -431,7 +437,7 @@ def _run_llm_grounded(prompt: str, payload: Dict[str, Any], allowed: List[Dict[s
         if not problems:
             text = _keep_known_citations(text, g)
             return text, "llm:" + provider, _cited_sources(text, g)
-        print("[explain] LLM text failed the fact check:", problems[:3])
+        print("[explain] LLM text failed the fact check:", problems[:3], "| reply:", text[:600].replace("\n", " / "))
         msgs = msgs + [{"role": "assistant", "content": text},
                        {"role": "user", "content": "\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E21\u0E35\u0E02\u0E49\u0E2D\u0E1C\u0E34\u0E14\u0E1E\u0E25\u0E32\u0E14 \u0E41\u0E01\u0E49\u0E41\u0E25\u0E49\u0E27\u0E40\u0E02\u0E35\u0E22\u0E19\u0E43\u0E2B\u0E21\u0E48\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14:\n- " + "\n- ".join(problems)}]
     return None, None, None

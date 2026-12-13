@@ -255,3 +255,7 @@ def test_short_car_names_get_one_retry_before_template(monkeypatch):
     monkeypatch.setattr(ex, "_call_llm", lambda *a: calls.append(1) or (short if len(calls) == 1 else full))
     out = ex.explain(c)
     assert out["engine"] == "llm:groq" and len(calls) == 2
+
+
+def test_clean_reply_normalises_special_spaces_and_hyphens_in_car_names():
+    assert ex._clean_reply("BYD\u202fAtto\u00a02 กับ Isuzu D\u2011Max") == "BYD Atto 2 กับ Isuzu D-Max"
