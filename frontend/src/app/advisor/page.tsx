@@ -12,6 +12,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CarPhoto, useCatalogue } from "../components/Site";
+import { CloseCall } from "../components/CloseCall";
 import { FlowCompareDetails } from "../components/FlowCompareDetails";
 import { FlowStepper } from "../components/FlowStepper";
 import {
@@ -650,6 +651,16 @@ export default function Advisor() {
                 <div className="alert">ยังไม่มีรถที่ผ่านเงื่อนไข ลองขยายงบหรือปรับเงื่อนไขที่ปุ่ม “ปรับเงื่อนไขสด” ด้านบน</div>
               ) : (
                 <div className="rank-list" aria-label="ผลการจัดอันดับรถ">
+                  <CloseCall
+                    cars={results.map((r) => {
+                      const d = details[r.id];
+                      return {
+                        id: r.id, name: r.name, score: r.score, price: r.price,
+                        yearly: r.annual_cost?.total ?? d?.annual_cost?.total ?? null,
+                        spec: d && { length: d.length_mm ?? null, stars: d.crash_stars ?? null },
+                      };
+                    })}
+                  />
                   <div className="rl-top">
                     <span>เลือกเทียบได้สูงสุด {COMPARE_MAX} คัน แล้วกด <b>“เทียบด้วย AI”</b> ด้านล่าง หรือกด <b>“✅ เลือกคันนี้”</b> ไปดูคู่มือโชว์รูมทันที</span>
                     <button type="button" className="survey-pill" onClick={() => setSurveyOpen(true)}>📝 ประเมินระบบ (SUS 2 นาที)</button>
@@ -899,6 +910,15 @@ export default function Advisor() {
                 </div>
               </div>
 
+              <CloseCall
+                cars={pickedCompareCars.map(({ id, base, r, d, ac }) => ({
+                  id, name: base.name, price: base.price,
+                  score: ac?.score ?? r?.score ?? null,
+                  yearly: r?.annual_cost?.total ?? d?.annual_cost?.total ?? null,
+                  spec: d ? { length: d.length_mm ?? null, stars: d.crash_stars ?? null } : undefined,
+                }))}
+              />
+
               {/* AI Compare Verdict Card */}
               <div className="ai-explain" style={{ marginTop: 16 }}>
                 <div className="aie-head">
@@ -1131,6 +1151,13 @@ export default function Advisor() {
         .adv .sbtn.pri { border-color: #D9CCFF; background: var(--wash); color: var(--acc); }
         .adv .sbtn.ghost { color: var(--mut); }
 
+        .adv .close-call { background: #FFF8E6; border: 1.5px solid #F2D58A; border-radius: 16px; padding: 12px 16px; margin: 14px 0; font-size: 13.5px; color: var(--ink); }
+        .adv .close-call .cc-title { font-size: 15px; }
+        .adv .close-call p { margin: 4px 0 0; color: var(--mut); }
+        .adv .close-call ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+        .adv .close-call li { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+        .adv .close-call li strong { min-width: 170px; }
+        .adv .close-call .cc-note { font-size: 12px; margin-top: 8px; }
         .adv .ai-explain { background: #fff; border: 1.5px solid #D9CCFF; border-radius: 20px; padding: 16px 18px; box-shadow: 0 8px 24px rgba(90,0,214,.08); margin-bottom: 16px; }
         .adv .aie-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
         .adv .aie-av { width: 42px; height: 42px; border-radius: 50%; background: var(--wash); }
