@@ -123,3 +123,29 @@ def test_clean_reply_drops_zero_width_and_english_cargo():
 def test_clean_reply_drops_payload_field_names_used_as_citations():
     out = ex._clean_reply("แพงกว่าอันดับ 1 อยู่ 139,100 บาท [vs_rank1] ครับ [S16]")
     assert out == "แพงกว่าอันดับ 1 อยู่ 139,100 บาท ครับ [S16]"
+
+
+def test_per_km_facts_and_vs_rank1():
+    c, top = _top_city_kids()
+    assert [ex._per_km(r) for r in top] == [0.75, 0.68, 0.67]
+    assert ex._group_facts(top)["ค่าน้ำมันหรือค่าไฟต่อ กม. ต่ำที่สุด"] == "Changan Nevo Q05"
+    assert "ค่าพลังงานต่อ กม. ต่ำกว่าอันดับ 1 (0.68 เทียบกับ 0.75 บาท/กม.)" in ex._vs_first(top[1], top[0])
+
+
+def test_fact_check_catches_wrong_cheapest_per_km_without_car_name_in_sentence():
+    c, top = _top_city_kids()
+    # live run 13 Dec: said about rank 1 (the dearest per km), car not named in that sentence
+    bad = ("อันดับ 1 BYD Atto 2\nรูมเลือกรุ่นนี้ให้คุณครับ ตัวรถสั้นที่สุด "
+           "อีกทั้งค่าไฟต่อกม. ต่ำสุดที่ประมาณ 0.75 บาท/กม. ทำให้ค่าใช้จ่ายต่อปีอยู่ที่ประมาณ 13,822 บาท\n"
+           "อันดับ 2 Omoda 4 EV ดีครับ\nอันดับ 3 Changan Nevo Q05 ดีครับ")
+    probs = " | ".join(ex.explain_problems(bad, top, c.budget))
+    assert "ต่อ กม. ต่ำที่สุดคือ Changan Nevo Q05 ไม่ใช่ BYD Atto 2" in probs
+
+
+def test_fact_check_per_km_correct_and_invented_values():
+    c, top = _top_city_kids()
+    good = ("อันดับ 1 BYD Atto 2 ค่าไฟ 0.75 บาท/กม. ครับ\nอันดับ 2 Omoda 4 EV ค่าไฟ 0.68 บาท/กม. ครับ\n"
+            "อันดับ 3 Changan Nevo Q05 ค่าไฟต่อกม. 0.67 บาท/กม. ต่ำที่สุดในกลุ่มครับ")
+    assert ex.explain_problems(good, top, c.budget) == []
+    wrong = good.replace("0.68 บาท/กม.", "0.55 บาท/กม.")
+    assert any("0.55" in p for p in ex.explain_problems(wrong, top, c.budget))

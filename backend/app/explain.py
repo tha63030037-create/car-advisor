@@ -68,6 +68,7 @@ def _facts(r: Dict[str, Any]) -> Dict[str, Any]:
                       for l in r["lifestyle_detail"]],
         "estimated_fields": r["estimated_fields"],
         "length_mm": r.get("length_mm"),
+        "energy_cost_baht_per_km": _per_km(r),
     }
 
 
@@ -100,7 +101,23 @@ def _vs_first(r, first):
         dc = ca - cb
         out.append("ค่าใช้จ่ายต่อปีเท่ากับอันดับ 1" if dc == 0 else
                    "ค่าใช้จ่ายต่อปี%sอันดับ 1 อยู่ %s บาท" % ("มากกว่า" if dc > 0 else "น้อยกว่า", _baht(abs(dc))))
+    ka, kb = _per_km(r), _per_km(first)
+    if ka and kb:
+        out.append("ค่าพลังงานต่อ กม. เท่ากับอันดับ 1" if ka == kb else
+                   "ค่าพลังงานต่อ กม. %sอันดับ 1 (%.2f เทียบกับ %.2f บาท/กม.)" % ("สูงกว่า" if ka > kb else "ต่ำกว่า", ka, kb))
     return out
+
+
+def _per_km(r):
+    """Energy cost in baht per km (fuel or electricity), from the official economy figure."""
+    econ = r.get("economy")
+    if not econ:
+        return None
+    if r.get("fuelType") == "ev" or r.get("economy_unit") == "km/kWh":
+        unit_price = cfg.EV_PRICE_THB_PER_KWH
+    else:
+        unit_price = cfg.FUEL_PRICE_THB.get(r.get("fuelType"))
+    return round(unit_price / float(econ), 2) if unit_price else None
 
 
 def _lowest(top, key):
@@ -115,7 +132,8 @@ def _group_facts(top):
     facts = {}
     for label, key in (("ราคาถูกที่สุด", lambda r: r["price"]),
                        ("ค่าใช้จ่ายต่อปีน้อยที่สุด", lambda r: (r.get("annual_cost") or {}).get("total")),
-                       ("ตัวรถสั้นที่สุด", lambda r: r.get("length_mm"))):
+                       ("ตัวรถสั้นที่สุด", lambda r: r.get("length_mm")),
+                       ("ค่าน้ำมันหรือค่าไฟต่อ กม. ต่ำที่สุด", _per_km)):
         names = _lowest(top, key)
         if names:
             facts[label] = " และ ".join(names)
@@ -137,6 +155,14 @@ _SHORTER_RE = re.compile(r"(?:สั้น|เล็ก)กว่า")
 _LONGER_RE = re.compile(r"(?:ยาว|ใหญ่)กว่า")
 _LENGTH_WORD_RE = re.compile(r"ยาว|มม|ตัวรถ|ขนาด")
 _LOWEST_RE = re.compile(r"(?:ต่ำ|ถูก|ประหยัด|น้อย)(?:ที่)?สุด")
+_PER_KM_RE = re.compile(r"ต่อ\s*(?:กม|กิโล)|/\s*กม")
+_KM_NUM_RE = re.compile(r"(\d+(?:\.\d+)?)\s*บาท\s*(?:/|ต่อ)\s*(?:กม|กิโล)")
+
+
+def _numbers_before_per_km(sent):
+    return [float(x) for x in _KM_NUM_RE.findall(sent)]
+
+
 _EN_WORDS = {"พื้นที่ cargo": "พื้นที่ท้ายรถ", "cargo": "พื้นที่ท้ายรถ", "trunk": "ท้ายรถ", "boot space": "พื้นที่ท้ายรถ"}
 
 
@@ -165,7 +191,8 @@ def _segments(text, top):
 
 
 def _sentences(s):
-    return [x for x in re.split(r"(?<=ครับ)|(?<=ค่ะ)|[\n.]", s) if x and x.strip()]
+    # a "." right after a Thai letter or digit is an abbreviation ("กม.", "มม.") or a decimal, not a sentence end
+    return [x for x in re.split(r"(?<=ครับ)|(?<=ค่ะ)|\n|(?<![\u0E00-\u0E7F0-9])\.", s) if x and x.strip()]
 
 
 def explain_problems(text: str, top: List[Dict[str, Any]], budget: int, allowed_numbers=None) -> List[str]:
@@ -198,23 +225,35 @@ def explain_problems(text: str, top: List[Dict[str, Any]], budget: int, allowed_
     in_budget = [r for r in top if r["price"] <= budget]
     cheapest_cost_in_budget = set(_lowest(in_budget, lambda r: (r.get("annual_cost") or {}).get("total")))
     cheapest_price = set(_lowest(top, lambda r: r["price"]))
-    for sent in _sentences(text):
-        if not _LOWEST_RE.search(sent):
-            continue
-        first_named = None
-        pos = len(sent)
-        for n in names:
-            i = sent.find(n)
-            if 0 <= i < pos:
-                first_named, pos = n, i
-        if not first_named:
-            continue
-        if "ต่อปี" in sent:
-            ok = cheapest_cost_in_budget if "ในงบ" in sent else cheapest_cost
-            if ok and first_named not in ok:
-                problems.append("ค่าใช้จ่ายต่อปีน้อยที่สุดคือ %s ไม่ใช่ %s" % (" และ ".join(sorted(ok)), first_named))
-        elif "ราคา" in sent and first_named not in cheapest_price:
-            problems.append("ราคาถูกที่สุดคือ %s ไม่ใช่ %s" % (" และ ".join(sorted(cheapest_price)), first_named))
+    cheapest_km = set(_lowest(top, _per_km))
+    km_values = [v for v in (_per_km(r) for r in top) if v]
+    # sentences with the car they talk about: the first car named in the sentence, else the car of its paragraph
+    chunks = [(by_rank[k]["name"] if k in by_rank else None, seg) for k, seg in segs.items()] or [(None, text)]
+    for owner, chunk in chunks:
+        for sent in _sentences(chunk):
+            first_named, pos = owner, len(sent)
+            for n in names:
+                i = sent.find(n)
+                if 0 <= i < pos:
+                    first_named, pos = n, i
+            per_km = bool(_PER_KM_RE.search(sent))
+            if per_km and km_values:
+                for v in _numbers_before_per_km(sent):
+                    if all(abs(v - k) > 0.02 for k in km_values):
+                        problems.append("ค่าพลังงาน %.2f บาท/กม. ไม่ตรงกับข้อมูล (มีแค่ %s)"
+                                        % (v, ", ".join("%.2f" % k for k in km_values)))
+            if not first_named or not _LOWEST_RE.search(sent):
+                continue
+            if per_km:
+                if cheapest_km and first_named not in cheapest_km:
+                    problems.append("ค่าน้ำมันหรือค่าไฟต่อ กม. ต่ำที่สุดคือ %s ไม่ใช่ %s"
+                                    % (" และ ".join(sorted(cheapest_km)), first_named))
+            elif "ต่อปี" in sent:
+                ok = cheapest_cost_in_budget if "ในงบ" in sent else cheapest_cost
+                if ok and first_named not in ok:
+                    problems.append("ค่าใช้จ่ายต่อปีน้อยที่สุดคือ %s ไม่ใช่ %s" % (" และ ".join(sorted(ok)), first_named))
+            elif "ราคา" in sent and first_named not in cheapest_price:
+                problems.append("ราคาถูกที่สุดคือ %s ไม่ใช่ %s" % (" และ ".join(sorted(cheapest_price)), first_named))
     if allowed_numbers is not None:
         bad = sorted({n for n in _numbers(text) if n >= 1000 and n not in allowed_numbers
                       and not (2000 <= n <= 2100 or 2500 <= n <= 2600)})
