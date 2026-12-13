@@ -536,6 +536,9 @@ def _score_car(car, c, weights, cost):
     """Score one car against criteria + weights without dropping cars that fail filters."""
     s_budget = score_budget(car["price"], c.budget, c.budget_stretch, c.budget_min)
     s_life, life_detail = score_lifestyle(car, c.lifestyles)
+    # above the ceiling (only reachable when cars are compared by id): no budget marks, not the middle score
+    if s_budget is None:
+        s_budget = 0.0
     scores = {
         "budget": s_budget,
         "lifestyle": s_life,

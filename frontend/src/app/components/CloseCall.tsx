@@ -58,7 +58,7 @@ export function CloseCall({ cars }: { cars: CloseCar[] }) {
       </ul>
       <p className="cc-note">
         {close.length > shown.length && `และอีก ${close.length - shown.length} คันที่คะแนนใกล้กัน · `}
-        คะแนนเข้ากันยังไม่รวมผลทดสอบชน
+        คะแนนเท่ากันเรียงคันที่ราคาใกล้งบกว่าก่อน · คะแนนเข้ากันยังไม่รวมผลทดสอบชน
       </p>
     </div>
   );

@@ -316,3 +316,18 @@ def test_no_preference_is_full_marks_but_never_a_strong_point():
     for row in r["results"]:
         assert row["criteria"]["design"] == row["criteria"]["brand"] == row["criteria"]["powertrain"] == 1.0
         assert [t["key"] for t in row["top_criteria"]] and {t["key"] for t in row["top_criteria"]} <= {"budget", "lifestyle"}
+
+
+def test_compared_car_far_over_budget_gets_no_budget_marks():
+    from app.matching import score_specific_cars
+    car = BY_NAME["Honda e:N2"]
+    row = score_specific_cars([car["id"]], Criteria(budget=int(car["price"] / 1.43), lifestyles=["city"]))[0]
+    assert row["price_score"] == 0.0 and row["contribution"]["budget"] == 0.0
+
+
+def test_close_body_types_work_both_ways():
+    from app.matching_config import BODY_SIMILAR
+    for a in ("suv", "ppv", "mpv", "pickup", "sedan", "hatchback"):
+        for b in BODY_SIMILAR[a]:
+            if b != "coupe":
+                assert a in BODY_SIMILAR[b], (a, b)

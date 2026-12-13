@@ -114,7 +114,7 @@ BODY_SIMILAR = {
     "hatchback": ["sedan"],
     "coupe": ["sedan"],
     "suv": ["ppv", "mpv"],
-    "ppv": ["suv", "pickup"],
+    "ppv": ["suv", "pickup", "mpv"],
     "mpv": ["suv", "ppv"],
     "pickup": ["ppv"],
 }
