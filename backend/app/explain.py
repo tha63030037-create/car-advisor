@@ -178,6 +178,24 @@ _KM_NUM_RE = re.compile(r"(\d+(?:\.\d+)?)\s*บาท\s*(?:/|ต่อ)\s*(?:ก
 _NAMED_AFTER_RE = re.compile(r"\s*(?:คือ|ได้แก่|เป็นของ)\s*")
 
 
+_METRIC_RES = (("per_km", re.compile(r"ต่อ\s*(?:กม|กิโล)|/\s*กม")),
+               ("yearly", re.compile(r"ต่อปี|รายปี|/\s*ปี")),
+               ("price", re.compile(r"ราคา")),
+               ("other", re.compile(r"ยาว|สั้น|กว้าง|แรงม้า|กำลัง|ท้าย|ใต้ท้อง|ระยะ|ที่นั่ง|ประกัน")))
+
+
+def _claim_metric(lead, claim):
+    """per_km / yearly / price / other / None: the keyword nearest before a "lowest" claim."""
+    best, pos = None, -1
+    for name, rx in _METRIC_RES:
+        for m in rx.finditer(lead):
+            if m.end() > pos:
+                best, pos = name, m.end()
+    if best is None and claim.startswith("ถูก"):
+        return "price"
+    return best
+
+
 def _numbers_before_per_km(sent):
     return [float(x) for x in _KM_NUM_RE.findall(sent)]
 
@@ -319,15 +337,18 @@ def explain_problems(text: str, top: List[Dict[str, Any]], budget: int, allowed_
                     car = before[-1] if before else owner
                 if not car:
                     continue
-                if per_km:
+                # what is "lowest" is decided by the words closest before the claim, not by
+                # anything else the sentence happens to mention
+                metric = _claim_metric(lead, m.group(0))
+                if metric == "per_km":
                     if cheapest_km and car not in cheapest_km:
                         problems.append("ค่าน้ำมันหรือค่าไฟต่อ กม. ต่ำที่สุดคือ %s ไม่ใช่ %s"
                                         % (" และ ".join(sorted(cheapest_km)), car))
-                elif "ต่อปี" in sent:
+                elif metric == "yearly":
                     ok = cheapest_cost_in_budget if "ในงบ" in sent else cheapest_cost
                     if ok and car not in ok:
                         problems.append("ค่าใช้จ่ายต่อปีน้อยที่สุดคือ %s ไม่ใช่ %s" % (" และ ".join(sorted(ok)), car))
-                elif ("ราคา" in lead[-15:] or m.group(0).startswith("ถูก")) and car not in cheapest_price:
+                elif metric == "price" and car not in cheapest_price:
                     problems.append("ราคาถูกที่สุดคือ %s ไม่ใช่ %s" % (" และ ".join(sorted(cheapest_price)), car))
     problems += _claim_problems(chunks, top, budget)
     if allowed_numbers is not None:

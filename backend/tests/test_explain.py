@@ -304,3 +304,15 @@ def test_groq_requests_reserve_only_what_a_reply_needs(monkeypatch):
     except RuntimeError:
         pass
     assert dict(seen) == {"openai/gpt-oss-120b": 1800, "openai/gpt-oss-20b": 1800, "qwen/qwen3.8-27b": 950}
+
+
+def test_fact_check_metric_is_the_one_next_to_the_claim():
+    c, top = _top_city_kids()
+    # live false alarms: a correct price claim followed by a per-km or yearly figure in the same sentence
+    for ok in ("BYD Atto 2 เป็นรถราคาถูกที่สุดในกลุ่ม ด้วยค่าพลังงานประมาณ 0.75 บาทต่อกม. ครับ",
+               "BYD Atto 2 ราคาถูกที่สุดในกลุ่ม แม้ค่าใช้จ่ายต่อปีจะสูงกว่าคันอื่นครับ",
+               "BYD Atto 2 ความยาวน้อยที่สุด จอดง่าย ค่าใช้จ่ายต่อปี 13,822 บาทครับ"):
+        assert ex.explain_problems(ok, top, c.budget) == [], ok
+    # still caught: per-km mentioned first, the wrong claim is about the yearly cost
+    probs = ex.explain_problems("BYD Atto 2 ค่าไฟต่อกม. 0.75 บาท ทำให้ค่าใช้จ่ายต่อปีต่ำที่สุดครับ", top, c.budget)
+    assert probs == ["ค่าใช้จ่ายต่อปีน้อยที่สุดคือ Changan Nevo Q05 ไม่ใช่ BYD Atto 2"]
