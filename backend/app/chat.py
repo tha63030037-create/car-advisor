@@ -1245,7 +1245,7 @@ UNSAFE_RE = re.compile(
 )
 CAR_DOMAIN_RE = re.compile(
     r"รถ|คัน|รุ่น|สเปก|ราคา|งบ|ผ่อน|ดาวน์|น้ำมัน|เบนซิน|ดีเซล|ไฮบริด|ไฟฟ้า|"
-    r"\bev\b|\bhev\b|\bphev\b|ศูนย์|โชว์รูม|อะไหล่|ทดสอบชน|ผลชน|ncap|ถุงลม|แรงม้า|"
+    r"\bev\b|\bhev\b|\bphev\b|ศูนย์|โชว์รูม|อะไหล่|ทดสอบชน|ผลชน|ปลอดภัย|ncap|ถุงลม|แรงม้า|"
     r"เกียร์|ยาง|แบต|ชาร์จ|กม|เบาะ|ที่นั่ง|ท้ายรถ|ขับ|จอด|ซ่อม|ประกัน|ไฟแนนซ์|มือสอง|"
     r"ใบขับขี่|ทะเบียน|กระบะ|เก๋ง|แฮทช์|ซีดาน|suv|mpv|ppv|คูเป้|pantip|พันทิป|รีวิว|"
     r"เทียบ|เปรียบเทียบ|ทดลองขับ|ลุยน้ำ|ช่วงล่าง|แอร์|เบรก|เบรค|กล้อง|เซ็นเซอร์|ประตู|"
@@ -1358,6 +1358,7 @@ def _consult_guardrail(last_user, picked_cars):
         or has_scoring_kw
         or bool(GREETING_OR_META_RE.search(last_user))
         or bool(START_RECOMMEND_RE.search(last_user))
+        or any(_car_named_in(c, last_user) for c in (picked_cars or []))  # naming a car we sell is in scope
         or (bool(picked_cars) and (bool(LINK_REQUEST_RE.search(last_user.lower())) or bool(CAR_FOLLOWUP_RE.search(last_user))))
     )
     if not in_scope:

@@ -234,3 +234,9 @@ def test_chat_retries_a_reply_with_a_wrong_fact_then_falls_back(monkeypatch):
     monkeypatch.setattr(chat, "_call_llm", lambda *a, **k: calls.append(1) or bad)
     out = client.post("/api/chat", json=body).json()
     assert out["engine"] == "rules" and len(calls) == 2
+
+
+def test_chat_question_about_a_named_car_is_not_off_topic():
+    for q in ("BYD Atto 2 ปลอดภัยไหม", "BYD Atto 2 ดีไหม"):
+        out = client.post("/api/chat", json={"intent": "consult", "messages": [{"role": "user", "content": q}]}).json()
+        assert not out["engine"].startswith("guardrail"), q
