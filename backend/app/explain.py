@@ -40,6 +40,7 @@ EXPLAIN_PROMPT = PERSONA + """
 
 กติกา
 - ใช้เฉพาะตัวเลขและคุณสมบัติที่อยู่ในข้อมูลที่ส่งมา ห้ามใช้ความรู้อื่นเกี่ยวกับรถรุ่นนั้น
+- ห้ามเทียบกับรถนอกข้อมูล เช่น "รถเบนซินทั่วไป" ถ้าไม่มีข้อแลกจากข้อมูล ไม่ต้องเขียนประโยค "ข้อแลกคือ"
 - เขียนภาษาไทยทั้งหมด ยกเว้นชื่อรุ่นรถและคำย่อ เช่น ISOFIX, EV, NCAP (ห้ามใช้คำอังกฤษอย่าง cargo, trunk)
 - ค่าที่อยู่ใน estimated_fields ต้องบอกว่าเป็นค่าประมาณ
 - ห้ามเปลี่ยนลำดับของรถ และห้ามพูดถึงรถรุ่นอื่นนอกจาก 3 คันนี้
@@ -270,6 +271,11 @@ def _valid_stars(r):
     return {int(v) for v in vals if v}
 
 
+# "สูงกว่ารถเบนซินทั่วไป": the data holds only the cars being shown, so this is never grounded
+_OUTSIDE_RE = re.compile(r"กว่า\s*(?:รถ|คัน|รุ่น)[^\s,.]{0,20}?(?:ทั่วไป|ในตลาด)"
+                         r"|กว่า\s*รถ(?:ยนต์)?\s*(?:เบนซิน|ดีเซล|น้ำมัน|สันดาป)")
+
+
 def _claim_problems(chunks, top, budget):
     """Checks tied to the car a sentence talks about; works with or without "อันดับ N" paragraphs."""
     problems = []
@@ -384,6 +390,8 @@ def explain_problems(text: str, top: List[Dict[str, Any]], budget: int, allowed_
                     problems.append("ราคาถูกที่สุดคือ %s ไม่ใช่ %s" % (" และ ".join(sorted(cheapest_price)), car))
     problems += _claim_problems(chunks, top, budget)
     problems += _tiny_differences(text, top)
+    if _OUTSIDE_RE.search(text):
+        problems.append("ห้ามเทียบกับรถที่ไม่มีในข้อมูล เช่น รถทั่วไปหรือรถเบนซินในตลาด")
     if allowed_numbers is not None:
         bad = sorted({n for n in _numbers(text) if n >= 1000 and n not in allowed_numbers
                       and not (2000 <= n <= 2100 or 2500 <= n <= 2600)})

@@ -438,3 +438,15 @@ def test_a_difference_of_one_baht_is_caught():
                "Omoda 4 EV แพงกว่าอันดับ 1 อยู่ 139,100 บาทครับ",
                "Omoda 4 EV ค่าไฟต่อ กม. ต่ำกว่า 0.68 บาทครับ"):
         assert ex.explain_problems(ok, top, c.budget) == [], ok
+
+
+def test_comparison_with_cars_outside_the_data_is_rejected():
+    res = _rec(_C(budget=1000000))
+    top = res["results"][:3]
+    bad = "อันดับ 1 %s\nข้อแลกคือค่าไฟต่อกม. สูงกว่ารถเบนซินทั่วไปเล็กน้อยครับ" % top[0]["name"]
+    ok = "อันดับ 1 %s\nข้อแลกคือค่าใช้จ่ายต่อปีมากกว่ารถอันดับ 2 ครับ" % top[0]["name"]
+    said = lambda t: any("ไม่มีในข้อมูล เช่น รถทั่วไป" in p for p in ex.explain_problems(t, top, 1000000))
+    assert said(bad)
+    assert said("ประหยัดกว่ารถทั่วไป")
+    assert not said(ok)
+    assert not said("ประหยัดน้ำมันกว่าอันดับ 3")
