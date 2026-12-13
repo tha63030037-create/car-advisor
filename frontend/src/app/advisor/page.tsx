@@ -515,7 +515,7 @@ export default function Advisor() {
             </div>
 
             <div className="qsec">
-              <div className="qsec-h"><span>2. การใช้งานหลัก (7 โดเมน)</span><small>เลือกได้หลายข้อ</small></div>
+              <div className="qsec-h"><span>2. การใช้งานหลัก (7 แบบ)</span><small>เลือกได้หลายข้อ</small></div>
               {UseChips()}
             </div>
 
