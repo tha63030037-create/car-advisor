@@ -45,7 +45,12 @@ def test_compare_explain_personalized_includes_overbudget_and_graphrag(monkeypat
     assert body["personalized"] is True
     assert body["engine"] == "template"
     assert set(body["ids"]) == {82, 83, 6}
-    assert body["winner_id"] == body["ids"][0]
+    top = max(c["score"] for c in body["cars"])
+    close = [c["id"] for c in body["cars"] if top - c["score"] <= 2]
+    if len(close) > 1:  # too close to call: no winner, the reason says how to choose
+        assert body["winner_id"] is None and body["tie_ids"] == close
+    else:
+        assert body["winner_id"] == body["ids"][0] and body["tie_ids"] == []
     assert body["winner_reason"]
     assert len(body["cars"]) == 3
     # Every car gets price_score & fit_score, even Corolla Cross which exceeds 800k + 10%

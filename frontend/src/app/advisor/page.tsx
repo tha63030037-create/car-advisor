@@ -859,6 +859,7 @@ export default function Advisor() {
                       ? { file: base.photo.angles[compareAngle], credit: base.photo.credit }
                       : base.photo;
                     const isWinner = !!(aiCompare?.personalized && aiCompare.winner_id === id);
+                    const isTied = !!aiCompare?.tie_ids?.includes(id);
                     const score = ac?.score ?? r?.score ?? null;
                     const priceScore = ac?.price_score ?? r?.price_score ?? null;
                     const fitScore = ac?.fit_score ?? r?.fit_score ?? null;
@@ -875,6 +876,7 @@ export default function Advisor() {
                         </Link>
                         <div className="cmp3-body">
                           {isWinner && <span className="cmp3-win">🏆 AI แนะนำเหมาะสุด</span>}
+                          {isTied && <span className="cmp3-win">🤝 สูสีกัน</span>}
                           <Link href={`/car/${id}`} className="cmp3-name">{base.name}</Link>
                           <div className="cmp3-price num">{baht(base.price)} บาท</div>
                           {(priceScore != null || fitScore != null) && (
@@ -925,7 +927,7 @@ export default function Advisor() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/mascot/room-avatar.png" alt="น้องรูม" className="aie-av" />
                   <div className="aie-title">
-                    <b>🤖 น้องรูม AI ช่วยเทียบและฟันธงจากโจทย์ 5 ข้อของคุณ</b>
+                    <b>🤖 น้องรูม AI ช่วยเทียบจากโจทย์ 5 ข้อของคุณ</b>
                     <span>
                       เทียบจากสเปกจริง + คะแนนตรงโจทย์รายคัน
                       {aiCompare?.engine && ` · ${aiCompare.engine.startsWith("llm") ? "AI + GraphRAG" : "สรุปจากสูตรระบบ"}`}
@@ -943,7 +945,7 @@ export default function Advisor() {
                 ) : aiCompare ? (
                   <>
                     {aiCompare.winner_reason && (
-                      <div className="cmp3-wbox">🏆 <b>เหมาะกับคุณที่สุด:</b> {aiCompare.winner_reason}</div>
+                      <div className="cmp3-wbox">{aiCompare.tie_ids?.length ? <>🤝 <b>สูสีกัน เลือกตามที่คุณให้ความสำคัญ:</b></> : <>🏆 <b>เหมาะกับคุณที่สุด:</b></>} {aiCompare.winner_reason}</div>
                     )}
                     <div className="aie-text">{aiCompare.text}</div>
                     {aiCompare.graph_paths && aiCompare.graph_paths.length > 0 && (

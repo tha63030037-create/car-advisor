@@ -10,7 +10,7 @@ a template built from the same numbers is returned, so the page never goes blank
 """
 import json
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 from pydantic import BaseModel, Field
 
 from app import llm_cache
@@ -361,7 +361,7 @@ def explain_problems(text: str, top: List[Dict[str, Any]], budget: int, allowed_
 
 
 _FIELDS = ("group_facts|vs_rank1|budget_status|safety_warning|estimated_fields|annual_cost|"
-           "energy_cost_baht_per_km|match_pct|price_score|fit_score|criteria_scores_0_100|over_budget|crash_test")
+           "energy_cost_baht_per_km|close_call|choose_by|max_gap_pct|match_pct|price_score|fit_score|criteria_scores_0_100|over_budget|crash_test")
 
 
 def _clean_reply(text):
@@ -602,7 +602,9 @@ COMPARE_EXPLAIN_PROMPT = PERSONA + """
 - ห้ามพูดเรื่องไฟแนนซ์หรือการจัดอันดับความน่าเชื่อถือของดาวชนข้ามสถาบัน NCAP
 - เขียนราคาและตัวเลขเป็นตัวเลขอารบิกพร้อมจุลภาค เช่น 1,399,000 บาท
 - ถ้ามี evidence (หลักฐานจาก GraphRAG) ให้ใส่รหัสหลักฐานต่อท้ายประโยคที่ใช้ข้อมูลนั้น เช่น [S2] ใช้เฉพาะรหัสที่ให้มา
-- ตอบเป็นข้อความธรรมดา ไม่ใช้ markdown ไม่เกิน 240 คำ"""
+- ตอบเป็นข้อความธรรมดา ไม่ใช้ markdown ไม่เกิน 240 คำ
+ถ้าข้อมูลมี close_call: รถเหล่านั้นสูสีกัน ห้ามฟันธงว่าคันใดดีที่สุด คุ้มที่สุด หรือเหมาะที่สุด ให้บอกว่าสูสีกัน แล้วบอกตาม choose_by ว่าคันไหนเหมาะถ้าเน้นเรื่องไหน โดยเขียนชื่อรุ่นขึ้นต้นประโยค
+"""
 
 
 def _unpersonalized_entry(car: Dict[str, Any]) -> Dict[str, Any]:
@@ -668,9 +670,54 @@ def _compare_facts(r: Dict[str, Any], personalized: bool) -> Dict[str, Any]:
     return out
 
 
+CLOSE_GAP = 2  # match points; the same value as frontend/src/app/components/CloseCall.tsx
+
+
+def _close_cars(entries: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """The cars tied with the best one (the best included), or [] when one car is clearly ahead."""
+    top = max(e["score"] for e in entries)
+    close = [e for e in entries if top - e["score"] <= CLOSE_GAP]
+    return close if len(close) > 1 else []
+
+
+def _edges(cars: List[Dict[str, Any]]) -> List[Tuple[str, Dict[str, Any]]]:
+    """(what the buyer may care about, the one car that wins on it). Ties and missing data give nothing."""
+    out = []
+    for label, value, best in (
+        ("ราคาถูกสุด", lambda e: e["price"], min),
+        ("ค่าใช้จ่ายต่อปีต่ำสุด", lambda e: (e.get("annual_cost") or {}).get("total"), min),
+        ("ตัวรถสั้น จอดง่าย", lambda e: e.get("length_mm"), min),
+        ("แรงม้าสูงสุด", lambda e: e.get("horsepower"), max),
+    ):
+        vals = [value(e) for e in cars]
+        if all(v is not None for v in vals) and vals.count(best(vals)) == 1:
+            out.append((label, cars[vals.index(best(vals))]))
+    stars = [e.get("crash_stars") for e in cars]
+    known = [v for v in stars if v is not None]
+    # an untested car is not a worse car, so only say which one has a good result to show
+    if known and max(known) >= 4 and stars.count(max(known)) == 1:
+        out.append(("ผลทดสอบชนที่ยืนยันแล้ว (%d ดาว)" % max(known), cars[stars.index(max(known))]))
+    return out
+
+
+def _trade_offs(edges: List[Tuple[str, Dict[str, Any]]]) -> str:
+    return "; ".join("%s เหมาะถ้าเน้น%s" % (car["name"], label) for label, car in edges)
+
+
+def _names(cars: List[Dict[str, Any]]) -> str:
+    names = [c["name"] for c in cars]
+    return ", ".join(names[:-1]) + " และ " + names[-1]
+
+
 def compare_template_text(entries: List[Dict[str, Any]], personalized: bool) -> str:
     parts = []
-    if personalized:
+    close = _close_cars(entries) if personalized else []
+    if close:
+        parts.append(
+            "สรุปสำหรับโจทย์ของคุณ: %s สูสีกัน คะแนนห่างกันไม่เกิน %d%% ยังไม่มีคันที่ชนะชัดครับ เลือกตามเรื่องที่คุณให้ความสำคัญได้เลย"
+            % (_names(close), CLOSE_GAP)
+        )
+    elif personalized:
         w = entries[0]
         parts.append(
             "สรุปสำหรับโจทย์ของคุณ: %s เข้ากับคุณที่สุด (%d%% · ด้านราคา %d/100 · การใช้งานและสเปก %d/100) ราคา %s บาท%s ครับ"
@@ -722,13 +769,24 @@ def explain_compare(req: CompareExplainRequest) -> Dict[str, Any]:
         entries = score_specific_cars(valid_ids, req.criteria)
         top = entries[0]
         top_labels = " และ".join(t["label"] for t in top.get("top_criteria", []))
-        winner_id: Optional[int] = top["id"]
-        winner_reason: Optional[str] = "เข้ากับคุณสูงสุด %d%% (ด้านราคา %d/100 · การใช้งานและสเปก %d/100%s)" % (
-            round(top["score"]), round(top["price_score"]), round(top["fit_score"]),
-            (" · เด่นเรื่อง" + top_labels) if top_labels else "",
-        )
+        close = _close_cars(entries)
+        if close:  # no winner to announce: say so and give the real choice between them
+            winner_id: Optional[int] = None
+            edges = _trade_offs(_edges(entries))
+            winner_reason: Optional[str] = "%s คะแนนห่างกันไม่เกิน %d%% · %s" % (
+                _names(close), CLOSE_GAP, edges or "สเปกหลักใกล้กันมาก ลองนั่งและขับจริงก่อนตัดสินใจ")
+        else:
+            winner_id = top["id"]
+            winner_reason = "เข้ากับคุณสูงสุด %d%% (ด้านราคา %d/100 · การใช้งานและสเปก %d/100%s)" % (
+                round(top["score"]), round(top["price_score"]), round(top["fit_score"]),
+                (" · เด่นเรื่อง" + top_labels) if top_labels else "",
+            )
+            others = [(label, car) for label, car in _edges(entries) if car["id"] != top["id"]]
+            if others:
+                winner_reason += " · ข้อแลก: " + _trade_offs(others)
     else:
         entries = [_unpersonalized_entry(by_id[cid]) for cid in valid_ids]
+        close = []
         winner_id = None
         winner_reason = None
 
@@ -749,6 +807,12 @@ def explain_compare(req: CompareExplainRequest) -> Dict[str, Any]:
         for f, e in zip(payload["cars"], entries):
             f["budget_status"] = _budget_status(e, budget)
     payload["group_facts"] = _group_facts(entries)
+    if close:
+        payload["close_call"] = {
+            "cars": [e["name"] for e in close],
+            "max_gap_pct": CLOSE_GAP,
+            "choose_by": [{"priority": label, "car": car["name"]} for label, car in _edges(entries)],
+        }
     allowed_numbers = _numbers(json.dumps(payload, ensure_ascii=False))
     text, engine, cited = _run_llm_grounded(
         COMPARE_EXPLAIN_PROMPT, payload, entries, g,
@@ -782,6 +846,7 @@ def explain_compare(req: CompareExplainRequest) -> Dict[str, Any]:
         "personalized": personalized,
         "winner_id": winner_id,
         "winner_reason": winner_reason,
+        "tie_ids": [e["id"] for e in close],
         "cars": cars_summary,
         **extra,
     }

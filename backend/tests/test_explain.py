@@ -359,3 +359,24 @@ def test_clean_reply_removes_field_names_quoted_to_the_customer():
     raw = ("ค่าใช้จ่ายน้อยที่สุดตาม group_facts. ไม่มีข้อมูลการทดสอบชน (ไม่มี safety_warning).  \n"
            "- ค่าไฟ  0.75 บาท")
     assert ex._clean_reply(raw) == "ค่าใช้จ่ายน้อยที่สุด. ไม่มีข้อมูลการทดสอบชน. \n- ค่าไฟ 0.75 บาท"
+
+
+def test_compare_does_not_name_a_winner_when_cars_are_tied(monkeypatch):
+    monkeypatch.setattr(ex, "pick_provider", lambda: (None, None))
+    c, top = _top_city_kids()
+    out = ex.explain_compare(ex.CompareExplainRequest(car_ids=[r["id"] for r in top], criteria=c))
+    assert out["winner_id"] is None and set(out["tie_ids"]) == {r["id"] for r in top}
+    assert "สูสีกัน" in out["text"] and "เข้ากับคุณที่สุด" not in out["text"]
+    assert "BYD Atto 2 เหมาะถ้าเน้นตัวรถสั้น" in out["winner_reason"]
+    assert "Changan Nevo Q05 เหมาะถ้าเน้นค่าใช้จ่ายต่อปีต่ำสุด" in out["winner_reason"]
+    assert ex.explain_problems(out["winner_reason"], top, c.budget) == []
+
+
+def test_compare_names_the_winner_and_its_trade_off_when_clearly_ahead(monkeypatch):
+    monkeypatch.setattr(ex, "pick_provider", lambda: (None, None))
+    c, top = _top_city_kids()
+    far = dict(top[1], score=top[0]["score"] - 10)
+    monkeypatch.setattr(ex, "score_specific_cars", lambda ids, crit: [top[0], far])
+    out = ex.explain_compare(ex.CompareExplainRequest(car_ids=[top[0]["id"], far["id"]], criteria=c))
+    assert out["winner_id"] == top[0]["id"] and out["tie_ids"] == []
+    assert "ข้อแลก" in out["winner_reason"] and "เข้ากับคุณที่สุด" in out["text"]

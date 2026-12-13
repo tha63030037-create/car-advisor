@@ -267,6 +267,8 @@ export interface CompareExplainResponse {
   personalized: boolean;
   winner_id: number | null;
   winner_reason: string | null;
+  /** cars too close to call; when set there is no winner */
+  tie_ids?: number[];
   cars: CompareExplainCarSummary[];
   sources?: GraphSource[];
   graph_paths?: GraphPath[];
