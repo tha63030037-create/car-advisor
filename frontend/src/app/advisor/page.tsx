@@ -1157,6 +1157,7 @@ export default function Advisor() {
         .adv .close-call ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
         .adv .close-call li { display: flex; flex-wrap: wrap; gap: 2px 14px; }
         .adv .close-call li strong { min-width: 170px; }
+        @media (max-width: 640px) { .adv .close-call li strong { flex-basis: 100%; } }
         .adv .close-call .cc-note { font-size: 12px; margin-top: 8px; }
         .adv .ai-explain { background: #fff; border: 1.5px solid #D9CCFF; border-radius: 20px; padding: 16px 18px; box-shadow: 0 8px 24px rgba(90,0,214,.08); margin-bottom: 16px; }
         .adv .aie-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
