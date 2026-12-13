@@ -23,7 +23,7 @@ import {
 } from "../lib/api";
 import {
   Answers, answersFromCriteria, BODY_CHOICES, budgetOf, buyerSpecs, DEFAULT_ZONES,
-  FUEL_CHOICES, matchRows, POPULAR_BRANDS, QUICK_BUDGETS, STATUS_ICON, STATUS_TH,
+  FUEL_CHOICES, kidsCrashNote, matchRows, POPULAR_BRANDS, QUICK_BUDGETS, STATUS_ICON, STATUS_TH,
   STRETCHES, USES,
 } from "../lib/trackback";
 
@@ -672,7 +672,9 @@ export default function Advisor() {
                     const specs = buyerSpecs(r, d, r.annual_cost);
                     const okCount = rows.filter((x) => x.status === "ok").length;
                     const asked = rows.filter((x) => x.status !== "na").length;
+                    const kidsNote = kidsCrashNote(a.uses, d);
                     const cons = [
+                      ...(kidsNote ? [kidsNote] : []),
                       ...r.lifestyle_detail.flatMap((l) => l.missing.map(formatMissingFeature)),
                       ...(r.safety_warning ? [`⚠️ ${r.safety_warning}`] : []),
                     ];
@@ -886,6 +888,7 @@ export default function Advisor() {
                             </div>
                           )}
                           {overBudget && <span className="over-tag" style={{ alignSelf: "start" }}>{overBudget.label}</span>}
+                          {kidsCrashNote(a.uses, d) && <span className="over-tag" style={{ alignSelf: "start" }}>{kidsCrashNote(a.uses, d)}</span>}
                           <div className="cmp3-meta">
                             <span>{BODY_TH[base.bodyType] || base.bodyType}</span>
                             <span>·</span>

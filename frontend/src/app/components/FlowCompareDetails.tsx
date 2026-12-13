@@ -245,13 +245,17 @@ export function FlowCompareDetails({
         key: `adas_${k}`,
         label,
         diffVal: (x) => {
-          if (!x.d?.adas) return "loading";
-          return x.d.adas[k] ? "1" : "0";
+          if (!x.d) return "loading";
+          const v = x.d.adas?.[k];
+          return v == null || (!v && x.d.estimated?.includes("adas")) ? "?" : v ? "1" : "0";
         },
         render: (x) => {
           if (!x.d) return <span className="mut">กำลังโหลด…</span>;
-          const has = Boolean(x.d.adas?.[k]);
-          return has ? <span className="fcmp-yes">✓ มี</span> : <span className="fcmp-no">– ไม่มี</span>;
+          const has = x.d.adas?.[k];
+          const est = !!x.d.estimated?.includes("adas");
+          // an unverified estimate is not proof the car lacks it
+          if (has == null || (!has && est)) return <span className="mut">ไม่มีข้อมูลยืนยัน</span>;
+          return has ? <span className="fcmp-yes">✓ มี{est ? " (ค่าประมาณ)" : ""}</span> : <span className="fcmp-no">– ไม่มี</span>;
         },
       })),
     ];

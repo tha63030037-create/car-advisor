@@ -221,6 +221,13 @@ export function buyerSpecs(car: CarLike, d?: CarDetail | null, annual?: { total:
   return tiles;
 }
 
+/** A family with a young child should hear that a car has no published crash test (low stars have their own warning). */
+export function kidsCrashNote(uses: string[], d?: CarDetail | null): string | null {
+  if (!uses.includes("kids") || !d) return null;
+  if (d.crash_stars != null || d.crash_tests?.length) return null;
+  return "⚠️ ยังไม่มีผลทดสอบชน (มีเด็กเล็ก ควรตรวจสอบก่อนซื้อ)";
+}
+
 export const STATUS_ICON: Record<Status, string> = { ok: "✓", mid: "~", no: "✗", na: "–" };
 export const STATUS_TH: Record<Status, string> = { ok: "ตรง", mid: "ใกล้เคียง", no: "ไม่ตรง", na: "ไม่ได้ระบุ" };
 
