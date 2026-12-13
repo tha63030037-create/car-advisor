@@ -108,11 +108,11 @@ export default function CarPage({ params }: { params: { id: string } }) {
           <div className="sb-copy">
             <span className="sb-kicker">🎉 ขั้นตอนที่ 4 · คันที่คุณเลือก</span>
             <strong>คุณเลือก {car.name} ({baht(car.price)} บาท) — พร้อมถือคู่มือไปโชว์รูมแล้ว!</strong>
-            <p>ด้านล่างนี้รวมเช็กลิสต์ถามเซลส์ การทดลองขับ คำถามคุยไฟแนนซ์ และเสียงผู้ใช้ Pantip ครบในหน้าเดียว</p>
+            <p>ด้านล่างนี้รวมคำถามให้ติ๊กตอนถามเซลส์ การทดลองขับ คำถามคุยไฟแนนซ์ และเสียงผู้ใช้ Pantip ครบในหน้าเดียว</p>
           </div>
           <div className="sb-acts">
-            <button type="button" className="btn btn-primary btn-s" onClick={() => { document.getElementById("prep")?.scrollIntoView({ behavior: "smooth" }); window.print(); }}>
-              🖨️ พิมพ์คู่มือโชว์รูม 1 แผ่น
+            <button type="button" className="btn btn-primary btn-s" onClick={() => { document.getElementById("prep")?.scrollIntoView({ behavior: "smooth" }); document.getElementById("prep-print")?.click(); }}>
+              ⬇️ ดาวน์โหลดคำถาม (PDF)
             </button>
             <Link href={`/chat?q=${encodeURIComponent(`เลือก ${car.name} แล้ว ช่วยเตรียมคำถามไปคุยกับโชว์รูมและไฟแนนซ์ให้หน่อย`)}`} className="btn btn-ghost btn-s">
               💬 ถามน้องรูมเรื่องคันนี้

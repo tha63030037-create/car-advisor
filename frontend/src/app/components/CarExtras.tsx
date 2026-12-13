@@ -103,124 +103,111 @@ export function OwnerVoices({ id, name }: { id: number; name: string }) {
   );
 }
 
-/** Formal question form for the showroom visit: the must-ask questions in 5 topic parts, answers written on the sheet.
- *  Print shows only this form (body.print-prep). Typed answers stay on this device. */
+/** Questions to take to the showroom: a tick list on screen, questions only on paper.
+ *  Print shows only this list (body.print-prep). Ticks stay on this device. */
 export function ShowroomPrep({ id }: { id: number; budget?: number | null }) {
   const [d, setD] = useState<Checklist | null>(null);
   const [err, setErr] = useState(false);
-  const [vals, setVals] = useState<Record<string, string>>({});
-  const key = `car-advisor:prep-form:${id}`;
+  const [asked, setAsked] = useState<Record<string, boolean>>({});
+  const key = `car-advisor:prep-asked:${id}`;
   useEffect(() => {
     getJSON<Checklist>(`/api/v2/cars/${id}/checklist`).then(setD).catch(() => setErr(true));
-    try { setVals(JSON.parse(localStorage.getItem(key) || "{}")); } catch { /* storage unavailable */ }
+    try { setAsked(JSON.parse(localStorage.getItem(key) || "{}")); } catch { /* storage unavailable */ }
   }, [id, key]);
   useEffect(() => {
     const off = () => document.body.classList.remove("print-prep");
     window.addEventListener("afterprint", off);
     return () => { window.removeEventListener("afterprint", off); off(); };
   }, []);
-  const set = (k: string, v: string) => {
-    const n = { ...vals, [k]: v };
-    setVals(n);
+  const toggle = (q: string) => {
+    const n = { ...asked, [q]: !asked[q] };
+    setAsked(n);
     try { localStorage.setItem(key, JSON.stringify(n)); } catch { /* storage unavailable */ }
   };
   const print = () => { document.body.classList.add("print-prep"); window.print(); };
   if (err) return null;
-  let n = 0;
   const parts = (d?.sections || []).filter((s) => s.must && s.must.length);
-  const today = new Date().toLocaleDateString("th-TH", { day: "numeric", month: "long", year: "numeric" });
+  const all = parts.flatMap((s) => s.must || []);
+  const done = all.filter((q) => asked[q]).length;
+  let n = 0;
   return (
     <section className="panel prep" id="prep">
       <div className="prep-bar no-print">
         <div>
-          <h2 className="h2">แบบบันทึกคำถามก่อนตัดสินใจซื้อรถยนต์</h2>
-          <p className="muted small">เตรียมคำถามไปถามที่โชว์รูม พิมพ์ออกมาเขียนคำตอบ หรือกรอกในหน้านี้ก็ได้ (เก็บไว้ในเครื่องนี้เท่านั้น)</p>
+          <h2 className="h2">คำถามพกไปโชว์รูม</h2>
+          <p className="muted small">ถามแล้วข้อไหนก็ติ๊กไว้ (เก็บในเครื่องนี้เท่านั้น) หรือบันทึกเป็น PDF ไปใช้</p>
         </div>
-        {d && <button type="button" className="btn btn-primary btn-s" onClick={print}>พิมพ์ / บันทึก PDF</button>}
+        {d && <button id="prep-print" type="button" className="btn btn-primary btn-s" onClick={print}>ดาวน์โหลด PDF</button>}
       </div>
       {!d && <div className="skeleton" style={{ height: 160 }} />}
       {d && d.summary && (
-        <div className="pf" aria-label="แบบบันทึกคำถามก่อนตัดสินใจซื้อรถยนต์">
+        <>
           <div className="pf-top">
-            <div><div className="pf-org">KUI CAR</div><div className="pf-title">แบบบันทึกคำถามก่อนตัดสินใจซื้อรถยนต์</div></div>
-            <div className="pf-date">ข้อมูล ณ วันที่ {today}<br />สำหรับนำไปใช้ที่โชว์รูม</div>
+            <div className="pf-title">คำถามก่อนตัดสินใจซื้อ {d.summary.name}</div>
+            <div className="pf-meta">KUI CAR · ราคาป้ายรุ่นเริ่มต้น {d.summary.price.toLocaleString("th-TH")} บาท · ข้อมูล ณ {new Date().toLocaleDateString("th-TH", { day: "numeric", month: "long", year: "numeric" })}</div>
           </div>
-          <table className="pf-info">
-            <tbody>
-              <tr><th>รุ่นรถ</th><td>{d.summary.name}</td><th>ราคาป้าย (รุ่นเริ่มต้น)</th><td>{d.summary.price.toLocaleString("th-TH")} บาท</td></tr>
-              <tr><th>โชว์รูม / สาขา</th><td><input aria-label="โชว์รูม / สาขา" value={vals.showroom || ""} onChange={(e) => set("showroom", e.target.value)} /></td><th>วันที่เข้าพบ</th><td><input aria-label="วันที่เข้าพบ" value={vals.visit || ""} onChange={(e) => set("visit", e.target.value)} /></td></tr>
-              <tr><th>ชื่อพนักงานขาย</th><td><input aria-label="ชื่อพนักงานขาย" value={vals.sales || ""} onChange={(e) => set("sales", e.target.value)} /></td><th>เบอร์ติดต่อ</th><td><input aria-label="เบอร์ติดต่อ" value={vals.tel || ""} onChange={(e) => set("tel", e.target.value)} /></td></tr>
-            </tbody>
-          </table>
-          <p className="pf-note">คำถามจัดเป็น 6 ส่วน: ส่วนแรกเป็นคำถามเฉพาะรุ่นจากข้อมูลของรุ่นนี้ ที่เหลือตามประเด็นที่ผู้ซื้อรถสอบถามจริงบน Pantip (วิเคราะห์จากกระทู้ 1,358 กระทู้ของรถ 120 รุ่น) โปรดบันทึกคำตอบไว้เพื่อเปรียบเทียบระหว่างโชว์รูม</p>
-          <table className="pf-q">
-            <thead><tr><th className="c-no">ข้อ</th><th className="c-q">คำถาม</th><th>คำตอบที่ได้รับ</th></tr></thead>
-            <tbody>
-              {parts.map((s) => (
-                <React.Fragment key={s.key}>
-                  <tr className="pf-sec"><td colSpan={3}>ส่วนที่ {s.title.replace(/\.\s*/, "  ")}{s.share ? <span> (ผู้ซื้อถามถึง {s.share}% ของกระทู้)</span> : null}</td></tr>
-                  {(s.must || []).map((q, i) => {
-                    n += 1;
-                    const k = `${s.key}:${i}`;
-                    return (
-                      <tr key={k}>
-                        <td className="c-no">{n}</td>
-                        <td className="c-q">{q}<div className="pf-src">ที่มา: {s.must_src?.[i]}</div></td>
-                        <td><textarea aria-label={`คำตอบข้อ ${n}`} rows={2} value={vals[k] || ""} onChange={(e) => set(k, e.target.value)} /></td>
-                      </tr>
-                    );
-                  })}
-                </React.Fragment>
-              ))}
-            </tbody>
-          </table>
-          <div className="pf-sign"><div><div className="pf-line" />ผู้ซื้อ</div><div><div className="pf-line" />พนักงานขาย (ถ้ายินดีลงชื่อ)</div></div>
-          <p className="pf-foot">ที่มาของคำถาม: Pantip = กระทู้ของผู้ซื้อจริง · Motor Expo = คู่มือผู้จัดงาน · สคบ. / ธปท. = ประกาศเกี่ยวกับสัญญาเช่าซื้อ · ราคาและโปรโมชันอาจเปลี่ยนแปลง โปรดยืนยันกับโชว์รูมก่อนชำระเงินจอง</p>
-        </div>
+          <div className="pf-progress no-print" role="status">
+            <span>ถามแล้ว {done} จาก {all.length} ข้อ</span>
+            <div className="pf-track"><div style={{ width: `${all.length ? (done / all.length) * 100 : 0}%` }} /></div>
+          </div>
+          {parts.map((s) => (
+            <div className="pf-part" key={s.key}>
+              <h3 className="pf-sec">{s.title.replace(/^\d+\.\s*/, "")}</h3>
+              <ul className="pf-list">
+                {(s.must || []).map((q, i) => {
+                  n += 1;
+                  return (
+                    <li key={q} className={asked[q] ? "done" : ""}>
+                      <label>
+                        <input type="checkbox" checked={!!asked[q]} onChange={() => toggle(q)} />
+                        <span className="pf-box" aria-hidden="true" />
+                        <span className="pf-text">{n}. {q}<span className="pf-src no-print">ที่มา: {s.must_src?.[i]}</span></span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+          <p className="pf-foot">ราคาและโปรโมชันอาจเปลี่ยนแปลง โปรดยืนยันกับโชว์รูมก่อนชำระเงินจอง</p>
+        </>
       )}
       <style jsx>{`
         .prep-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-        .pf { background: #fff; color: #111; border: 1px solid #444; padding: 18px 20px; font-size: 14.5px; line-height: 1.5; }
-        .pf-top { display: flex; justify-content: space-between; gap: 12px; border-bottom: 2px solid #111; padding-bottom: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-        .pf-org { font-size: 12px; font-weight: 700; letter-spacing: .06em; }
-        .pf-title { font-size: 20px; font-weight: 700; }
-        .pf-date { font-size: 12px; text-align: right; color: #333; }
-        .pf-info { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
-        .pf-info th { text-align: left; font-weight: 600; white-space: nowrap; padding: 4px 8px 4px 0; width: 1%; }
-        .pf-info td { border-bottom: 1px dotted #555; padding: 4px 14px 4px 0; }
-        .pf-info td:last-child { padding-right: 0; }
-        .pf-info input { width: 100%; border: 0; background: transparent; font: inherit; color: inherit; padding: 0; outline: none; }
-        .pf-note { font-size: 13px; color: #333; margin: 0 0 8px; }
-        .pf-q { width: 100%; border-collapse: collapse; }
-        .pf-q th, .pf-q td { border: 1px solid #444; padding: 5px 8px; vertical-align: top; text-align: left; }
-        .pf-q th { background: #e5e5e5; font-weight: 700; }
-        .pf-q .c-no { width: 38px; text-align: center; }
-        .pf-q .c-q { width: 52%; }
-        .pf-sec td { background: #f2f2f2; font-weight: 700; }
-        .pf-sec span { font-weight: 400; font-size: 12.5px; color: #444; }
-        .pf-src { font-size: 12px; color: #555; }
-        .pf-q textarea { width: 100%; border: 0; background: transparent; font: inherit; color: inherit; resize: vertical; outline: none; padding: 0; }
-        .pf-sign { display: flex; justify-content: space-between; margin-top: 18px; }
-        .pf-sign > div { width: 44%; text-align: center; }
-        .pf-line { border-bottom: 1px dotted #555; height: 26px; margin-bottom: 4px; }
-        .pf-foot { font-size: 12px; color: #444; border-top: 1px solid #999; padding-top: 6px; margin: 12px 0 0; }
-        @media (max-width: 640px) { .pf { padding: 12px; } .pf-q .c-q { width: auto; } }
+        .pf-top { margin-bottom: 10px; }
+        .pf-title { font-size: 17px; font-weight: 700; }
+        .pf-meta { font-size: 13px; color: var(--muted); }
+        .pf-progress { font-size: 14px; margin-bottom: 6px; }
+        .pf-track { height: 8px; border-radius: 4px; background: var(--line-soft); margin-top: 4px; overflow: hidden; }
+        .pf-track > div { height: 100%; background: #16a34a; transition: width .2s; }
+        .pf-sec { font-size: 15px; margin: 16px 0 6px; }
+        .pf-list { list-style: none; margin: 0; padding: 0; }
+        .pf-list li { border: 1px solid var(--line-soft); border-radius: 12px; margin-bottom: 8px; }
+        .pf-list label { display: flex; gap: 12px; align-items: flex-start; padding: 12px; cursor: pointer; }
+        .pf-list input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: #16a34a; }
+        .pf-box { display: none; }
+        .pf-text { line-height: 1.55; }
+        .pf-src { display: block; font-size: 12px; color: var(--muted); }
+        .pf-list li.done { background: rgba(22, 163, 74, .07); }
+        .pf-list li.done .pf-text { text-decoration: line-through; color: var(--muted); }
+        .pf-foot { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
       `}</style>
       <style jsx global>{`
         @media print {
-          @page { size: A4; margin: 11mm 13mm; }
+          @page { size: A4; margin: 12mm 14mm; }
           body.print-prep *:not(#prep):not(#prep *):not(:has(#prep)) { display: none !important; }
           body.print-prep, body.print-prep :has(#prep) { margin: 0 !important; padding: 0 !important; min-height: 0 !important; border: 0 !important; box-shadow: none !important; background: #fff !important; }
-          body.print-prep .prep-bar { display: none !important; }
-          body.print-prep .prep { border: 0 !important; padding: 0 !important; box-shadow: none !important; margin: 0 !important; }
-          body.print-prep .pf { border: 0; padding: 0; font-size: 9.6pt; line-height: 1.28; }
-          body.print-prep .prep { background: #fff !important; }
-          body.print-prep .pf-sign { margin-top: 10px; }
-          body.print-prep .pf-foot { margin-top: 8px; }
-          body.print-prep .pf-q th, body.print-prep .pf-q td { padding: 2px 6px; }
-          body.print-prep .pf-q th, body.print-prep .pf-sec td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-          body.print-prep .pf-q tr { break-inside: avoid; }
-          body.print-prep .pf-q textarea { min-height: 2em; height: 2em; resize: none; }
+          body.print-prep .prep-bar, body.print-prep #prep .no-print { display: none !important; }
+          body.print-prep .prep { border: 0 !important; padding: 0 !important; box-shadow: none !important; margin: 0 !important; background: #fff !important; }
+          body.print-prep #prep, body.print-prep #prep * { color: #111 !important; }
+          body.print-prep #prep { font-size: 10.5pt; }
+          body.print-prep #prep .pf-top { border-bottom: 2px solid #111; padding-bottom: 6px; }
+          body.print-prep #prep .pf-sec { font-size: 11pt; margin: 9px 0 3px; break-after: avoid; }
+          body.print-prep #prep li { border: 0; margin: 0; background: none !important; break-inside: avoid; }
+          body.print-prep #prep label { padding: 3px 0; gap: 8px; }
+          body.print-prep #prep input { display: none; }
+          body.print-prep #prep .pf-box { display: block; width: 11px; height: 11px; border: 1px solid #111; flex: none; margin-top: 3px; }
+          body.print-prep #prep .pf-text { text-decoration: none !important; line-height: 1.35; }
         }
       `}</style>
     </section>
