@@ -36,7 +36,10 @@ def test_off_by_default_on_sqlite(monkeypatch):
 def test_seeds_the_table_and_reads_back_the_same_records(table):
     files, base = _files()
     assert car_store.load(files, base) == CARS_V2
-    assert car_store.load(*_files()) == CARS_V2  # second start: read from the table
+    assert base == CARS  # the older endpoints keep their own values, photos included
+    files, base = _files()
+    assert car_store.load(files, base) == CARS_V2  # second start: read from the table
+    assert base == CARS
     assert len(_rows()) == len(CARS_V2)
     assert car_store.source() == "database"
 

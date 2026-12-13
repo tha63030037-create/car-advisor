@@ -88,8 +88,8 @@ def _sync(file_cars):
 
 
 def load(file_cars, base_cars):
-    """Return the catalogue from the table, and copy its values onto `base_cars` in place
-    (the same dicts the older endpoints read)."""
+    """Return the catalogue from the table. Values edited there are also copied onto
+    `base_cars` in place (the same dicts the older endpoints read)."""
     global _source
     _source = "files"
     if not enabled():
@@ -100,9 +100,11 @@ def load(file_cars, base_cars):
         print("[cars] database unavailable, serving the files:", repr(e)[:200])
         return file_cars
     _source = "database"
-    by_id = {c["id"]: c for c in cars}
+    # only what differs from the files: the merged record holds other values (such as the
+    # photo set) that the older endpoints must not receive
+    edited = {f["id"]: (f, c) for f, c in zip(file_cars, cars) if f != c}
     for base in base_cars:
-        record = by_id.get(base["id"])
-        if record:
-            base.update({k: record[k] for k in base if k in record})
+        if base["id"] in edited:
+            before, record = edited[base["id"]]
+            base.update({k: record[k] for k in base if k in record and record[k] != before.get(k)})
     return cars
