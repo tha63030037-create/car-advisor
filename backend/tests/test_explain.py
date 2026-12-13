@@ -423,3 +423,9 @@ def test_verdict_marks_a_recommended_car_that_is_not_in_the_tie():
     c, top = _top_city_kids()
     text = ex._trade_offs([("ราคาถูกสุด", top[1])], [top[0], top[2]])
     assert text == "%s (คะแนนตามหลัง) เหมาะถ้าเน้นราคาถูกสุด" % top[1]["name"]
+
+
+def test_needing_extra_money_counts_as_over_budget():
+    c, top = _top_city_kids()
+    assert ex.explain_problems("Omoda 4 EV อาจทำให้ต้องใช้เงินส่วนเกินเล็กน้อยครับ", top, c.budget)
+    assert ex.explain_problems("Omoda 4 EV ไม่ต้องใช้เงินส่วนเกินครับ", top, c.budget) == []
