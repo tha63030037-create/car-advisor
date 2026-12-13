@@ -446,17 +446,19 @@
     "asean_ncap_stars": 5
   },
   "56": {
-    "price_thb_entry": 724000,
-    "source": "Price 724,000 (Single Cab 2.4 PRO 4WD, official): mitsubishi-motors.co.th/th/buy/all-models-price (checked 5 Dec 2026) · ASEAN NCAP 5★ (MITSUBISHI TRITON (2023)): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026) · Specs checked 2 Dec 2026 — Triton Double Cab 2.4 PRO (727,000): 2WD 6MT, 5,320 mm, 179 mm, 2 airbags (driver+passenger), no rear vents, no multi-view camera: zigwheels.co.th/en/new-cars/mitsubishi/triton/double-cab-2-4-pro · isofix checked 14 Dec 2026: mitsubishi-motors.co.th/th/cars/all-newtriton/models/sc",
-    "collected_on": "2026-12-02",
+    "price_thb_entry": 737000,
+    "source": "Price 737,000 (Double Cab 2.4 PRO 2WD 6MT, official): mitsubishi-motors.co.th/th/buy/all-models-price (checked 14 Dec 2026) · FCM (AEB), ISOFIX: mitsubishi-motors.co.th/th/cars/all-newtriton/models/2wd (checked 14 Dec 2026) · ASEAN NCAP 5★ (MITSUBISHI TRITON (2023)): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026) · Specs checked 2 Dec 2026 — Triton Double Cab 2.4 PRO (727,000): 2WD 6MT, 5,320 mm, 179 mm, 2 airbags (driver+passenger), no rear vents, no multi-view camera: zigwheels.co.th/en/new-cars/mitsubishi/triton/double-cab-2-4-pro",
+    "collected_on": "2026-12-14",
     "asean_ncap_stars": 5,
     "ground_clearance_mm": 179,
     "drivetrain": "2WD",
     "rear_ac_vents": false,
     "adas": {
-      "camera_360": false
+      "camera_360": false,
+      "aeb": true
     },
-    "isofix": true
+    "isofix": true,
+    "doors": 4
   },
   "57": {
     "price_thb_entry": 1294000,
