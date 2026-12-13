@@ -1,5 +1,6 @@
 "use client";
 
+import { electricOnly, ELECTRIC_ONLY_NOTE } from "../../lib/trackback";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { OwnerVoices, ShowroomPrep } from "../../components/CarExtras";
@@ -197,7 +198,7 @@ export default function CarPage({ params }: { params: { id: string } }) {
           <dl className="keys">
             <div><dt>อัตราสิ้นเปลือง</dt><dd className="num">{econ} <E k="economy" /></dd></div>
             <div><dt>กำลัง</dt><dd className="num">{car.horsepower} แรงม้า</dd></div>
-            <div><dt>ค่าใช้จ่ายต่อปี</dt><dd className="num">{car.annual_cost ? `~${baht(car.annual_cost.total)} บาท` : "ไม่มีข้อมูล"}</dd></div>
+            <div><dt>ค่าใช้จ่ายต่อปี</dt><dd className="num">{car.annual_cost ? `~${baht(car.annual_cost.total)} บาท` : "ไม่มีข้อมูล"}{car.annual_cost && electricOnly(car.fuelType, car.economy_unit) && <small> ({ELECTRIC_ONLY_NOTE})</small>}</dd></div>
             <div><dt>ผลทดสอบชน{car.crash_test ? ` (${car.crash_test.program})` : ""}</dt><dd><Stars n={car.crash_stars} program={car.crash_test?.program} /></dd></div>
           </dl>
           <div className="overview-notes">

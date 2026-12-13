@@ -158,12 +158,20 @@ def _group_facts(top):
     return facts
 
 
+def _electric_only(r):
+    """Plug-in / range-extender rated in km/kWh: the running cost counts no fuel at all."""
+    car = next((c for c in CARS_V2 if c["id"] == r.get("id")), None)
+    return bool(car) and car["fuelType"] != "ev" and car.get("economy_unit") == "km/kWh"
+
+
 def _cost_line(top):
     costs = [r for r in top if r["annual_cost"]]
     if not costs:
         return ""
     cheap = " และ ".join(_lowest(costs, lambda r: r["annual_cost"]["total"]))
-    line = " · ".join("%s ~%s บาท/ปี" % (r["name"], _baht(r["annual_cost"]["total"])) for r in costs)
+    line = " · ".join("%s ~%s บาท/ปี%s" % (r["name"], _baht(r["annual_cost"]["total"]),
+                                          " (เฉพาะตอนใช้ไฟ ไม่รวมน้ำมัน)" if _electric_only(r) else "")
+                      for r in costs)
     return "ค่าใช้จ่ายต่อปี (พลังงาน + บำรุงรักษา): %s — %s ประหยัดที่สุดครับ" % (line, cheap)
 
 

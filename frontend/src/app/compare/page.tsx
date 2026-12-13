@@ -4,7 +4,7 @@ import Link from "next/link";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { CarPhoto, crashLabel, Stars, useCatalogue } from "../components/Site";
 import { ADAS_TH, baht, BODY_TH, CarDetail, COMPARE_MAX, FUEL_TH, getJSON, loadLastCriteria, useCompare } from "../lib/api";
-import { Answers, answersFromCriteria, matchRows, STATUS_ICON, STATUS_TH } from "../lib/trackback";
+import { Answers, answersFromCriteria, matchRows, STATUS_ICON, STATUS_TH, electricOnly, ELECTRIC_ONLY_NOTE } from "../lib/trackback";
 
 type Row = {
   label: string;
@@ -42,14 +42,14 @@ const ROWS: GroupDef[] = [
     rows: [
       {
         label: "ค่าพลังงาน + บำรุงรักษาต่อปี",
-        get: (c) => (c.annual_cost ? `~${baht(c.annual_cost.total)} บ./ปี` : null),
+        get: (c) => (c.annual_cost ? `~${baht(c.annual_cost.total)} บ./ปี${electricOnly(c.fuelType, c.economy_unit) ? ` (${ELECTRIC_ONLY_NOTE})` : ""}` : null),
         best: "min",
         value: (c) => c.annual_cost?.total,
         bar: true,
       },
       {
         label: "ค่าพลังงาน + บำรุงรักษาต่อเดือน (เฉลี่ย)",
-        get: (c) => (c.annual_cost ? `~${baht(Math.round(c.annual_cost.total / 12))} บ./เดือน` : null),
+        get: (c) => (c.annual_cost ? `~${baht(Math.round(c.annual_cost.total / 12))} บ./เดือน${electricOnly(c.fuelType, c.economy_unit) ? ` (${ELECTRIC_ONLY_NOTE})` : ""}` : null),
         best: "min",
         value: (c) => (c.annual_cost ? Math.round(c.annual_cost.total / 12) : null),
         bar: true,

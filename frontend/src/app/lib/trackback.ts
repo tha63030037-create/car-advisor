@@ -193,6 +193,10 @@ export function matchRows(a: Answers, car: CarLike, d?: CarDetail | null, r?: Re
   return rows;
 }
 
+/** Plug-in and range-extender cars rated in km/kWh: their running cost counts no fuel at all. */
+export const electricOnly = (fuelType?: string, unit?: string | null) => unit === "km/kWh" && fuelType !== "ev";
+export const ELECTRIC_ONLY_NOTE = "คิดเฉพาะตอนวิ่งด้วยไฟ ไม่รวมน้ำมัน";
+
 export interface SpecTile { key: string; label: string; value: string; sub?: string; est?: boolean }
 
 /** the specs buyers compare at a showroom, each marked when the value is an estimate */
@@ -202,7 +206,7 @@ export function buyerSpecs(car: CarLike, d?: CarDetail | null, annual?: { total:
     { key: "price", label: "ราคาเริ่มต้น", value: `${baht(car.price)} บ.` },
   ];
   const yearly = annual?.total ?? d?.annual_cost?.total;
-  if (yearly) tiles.push({ key: "run", label: "ค่าใช้รถต่อปี", value: `~${baht(yearly)} บ.`, sub: "พลังงาน + บำรุงรักษา", est: true });
+  if (yearly) tiles.push({ key: "run", label: "ค่าใช้รถต่อปี", value: `~${baht(yearly)} บ.`, sub: electricOnly(car.fuelType, d?.economy_unit) ? ELECTRIC_ONLY_NOTE : "พลังงาน + บำรุงรักษา", est: true });
   if (d) {
     if (d.economy) tiles.push({ key: "eco", label: car.fuelType === "ev" ? "ใช้ไฟ" : "อัตราสิ้นเปลือง", value: `${d.economy} ${d.economy_unit === "km/kWh" ? "กม./kWh" : "กม./ลิตร"}`, est: est.has("economy") });
     tiles.push({ key: "hp", label: "กำลัง", value: `${d.horsepower} แรงม้า`, sub: d.transmission || undefined });

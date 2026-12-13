@@ -21,11 +21,7 @@ import {
   logResultClick, postJSON, RecommendResponse as Resp, Result, ResultClickAction,
   saveLastCriteria, SearchSource, searchLogHeaders, SOURCE_KIND_TH, Zone,
 } from "../lib/api";
-import {
-  Answers, answersFromCriteria, BODY_CHOICES, budgetOf, buyerSpecs, DEFAULT_ZONES,
-  FUEL_CHOICES, kidsCrashNote, matchRows, POPULAR_BRANDS, QUICK_BUDGETS, STATUS_ICON, STATUS_TH,
-  STRETCHES, USES,
-} from "../lib/trackback";
+import { Answers, answersFromCriteria, BODY_CHOICES, budgetOf, buyerSpecs, DEFAULT_ZONES, FUEL_CHOICES, kidsCrashNote, matchRows, POPULAR_BRANDS, QUICK_BUDGETS, STATUS_ICON, STATUS_TH, STRETCHES, USES, electricOnly } from "../lib/trackback";
 
 /** Post-test SUS questionnaire */
 const SURVEY_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeFlb8KdO_-gOIWddgO8DWi0PsbJsBVtLvRrRMWX6vopiq3kg/viewform";
@@ -668,6 +664,7 @@ export default function Advisor() {
                       return {
                         id: r.id, name: r.name, score: r.score, price: r.price,
                         yearly: r.annual_cost?.total ?? d?.annual_cost?.total ?? null,
+                        electricOnly: electricOnly(d?.fuelType, d?.economy_unit),
                         spec: d && { length: d.length_mm ?? null, stars: d.crash_stars ?? null },
                       };
                     })}

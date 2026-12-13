@@ -450,3 +450,9 @@ def test_comparison_with_cars_outside_the_data_is_rejected():
     assert said("ประหยัดกว่ารถทั่วไป")
     assert not said(ok)
     assert not said("ประหยัดน้ำมันกว่าอันดับ 3")
+
+
+def test_cost_line_says_when_fuel_is_not_counted():
+    entry = lambda cid, name: {"id": cid, "name": name, "annual_cost": {"total": 26597}}
+    assert "เฉพาะตอนใช้ไฟ" in ex._cost_line([entry(216, "Chery V27")])
+    assert "เฉพาะตอนใช้ไฟ" not in ex._cost_line([entry(139, "BYD Atto 2")])

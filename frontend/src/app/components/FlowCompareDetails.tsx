@@ -1,5 +1,6 @@
 "use client";
 
+import { electricOnly, ELECTRIC_ONLY_NOTE } from "../lib/trackback";
 import React, { useEffect, useMemo, useState } from "react";
 import { crashLabel, Stars } from "./Site";
 import {
@@ -102,7 +103,12 @@ export function FlowCompareDetails({
         diffVal: (x) => String(yearlyTotal(x) ?? ""),
         render: (x) => {
           const t = yearlyTotal(x);
-          return <b className="num">{t != null ? `~${baht(t)} บ./ปี` : "ไม่มีข้อมูล"}</b>;
+          return (
+            <>
+              <b className="num">{t != null ? `~${baht(t)} บ./ปี` : "ไม่มีข้อมูล"}</b>
+              {t != null && electricOnly(x.d?.fuelType, x.d?.economy_unit) && <small> ({ELECTRIC_ONLY_NOTE})</small>}
+            </>
+          );
         },
       },
       {
