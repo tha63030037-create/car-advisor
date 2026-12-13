@@ -152,7 +152,7 @@ export function ShowroomPrep({ id }: { id: number; budget?: number | null }) {
               <tr><th>ชื่อพนักงานขาย</th><td><input aria-label="ชื่อพนักงานขาย" value={vals.sales || ""} onChange={(e) => set("sales", e.target.value)} /></td><th>เบอร์ติดต่อ</th><td><input aria-label="เบอร์ติดต่อ" value={vals.tel || ""} onChange={(e) => set("tel", e.target.value)} /></td></tr>
             </tbody>
           </table>
-          <p className="pf-note">คำถามจัดเป็น 5 ส่วน ตามประเด็นที่ผู้ซื้อรถสอบถามจริงบน Pantip (วิเคราะห์จากกระทู้ 1,358 กระทู้ของรถ 120 รุ่น) โปรดบันทึกคำตอบไว้เพื่อเปรียบเทียบระหว่างโชว์รูม</p>
+          <p className="pf-note">คำถามจัดเป็น 6 ส่วน: ส่วนแรกเป็นคำถามเฉพาะรุ่นจากข้อมูลของรุ่นนี้ ที่เหลือตามประเด็นที่ผู้ซื้อรถสอบถามจริงบน Pantip (วิเคราะห์จากกระทู้ 1,358 กระทู้ของรถ 120 รุ่น) โปรดบันทึกคำตอบไว้เพื่อเปรียบเทียบระหว่างโชว์รูม</p>
           <table className="pf-q">
             <thead><tr><th className="c-no">ข้อ</th><th className="c-q">คำถาม</th><th>คำตอบที่ได้รับ</th></tr></thead>
             <tbody>
