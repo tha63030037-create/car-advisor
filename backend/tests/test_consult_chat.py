@@ -269,3 +269,22 @@ def test_fix_terms_replaces_bad_domain_transliteration():
 
     assert chat._fix_terms("การใช้งานจริง (7 ดอมิน)") == "การใช้งานจริง (7 แบบ)"
     assert chat._fix_terms("7 โดเมน") == "7 แบบ"
+
+
+def test_fix_terms_replaces_code_names_with_thai_words():
+    import app.chat as chat
+
+    live = "คำนวณคะแนนรวมแยกเป็น price_score (ตามสัดส่วนราคา‑งบ) และ fit_score (ตามสเปก‑การใช้งาน)"
+    out = chat._fix_terms(live)
+    assert "price_score" not in out and "fit_score" not in out
+    assert "คะแนนราคา" in out and "คะแนนสเปกตรงโจทย์" in out
+    assert chat._fix_terms("คะแนนราคา (price_score) กับคะแนนสเปกตรงโจทย์ (fit_score)") == "คะแนนราคา กับคะแนนสเปกตรงโจทย์"
+    assert "matching_config" not in chat._fix_terms("ตามเกณฑ์ (matching_config.py) ครับ")
+
+
+def test_scoring_prompt_has_no_code_names():
+    import app.chat as chat
+
+    body = chat.HOW_IT_WORKS_CONTEXT.split("\n", 4)[-1]  # skip the rule line that lists the banned names
+    for name in ("price_score", "fit_score", "matching_config", "(budget)", "(design)", "(powertrain)", "(brand)"):
+        assert name not in body, name
