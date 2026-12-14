@@ -1039,7 +1039,7 @@ def _consult_car_context(messages, page_car_id=None):
         if not user_msgs:
             return "", [], []
 
-        browse_filters = {}
+        browse_filters, nomatch = {}, []
         _SUFFIX_RE = re.compile(r"\b(?:e:hev|hev|hybrid|phev|dm-i|ev|turbo|4matic\+|awd|2wd|4wd)\b")
         _GENERIC_MODEL = {"ev", "hev", "hybrid", "phev", "gt", "rs", "pro", "max", "plus", "mini", "s", "x", "e"}
 
@@ -1058,6 +1058,9 @@ def _consult_car_context(messages, page_car_id=None):
                     score += 10
                 elif core and len(core) >= 2 and core not in _GENERIC_MODEL and not core.isdigit() and re.search(r"(?<![a-z0-9])" + re.escape(core) + r"(?![a-z0-9])", low):
                     score += 9
+                elif core and len(core.split()[0]) >= 4 and core.split()[0] not in _GENERIC_MODEL and not core.split()[0].isdigit() \
+                        and re.search(r"(?<![a-z0-9])" + re.escape(core.split()[0]) + r"(?![a-z0-9])", low):
+                    score += 7  # "อินโนว่า" -> Innova Zenix, "hilux" -> every Hilux
                 elif brand and re.search(r"(?<![a-z])" + re.escape(brand) + r"(?![a-z])", low):
                     # Brand mentioned: boost models whose distinctive token also appears
                     toks = [t for t in core.split() if len(t) >= 2 and t not in _GENERIC_MODEL]
@@ -1072,12 +1075,18 @@ def _consult_car_context(messages, page_car_id=None):
             f = cs.parse_filters(text)
             if f and scored and max(x[0] for x in scored) <= 3:
                 # brand only ("โตโยต้า 7 ที่นั่ง"): keep the brand's cars that pass the stated filters
-                keep = {c["id"] for c in cs.browse([x[2] for x in scored], f, limit=50)}
-                scored = [(4, x[1], x[2]) for x in scored if x[2]["id"] in keep] or scored
+                kept = cs.browse([x[2] for x in scored], f, limit=8)
+                if allow_browse and not kept:
+                    nomatch.append("%s ที่ตรงเงื่อนไข %s" % (scored[0][2]["brand"], cs.describe(f)))
+                scored = [(4, i, c) for i, c in enumerate(kept)]
+                if kept:
+                    browse_filters.update(f)
             elif not scored and allow_browse and cs.is_browse(text, f):
                 for i, c in enumerate(cs.browse(CARS_V2, f)):
                     scored.append((2, i, c))
                 browse_filters.update(f)
+                if not scored:
+                    nomatch.append("รุ่นที่ตรงเงื่อนไข %s" % cs.describe(f))
             return scored
 
         def _dedupe_exact(hits):
@@ -1127,6 +1136,10 @@ def _consult_car_context(messages, page_car_id=None):
         if page_car and page_car not in picked and (THIS_CAR_RE.search(user_msgs[-1]) or not picked):
             picked = [page_car] + picked[:7]
         if not picked:
+            if nomatch:
+                return (NOMATCH_PREFIX + nomatch[0] + " ในฐานข้อมูล %d รุ่นของ KUI CAR\n"
+                        "- บอกผู้ใช้ตรง ๆ ว่าไม่มีรุ่นที่ตรงทุกเงื่อนไข ห้ามหยิบรุ่นที่ไม่ตรงมาแนะนำแทน ห้ามเอ่ยชื่อรุ่นหรือราคาเอง\n"
+                        "- ชวนผ่อนเงื่อนไขทีละข้อ เช่น เพิ่มงบ ลดจำนวนที่นั่ง หรือเปิดดูแบรนด์/ขุมพลังอื่น" % len(CARS_V2)), [], []
             return "", [], []
         allowed = []
         lines = ["ข้อมูลรถจริงจากฐานข้อมูล KUI CAR ประเทศไทย (%d รุ่น — อ้างอิงเฉพาะราคาและสเปกจริงด้านล่าง ห้ามแต่งสเปกหรือราคานอกเหนือจากนี้):" % len(CARS_V2)]
@@ -1155,6 +1168,8 @@ def _consult_car_context(messages, page_car_id=None):
         print("[chat] consult_car_context error:", repr(e)[:200])
         return "", [], []
 
+
+NOMATCH_PREFIX = "ไม่พบรุ่นที่ตรงเงื่อนไข: ไม่มี "
 
 THIS_CAR_RE = re.compile(r"คันนี้|รุ่นนี้|ตัวนี้|อันนี้|หน้านี้|this car")
 
@@ -1431,6 +1446,46 @@ OUTSIDE_CAR_RULE = (
 )
 
 # real links for a car we have no data on: the brand's official site from our own data, plus search pages
+OUTSIDE_SAID_RE = re.compile(r"ไม่มีในฐานข้อมูล|ไม่อยู่ในฐานข้อมูล|ยังไม่มีข้อมูล|นอกฐานข้อมูล")
+
+_PRICE_UNIT_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*(ล้าน|แสน)(?!\s*(?:กม|กิโล|km))")
+_PRICE_BAHT_RE = re.compile(r"(?<![\d,.])(\d{1,3}(?:,\d{3})+|\d{6,8})\s*(?:บาท|฿|thb)", re.I)
+_HP_RE = re.compile(r"(\d{2,4})\s*(?:แรงม้า|hp|ps)\b", re.I)
+_EV_NUM_RE = re.compile(r"\d+(?:\.\d+)?\s*(?:kwh|กิโลวัตต์ชั่วโมง)|\d{3}\s*(?:กม|km)\.?\s*(?:ต่อการชาร์จ|ต่อชาร์จ|/ชาร์จ)", re.I)
+
+
+def _unverified_numbers(reply, picked_cars, user_text=""):
+    """Prices (บาท, แสน, ล้าน) and horsepower that match no car in the data we sent, and EV battery/range
+    numbers when we sent no cars: the 'no invented numbers' rule checked in code, not only asked for."""
+    text = reply or ""
+    prices = [c["price"] for c in picked_cars or []]
+    hps = {int(c.get("horsepower") or 0) for c in picked_cars or []}
+    user_vals = set()
+    ub = parse_budget(user_text or "")
+    if ub:
+        user_vals |= {int(ub), int(ub * 1.05)}
+    for m in _PRICE_UNIT_RE.finditer(user_text or ""):
+        user_vals.add(int(float(m.group(1).replace(",", "")) * (1000000 if m.group(2) == "ล้าน" else 100000)))
+    bad = []
+    vals = []
+    for m in _PRICE_UNIT_RE.finditer(text):
+        vals.append((m.group(0), float(m.group(1).replace(",", "")) * (1000000 if m.group(2) == "ล้าน" else 100000)))
+    for m in _PRICE_BAHT_RE.finditer(text):
+        vals.append((m.group(0), float(m.group(1).replace(",", ""))))
+    for label, v in vals:
+        if v < 300000:
+            continue  # running costs and savings, not car prices
+        near = lambda x: abs(v - x) <= max(10000, x * 0.02) if "," in label or "บาท" in label else abs(v - x) <= 60000
+        if not any(near(x) for x in prices) and not any(near(x) for x in user_vals):
+            bad.append(label)
+    for m in _HP_RE.finditer(text):
+        if int(m.group(1)) not in hps and str(m.group(1)) not in (user_text or ""):
+            bad.append(m.group(0))
+    if not picked_cars:
+        bad += [m.group(0) for m in _EV_NUM_RE.finditer(text)]
+    return bad
+
+
 def _outside_links(names):
     from urllib.parse import quote_plus, urlparse
     from app.matching import CARS_V2
@@ -1479,6 +1534,12 @@ def consult_turn(req):
         hw_link = {"label": "📐 ดูสูตรคิดคะแนนเต็มของ KUI CAR", "url": "/how-it-works", "kind": "internal"}
         extra_links.append(hw_link)
         car_links.append(hw_link)
+    from app.matching import CARS_V2 as _ALL
+    asked_outside = cs.outside_names(last_user, _ALL) if last_user else []
+    if asked_outside:
+        ctx_txt = (ctx_txt + "\n" if ctx_txt else "") + (
+            "ผู้ใช้ถามถึง %s ซึ่งไม่มีในฐานข้อมูล KUI CAR (รถในรายการข้างบนถ้ามี เป็นรุ่นอื่นที่เรามีข้อมูล ห้ามเอาสเปกมาปนกัน) "
+            "ตอบตามกฎรถนอกระบบ และใส่ชื่อนี้ใน outside_cars" % ", ".join(asked_outside))
     g = _graph_context({}, last_user, [c["id"] for c in picked_cars[:3]]) if picked_cars else None
     if g:
         ctx_txt = (ctx_txt + GRAPH_RULES + g["context"]).strip()
@@ -1545,10 +1606,12 @@ def consult_turn(req):
                             picked_cars = picked_cars + [car]
                             allowed_cars = allowed_cars + [(car["name"], car["price"])]
                 outside = [n for n in outside if not any(_car_named_in(c, cs.normalize(n)) for c in picked_cars)]
-                if not outside and not picked_cars and cs.other_car_name(last_user):
-                    outside = [cs.other_car_name(last_user)]
+                for n in asked_outside:
+                    if not any(n.lower() in o.lower() or o.lower() in n.lower() for o in outside):
+                        outside.append(n)
                 denied_links = bool(car_links and re.search(r"ไม่มีลิง[ก์ค]|ส่งลิง[ก์ค]ไม่ได้|ไม่สามารถส่งลิง[ก์ค]", reply))
-                invented = bool(reply) and _has_hallucinated_car(reply, allowed_cars, last_user)
+                invented = bool(reply) and (_has_hallucinated_car(reply, allowed_cars, last_user)
+                                            or bool(_unverified_numbers(reply, picked_cars, last_user)))
                 ok = reply and not denied_links and not invented
                 problems = _fact_problems(reply, last_user, picked_cars) if ok else []
                 if invented and attempt == 0:
@@ -1567,6 +1630,10 @@ def consult_turn(req):
                         {"role": "user", "content": "คำตอบมีข้อผิดพลาด แก้แล้วตอบใหม่เป็น JSON แบบเดิม:\n- " + "\n- ".join(problems)},
                     ]
                     continue
+                if ok and outside and not OUTSIDE_SAID_RE.search(reply):
+                    # the rule is not left to the model: a car we have no data on is always labelled
+                    reply = ("%s ยังไม่มีในฐานข้อมูลของ KUI CAR ครับ ข้อมูลต่อไปนี้เป็นความรู้ทั่วไป ยังไม่ได้ตรวจกับแหล่งทางการ "
+                             "เช็กข้อมูลล่าสุดได้จากลิงก์ด้านล่างนะครับ\n\n" % ", ".join(outside)) + reply
                 if ok:
                     quick = qrs or default_quick
                     reply = _fix_terms(_keep_known_citations(reply, g))
@@ -1593,11 +1660,15 @@ def consult_turn(req):
             "3) รูปทรงและดีไซน์ 4) ขุมพลัง (น้ำมัน/ดีเซล/ไฮบริด/EV) 5) แบรนด์รถ\n"
             "ส่วนผลทดสอบชน NCAP กับค่าใช้จ่ายรายปีจะแสดงให้ดูแยกต่างหาก ไม่ได้นำไปบวก/หักในคะแนนรวมครับ ดูรายละเอียดเต็มได้จากลิงก์ด้านล่างเลย!"
         )
-    elif last_user and not picked_cars and cs.other_car_name(last_user):
-        nm = cs.other_car_name(last_user)
+    elif ctx_txt.startswith(NOMATCH_PREFIX):
+        what = ctx_txt[len(NOMATCH_PREFIX):].split(" ในฐานข้อมูล")[0]
+        reply = ("ตอนนี้ไม่มี%s ในฐานข้อมูลของ KUI CAR เลยครับ ลองผ่อนเงื่อนไขสักข้อ เช่น เพิ่มงบ ลดจำนวนที่นั่ง "
+                 "หรือเปิดดูแบรนด์/ขุมพลังอื่น แล้วรูมคัดให้ใหม่ได้เลยครับ" % (what if what.startswith("รุ่น") else " " + what))
+    elif asked_outside:
+        nm = ", ".join(asked_outside)
         reply = ("รุ่น %s ยังไม่มีในฐานข้อมูลของ KUI CAR ครับ รูมเลยยังไม่อยากเดาราคาหรือสเปกให้ "
                  "กดลิงก์ด้านล่างเพื่อเช็กข้อมูลล่าสุดจากเว็บทางการหรือรีวิวได้เลย ถ้าอยากได้รุ่นใกล้เคียงที่มีขายในไทย บอกงบกับการใช้งานมาได้นะครับ" % nm)
-        extra_links = list(extra_links) + _outside_links([nm])
+        extra_links = list(extra_links) + _outside_links(asked_outside)
     elif last_user and START_RECOMMEND_RE.search(last_user):
         reply = "ได้เลยครับ! ถ้าอยากให้จัดอันดับรถตามงบและไลฟ์สไตล์แบบละเอียด กดปุ่ม '🎯 ไปหน้าตอบ 5 ข้อ หาคันที่ใช่' ด้านล่างได้เลยครับ ส่วนในแชทนี้คุยปรึกษาเล่น ๆ กับรูมต่อได้ตลอด!"
     elif picked_cars:

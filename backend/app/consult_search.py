@@ -26,14 +26,16 @@ TH_ALIASES = {
     "วูหลิง": "wuling", "เปอโยต์": "peugeot", "จี๊ป": "jeep", "เดนซ่า": "denza", "ไอออน": "aion",
     # models we do not have (old or not sold here), so questions about them are still about cars
     "วีออส": "vios", "แจ๊ส": "jazz", "แจ๊ซ": "jazz", "บริโอ้": "brio", "มาร์ช": "march", "ซิลฟี่": "sylphy",
-    "เฟอร์รารี่": "ferrari", "ลัมโบ": "lamborghini", "เชฟโรเลต": "chevrolet", "เชฟ": "chevrolet",
+    "เฟอร์รารี่": "ferrari", "ลัมโบ": "lamborghini", "เชฟโรเลต": "chevrolet", "เชฟโรเล็ต": "chevrolet", "เชฟ โคโลราโด": "chevrolet colorado",
     "วินฟาสต์": "vinfast", "เสี่ยวหมี่": "xiaomi", "โปรตอน": "proton", "โฟล์ค": "volkswagen", "จากัวร์": "jaguar",
     "เบนท์ลีย์": "bentley", "โรลส์": "rolls-royce", "แม็คลาเรน": "mclaren", "มาเซราติ": "maserati",
+    "รีโว่": "revo", "วีโก้": "vigo", "อินโนว่า": "innova", "ไฮเอซ": "hiace", "คอมมิวเตอร์": "commuter",
+    "ทีน่า": "teana", "จู๊ค": "juke", "แลนเซอร์": "lancer", "โคโลราโด": "colorado", "แคปติว่า": "captiva",
     # models
     "ยาริส": "yaris", "เอทีฟ": "ativ", "เอทิฟ": "ativ", "ซิตี้": "city", "ซิตี": "city",
     "คอโรลล่า": "corolla", "โคโรลล่า": "corolla", "อัลติส": "altis", "ครอส": "cross",
     "แคมรี่": "camry", "คัมรี่": "camry", "ฟอร์จูนเนอร์": "fortuner", "เลเจนเดอร์": "legender",
-    "ไฮลักซ์": "hilux", "ทราโว่": "travo", "แชมป์": "champ", "อัลพาร์ด": "alphard", "เวลไฟร์": "vellfire",
+    "ไฮลักซ์": "hilux", "ทราโว่": "travo", "ไฮลักซ์แชมป์": "hilux champ", "ไฮลักซ์ แชมป์": "hilux champ", "อัลพาร์ด": "alphard", "เวลไฟร์": "vellfire",
     "ซีวิค": "civic", "ซีวิก": "civic", "แอคคอร์ด": "accord", "เอชอาร์วี": "hr-v", "ซีอาร์วี": "cr-v",
     "บีอาร์วี": "br-v", "ดับบลิวอาร์วี": "wr-v", "สเต็ปวากอน": "step wgn",
     "ดีแม็กซ์": "d-max", "ดีแมกซ์": "d-max", "ดีแม็ก": "d-max", "ดีแมก": "d-max",
@@ -52,7 +54,11 @@ TH_ALIASES = {
     "ครอสเทรค": "crosstrek", "เอาท์แลนเดอร์": "outlander",
 }
 # Thai words that start with an alias but mean something else: เกียร์ (gear), มินิแวน (minivan)
-_NOT_BEFORE = {"เกีย": r"(?!ร)", "มินิ": r"(?!แวน)", "ซีล": r"(?!ด)"}
+_NOT_BEFORE = {"เกีย": r"(?!ร)", "มินิ": r"(?!แวน|มอล|มัม|บาร์)", "ซีล": r"(?!ด|ยาง|ประตู|กระจก|ซิลิ|ขอบ)",
+               "แจ๊ส": r"(?!บาร์|ซ)", "แจ๊ซ": r"(?!บาร์)", "โฟล์ค": r"(?!ซอง)", "แทงค์": r"(?!น้ำ)",
+               "มาร์ช": r"(?!ชิ่ง|ช)", "ครอส": r"(?!ฟิต|เวิร์ด)"}
+# words before an alias that make it not a car: เพลงแจ๊ส (jazz music), ยางซีล
+_NOT_AFTER = {"แจ๊ส": ("เพลง", "ดนตรี", "วง"), "แจ๊ซ": ("เพลง", "ดนตรี", "วง"), "ซีล": ("ยาง", "เปลี่ยน")}
 _ALIAS_KEYS = sorted(TH_ALIASES, key=len, reverse=True)
 
 
@@ -61,7 +67,8 @@ def normalize(text):
     t = re.sub(r"[   ]+", " ", (text or "")).lower()
     for k in _ALIAS_KEYS:
         if k in t:
-            t = re.sub(re.escape(k) + _NOT_BEFORE.get(k, ""), " %s " % TH_ALIASES[k], t)
+            before = "".join("(?<!%s)" % w for w in _NOT_AFTER.get(k, ()))
+            t = re.sub(before + re.escape(k) + _NOT_BEFORE.get(k, ""), " %s " % TH_ALIASES[k], t)
     # "cx 5" / "cx5" -> "cx-5", "hrv" -> "hr-v"
     t = re.sub(r"\bcx\s?-?\s?(\d0?)\b", r"cx-\1", t)
     t = re.sub(r"\b(hr|cr|br|wr)\s?v\b", r"\1-v", t)
@@ -76,7 +83,7 @@ OTHER_CAR_RE = re.compile(
     r"chevrolet|cadillac|dodge|rivian|lucid|nio|li auto|xiaomi|aito|vinfast|proton|perodua|jaguar|citro[eë]n|"
     r"renault|skoda|cupra|opel|polestar|smart #?\d|genesis|infiniti|acura|lynk|volkswagen|vw|"
     r"vios|jazz|brio|march|sylphy|juke|ciaz|celerio|lancer|colorado|captiva|trailblazer|su7|yu7|"
-    r"hilux revo|revo|innova|commuter|hiace|almera|teana|pajero sport)\b"
+    r"hilux revo|revo|vigo|commuter|hiace|teana)\b"
 )
 
 
@@ -84,10 +91,10 @@ def names_other_car(norm_text):
     return bool(OTHER_CAR_RE.search(norm_text or ""))
 
 
-MODEL_BRAND = {"vios": "Toyota", "revo": "Toyota", "hilux revo": "Toyota", "innova": "Toyota", "commuter": "Toyota",
+MODEL_BRAND = {"vios": "Toyota", "revo": "Toyota", "hilux revo": "Toyota", "vigo": "Toyota", "commuter": "Toyota",
                "hiace": "Toyota", "jazz": "Honda", "brio": "Honda", "march": "Nissan", "sylphy": "Nissan",
                "juke": "Nissan", "teana": "Nissan", "ciaz": "Suzuki", "celerio": "Suzuki", "lancer": "Mitsubishi",
-               "pajero sport": "Mitsubishi", "colorado": "Chevrolet", "captiva": "Chevrolet",
+           "colorado": "Chevrolet", "captiva": "Chevrolet",
                "trailblazer": "Chevrolet", "su7": "Xiaomi", "yu7": "Xiaomi"}
 
 
@@ -161,6 +168,8 @@ def parse_filters(text):
         f["budget"] = b
     if re.search(r"น้ำท่วม|ลุยน้ำ|ทางลุย|ออฟโรด|off-?road|ลูกรัง|ขึ้นดอย|ขึ้นเขา", low):
         f["high_clearance"] = True
+    if re.search(r"4\s*x\s*4|4wd|awd|ขับสี่|ขับเคลื่อนสี่|ขับ 4", low):
+        f["awd"] = True
     if re.search(r"จอดง่าย|ซอยแคบ|คันเล็ก|รถเล็ก|ขับในเมือง|ในเมือง", low) and "body" not in f:
         f["compact"] = True
     return f
@@ -174,7 +183,7 @@ def is_browse(text, filters):
         return True
     if KNOWLEDGE_CUE.search(text or ""):
         return False  # "SUV กับเก๋งต่างกันยังไง" is a question about kinds of car, not a shopping list
-    return any(k in filters for k in ("budget", "seats_min", "body"))
+    return any(k in filters for k in ("budget", "seats_min", "body", "high_clearance", "awd"))
 
 
 def browse(cars, f, limit=8):
@@ -195,13 +204,18 @@ def browse(cars, f, limit=8):
             awd = str(c.get("drivetrain") or "").upper() in ("AWD", "4WD", "4X4")
             if gc < 200 and not awd:
                 continue
+        if f.get("awd") and str(c.get("drivetrain") or "").upper() not in ("AWD", "4WD"):
+            continue
         if f.get("compact") and (c.get("length_mm") or 9999) > 4400:
             continue
         out.append(c)
+    # 2-3 seat work trucks only come first when the user asked for a pickup or a seat count
+    small_last = not f.get("body") and not f.get("seats_min")
+    tiny = lambda c: small_last and (c.get("seats") or 5) < 4
     if b:
-        out.sort(key=lambda c: (abs(c["price"] - b * 0.9), c["price"]))
+        out.sort(key=lambda c: (tiny(c), abs(c["price"] - b * 0.9), c["price"]))
     else:
-        out.sort(key=lambda c: c["price"])
+        out.sort(key=lambda c: (tiny(c), c["price"]))
     if not f.get("body") and len(out) > limit:
         # no body asked for: at most 2 of each body type, so "บ้านน้ำท่วม" is not 6 cheap pickups
         seen, mixed = {}, []
@@ -224,6 +238,41 @@ def describe(f):
         parts.append("ราคาไม่เกินราว %s บาท" % format(int(f["budget"] * 1.05), ","))
     if f.get("high_clearance"):
         parts.append("ใต้ท้องสูง 200 มม.ขึ้นไปหรือขับสี่")
+    if f.get("awd"):
+        parts.append("ขับสี่ล้อ (AWD/4WD)")
     if f.get("compact"):
         parts.append("ยาวไม่เกิน 4.4 ม.")
     return " · ".join(parts)
+
+
+GENERIC_AFTER_BRAND = {"ev", "รุ่น", "ใหม่", "new", "ราคา", "ดี", "ไหม", "มั้ย", "the", "car", "cars", "รถ", "suv", "hybrid",
+                       "hev", "phev", "ไฟฟ้า", "ไฮบริด", "ดีเซล", "กับ", "vs", "and", "or", "ของ", "4x4", "awd", "4wd"}
+
+
+def outside_names(text, cars):
+    """Brand + model words the user typed that match no car of that brand in our data:
+    'BYD Seagull' -> ['BYD Seagull'], 'Toyota Vios' -> ['Toyota Vios']. Brands we have only."""
+    norm = normalize(text)
+    out = []
+    by_brand = {}
+    for c in cars:
+        by_brand.setdefault((c.get("brand") or "").lower(), []).append(c)
+    for brand, group in by_brand.items():
+        if len(brand) < 2:
+            continue
+        for m in re.finditer(r"(?<![a-z])" + re.escape(brand) + r"(?![a-z])\s*([a-z0-9][a-z0-9\-\.:+]*(?:\s+[a-z0-9][a-z0-9\-\.:+]*)?)", norm):
+            words = m.group(1).split()
+            if not words or words[0] in GENERIC_AFTER_BRAND:
+                continue
+            if words[0].isdigit() and re.match(r"\s*(?:ที่|คน|แสน|ล้าน|ปี|ดาว|บาท|ประตู|กม|km)", norm[m.start(1) + len(words[0]):]):
+                continue  # "โตโยต้า 7 ที่นั่ง" is a seat count, not a model
+            models = " | ".join(((c.get("model") or "") + " " + c["name"]).lower() for c in group)
+            if re.search(r"(?<![a-z0-9])" + re.escape(words[0]) + r"(?![a-z0-9])", models):
+                continue  # a model we have
+            label = group[0]["brand"] + " " + " ".join(w for w in words if w not in GENERIC_AFTER_BRAND)
+            out.append(" ".join(x.upper() if any(ch.isdigit() for ch in x) and len(x) <= 4 else x.capitalize() if i else x
+                                for i, x in enumerate(label.split())))
+    other = other_car_name(text)
+    if other and not any(other.lower() in o.lower() or o.lower() in other.lower() for o in out):
+        out.append(other)
+    return out[:2]
