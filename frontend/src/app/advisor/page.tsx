@@ -753,8 +753,8 @@ export default function Advisor() {
                             {(r.price_score != null || r.fit_score != null) && (
                               <div className="split">
                                 {r.price_score != null && <span>💰 ด้านราคา <b>{Math.round(r.price_score)}</b>/100</span>}
-                                {r.fit_score != null && <span>🧩 การใช้งานและสเปก <b>{Math.round(r.fit_score)}</b>/100</span>}
-                                {r.over_budget && <span className="over-tag">{r.over_budget.label}</span>}
+                                {r.fit_score != null && <span>🧩 เข้ากัน (ไม่รวมราคา) <b>{Math.round(r.fit_score)}</b>/100</span>}
+                                {r.over_budget ? <span className="over-tag">{r.over_budget.label}</span> : <span>✅ อยู่ในงบ</span>}
                               </div>
                             )}
 
