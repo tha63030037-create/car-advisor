@@ -1,6 +1,6 @@
 {
  "source": "Pantip public tag pages (titles and links only)",
- "fetched": "2026-12-07",
+ "fetched": "2026-12-14",
  "cars": {
   "1": {
    "name": "Toyota Yaris Ativ",
@@ -8,6 +8,31 @@
    "tag_url": "https://pantip.com/tag/Toyota_Yaris_ATIV",
    "exact_tag": true,
    "threads": [
+    {
+     "id": "44306725",
+     "title": "ระหว่าง mazda 3 กับ ativ เลือกอะไรดีครับ",
+     "when": "11 ธ.ค.",
+     "date": "2026-12-11",
+     "comments": 12,
+     "tags": [
+      "Toyota",
+      "Mazda",
+      "รถยนต์",
+      "Mazda 3",
+      "Toyota Yaris ATIV"
+     ]
+    },
+    {
+     "id": "44305367",
+     "title": "หมุนไมล์รถมือสอง ตอนนี้ยังไม่มีระบบบันทึกไมล์ เพื่อนๆ เช็คกันยังไงบ้างก่อนซื้อ",
+     "when": "9 ธ.ค.",
+     "date": "2026-12-09",
+     "comments": 3,
+     "tags": [
+      "รถมือสอง",
+      "Toyota Yaris ATIV"
+     ]
+    },
     {
      "id": "44301978",
      "title": "เช็คระยะ80,000โล yaris ativ smart",
@@ -354,33 +379,6 @@
       "ซ่อมบำรุงรถยนต์",
       "Toyota Yaris ATIV",
       "โชว์รูมรถยนต์"
-     ]
-    },
-    {
-     "id": "43904766",
-     "title": "ซื้อรถโตโยต้ายาริส Yaris ATIV",
-     "when": "16 ธ.ค. 2568",
-     "date": "2025-12-16",
-     "comments": 10,
-     "tags": [
-      "Toyota",
-      "โชว์รูมรถยนต์",
-      "ศูนย์บริการรถยนต์",
-      "รถยนต์",
-      "Toyota Yaris ATIV"
-     ]
-    },
-    {
-     "id": "43899803",
-     "title": "Toyota warranty ห่วยเกินไปมั้ย",
-     "when": "13 ธ.ค. 2568",
-     "date": "2025-12-13",
-     "comments": 12,
-     "tags": [
-      "Toyota",
-      "Toyota Yaris ATIV",
-      "คุ้มครองผู้บริโภค",
-      "รถยนต์"
      ]
     }
    ]
@@ -1120,6 +1118,33 @@
    "exact_tag": true,
    "threads": [
     {
+     "id": "44305910",
+     "title": "Yaris 2016 เลือกยางล้อ TOYO Cr1 กับ Hankook Prime4 อันไหนดีคะ",
+     "when": "10 ธ.ค.",
+     "date": "2026-12-10",
+     "comments": 6,
+     "tags": [
+      "Toyota",
+      "รถยนต์",
+      "ยางรถยนต์",
+      "Toyota Yaris"
+     ]
+    },
+    {
+     "id": "44304797",
+     "title": "รบกวนแนะนำยี่ห้อล้อแม็กสำหรับ Yaris ปี 2014 หน่อยค่ะ",
+     "when": "8 ธ.ค.",
+     "date": "2026-12-08",
+     "comments": 7,
+     "tags": [
+      "Toyota",
+      "รถยนต์",
+      "ล้อแม็ก",
+      "Toyota Yaris",
+      "ดูแลรักษารถยนต์"
+     ]
+    },
+    {
      "id": "44262536",
      "title": "เปลี่ยนสีไฟรถยนต์ผิดมั้ย",
      "when": "20 ต.ค.",
@@ -1472,34 +1497,6 @@
       "Toyota",
       "Toyota Yaris"
      ]
-    },
-    {
-     "id": "43877956",
-     "title": "ติดฟิล์มเซรามิคทั้งคัน งบ3500 ยี่ห้อไหนทรุ่นไหนดีครับ",
-     "when": "1 ธ.ค. 2568",
-     "date": "2025-12-01",
-     "comments": 8,
-     "tags": [
-      "รถยนต์",
-      "ฟิล์มรถยนต์",
-      "ดูแลรักษารถยนต์",
-      "Toyota Yaris",
-      "ศูนย์บริการรถยนต์"
-     ]
-    },
-    {
-     "id": "43876172",
-     "title": "รถคันแรกจะซื้อมือสองเลือกรุ่นไหนดี ครับ",
-     "when": "30 พ.ย. 2568",
-     "date": "2025-11-30",
-     "comments": 9,
-     "tags": [
-      "รถยนต์",
-      "Eco Car",
-      "รถมือสอง",
-      "Toyota Yaris",
-      "Honda City"
-     ]
     }
    ]
   },
@@ -1514,7 +1511,7 @@
      "title": "ขอความเห็นในการเลือกซื้อรถหน่อยครับ  Mitsubishi x force ignite  กับ Toyota yaris cross premium luxury",
      "when": "2 พ.ย.",
      "date": "2026-11-02",
-     "comments": 12,
+     "comments": 13,
      "tags": [
       "Mitsubishi (รถยนต์)",
       "Toyota Yaris Cross",
@@ -3258,9 +3255,9 @@
     {
      "id": "44302930",
      "title": "Toyota Fortuner ใหม่กวาดยอดจอง 1,700 คันทั้งที่ยังไม่เปิดตัว ยังไม่มีใครเห็นหน้าตาหรือสเปค ทำได้ไงครับ",
-     "when": null,
-     "date": null,
-     "comments": 20,
+     "when": "6 ธ.ค.",
+     "date": "2026-12-06",
+     "comments": 30,
      "tags": [
       "Toyota Fortuner",
       "SUV",
@@ -4070,6 +4067,20 @@
    "exact_tag": true,
    "threads": [
     {
+     "id": "44307968",
+     "title": "Honda City S CNG ปี 2013 มือสอง ยังคุ้มอยู่ไหมครับ",
+     "when": "13 ธ.ค.",
+     "date": "2026-12-13",
+     "comments": 10,
+     "tags": [
+      "Honda (รถยนต์)",
+      "รถมือสอง",
+      "Honda City CNG",
+      "Honda City",
+      "รถยนต์"
+     ]
+    },
+    {
      "id": "44291654",
      "title": "Honda City 1.0 RS ปี 2020 อยากให้เสียงเพลงดีแม้เปิดเบา ๆ ติดตั้งแค่ DSP Amplifier โดยใช้เครื่องเสียงเดิมได้ไหมครับ?",
      "when": "22 พ.ย.",
@@ -4412,20 +4423,6 @@
      "tags": [
       "Honda BR-V",
       "Honda City"
-     ]
-    },
-    {
-     "id": "43989295",
-     "title": "Honda city HB",
-     "when": "20 ก.พ.",
-     "date": "2026-02-20",
-     "comments": 13,
-     "tags": [
-      "Honda (รถยนต์)",
-      "ดูแลรักษารถยนต์",
-      "ซ่อมบำรุงรถยนต์",
-      "Honda City",
-      "Honda City Hatchback"
      ]
     }
    ]
@@ -4839,6 +4836,20 @@
    "exact_tag": true,
    "threads": [
     {
+     "id": "44307968",
+     "title": "Honda City S CNG ปี 2013 มือสอง ยังคุ้มอยู่ไหมครับ",
+     "when": "13 ธ.ค.",
+     "date": "2026-12-13",
+     "comments": 10,
+     "tags": [
+      "Honda (รถยนต์)",
+      "รถมือสอง",
+      "Honda City CNG",
+      "Honda City",
+      "รถยนต์"
+     ]
+    },
+    {
      "id": "44291654",
      "title": "Honda City 1.0 RS ปี 2020 อยากให้เสียงเพลงดีแม้เปิดเบา ๆ ติดตั้งแค่ DSP Amplifier โดยใช้เครื่องเสียงเดิมได้ไหมครับ?",
      "when": "22 พ.ย.",
@@ -5182,20 +5193,6 @@
       "Honda BR-V",
       "Honda City"
      ]
-    },
-    {
-     "id": "43989295",
-     "title": "Honda city HB",
-     "when": "20 ก.พ.",
-     "date": "2026-02-20",
-     "comments": 13,
-     "tags": [
-      "Honda (รถยนต์)",
-      "ดูแลรักษารถยนต์",
-      "ซ่อมบำรุงรถยนต์",
-      "Honda City",
-      "Honda City Hatchback"
-     ]
     }
    ]
   },
@@ -5314,7 +5311,7 @@
      "title": "ถามผู้ชายที่ตัวสูงใหญ่(190cm)ใช้รถอะไรกันบ้างคะ กำลังมองหารถใช้งาน",
      "when": "11 มี.ค.",
      "date": "2026-03-11",
-     "comments": 56,
+     "comments": 57,
      "tags": [
       "รถยนต์",
       "รถมือสอง",
@@ -5540,7 +5537,7 @@
      "title": "โดนแบนออกจากกลุ่ม Honda HR-V e:HEV CLUB ด้วยสาเหตุอะไรได้บ้าง",
      "when": "11 มิ.ย. 2568",
      "date": "2025-06-11",
-     "comments": 16,
+     "comments": 19,
      "tags": [
       "Honda (รถยนต์)",
       "Honda HR-V",
@@ -6082,7 +6079,7 @@
      "title": "ถามผู้ชายที่ตัวสูงใหญ่(190cm)ใช้รถอะไรกันบ้างคะ กำลังมองหารถใช้งาน",
      "when": "11 มี.ค.",
      "date": "2026-03-11",
-     "comments": 56,
+     "comments": 57,
      "tags": [
       "รถยนต์",
       "รถมือสอง",
@@ -13153,7 +13150,7 @@
      "title": "BYD Atto3 vs Jaecoo J5 เลือกคันไหน",
      "when": "4 ธ.ค.",
      "date": "2026-12-04",
-     "comments": 12,
+     "comments": 18,
      "tags": [
       "BYD ATTO3",
       "JAECOO (รถยนต์)",
@@ -15957,7 +15954,7 @@
      "title": "จากภาษีรถเก่าแลกรถใหม่ (กระบะ PPV) หรือว่ารถกระบะ ดีเซล จะถึงวันหมดยุค ไม่ใช่ตัวเลือกแรกๆ แบบเมื่อก่อน",
      "when": "5 ธ.ค.",
      "date": "2026-12-05",
-     "comments": 7,
+     "comments": 11,
      "tags": [
       "รถกระบะ",
       "SUV",
@@ -16458,21 +16455,11 @@
    ]
   },
   "159": {
-   "name": "Mercedes-Benz E 220",
+   "name": "Mercedes-Benz E 220 d",
    "tag": "Mercedes-Benz",
    "tag_url": "https://pantip.com/tag/Mercedes-Benz",
    "exact_tag": false,
    "threads": [
-    {
-     "id": "43881700",
-     "title": "Benz w124 E220. ไมล์ 40000  ตั้งขายเท่าไรดี",
-     "when": "3 ธ.ค. 2568",
-     "date": "2025-12-03",
-     "comments": 9,
-     "tags": [
-      "Mercedes-Benz"
-     ]
-    },
     {
      "id": "43793073",
      "title": "BENZ   E220 D   VS   E350 e   เอาคันไหนดี เหตุผล?",
@@ -17658,7 +17645,7 @@
      "title": "ขอความเห็นในการเลือกซื้อรถหน่อยครับ  Mitsubishi x force ignite  กับ Toyota yaris cross premium luxury",
      "when": "2 พ.ย.",
      "date": "2026-11-02",
-     "comments": 12,
+     "comments": 13,
      "tags": [
       "Mitsubishi (รถยนต์)",
       "Toyota Yaris Cross",
@@ -18782,7 +18769,7 @@
      "title": "ไฟหน้าปัดเรือนไมล์",
      "when": "17 มิ.ย.",
      "date": "2026-06-17",
-     "comments": 6,
+     "comments": 7,
      "tags": [
       "รถยนต์",
       "Isuzu D-Max"
@@ -21001,6 +20988,632 @@
       "Mercedes-Benz",
       "Mercedes-Benz G-Class",
       "Mercedes-AMG GT"
+     ]
+    }
+   ]
+  },
+  "272": {
+   "name": "Subaru WRX",
+   "tag": "Subaru WRX",
+   "tag_url": "https://pantip.com/tag/Subaru_WRX",
+   "exact_tag": true,
+   "threads": [
+    {
+     "id": "43112937",
+     "title": "fd2 ใส่ชุดแต่ง wrx ได้ไหม",
+     "when": "29 พ.ย. 2567",
+     "date": "2024-11-29",
+     "comments": 2,
+     "tags": [
+      "Subaru WRX",
+      "Subaru WRX STI",
+      "แต่งรถ"
+     ]
+    },
+    {
+     "id": "42508665",
+     "title": "EJ207 จูนได้มากสุดกี่แรงม้า",
+     "when": "8 ก.พ. 2567",
+     "date": "2024-02-08",
+     "comments": 1,
+     "tags": [
+      "Subaru WRX",
+      "รถยนต์"
+     ]
+    },
+    {
+     "id": "42481154",
+     "title": "เครื่อง ej207",
+     "when": "25 ม.ค. 2567",
+     "date": "2024-01-25",
+     "comments": 2,
+     "tags": [
+      "รถยนต์",
+      "Subaru WRX"
+     ]
+    },
+    {
+     "id": "42359893",
+     "title": "subaru wrx ปี 15 ขึ้น ภูทับเบิก ไหวไหมครับ",
+     "when": "23 พ.ย. 2566",
+     "date": "2023-11-23",
+     "comments": 6,
+     "tags": [
+      "Subaru WRX",
+      "แผนการเดินทางและท่องเที่ยว",
+      "ภูทับเบิก",
+      "Toyota Corolla Cross",
+      "Toyota Fortuner"
+     ]
+    },
+    {
+     "id": "41372575",
+     "title": "BMW vs Subaru รุ่นไหนดีกว่ากัน",
+     "when": "13 เม.ย. 2565",
+     "date": "2022-04-13",
+     "comments": 14,
+     "tags": [
+      "รถยนต์",
+      "Subaru WRX",
+      "Subaru WRX STI",
+      "BMW (รถยนต์)",
+      "ดูแลรักษารถยนต์"
+     ]
+    },
+    {
+     "id": "41195950",
+     "title": "subaru impreza gc3ขับ2จะแปลงขับ4ทำไรบ้าง",
+     "when": "7 ม.ค. 2565",
+     "date": "2022-01-07",
+     "comments": 1,
+     "tags": [
+      "อู่ซ่อมรถ",
+      "Subaru",
+      "รถยนต์",
+      "Subaru WRX",
+      "Subaru XV"
+     ]
+    },
+    {
+     "id": "40250417",
+     "title": "หารถขับ 4 แรงๆสนุกครับ พอมีตัวไหนแนะนำไหมครับ",
+     "when": "10 ต.ค. 2563",
+     "date": "2020-10-10",
+     "comments": 10,
+     "tags": [
+      "รถยนต์",
+      "Ford",
+      "Mitsubishi (รถยนต์)",
+      "Subaru WRX",
+      "อู่ซ่อมรถ"
+     ]
+    },
+    {
+     "id": "39804014",
+     "title": "ระหว่าง Subaru Wrx กับ Mercede C200 อยากได้ความเห็นจากเซียนรถครับ",
+     "when": "14 เม.ย. 2563",
+     "date": "2020-04-14",
+     "comments": 14,
+     "tags": [
+      "ซ่อมบำรุงรถยนต์",
+      "Subaru",
+      "งานแสดงรถยนต์",
+      "Subaru WRX",
+      "รถยนต์"
+     ]
+    },
+    {
+     "id": "39695814",
+     "title": "สอบถามคนใช้ Subaru WRX STI หน่อยครับ",
+     "when": "7 มี.ค. 2563",
+     "date": "2020-03-07",
+     "comments": 2,
+     "tags": [
+      "Subaru",
+      "Subaru WRX STI",
+      "Subaru WRX"
+     ]
+    }
+   ]
+  },
+  "274": {
+   "name": "Toyota Yaris Ativ HEV",
+   "tag": "Toyota Yaris",
+   "tag_url": "https://pantip.com/tag/Toyota_Yaris",
+   "exact_tag": false,
+   "threads": [
+    {
+     "id": "44181527",
+     "title": "Yaris Ativ HEV Premium กับ Ativ 1.2 Premium ควรเลือกตัวไหน",
+     "when": "31 ก.ค.",
+     "date": "2026-07-31",
+     "comments": 25,
+     "tags": [
+      "Toyota",
+      "Toyota Yaris ATIV",
+      "รถยนต์ไฮบริด",
+      "รถยนต์",
+      "Toyota Yaris"
+     ]
+    },
+    {
+     "id": "44179321",
+     "title": "จะซื้อ Toyota Yaris Ative GR HEV ได้ส่วนลด 20,000 บาท ผ่อน 0% เวลา 5 ปีดีไหม หรือควรต้องต่อลองอะไรเพิ่ม",
+     "when": "29 ก.ค.",
+     "date": "2026-07-29",
+     "comments": 8,
+     "tags": [
+      "Toyota",
+      "Toyota Yaris ATIV",
+      "Toyota Yaris",
+      "รถยนต์ไฮบริด",
+      "รถยนต์"
+     ]
+    },
+    {
+     "id": "44172413",
+     "title": "[ปรึกษาซื้อรถคันแรก] Toyota yaris ativ ตัวไหนเวิร์คสุดคะ",
+     "when": "23 ก.ค.",
+     "date": "2026-07-23",
+     "comments": 32,
+     "tags": [
+      "Toyota",
+      "รถยนต์",
+      "รถยนต์ไฮบริด",
+      "Toyota Yaris ATIV",
+      "Toyota Yaris"
+     ]
+    },
+    {
+     "id": "44169483",
+     "title": "Yaris ativ ใช้Nexen ได้มั้ยคะ??",
+     "when": "20 ก.ค.",
+     "date": "2026-07-20",
+     "comments": 8,
+     "tags": [
+      "Toyota Yaris ATIV",
+      "Toyota Yaris",
+      "ยางรถยนต์"
+     ]
+    },
+    {
+     "id": "44090752",
+     "title": "toyota yaris ativ  &  Honda City e:HEV  สอบถามความเห็นผู้ใช้จริงหน่อยค่ะ",
+     "when": "15 พ.ค.",
+     "date": "2026-05-15",
+     "comments": 14,
+     "tags": [
+      "Toyota",
+      "Honda (รถยนต์)",
+      "Toyota Yaris",
+      "Honda City",
+      "ศูนย์บริการรถยนต์"
+     ]
+    },
+    {
+     "id": "43813710",
+     "title": "Toyota yaris ativ hev",
+     "when": "30 ต.ค. 2568",
+     "date": "2025-10-30",
+     "comments": 8,
+     "tags": [
+      "น้ำมันเชื้อเพลิง",
+      "รถยนต์ไฮบริด",
+      "Toyota",
+      "Toyota Yaris",
+      "Toyota Yaris ATIV"
+     ]
+    }
+   ]
+  },
+  "277": {
+   "name": "Ford Mustang",
+   "tag": "Ford Mustang",
+   "tag_url": "https://pantip.com/tag/Ford_Mustang",
+   "exact_tag": true,
+   "threads": [
+    {
+     "id": "44288520",
+     "title": "ผมจะได้ Mustang ราคา Camry???   รอมานานแล้ว",
+     "when": "18 พ.ย.",
+     "date": "2026-11-18",
+     "comments": 1,
+     "tags": [
+      "Ford Mustang",
+      "ภาษีศุลกากร",
+      "การค้าระหว่างประเทศ"
+     ]
+    },
+    {
+     "id": "44129065",
+     "title": "ซื้อ mustang 2.3 ใช้เป็น daily use ดีไหม",
+     "when": "16 มิ.ย.",
+     "date": "2026-06-16",
+     "comments": 9,
+     "tags": [
+      "Ford Mustang",
+      "รถยนต์",
+      "ซ่อมบำรุงรถยนต์",
+      "ดูแลรักษารถยนต์",
+      "รถมือสอง"
+     ]
+    },
+    {
+     "id": "42889812",
+     "title": "ชาร์จเดียว 569ไมล์ สถิติโลกใหม่จาก Ford Mustang MachE",
+     "when": "7 ส.ค. 2567",
+     "date": "2024-08-07",
+     "comments": 5,
+     "tags": [
+      "Ford",
+      "Ford Mustang"
+     ]
+    },
+    {
+     "id": "42774086",
+     "title": "Ford Mustang ยังน่าซื้อใช้อยู่มั๊ยคะ",
+     "when": "11 มิ.ย. 2567",
+     "date": "2024-06-11",
+     "comments": 12,
+     "tags": [
+      "Ford",
+      "รถยนต์",
+      "Ford Mustang",
+      "BMW 3 Series Sedan",
+      "ซ่อมบำรุงรถยนต์"
+     ]
+    },
+    {
+     "id": "42467353",
+     "title": "รถมือสอง 3 ตัวนี้ รุ่นไหนน่าเล่นกว่ากันครับ (Audi TT, Ford Mustang, Toyota 86)",
+     "when": "18 ม.ค. 2567",
+     "date": "2024-01-18",
+     "comments": 9,
+     "tags": [
+      "Audi TTS",
+      "Audi",
+      "ซ่อมบำรุงรถยนต์",
+      "Ford Mustang",
+      "Toyota GT86"
+     ]
+    },
+    {
+     "id": "42429945",
+     "title": "ทำไมรถยนตร์อเมริกา ถึงมีโครงสร้างที่แข็งแรงกว่า รถญี่ปุ่นครับ",
+     "when": "30 ธ.ค. 2566",
+     "date": "2023-12-30",
+     "comments": 37,
+     "tags": [
+      "รถยนต์",
+      "สหรัฐอเมริกา",
+      "Toyota",
+      "Ford Mustang",
+      "วิศวกรรมศาสตร์"
+     ]
+    },
+    {
+     "id": "42373462",
+     "title": "ทำไมหารายละเอียดค่าดูแล Ford mustang ในโลกออนไลน์ไม่ค่อยได้",
+     "when": "30 พ.ย. 2566",
+     "date": "2023-11-30",
+     "comments": 5,
+     "tags": [
+      "Ford",
+      "Ford Mustang"
+     ]
+    },
+    {
+     "id": "42341221",
+     "title": "Ford mustang ค่าดูแลรักษา แพงไหมครับ",
+     "when": "14 พ.ย. 2566",
+     "date": "2023-11-14",
+     "comments": 6,
+     "tags": [
+      "Ford",
+      "Ford Mustang"
+     ]
+    },
+    {
+     "id": "42217408",
+     "title": "Ford Mustang ทำประกันที่ไหนดีค่ะ",
+     "when": "12 ก.ย. 2566",
+     "date": "2023-09-12",
+     "comments": 6,
+     "tags": [
+      "Ford Mustang",
+      "Ford"
+     ]
+    },
+    {
+     "id": "42100328",
+     "title": "ตามหาเกมครับ",
+     "when": "3 ก.ค. 2566",
+     "date": "2023-07-03",
+     "comments": 1,
+     "tags": [
+      "เกมคอมพิวเตอร์",
+      "Ford",
+      "Ford Mustang"
+     ]
+    },
+    {
+     "id": "41910636",
+     "title": "ขนาดล้อกับการยึดเกาะถนนสำหรับ Mustang [กระทู้ต่อเนื่อง GT Premium 5.0 V8 Convertible plus ROUSH Supercharger Phase 2]",
+     "when": "12 มี.ค. 2566",
+     "date": "2023-03-12",
+     "comments": 4,
+     "tags": [
+      "Ford Mustang",
+      "ซ่อมบำรุงรถยนต์",
+      "ศูนย์บริการรถยนต์",
+      "ยางรถยนต์",
+      "Turbo"
+     ]
+    },
+    {
+     "id": "41794671",
+     "title": "Chevrolet Camaro VS Ford Mustang ในสไตล์ของคุณ คุณเลือกใคร?",
+     "when": "26 ธ.ค. 2565",
+     "date": "2022-12-26",
+     "comments": 6,
+     "tags": [
+      "Ford",
+      "Chevrolet",
+      "Ford Mustang",
+      "รถยนต์",
+      "Super Car"
+     ]
+    },
+    {
+     "id": "41793129",
+     "title": "ถ้าเบือกรถที่ต้องใช้งานไปกลับวันละ 100 กิโล เลือกรุ่นไหนดีครับ",
+     "when": "25 ธ.ค. 2565",
+     "date": "2022-12-25",
+     "comments": 14,
+     "tags": [
+      "รถยนต์",
+      "รถมือสอง",
+      "BMW (รถยนต์)",
+      "Lotus Elise",
+      "Ford Mustang"
+     ]
+    },
+    {
+     "id": "41677949",
+     "title": "Ford mustang มือสอง ปี2017 vs Mercedes benz c class ป้ายแดง คันไหนดี",
+     "when": "11 ต.ค. 2565",
+     "date": "2022-10-11",
+     "comments": 3,
+     "tags": [
+      "Ford Mustang",
+      "Mercedes-Benz",
+      "Mercedes-Benz C-Class Coupé",
+      "Mercedes-Benz C-Class Saloon",
+      "Mercedes-Benz C-Class Estate"
+     ]
+    },
+    {
+     "id": "40636265",
+     "title": "ford mustang รถศูนย์ & รถเกรย์",
+     "when": "11 เม.ย. 2564",
+     "date": "2021-04-11",
+     "comments": 5,
+     "tags": [
+      "รถยนต์",
+      "Ford Mustang"
+     ]
+    },
+    {
+     "id": "40196917",
+     "title": "BMW M2 กับ Mustang gt",
+     "when": "14 ก.ย. 2563",
+     "date": "2020-09-14",
+     "comments": 6,
+     "tags": [
+      "รถยนต์",
+      "BMW (รถยนต์)",
+      "Ford Mustang",
+      "ซ่อมบำรุงรถยนต์",
+      "ศูนย์บริการรถยนต์"
+     ]
+    },
+    {
+     "id": "39931109",
+     "title": "รถสปอร์ตมือ1-2ราคาไม่เกิน 1.5m มีคันไหนน่าเล่นบ้างครับ",
+     "when": "26 พ.ค. 2563",
+     "date": "2020-05-26",
+     "comments": 5,
+     "tags": [
+      "Super Car",
+      "รถยนต์",
+      "Porsche",
+      "Ford Mustang",
+      "รถมือสอง"
+     ]
+    },
+    {
+     "id": "39780609",
+     "title": "ถ้า subaru brz เจอกับ fore Mustangใครจะชนะ",
+     "when": "6 เม.ย. 2563",
+     "date": "2020-04-06",
+     "comments": 6,
+     "tags": [
+      "Ford Mustang",
+      "Subaru BRZ",
+      "รถยนต์"
+     ]
+    },
+    {
+     "id": "39641521",
+     "title": "เลือกรถ ราคา 7 หลัก คันไหนดี",
+     "when": "15 ก.พ. 2563",
+     "date": "2020-02-15",
+     "comments": 9,
+     "tags": [
+      "Mercedes-Benz",
+      "Ford Mustang",
+      "Chevrolet",
+      "BMW (รถยนต์)"
+     ]
+    },
+    {
+     "id": "39547014",
+     "title": "ระหว่าง Ford Mustang GT V8 (มือหนึ่ง) กับ Nissan GTR R35 (มือสอง) เลือกคันไหนดีครับ",
+     "when": "8 ม.ค. 2563",
+     "date": "2020-01-08",
+     "comments": 19,
+     "tags": [
+      "Nissan",
+      "Ford",
+      "รถยนต์",
+      "Ford Mustang",
+      "Super Car"
+     ]
+    },
+    {
+     "id": "39360760",
+     "title": "Shelby GT 350 / Shelby GT 500 ต่างกันยังไง แล้วรุ่น Shelby super snake ต่างยังไงกับ2ตัวแรก",
+     "when": "29 ต.ค. 2562",
+     "date": "2019-10-29",
+     "comments": 3,
+     "tags": [
+      "Ford",
+      "รถกระบะ",
+      "รถยนต์",
+      "Super Car",
+      "Ford Mustang"
+     ]
+    },
+    {
+     "id": "39359978",
+     "title": "Shelby GT 350 / Shelby GT 500 ต่างกันยังไง แล้วรุ่น Shelby super snake ต่างยังไงกับ2ตัวแรก",
+     "when": "28 ต.ค. 2562",
+     "date": "2019-10-28",
+     "comments": 1,
+     "tags": [
+      "Ford",
+      "รถยนต์",
+      "Super Car",
+      "Ford Mustang"
+     ]
+    },
+    {
+     "id": "39251947",
+     "title": "BMW Z4 M40i Vs. Ford Mustang GT V8",
+     "when": "22 ก.ย. 2562",
+     "date": "2019-09-22",
+     "comments": 5,
+     "tags": [
+      "BMW (รถยนต์)",
+      "Ford Mustang",
+      "รถยนต์",
+      "BMW Z4 Roadster"
+     ]
+    },
+    {
+     "id": "39007306",
+     "title": "Ford Mustang 2019 เติมน้ำมัน gasohol 95 ได้ไหม??",
+     "when": "28 มิ.ย. 2562",
+     "date": "2019-06-28",
+     "comments": 7,
+     "tags": [
+      "Ford Mustang",
+      "น้ำมันเชื้อเพลิง",
+      "น้ำมันเครื่อง"
+     ]
+    },
+    {
+     "id": "38829812",
+     "title": "ทำไมคนซื้อ Ford Mustang เยอะ",
+     "when": "3 พ.ค. 2562",
+     "date": "2019-05-03",
+     "comments": 33,
+     "tags": [
+      "Ford",
+      "รถยนต์",
+      "Ford Mustang"
+     ]
+    },
+    {
+     "id": "38724574",
+     "title": "Ford Mustang ตัว5.0 กับ ตัว2.3 คันไหนกินนํ้ามันมสกกว่ากัน",
+     "when": "2 เม.ย. 2562",
+     "date": "2019-04-02",
+     "comments": 3,
+     "tags": [
+      "Ford",
+      "Ford Mustang"
+     ]
+    },
+    {
+     "id": "38690625",
+     "title": "ขับBenz อยู่เจอค่าMaintenanceเยอะมาก จะไปขับFord Mustang Ecoboost 2.3ค่าบำรุงจะถูกกว่าเบนซ์จริงไหมคะ? จะเปลี่ยนแล้วค่ะ",
+     "when": "24 มี.ค. 2562",
+     "date": "2019-03-24",
+     "comments": 52,
+     "tags": [
+      "Mercedes-Benz",
+      "Ford Mustang",
+      "วิศวกรรมศาสตร์",
+      "รถยนต์",
+      "อุตสาหกรรมยานยนต์"
+     ]
+    }
+   ]
+  },
+  "278": {
+   "name": "Porsche 911 Carrera",
+   "tag": "Porsche 911",
+   "tag_url": "https://pantip.com/tag/Porsche_911",
+   "exact_tag": false,
+   "threads": [
+    {
+     "id": "42451277",
+     "title": "ถามคนที่ซื้อ Porsche และใช้จริงๆ ผมควรซื้อ 911 Carrera มือหนึ่งตัวเรื่มต้นเจ้าไหนดีครับ?",
+     "when": "10 ม.ค. 2567",
+     "date": "2024-01-10",
+     "comments": 9,
+     "tags": [
+      "รถยนต์",
+      "Porsche 911",
+      "ศูนย์บริการรถยนต์",
+      "Super Car"
+     ]
+    },
+    {
+     "id": "40723918",
+     "title": "mclaren artura (Plug-in Hybrid) vs Porsche 911 Carrera 4S (992)",
+     "when": "21 พ.ค. 2564",
+     "date": "2021-05-21",
+     "comments": 3,
+     "tags": [
+      "Super Car",
+      "รถยนต์",
+      "รถยนต์ไฮบริด",
+      "Porsche",
+      "Porsche 911"
+     ]
+    }
+   ]
+  },
+  "280": {
+   "name": "Peugeot 5008",
+   "tag": "Peugeot",
+   "tag_url": "https://pantip.com/tag/Peugeot",
+   "exact_tag": false,
+   "threads": [
+    {
+     "id": "41648507",
+     "title": "Peugeot 5008 กับ Ford Everest (New Gen)",
+     "when": "23 ก.ย. 2565",
+     "date": "2022-09-23",
+     "comments": 8,
+     "tags": [
+      "Ford Everest",
+      "Peugeot",
+      "รถยนต์",
+      "ประกันวินาศภัย",
+      "รถมือสอง"
      ]
     }
    ]
