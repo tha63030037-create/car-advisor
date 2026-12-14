@@ -305,3 +305,12 @@ def test_consult_finds_number_models_and_other_market_names():
     g = {"sources": [{"id": "S1", "text": "ราคาเริ่มต้นในไทย 989,000 บาท"}]}
     out = _keep_known_citations("ราคา 989,000 บาท [S1] แรง 122 แรงม้า [​S1]", g)
     assert out.count("[S1]") == 1 and "​" not in out
+
+
+def test_links_follow_thai_names_in_the_reply():
+    from app.chat import _consult_car_context, ChatMessage, _links_for_reply
+    q = "ฮอนด้า ซิตี้ กับ มาสด้า 2 คันไหนประหยัดกว่า"
+    _, _, picked = _consult_car_context([ChatMessage(role="user", content=q)])
+    links = _links_for_reply("ฮอนด้า ซิตี้ 20 km/l ส่วนมาสด้า 2 19 km/l ซิตี้ประหยัดกว่าเล็กน้อยครับ", q, picked)
+    urls = [l["url"] for l in links]
+    assert "/car/22" in urls and ("/car/36" in urls or "/car/37" in urls)

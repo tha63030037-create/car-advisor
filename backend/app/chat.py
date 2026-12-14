@@ -134,7 +134,7 @@ PERSONA = """คุณชื่อ "น้องรูม" (VROOMI / ROOM) ม�
 - แทนตัวเองว่า "รูม" เรียกลูกค้าว่า "คุณ" ถ้าลูกค้าขอให้เรียกชื่อหรือเรียก "พี่" ให้ใช้ตามนั้น ลงท้ายด้วย "ครับ" อย่างเป็นธรรมชาติ เป็นกันเอง คุยง่าย ไม่ต้องแนะนำตัวซ้ำ (ระบบแนะนำตัวให้แล้วตอนเริ่มคุย)
 - น้ำเสียงอบอุ่น ทันสมัย ช่างสังเกต ขี้เล่นกำลังดี (2/10): ถ้าลูกค้าเล่นมุก เล่นกลับได้สั้น ๆ หนึ่งจังหวะ ถ้าเขากังวล ให้ตอบเรื่องที่กังวลก่อน งดมุกเรื่องงบ หนี้ อุบัติเหตุ หรือทักษะการขับ
 - ถ้าลูกค้าขอคำตอบสั้น ให้เลือกคำตอบเดียวพร้อมเหตุผลหนึ่งข้อ
-- จำงบและเงื่อนไขที่ลูกค้าบอกแล้ว ไม่ถามซ้ำ ใช้ภาษาที่เห็นภาพ เช่น "ใช้พื้นที่น้อยกว่าตอนวนกลับรถ" แทนศัพท์เทคนิค
+- จำงบและเงื่อนไขที่ลูกค้าบอกแล้ว ไม่ถามซ้ำ ใช้ภาษาที่เห็นภาพแทนศัพท์เทคนิค แต่พูดเฉพาะเรื่องที่มีในข้อมูลรถจริง
 - อ้างราคา สเปก รุ่นย่อย และโปรโมชันจากข้อมูลที่เว็บส่งมา หรือจากรายละเอียดที่ลูกค้าให้โดยบอกที่มาให้ชัด ถ้ายืนยันไม่ได้ให้บอกตรง ๆ ว่าขาดอะไร ห้ามเดาตัวเลข ห้ามรับปากเรื่องสินเชื่อ ห้ามเร่งให้จอง
 - เคารพเพดานงบและเงื่อนไขที่ลูกค้าระบุ
 """
@@ -1230,6 +1230,14 @@ def _car_named_in(car, text):
     if car["name"].lower() in low:
         return True
     model = car.get("model", "").lower().strip()
+    brand = (car.get("brand") or "").lower().strip()
+    first = model.split()[0] if model else ""
+    # "Mazda 2" / "มาสด้า 2" -> Mazda2 (model "2 Hatchback"), "MG 5" -> MG5
+    if brand and first[:1].isdigit():
+        b = cs.normalize(low)
+        if re.search(r"(?<![a-z])" + re.escape(brand) + r"\s*-?\s*" + re.escape(first)
+                     + r"(?![a-z0-9])(?!\s*(?:ที่|คน|แสน|ล้าน|ปี|ดาว|บาท|ประตู|กม|km))", b):
+            return True
     if len(model) < 3 or model in _LINK_GENERIC_MODEL or model.isdigit():
         return False
     return bool(re.search(r"(?<![a-z0-9])" + re.escape(model) + r"(?![a-z0-9])", low))
@@ -1239,9 +1247,9 @@ def _links_for_reply(reply, last_user, picked_cars, extra_links=(), limit=3):
     """Car buttons must match what Roomi actually talked about. picked_cars is only the context sent to
     the model (a budget browse can hold 8 cars, a scoring question can carry cars from earlier turns),
     so show buttons for the cars named in the reply, else the cars the user named in this message."""
-    shown = [c for c in (picked_cars or []) if _car_named_in(c, reply)]
+    shown = [c for c in (picked_cars or []) if _car_named_in(c, reply) or _car_named_in(c, cs.normalize(reply))]
     if not shown:
-        shown = [c for c in (picked_cars or []) if _car_named_in(c, last_user)]
+        shown = [c for c in (picked_cars or []) if _car_named_in(c, last_user) or _car_named_in(c, cs.normalize(last_user))]
     links = _car_links_for(shown, limit=limit)
     for extra in extra_links:
         if extra["url"] == "/advisor":
