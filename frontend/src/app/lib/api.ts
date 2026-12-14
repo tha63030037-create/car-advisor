@@ -79,12 +79,14 @@ export interface Result {
 
 export interface RecommendResponse {
   weights_pct: Record<Key, number>;
-  /** criteria the user gave no input for (no lifestyle / no body type); left out of every score */
+  /** cards answered "อะไรก็ได้" (or no use picked): weight 0, left out of the match % (14 Dec 2026) */
   inactive_criteria?: Key[];
   effective_weights_pct?: Record<Key, number>;
   total_cars: number;
   passed_filters: number;
   results: Result[];
+  /** best cars of a body type the buyer did not pick, shown in their own box (14 Dec 2026) */
+  other_body_results?: Result[];
   too_few_results: boolean;
   filter_impact: { filter: string; label: string; removed: number }[];
   near_misses?: { id: number; name: string; price: number; bodyType: string; reason: string }[];

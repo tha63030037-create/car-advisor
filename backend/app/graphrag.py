@@ -44,6 +44,8 @@ ATTRIBUTES = {
     "rear_ac": ("ช่องแอร์หลัง", ["rear_ac"], "rear_ac_vents", ""),
     "isofix": ("จุดยึดเบาะเด็ก ISOFIX", ["isofix"], "isofix", ""),
     "doors": ("ประตูหลัง", ["rear_doors"], "doors", "ประตู"),
+    # 14 Dec 2026: part of "มีเด็กเล็ก"; evidence comes from the crash-test chunks (with their own links)
+    "crash": ("ผลทดสอบการชน", ["crash_safety"], "crash_stars", "ดาว"),
 }
 FEATURE_TO_ATTR = {f: a for a, (_, feats, _, _) in ATTRIBUTES.items() for f in feats}
 
@@ -69,6 +71,7 @@ ATTR_WORDS = {
     "rear_ac": ["แอร์หลัง", "แอร์แถวหลัง"],
     "isofix": ["isofix", "คาร์ซีท", "เบาะเด็ก"],
     "doors": ["ประตู"],
+    "crash": ["ทดสอบชน", "ผลชน", "NCAP", "ปลอดภัย"],
 }
 TOPIC_WORDS = {
     "safety": ["ปลอดภัย", "ชน", "ncap", "ดาว", "ถุงลม", "airbag"],
@@ -113,6 +116,13 @@ def _fmt_value(car, attr):
     return str(v)
 
 
+def _attr_chunk(g, cid, attr):
+    """Evidence for one car attribute: its spec line, or for crash results the crash-test chunk."""
+    if attr == "crash":
+        return next((k for k in g["chunks"] if k.startswith("car:%d:safety:" % cid)), None)
+    return "car:%d:spec:%s" % (cid, attr)
+
+
 def build():
     """Nodes, edges and evidence chunks from the live catalogue (CARS_V2)."""
     from app.matching import CARS_V2
@@ -155,7 +165,7 @@ def build():
             estimated = field in est or (a == "length" and "length_mm" in est)
             edges.append({"from": cid, "to": "attr:" + a, "rel": "has_value", "scores": scores,
                           "value": value, "estimated": estimated})
-            if value is not None:
+            if value is not None and a != "crash":  # crash evidence = the crash-test chunks below
                 chunks["%s:spec:%s" % (cid, a)] = {
                     "car_id": car["id"], "topic": "spec", "attr": a, "source_kind": "spec_sheet",
                     "text": "%s: %s %s%s" % (car["name"], label, value, " (ค่าประมาณ)" if estimated else ""),
@@ -286,10 +296,12 @@ def retrieve(car_ids: List[int], needs: List[str], question: str = "", max_chunk
                 "value": v["value"] if v else None,
                 "score": round(sum(feat_scores) / len(feat_scores), 3) if feat_scores else None,
                 "estimated": bool(v and v["estimated"]),
-                "chunk": "car:%d:spec:%s" % (cid, a),
+                "chunk": _attr_chunk(g, cid, a),
             })
         for a in attrs:
-            picked.append("car:%d:spec:%s" % (cid, a))
+            ck = _attr_chunk(g, cid, a)
+            if ck:
+                picked.append(ck)
         for t in topics:
             picked += [k for k in g["chunks"] if k.startswith("car:%d:%s" % (cid, t))]
         for th in themes:

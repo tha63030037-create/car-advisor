@@ -9,19 +9,19 @@ client = TestClient(app)
 
 def test_graph_has_every_need_attribute_and_car():
     s = graphrag.summary()
-    assert s["node_counts"]["need"] == 7 and s["node_counts"]["attribute"] == 11
+    assert s["node_counts"]["need"] == 7 and s["node_counts"]["attribute"] == 12
     assert s["node_counts"]["car"] >= 250
     # weights on each need's edges add up to 1, matching the scoring config
     for ls in cfg.LIFESTYLES:
         w = sum(e["weight"] for e in s["need_attribute_edges"] if e["need"] == ls)
         assert abs(w - 1) < 1e-3
     city = {e["attribute"]: e["weight"] for e in s["need_attribute_edges"] if e["need"] == "city"}
-    assert round(city["energy_cost"], 2) == 0.67 and round(city["length"], 2) == 0.33
+    assert round(city["energy_cost"], 2) == 0.5 and round(city["length"], 2) == 0.5
 
 
 def test_retrieve_walks_from_needs_to_car_values_with_sources():
     r = graphrag.retrieve([1], ["kids"], "")
-    assert {p["attribute"] for p in r["paths"]} == {"isofix", "doors"}
+    assert {p["attribute"] for p in r["paths"]} == {"isofix", "doors", "crash"}
     assert all(p["car_id"] == 1 and p["source"] for p in r["paths"])
     ids = {s["id"] for s in r["sources"]}
     assert all(p["source"] in ids for p in r["paths"])
@@ -39,7 +39,7 @@ def test_question_links_to_cars_attributes_and_owner_themes():
 
 def test_graph_endpoints():
     s = client.get("/api/v2/graph").json()
-    assert len(s["need_attribute_edges"]) == 15
+    assert len(s["need_attribute_edges"]) == 16
     r = client.get("/api/v2/graph/retrieve", params={"car_ids": "1", "needs": "city"}).json()
     assert r["paths"] and r["sources"]
 

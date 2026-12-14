@@ -25,11 +25,13 @@ def test_explain_template_names_exactly_the_top3():
 def test_grounding_rejects_other_cars_and_missing_ones():
     top = client.post("/api/v2/recommend", json={**CRIT, "top_n": 3}).json()["results"]
     names = [c["name"] for c in top]
-    outsider = next(n for n in ALL_NAMES if n not in names and len(n) >= 6)
+    outsider = next(n for n in ALL_NAMES if n not in names and len(n) >= 6 and not any(n in m for m in names))
     good = " ".join(names)
     assert text_is_grounded(good, top)
     assert not text_is_grounded(good + " ลองดู " + outsider, top)
-    assert not text_is_grounded(" ".join(names[:2]), top)
+    # leave out a car whose name is not part of another top-3 name (e.g. "Hilux Travo" in "Hilux Travo Smart Cab")
+    drop = next(n for n in names if not any(n != m and n in m for m in names))
+    assert not text_is_grounded(" ".join(n for n in names if n != drop), top)
 
 
 def test_chat_done_flag_and_health():
@@ -46,9 +48,31 @@ from app import explain as ex
 from app.matching import Criteria as _C, recommend as _rec
 
 
+_PIN_IDS = [139, 209, 196]  # BYD Atto 2, Omoda 4 EV, Changan Nevo Q05 (the 13 Dec live top 3)
+
+
 def _top_city_kids():
-    c = _C(budget=900000, lifestyles=["city", "kids"], body_preferred=["suv"], top_n=3)
-    return c, _rec(c)["results"][:3]
+    # these fact checks were written on the 13 Dec top 3; the 14 Dec scoring changes reorder that search,
+    # so the three cars are pinned (scored on city use, which keeps their order) — the checks test the
+    # explanation text, not the ranking
+    from app.matching import score_specific_cars
+    c = _C(budget=900000, lifestyles=["city"], body_preferred=["suv"], top_n=3)
+    return c, score_specific_cars(_PIN_IDS, c)
+
+
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _pin_ranking(monkeypatch):
+    real = ex.recommend
+
+    def pinned(c, *a, **k):
+        res = real(c, *a, **k)
+        if c.budget == 900000 and c.lifestyles == ["city"] and c.body_preferred == ["suv"]:
+            res = dict(res, results=_top_city_kids()[1][: c.top_n])
+        return res
+    monkeypatch.setattr(ex, "recommend", pinned)
 
 
 def test_payload_carries_precomputed_comparisons():
@@ -371,10 +395,11 @@ def test_compare_does_not_name_a_winner_when_cars_are_tied(monkeypatch):
     monkeypatch.setattr(ex, "pick_provider", lambda: (None, None))
     c, top = _top_city_kids()
     out = ex.explain_compare(ex.CompareExplainRequest(car_ids=[r["id"] for r in top], criteria=c))
-    assert out["winner_id"] is None and set(out["tie_ids"]) == {r["id"] for r in top}
+    # on the 14 Dec scores Atto 2 and Omoda 4 EV are within the close-call gap; Nevo Q05 is just behind
+    assert out["winner_id"] is None and set(out["tie_ids"]) == {139, 209}
     assert "สูสีกัน" in out["text"] and "เข้ากับคุณที่สุด" not in out["text"]
     assert "BYD Atto 2 เหมาะถ้าเน้นตัวรถสั้น" in out["winner_reason"]
-    assert "Changan Nevo Q05 เหมาะถ้าเน้นค่าใช้จ่ายต่อปีต่ำสุด" in out["winner_reason"]
+    assert "Changan Nevo Q05 (คะแนนตามหลัง) เหมาะถ้าเน้นค่าใช้จ่ายต่อปีต่ำสุด" in out["winner_reason"]
     assert ex.explain_problems(out["winner_reason"], top, c.budget) == []
 
 
