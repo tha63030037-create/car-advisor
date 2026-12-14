@@ -24,7 +24,6 @@ import {
 import { Answers, answersFromCriteria, BODY_CHOICES, budgetOf, buyerSpecs, DEFAULT_ZONES, FUEL_CHOICES, kidsCrashNote, matchRows, POPULAR_BRANDS, QUICK_BUDGETS, STATUS_ICON, STATUS_TH, STRETCHES, USES, electricOnly } from "../lib/trackback";
 
 /** Post-test SUS questionnaire */
-const SURVEY_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeFlb8KdO_-gOIWddgO8DWi0PsbJsBVtLvRrRMWX6vopiq3kg/viewform";
 const SURVEY_SEEN_KEY = "kuicar:survey-prompted";
 const SURVEY_DELAY_MS = 60000;
 const ADVISOR_STATE_KEY = "kuicar:advisor-state";
@@ -1155,9 +1154,12 @@ export default function Advisor() {
               <div><b>รูมขอเวลา 2 นาทีนะครับ</b><span>ช่วยประเมินความง่ายในการใช้งาน KUI CAR (ไม่เก็บชื่อ)</span></div>
               <button type="button" className="sv-x" aria-label="ปิด" onClick={() => setSurveyOpen(false)}>✕</button>
             </div>
-            <iframe className="sv-frame" src={`${SURVEY_URL}?embedded=true`} title="แบบสอบถาม KUI CAR">กำลังโหลด…</iframe>
+            <div className="sv-body">
+              <p>แบบประเมินความง่ายในการใช้งาน (SUS) 10 ข้อ + อีก 2 ข้อสั้น ๆ ใช้เวลาราว 2 นาที</p>
+              <p className="sv-note">เปิดในแท็บใหม่ ผลแนะนำรถในหน้านี้ยังอยู่ครบ</p>
+            </div>
             <div className="sv-foot">
-              <Link href="/feedback">ทำแบบประเมิน SUS ในแอป ↗</Link>
+              <Link className="sv-go" href="/feedback" target="_blank" rel="noopener" onClick={() => setSurveyOpen(false)}>เริ่มทำแบบประเมิน ↗</Link>
               <button type="button" onClick={() => setSurveyOpen(false)}>ไว้ทีหลัง</button>
             </div>
           </div>
@@ -1333,11 +1335,13 @@ export default function Advisor() {
 
         /* Survey Modal */
         .adv .sv-back { position: fixed; inset: 0; z-index: 1000; background: rgba(15, 18, 30, .55); display: flex; align-items: center; justify-content: center; padding: 16px; }
-        .adv .sv-box { background: #fff; border-radius: 20px; width: min(680px, 100%); height: min(86vh, 900px); display: flex; flex-direction: column; overflow: hidden; }
+        .adv .sv-box { background: #fff; border-radius: 20px; width: min(520px, 100%); display: flex; flex-direction: column; overflow: hidden; }
         .adv .sv-head { display: flex; gap: 12px; align-items: center; padding: 14px 16px; background: var(--wash); }
         .adv .sv-head img { border-radius: 50%; } .adv .sv-head div { flex: 1; display: grid; } .adv .sv-head span { font-size: 13px; color: var(--mut); }
         .adv .sv-x { border: 0; background: transparent; font-size: 18px; cursor: pointer; }
-        .adv .sv-frame { flex: 1; width: 100%; border: 0; }
+        .adv .sv-body { padding: 16px; font-size: 15px; display: grid; gap: 6px; } .adv .sv-body p { margin: 0; }
+        .adv .sv-note { font-size: 13px; color: var(--mut); }
+        .adv .sv-foot .sv-go { background: var(--ink); color: #fff; border-radius: 999px; padding: 8px 16px; font-weight: 700; text-decoration: none; }
         .adv .sv-foot { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 14px; }
         .adv .sv-foot button { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
 
