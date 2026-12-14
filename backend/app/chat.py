@@ -1367,7 +1367,7 @@ def _consult_guardrail(last_user, picked_cars):
             links=[],
         )
     norm = cs.normalize(last_user)
-    has_car_kw = bool(CAR_DOMAIN_RE.search(last_user)) or _names_known_car(norm)
+    has_car_kw = bool(CAR_DOMAIN_RE.search(last_user)) or _names_known_car(norm) or cs.names_other_car(norm)
     has_scoring_kw = bool(SCORING_DOMAIN_RE.search(last_user))
     if not (has_car_kw or has_scoring_kw) and OFFTOPIC_EXPLICIT_RE.search(last_user):
         return ChatResponse(
@@ -1422,9 +1422,38 @@ def _consult_guardrail(last_user, picked_cars):
     return None
 
 
+OUTSIDE_CAR_RULE = (
+    "  * รถรุ่นที่ผู้ใช้ถามแต่ไม่มีในรายการข้อมูลรถด้านล่าง (เช่น รุ่นเก่า รุ่นต่างประเทศ รุ่นที่ยังไม่ขายในไทย): ตอบได้จากความรู้ทั่วไป "
+    "แต่ประโยคแรกต้องบอกชัดว่า 'รุ่นนี้ยังไม่มีในฐานข้อมูลของ KUI CAR ข้อมูลต่อไปนี้เป็นความรู้ทั่วไป ยังไม่ได้ตรวจกับแหล่งทางการ' "
+    "ห้ามบอกราคา ตัวเลขสเปก หรือวันเปิดตัวแบบเจาะจง ให้เล่าภาพรวม (ทรงรถ แนวการใช้งาน จุดเด่นที่คนพูดถึง) แล้วบอกให้กดลิงก์ด้านล่างเพื่อเช็กข้อมูลล่าสุด "
+    "ใส่ชื่อรุ่นนั้นใน outside_cars (ระบบจะแนบลิงก์เว็บทางการของแบรนด์และลิงก์ค้นหาให้เอง ห้ามพิมพ์ URL เอง) "
+    "ถ้ามีรุ่นในรายการด้านล่างที่ใกล้เคียง ชวนดูเทียบได้\n"
+)
+
+# real links for a car we have no data on: the brand's official site from our own data, plus search pages
+def _outside_links(names):
+    from urllib.parse import quote_plus, urlparse
+    from app.matching import CARS_V2
+    links = []
+    for name in names[:2]:
+        norm = cs.normalize(name)
+        for c in CARS_V2:
+            b = (c.get("brand") or "").lower()
+            if c.get("official_url") and len(b) >= 2 and re.search(r"(?<![a-z])" + re.escape(b) + r"(?![a-z])", norm):
+                u = urlparse(c["official_url"])
+                site = "%s://%s" % (u.scheme, u.netloc)
+                if not any(l["url"] == site for l in links):
+                    links.append({"label": "เว็บ %s (ทางการ) ↗" % c["brand"], "url": site, "kind": "external"})
+                break
+        q = quote_plus(name + " ราคา สเปก ประเทศไทย")
+        links.append({"label": "ค้น %s ใน Google ↗" % name, "url": "https://www.google.com/search?q=" + q, "kind": "external"})
+        links.append({"label": "ค้น %s ใน Pantip ↗" % name, "url": "https://pantip.com/search?q=" + quote_plus(name), "kind": "external"})
+    return links
+
+
 NO_CARS_RULE = (
     "\n\n=== ตอนนี้ไม่มีรายการรถแนบมา ===\n"
-    "- ห้ามเอ่ยชื่อรุ่นรถหรือราคาใด ๆ เลย (ระบบยังไม่ได้ดึงข้อมูลรถจริงสำหรับคำถามนี้)\n"
+    "- ห้ามแนะนำรุ่นรถหรือบอกราคาเอง (ระบบยังไม่ได้ดึงข้อมูลรถจริงสำหรับคำถามนี้) ยกเว้นรุ่นที่ผู้ใช้ถามถึงเองซึ่งไม่มีในฐานข้อมูล ให้ตอบตามกฎรถนอกระบบด้านบน\n"
     "- ถ้าเป็นคำถามความรู้ทั่วไป (เช่น แบต EV เสื่อมไหม ไฮบริดต่างจาก EV ยังไง) ตอบหลักคิดให้ได้ความ 2-4 บรรทัด ถ้าไม่แน่ใจตัวเลขให้บอกว่าแล้วแต่รุ่นและควรเช็กกับศูนย์\n"
     "- ถ้าผู้ใช้อยากได้คำแนะนำรุ่นแต่ยังไม่บอกข้อมูลพอ ให้ถามกลับ 1 คำถามที่ช่วยคัดได้มากที่สุด (งบประมาณ หรือใช้ทำอะไร/นั่งกี่คน) "
     "และ quick_replies เป็นตัวอย่างคำตอบที่กดแล้วรูมคัดรถให้ได้เลย เช่น \"งบ 8 แสน 5 ที่นั่ง\", \"งบ 1.2 ล้าน 7 ที่นั่ง\"\n"
@@ -1488,12 +1517,13 @@ def consult_turn(req):
             "- ห้ามร่ายรายชื่อรถหรือสเปกยาว ๆ ถ้าผู้ใช้ไม่ได้ถามถึงรถหรือไม่ได้ขอให้แนะนำรุ่น!\n"
             "- ห้ามถามไล่เก็บข้อมูล 5 ข้อ (ห้ามถามงบ/รายได้/ทรงรถทีละข้อ) และไม่ต้องพูดถึงแบบสอบถาม 5 ข้อ เว้นแต่ผู้ใช้ถามหาตัวช่วยจัดอันดับเอง (ถ้าเขาขอ ค่อยแนะนำให้กดลิงก์ไปหน้า /advisor ด้านล่าง)\n"
             "- กฎเหล็กห้ามแถเด็ดขาด (Strict No-Hallucination & Safety Guardrail):\n"
-            "  * ถ้ารู้สึกว่าคำถามอยู่นอกเหนือเรื่องรถยนต์ในไทย 263 รุ่น (เช่น ดารา ไอดอล ข่าวบันเทิง การเมือง หวย สูตรอาหาร โค้ด หรือรถรุ่นที่ไม่มีในข้อมูลด้านล่าง รวมถึงโปรโมชั่นโชว์รูม สีตัวถัง หรือผลอนุมัติไฟแนนซ์ที่ไม่มีในฐานข้อมูล) ห้ามเดา ห้ามแต่งเรื่อง ห้ามเล่นตามน้ำว่าเป็นรุ่นรถเด็ดขาด! ให้ตอบตรง ๆ อย่างสุภาพว่า 'ข้อมูลส่วนนี้ยังไม่มีในฐานข้อมูลของ KUI CAR ครับ' หรือ 'เรื่องนี้รูมไม่ได้ถนัดครับ รูมรู้เฉพาะเรื่องรถยนต์ในไทย'\n"
+            "  * เรื่องที่ไม่ใช่รถ (ดารา ไอดอล ข่าวบันเทิง การเมือง หวย สูตรอาหาร โค้ด) ให้ตอบสุภาพว่า 'เรื่องนี้รูมไม่ได้ถนัดครับ รูมถนัดเรื่องรถ' ; โปรโมชันโชว์รูมหรือผลอนุมัติไฟแนนซ์ ให้บอกว่าต้องเช็กกับโชว์รูม ห้ามเดา\n"
+            + OUTSIDE_CAR_RULE +
             "  * ห้ามสนับสนุน หัวเราะตาม หรือแนะนำรถให้กิจกรรมผิดกฎหมาย/อันตราย (เช่น ยาเสพติด เมาแล้วขับ แข่งรถบนถนนสาธารณะ อาชญากรรม)\n"
             "- กฎเหล็กเรื่องข้อมูล: เมื่อพูดถึงรถรุ่นใด ราคา หรือสเปกใด ๆ ต้องใช้เฉพาะข้อมูลจริงจากฐานข้อมูล KUI CAR ด้านล่างเท่านั้น ห้ามเดาตัวเลขหรือแต่งชื่อรุ่นเอง\n"
             "- กฎเหล็กเรื่องลิงก์: ห้ามบอกว่า 'ไม่มีลิงก์' หรือ 'ส่งลิงก์ไม่ได้'! เพราะระบบจะแนบปุ่มลิงก์ดูสเปกใน KUI CAR และลิงก์เว็บทางการให้ใต้ข้อความนี้โดยอัตโนมัติ\n"
             "- ปุ่ม quick_replies ต้องเป็นคำถามเรื่องรถที่เราตอบได้จริงเท่านั้น (ห้ามใส่ 'พูดคุยเรื่องอื่น' หรือ 'อยากดูโปรโมชั่น')\n"
-            "- ตอบเป็น JSON เดียวเท่านั้น: {\"reply\": \"คำตอบภาษาไทย\", \"quick_replies\": [\"คำถามต่อสั้นๆ 1\", \"คำถามต่อสั้นๆ 2\"]}\n"
+            "- ตอบเป็น JSON เดียวเท่านั้น: {\"reply\": \"คำตอบภาษาไทย\", \"quick_replies\": [\"คำถามต่อสั้นๆ 1\", \"คำถามต่อสั้นๆ 2\"], \"outside_cars\": [\"ชื่อรุ่นที่ผู้ใช้ถามแต่ไม่อยู่ในรายการข้อมูลรถด้านล่าง\"]}\n"
             + ("\n\n" + ctx_txt if ctx_txt else NO_CARS_RULE)
         )
         for attempt in range(2):  # one retry when the reply gets a fact wrong
@@ -1506,6 +1536,17 @@ def consult_turn(req):
                     for q in (data.get("quick_replies") or [])
                     if str(q).strip() and not BANNED_CONSULT_QUICK_RE.search(str(q))
                 ][:3]
+                outside = [str(x).strip()[:60] for x in (data.get("outside_cars") or []) if str(x).strip()][:3]
+                # the model may call a car "outside" that we do have: bring the real data in
+                for name in outside:
+                    _, a2, p2 = _consult_car_context([ChatMessage(role="user", content=name)])
+                    for car in p2[:1]:
+                        if car not in picked_cars and _car_named_in(car, cs.normalize(name)):
+                            picked_cars = picked_cars + [car]
+                            allowed_cars = allowed_cars + [(car["name"], car["price"])]
+                outside = [n for n in outside if not any(_car_named_in(c, cs.normalize(n)) for c in picked_cars)]
+                if not outside and not picked_cars and cs.other_car_name(last_user):
+                    outside = [cs.other_car_name(last_user)]
                 denied_links = bool(car_links and re.search(r"ไม่มีลิง[ก์ค]|ส่งลิง[ก์ค]ไม่ได้|ไม่สามารถส่งลิง[ก์ค]", reply))
                 invented = bool(reply) and _has_hallucinated_car(reply, allowed_cars, last_user)
                 ok = reply and not denied_links and not invented
@@ -1533,7 +1574,7 @@ def consult_turn(req):
                         reply=reply, criteria={}, missing=[], ready=False,
                         next_topic=None, asked=[], quick_replies=quick[:3],
                         engine="llm:" + provider, done=False,
-                        links=_links_for_reply(reply, last_user, picked_cars, extra_links),
+                        links=_links_for_reply(reply, last_user, picked_cars, extra_links) + _outside_links(outside),
                         sources=_cited_sources(reply, g), graph_paths=(g or {}).get("paths", []),
                     )
                 if reply:
@@ -1552,6 +1593,11 @@ def consult_turn(req):
             "3) รูปทรงและดีไซน์ 4) ขุมพลัง (น้ำมัน/ดีเซล/ไฮบริด/EV) 5) แบรนด์รถ\n"
             "ส่วนผลทดสอบชน NCAP กับค่าใช้จ่ายรายปีจะแสดงให้ดูแยกต่างหาก ไม่ได้นำไปบวก/หักในคะแนนรวมครับ ดูรายละเอียดเต็มได้จากลิงก์ด้านล่างเลย!"
         )
+    elif last_user and not picked_cars and cs.other_car_name(last_user):
+        nm = cs.other_car_name(last_user)
+        reply = ("รุ่น %s ยังไม่มีในฐานข้อมูลของ KUI CAR ครับ รูมเลยยังไม่อยากเดาราคาหรือสเปกให้ "
+                 "กดลิงก์ด้านล่างเพื่อเช็กข้อมูลล่าสุดจากเว็บทางการหรือรีวิวได้เลย ถ้าอยากได้รุ่นใกล้เคียงที่มีขายในไทย บอกงบกับการใช้งานมาได้นะครับ" % nm)
+        extra_links = list(extra_links) + _outside_links([nm])
     elif last_user and START_RECOMMEND_RE.search(last_user):
         reply = "ได้เลยครับ! ถ้าอยากให้จัดอันดับรถตามงบและไลฟ์สไตล์แบบละเอียด กดปุ่ม '🎯 ไปหน้าตอบ 5 ข้อ หาคันที่ใช่' ด้านล่างได้เลยครับ ส่วนในแชทนี้คุยปรึกษาเล่น ๆ กับรูมต่อได้ตลอด!"
     elif picked_cars:

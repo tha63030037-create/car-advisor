@@ -24,6 +24,11 @@ TH_ALIASES = {
     "ดีพอล": "deepal", "ฉางอัน": "changan", "จีดับบลิวเอ็ม": "gwm", "ฮาวาล": "haval", "โอร่า": "ora",
     "แทงค์": "tank", "ซีคเกอร์": "zeekr", "เอ็กซ์เผิง": "xpeng", "ลีปมอเตอร์": "leapmotor",
     "วูหลิง": "wuling", "เปอโยต์": "peugeot", "จี๊ป": "jeep", "เดนซ่า": "denza", "ไอออน": "aion",
+    # models we do not have (old or not sold here), so questions about them are still about cars
+    "วีออส": "vios", "แจ๊ส": "jazz", "แจ๊ซ": "jazz", "บริโอ้": "brio", "มาร์ช": "march", "ซิลฟี่": "sylphy",
+    "เฟอร์รารี่": "ferrari", "ลัมโบ": "lamborghini", "เชฟโรเลต": "chevrolet", "เชฟ": "chevrolet",
+    "วินฟาสต์": "vinfast", "เสี่ยวหมี่": "xiaomi", "โปรตอน": "proton", "โฟล์ค": "volkswagen", "จากัวร์": "jaguar",
+    "เบนท์ลีย์": "bentley", "โรลส์": "rolls-royce", "แม็คลาเรน": "mclaren", "มาเซราติ": "maserati",
     # models
     "ยาริส": "yaris", "เอทีฟ": "ativ", "เอทิฟ": "ativ", "ซิตี้": "city", "ซิตี": "city",
     "คอโรลล่า": "corolla", "โคโรลล่า": "corolla", "อัลติส": "altis", "ครอส": "cross",
@@ -63,6 +68,41 @@ def normalize(text):
     t = re.sub(r"\bd\s?max\b", "d-max", t)
     t = re.sub(r"\bmu\s?x\b", "mu-x", t)
     return re.sub(r"[ \t]+", " ", t).strip()
+
+
+# makes and models that are cars but are not in our data (the chat should still talk about them)
+OTHER_CAR_RE = re.compile(
+    r"\b(?:ferrari|lamborghini|bugatti|maserati|bentley|rolls-royce|mclaren|aston martin|alfa romeo|fiat|"
+    r"chevrolet|cadillac|dodge|rivian|lucid|nio|li auto|xiaomi|aito|vinfast|proton|perodua|jaguar|citro[eë]n|"
+    r"renault|skoda|cupra|opel|polestar|smart #?\d|genesis|infiniti|acura|lynk|volkswagen|vw|"
+    r"vios|jazz|brio|march|sylphy|juke|ciaz|celerio|lancer|colorado|captiva|trailblazer|su7|yu7|"
+    r"hilux revo|revo|innova|commuter|hiace|almera|teana|pajero sport)\b"
+)
+
+
+def names_other_car(norm_text):
+    return bool(OTHER_CAR_RE.search(norm_text or ""))
+
+
+MODEL_BRAND = {"vios": "Toyota", "revo": "Toyota", "hilux revo": "Toyota", "innova": "Toyota", "commuter": "Toyota",
+               "hiace": "Toyota", "jazz": "Honda", "brio": "Honda", "march": "Nissan", "sylphy": "Nissan",
+               "juke": "Nissan", "teana": "Nissan", "ciaz": "Suzuki", "celerio": "Suzuki", "lancer": "Mitsubishi",
+               "pajero sport": "Mitsubishi", "colorado": "Chevrolet", "captiva": "Chevrolet",
+               "trailblazer": "Chevrolet", "su7": "Xiaomi", "yu7": "Xiaomi"}
+
+
+def other_car_name(text):
+    """'Ferrari 296 ดีไหม' -> 'Ferrari 296': the make/model words around the match, for search links."""
+    norm = normalize(text)
+    m = OTHER_CAR_RE.search(norm)
+    if not m:
+        return ""
+    tail = re.match(r"[ \-]*([a-z0-9][a-z0-9\-\.]*)", norm[m.end():])
+    name = m.group(0) + (" " + tail.group(1) if tail else "")
+    brand = MODEL_BRAND.get(m.group(0))
+    if brand and brand.lower() not in norm:
+        name = brand + " " + name
+    return " ".join(w.upper() if len(w) <= 3 and any(ch.isdigit() for ch in w) else w.capitalize() for w in name.split())
 
 
 # a request for a list of cars, as opposed to a knowledge question about cars in general

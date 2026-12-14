@@ -79,3 +79,38 @@ def test_invented_car_gets_one_retry_then_clean_answer(monkeypatch):
     data = r.json()
     assert data["engine"] == "llm:fake"
     assert "Yaris" not in data["reply"] and "งบ" in data["reply"]
+
+
+def _post(text):
+    return client.post("/api/chat", json={"messages": [{"role": "user", "content": text}],
+                                          "criteria": {}, "asked": [], "intent": "consult"}).json()
+
+
+def test_car_outside_our_data_is_answered_with_real_links_rules(monkeypatch):
+    monkeypatch.setattr(chat, "pick_provider", lambda: (None, None))
+    data = _post("Ferrari 296 ดีไหม")
+    assert "ยังไม่มีในฐานข้อมูล" in data["reply"]
+    urls = [l["url"] for l in data["links"]]
+    assert any(u.startswith("https://www.google.com/search?q=Ferrari+296") for u in urls)
+    assert any(u.startswith("https://pantip.com/search?q=") for u in urls)
+    data = _post("วีออส ดีไหม")
+    assert "https://www.toyota.co.th" in [l["url"] for l in data["links"]]  # brand site from our own data
+
+
+def test_car_outside_our_data_llm_answer_gets_links(monkeypatch):
+    monkeypatch.setattr(chat, "pick_provider", lambda: ("fake", "k"))
+    monkeypatch.setattr(chat, "_call_llm", lambda *a, **k: (
+        '{"reply": "รุ่นนี้ยังไม่มีในฐานข้อมูลของ KUI CAR ครับ Xiaomi SU7 เป็นซีดานไฟฟ้า", '
+        '"quick_replies": [], "outside_cars": ["Xiaomi SU7"]}'))
+    data = _post("Xiaomi SU7 จะเข้าไทยไหม")
+    assert data["engine"] == "llm:fake"
+    assert any("Xiaomi+SU7" in l["url"] for l in data["links"])
+
+
+def test_model_calls_our_car_outside_gets_our_link(monkeypatch):
+    monkeypatch.setattr(chat, "pick_provider", lambda: ("fake", "k"))
+    monkeypatch.setattr(chat, "_call_llm", lambda *a, **k: (
+        '{"reply": "Toyota Yaris Ativ เป็นเก๋งเล็กครับ", "quick_replies": [], "outside_cars": ["Toyota Yaris Ativ"]}'))
+    data = _post("รถเก๋งเล็ก ๆ ที่คนพูดถึงเยอะคือรุ่นไหน")
+    assert any(l["url"].startswith("/car/") for l in data["links"])
+    assert not any("google.com" in l["url"] for l in data["links"])
