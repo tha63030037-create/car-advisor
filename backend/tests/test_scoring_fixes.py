@@ -21,15 +21,29 @@ def test_untested_cars_never_beat_a_well_equipped_five_star_car():
     assert min(untested) > 0  # unknown is a middle result, never 0
 
 
-def test_every_card_always_counts():
-    # Thanaree 2 Dec 2026: no card is ever left out; no usage = the middle score 0.5
+def test_cards_with_no_preference_drop_out_of_the_match_percent():
+    # Thanaree 14 Dec 2026 (scoring audit, option ก): "อะไรก็ได้" cards no longer give every car free
+    # points; they get weight 0 and the cards the buyer cares about are re-scaled to 100%
     r = run(lifestyles=[], body_preferred=[])
-    assert r["inactive_criteria"] == []
-    assert sum(r["effective_weights_pct"].values()) in (99, 100, 101)
+    assert set(r["inactive_criteria"]) == {"lifestyle", "design", "powertrain", "brand"}
+    assert r["effective_weights_pct"]["budget"] == 100
     for row in r["results"]:
         assert set(row["contribution"]) == {"budget", "lifestyle", "design", "powertrain", "brand"}
-        assert row["criteria"]["lifestyle"] == 0.5 and row["criteria"]["design"] == 1.0
-        assert all(v is not None for v in row["criteria"].values())
+        assert row["criteria"]["lifestyle"] == 0.5 and row["criteria"]["design"] == 1.0  # still shown
+        assert row["points"]["design"]["max"] == 0 and row["points"]["lifestyle"]["max"] == 0
+        assert abs(row["score"] - 100 * row["criteria"]["budget"]) < 0.2
+
+
+def test_match_percent_uses_only_the_cards_the_buyer_answered():
+    from app.matching import CARS_V2
+    c = Criteria(budget=1000000, lifestyles=["city"], body_preferred=["suv"], fuel_preferred=["any"],
+                 priorities={"budget": 3, "lifestyle": 3, "design": 1, "powertrain": 2, "brand": 1})
+    r = recommend(c)
+    assert set(r["inactive_criteria"]) == {"powertrain", "brand"}
+    assert r["effective_weights_pct"] == {"budget": 43, "lifestyle": 43, "design": 14, "powertrain": 0, "brand": 0}
+    row = r["results"][0]
+    expect = 100 * (3 * row["criteria"]["budget"] + 3 * row["criteria"]["lifestyle"] + row["criteria"]["design"]) / 7
+    assert abs(row["score"] - expect) < 0.2
 
 
 def test_long_sedan_is_not_compact():
@@ -133,7 +147,8 @@ def test_chat_asks_body_type_and_never_leaves_a_card_out():
     filled, notes = fill_required(base)
     assert filled["body_preferred"] == ["mpv", "ppv"] and notes
     r = recommend(Criteria(**{k: v for k, v in filled.items() if k != "seats_min"}, seats_min=7, top_n=5))
-    assert r["inactive_criteria"] == []
+    # every card is asked; the ones answered "any" are left out of the match % (option ก, 14 Dec 2026)
+    assert "design" not in r["inactive_criteria"] and "lifestyle" not in r["inactive_criteria"]
 
 
 def test_income_informs_but_never_filters_or_scores():
@@ -246,9 +261,9 @@ def test_five_cards_and_chat_asks_fuel():
     assert "petrol" not in (rules_extract("อยากประหยัดค่าน้ำมัน", {}).get("fuel_preferred") or [])
 
 
-def test_brand_card_is_optional_but_always_counts():
+def test_brand_card_is_optional_and_counts_only_when_a_brand_is_picked():
     no_brand = run(fuel_preferred=["any"], body_preferred=["suv"])
-    assert no_brand["effective_weights_pct"]["brand"] == 10
+    assert no_brand["effective_weights_pct"]["brand"] == 0 and "brand" in no_brand["inactive_criteria"]
     assert all(r["criteria"]["brand"] == 1.0 for r in no_brand["results"])
     liked = run(fuel_preferred=["any"], body_preferred=["suv"], brand_preferred=["Subaru"])
     for r in liked["results"]:
@@ -331,3 +346,20 @@ def test_close_body_types_work_both_ways():
         for b in BODY_SIMILAR[a]:
             if b != "coupe":
                 assert a in BODY_SIMILAR[b], (a, b)
+
+
+def test_kids_scores_crash_tests_and_untested_is_the_middle():
+    # Thanaree 14 Dec 2026: ISOFIX + rear doors gave 240 of 263 cars full marks for "kids"
+    from app.matching import CARS_V2, score_lifestyle
+    for car in CARS_V2:
+        stars = car.get("crash_stars")
+        assert car["_features"]["crash_safety"] == (stars if stars is not None else 3) / 5.0
+    full = sum(1 for car in CARS_V2 if car["lifestyle_fit"]["kids"] == 1.0)
+    assert full < 200
+    untested = next(car for car in CARS_V2 if car.get("crash_stars") is None)
+    _, detail = score_lifestyle(untested, ["kids"])
+    assert "ผลทดสอบการชนดี" in detail[0]["unknown"]
+    assert "ผลทดสอบการชนดี" not in detail[0]["has"] + detail[0]["missing"]
+    four = next(car for car in CARS_V2 if car.get("crash_stars") == 4)
+    _, detail = score_lifestyle(four, ["kids"])
+    assert "ผลทดสอบการชนดี" in detail[0]["has"]

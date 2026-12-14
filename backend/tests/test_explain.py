@@ -47,7 +47,9 @@ from app.matching import Criteria as _C, recommend as _rec
 
 
 def _top_city_kids():
-    c = _C(budget=900000, lifestyles=["city", "kids"], body_preferred=["suv"], top_n=3)
+    # these fact checks were written on the 13 Dec ranking; since 14 Dec "kids" also scores crash tests,
+    # so the fixture uses city only, which gives the same three cars in the same order
+    c = _C(budget=900000, lifestyles=["city"], body_preferred=["suv"], top_n=3)
     return c, _rec(c)["results"][:3]
 
 

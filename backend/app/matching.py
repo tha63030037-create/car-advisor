@@ -214,6 +214,8 @@ def _features(car):
         "isofix": opt(car.get("isofix")),
         "rear_doors": None if doors is None else (1.0 if doors >= 4 else 0.0),
         "cargo_large": 1.0 if bed else _scale(cargo, *cfg.CARGO_LARGE_L),
+        # stars / 5 from the car's crash test; untested = the middle result (3 stars), never 0
+        "crash_safety": (car["crash_stars"] if car.get("crash_stars") is not None else cfg.NCAP_UNKNOWN_STARS) / 5.0,
     }
 
 
@@ -262,6 +264,22 @@ def aftersales_score(car):
 
 
 # ----------------------------------------------------------------- helpers
+def neutral_cards(c):
+    """Cards the buyer has no preference on: every car scores the same there."""
+    return {k for k, none in (("design", not c.body_preferred), ("brand", not c.brand_preferred),
+                              ("powertrain", not c.fuel_preferred or "any" in c.fuel_preferred),
+                              ("lifestyle", not c.lifestyles)) if none}
+
+
+def effective_weights(weights, neutral):
+    """Option ก (14 Dec 2026): neutral cards get weight 0 and the rest are re-scaled to sum to 1."""
+    if not cfg.NEUTRAL_CARDS_DROP_OUT or not neutral:
+        return weights
+    kept = {k: (0.0 if k in neutral else v) for k, v in weights.items()}
+    total = sum(kept.values())
+    return {k: v / total for k, v in kept.items()} if total else weights
+
+
 def weights_from_priorities(p):
     pts = {k: getattr(p, k) for k in cfg.CRITERIA}
     total = float(sum(pts.values()))
@@ -401,6 +419,16 @@ def score_powertrain(car, preferred):
     return 0.0
 
 
+def _untested(car, key):
+    """The crash feature of a car with no crash test is a stand-in middle value, not a fact."""
+    return key == "crash_safety" and car.get("crash_stars") is None
+
+
+def _has_cut(key):
+    # crash: 4-5 stars is a strong point; 3 stars or less is a limit (other features: half way)
+    return 0.8 if key == "crash_safety" else 0.5
+
+
 def score_lifestyle(car, lifestyles):
     if not lifestyles:
         return None, []  # not chosen: scored as cfg.UNKNOWN_SCORE in recommend() (the card still counts)
@@ -409,13 +437,14 @@ def score_lifestyle(car, lifestyles):
         f = car["lifestyle_fit"].get(ls)
         keys = cfg.LIFESTYLE_FEATURES[ls]
         feats = car["_features"]
+        unknown = {k for k in keys if feats[k] is None or _untested(car, k)}
         detail.append({
             "lifestyle": ls,
             "label": cfg.LIFESTYLE_TH[ls],
             "fit": f,
-            "has": [cfg.FEATURE_TH[k] for k in keys if feats[k] is not None and feats[k] >= 0.5],
-            "missing": [cfg.FEATURE_TH[k] for k in keys if feats[k] is not None and feats[k] < 0.5],
-            "unknown": [cfg.FEATURE_TH[k] for k in keys if feats[k] is None],
+            "has": [cfg.FEATURE_TH[k] for k in keys if k not in unknown and feats[k] >= _has_cut(k)],
+            "missing": [cfg.FEATURE_TH[k] for k in keys if k not in unknown and feats[k] < _has_cut(k)],
+            "unknown": [cfg.FEATURE_TH[k] for k in keys if k in unknown],
         })
         if f is not None:
             vals.append(f)
@@ -546,8 +575,10 @@ def _score_car(car, c, weights, cost):
         "powertrain": score_powertrain(car, c.fuel_preferred),
         "brand": score_brand(car, c.brand_preferred),
     }
-    # every card always counts with its full weight; no data / no input = the middle score
+    # no data / no input = the middle score (shown on the card); a card with no preference drops out below
     scores = {k: (cfg.UNKNOWN_SCORE if v is None else v) for k, v in scores.items()}
+    neutral = neutral_cards(c)
+    weights = effective_weights(weights, neutral)
     contrib = {k: weights[k] * scores[k] for k in cfg.CRITERIA}
     total = 100 * sum(contrib.values())
 
@@ -562,9 +593,7 @@ def _score_car(car, c, weights, cost):
         over = {"amount": amt, "pct": round(100.0 * amt / c.budget, 1),
                 "label": "เกินงบ %.1f%% (+%s บาท)" % (100.0 * amt / c.budget, format(amt, ","))}
 
-    # a card the buyer has no preference on gives every car full marks: never a car's strong point
-    neutral = {k for k, none in (("design", not c.body_preferred), ("brand", not c.brand_preferred),
-                                 ("powertrain", not c.fuel_preferred or "any" in c.fuel_preferred)) if none}
+    # a card the buyer has no preference on is never a car's strong point
     top2 = sorted((k for k in contrib if k not in neutral), key=lambda k: -contrib[k])[:2]
     return {
         "id": car["id"],
@@ -648,8 +677,9 @@ def recommend(c, cars=None):
         "engine": "v2",
         "weights": {k: round(v, 4) for k, v in weights.items()},
         "weights_pct": {k: round(100 * v) for k, v in weights.items()},
-        "inactive_criteria": [],  # kept for old clients: no card is ever left out
-        "effective_weights_pct": {k: round(100 * v) for k, v in weights.items()},
+        # cards answered "อะไรก็ได้" (or no use picked) are left out of the match % (option ก, 14 Dec 2026)
+        "inactive_criteria": [k for k in cfg.CRITERIA if k in neutral_cards(c)] if cfg.NEUTRAL_CARDS_DROP_OUT else [],
+        "effective_weights_pct": {k: round(100 * v) for k, v in effective_weights(weights, neutral_cards(c)).items()},
         "total_cars": len(cars),
         "passed_filters": len(rows),
         "results": rows[: c.top_n],
@@ -695,8 +725,9 @@ def car_public(car, full=True):
             return "เติมน้ำมันวิ่งทางไกลสะดวก"
         return FEATURE_TH[k]
 
-    base["features_has"] = [_feat_label(k) for k, v in feats.items() if v is not None and v >= 0.5 and k in FEATURE_TH]
-    base["features_missing"] = [_feat_label(k) for k, v in feats.items() if v is not None and v < 0.5 and k in FEATURE_TH]
+    known = {k: v for k, v in feats.items() if v is not None and not _untested(car, k) and k in FEATURE_TH}
+    base["features_has"] = [_feat_label(k) for k, v in known.items() if v >= _has_cut(k)]
+    base["features_missing"] = [_feat_label(k) for k, v in known.items() if v < _has_cut(k)]
     base["lifestyle_fit"] = {cfg.LIFESTYLE_TH.get(k, k): v for k, v in car["lifestyle_fit"].items()}
     base["safety_warning"] = safety_warning(car)
     return base

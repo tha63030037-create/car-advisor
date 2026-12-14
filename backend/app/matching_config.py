@@ -73,6 +73,7 @@ FEATURE_TH = {
     "rear_ac": "ช่องแอร์หลัง",
     "isofix": "จุดยึดเบาะเด็ก ISOFIX",
     "rear_doors": "มีประตูหลัง",
+    "crash_safety": "ผลทดสอบการชนดี",
     "cargo_large": "ท้ายรถจุเยอะ",
 }
 # equal weight inside each lifestyle: no hand-set 1/2/3 points to defend
@@ -85,7 +86,8 @@ LIFESTYLE_FEATURES = {
     "offroad": {"ground_clearance": 1, "four_wd": 1},
     "cargo": {"cargo_work": 1, "fold_flat": 1},
     "people": {"seven_seats": 1, "rear_ac": 1},
-    "kids": {"isofix": 1, "rear_doors": 1},
+    # 14 Dec 2026 (Thanaree): crash-test stars added, since ISOFIX + rear doors gave 240 of 263 cars full marks
+    "kids": {"isofix": 1, "rear_doors": 1, "crash_safety": 1},
     "bulky": {"cargo_large": 1, "fold_flat": 1},
 }
 EV_RANGE_KM = (300, 500)          # claimed range: <= 300 km scores 0, >= 500 km scores 1; non-EV = 1
@@ -156,6 +158,10 @@ UNKNOWN_SCORE = 0.5
 BRAND_NO_PREFERENCE = 1.0
 # Body type, same rule (Thanaree, 14 Dec 2026): "any shape" = full marks for every car.
 BODY_NO_PREFERENCE = 1.0
+# Match % (Thanaree, 14 Dec 2026, option ก of the scoring audit): a card the buyer has no preference on
+# ("อะไรก็ได้" body / brand / powertrain, or no use picked) gives every car the same score, so it is left out
+# of the match % altogether (weight 0) instead of handing every car free points. Budget always counts.
+NEUTRAL_CARDS_DROP_OUT = True
 
 MIN_RESULTS = 3
 DEFAULT_TOP_N = 10
