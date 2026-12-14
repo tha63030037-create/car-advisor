@@ -855,8 +855,8 @@ export default function Advisor() {
                                       <tr key={c.key}>
                                         <td>{c.icon} {c.label}</td>
                                         <td>{Math.round(((r.criteria[c.key] as number) ?? 0) * 100)}/100</td>
-                                        <td>{weights[c.key]}%</td>
-                                        <td><b>{p ? `${p.got}/${p.max}` : `+${r.contribution[c.key] ?? 0}`}</b></td>
+                                        <td>{data.inactive_criteria?.includes(c.key) ? <span className="muted">ไม่นับ (อะไรก็ได้)</span> : `${data.effective_weights_pct?.[c.key] ?? weights[c.key]}%`}</td>
+                                        <td><b>{data.inactive_criteria?.includes(c.key) ? "–" : p ? `${p.got}/${p.max}` : `+${r.contribution[c.key] ?? 0}`}</b></td>
                                       </tr>
                                     );
                                   })}
@@ -869,6 +869,15 @@ export default function Advisor() {
                       </article>
                     );
                   })}
+                </div>
+              )}
+
+              {data.other_body_results && data.other_body_results.length > 0 && (
+                <div className="more-info" aria-label="ทรงอื่นที่น่าสนใจ">
+                  <b>ทรงอื่นที่น่าสนใจ</b>
+                  <span>ไม่ใช่ทรงที่คุณเลือก แต่เข้ากับการใช้งานและงบ: {data.other_body_results.map((o, i) => (
+                    <span key={o.id}>{i > 0 && " · "}<Link href={`/car/${o.id}`}>{o.name}</Link> ({BODY_CHOICES.find((x) => x.key === o.bodyType)?.label || o.bodyType}, {baht(o.price)} บ., เข้ากัน {Math.round(o.score)}%)</span>
+                  ))}</span>
                 </div>
               )}
             </>

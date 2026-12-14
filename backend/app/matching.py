@@ -201,8 +201,9 @@ def _features(car):
     return {
         "compact": _scale(car.get("length_mm"), *cfg.COMPACT_LENGTH_MM),
         "city_cost": None if per_km is None else _scale(per_km, *cfg.CITY_COST_PER_KM),
-        # only an EV has a range to worry about; petrol, diesel and hybrid refuel anywhere
-        "ev_range": (_scale(rng, *cfg.EV_RANGE_KM) if rng else None) if car["fuelType"] == "ev" else 1.0,
+        # only an EV has a range to worry about; for other cars the feature is left out (item 8, 14 Dec
+        # 2026 audit: it used to hand every non-EV a free full mark)
+        "ev_range": (_scale(rng, *cfg.EV_RANGE_KM) if rng else None) if car["fuelType"] == "ev" else None,
         "trip_cost": None if per_km is None else _scale(per_km, *cfg.CITY_COST_PER_KM),
         "cargo_trip": 1.0 if bed else _scale(cargo, *cfg.CARGO_TRIP_L),
         "ground_clearance": _scale(car.get("ground_clearance_mm"), *cfg.GROUND_MM),
@@ -652,10 +653,20 @@ def score_specific_cars(car_ids, c, cars=None):
         if cid in by_id and cid not in seen:
             seen.append(cid)
     rows = [_score_car(by_id[cid], c, weights, annual_cost(by_id[cid], c.km_per_year)) for cid in seen]
-    rows.sort(key=lambda r: (-r["score"], abs(r["price"] - c.budget)))
+    rows.sort(key=lambda r: tie_key(r, c))
     for i, r in enumerate(rows, 1):
         r["rank"] = i
     return rows
+
+
+def tie_key(r, c):
+    """Sort order (item 2 of the 14 Dec 2026 audit). Equal match % is broken by: the use score, then the
+    crash test (untested = 3 stars), then the lower yearly running cost, then the price closest to budget."""
+    life = r["criteria"]["lifestyle"] if c.lifestyles else 0
+    stars = r.get("crash_stars")
+    cost = (r.get("annual_cost") or {}).get("total")
+    return (-r["score"], -life, -(stars if stars is not None else cfg.NCAP_UNKNOWN_STARS),
+            cost if cost is not None else float("inf"), abs(r["price"] - c.budget))
 
 
 def recommend(c, cars=None):
@@ -667,10 +678,21 @@ def recommend(c, cars=None):
     rows = [_score_car(car, c, weights, costs[car["id"]]) for car in passed]
 
 
-    # ties: the car whose price sits closest to the budget first (it uses the money the buyer set aside)
-    rows.sort(key=lambda r: (-r["score"], abs(r["price"] - c.budget)))
+    rows.sort(key=lambda r: tie_key(r, c))
+    # item 1 of the 14 Dec 2026 audit: the body type the buyer picked comes first, then a close body type;
+    # other body types move to a separate "ทรงอื่นที่น่าสนใจ" list (unless too few cars of the picked shape)
+    other_body = []
+    if c.body_preferred:
+        tier = lambda r: 0 if r["criteria"]["design"] >= 1.0 else (1 if r["criteria"]["design"] > 0 else 2)
+        rows.sort(key=lambda r: tier(r))  # stable: keeps the score order inside each tier
+        shaped = [r for r in rows if tier(r) < 2]
+        if len(shaped) >= cfg.MIN_RESULTS:
+            other_body = [r for r in rows if tier(r) == 2][:cfg.OTHER_BODY_SHOWN]
+            rows = shaped
     for i, r in enumerate(rows, 1):
         r["rank"] = i
+    for r in other_body:
+        r["rank"] = None
 
     too_few = len(rows) < cfg.MIN_RESULTS
     return {
@@ -683,6 +705,7 @@ def recommend(c, cars=None):
         "total_cars": len(cars),
         "passed_filters": len(rows),
         "results": rows[: c.top_n],
+        "other_body_results": other_body,
         # 4.1: never relax filters silently — tell the user which one cut the most
         "too_few_results": too_few,
         "filter_impact": removed_by if too_few else removed_by[:3],

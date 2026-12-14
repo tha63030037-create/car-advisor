@@ -79,7 +79,8 @@ FEATURE_TH = {
 # equal weight inside each lifestyle: no hand-set 1/2/3 points to defend
 LIFESTYLE_FEATURES = {
     # Thanaree 5 Dec 2026: energy cost per km counts twice as much as length in city driving
-    "city": {"city_cost": 2, "compact": 1},
+    # 14 Dec 2026 audit item 4: back to 1:1, since 2:1 made "city" pick EVs almost every time
+    "city": {"city_cost": 1, "compact": 1},
     # 11 Dec 2026 (advisor review): a long trip also costs fuel per km, so petrol/diesel/hybrid cars are no
     # longer all on full marks just because they have no EV range to worry about
     "long_trips": {"ev_range": 1, "cargo_trip": 1, "trip_cost": 1},
@@ -90,7 +91,7 @@ LIFESTYLE_FEATURES = {
     "kids": {"isofix": 1, "rear_doors": 1, "crash_safety": 1},
     "bulky": {"cargo_large": 1, "fold_flat": 1},
 }
-EV_RANGE_KM = (300, 500)          # claimed range: <= 300 km scores 0, >= 500 km scores 1; non-EV = 1
+EV_RANGE_KM = (300, 500)          # claimed range: <= 300 km scores 0, >= 500 km scores 1; non-EV = left out
 CARGO_TRIP_L = (250, 400)         # luggage for a family trip
 
 # Powertrain card (Thanaree, 28 Nov 2026): the buyer's preferred kind of car. Match = 1, a neighbour = 0.5
@@ -164,6 +165,7 @@ BODY_NO_PREFERENCE = 1.0
 NEUTRAL_CARDS_DROP_OUT = True
 
 MIN_RESULTS = 3
+OTHER_BODY_SHOWN = 3   # cars of another body type shown in the separate "ทรงอื่นที่น่าสนใจ" box
 DEFAULT_TOP_N = 10
 
 # After-sales (added 28 Nov 2026, from the empathy map: buyers lean to brands that are "easy to fix,

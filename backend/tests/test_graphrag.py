@@ -16,7 +16,7 @@ def test_graph_has_every_need_attribute_and_car():
         w = sum(e["weight"] for e in s["need_attribute_edges"] if e["need"] == ls)
         assert abs(w - 1) < 1e-3
     city = {e["attribute"]: e["weight"] for e in s["need_attribute_edges"] if e["need"] == "city"}
-    assert round(city["energy_cost"], 2) == 0.67 and round(city["length"], 2) == 0.33
+    assert round(city["energy_cost"], 2) == 0.5 and round(city["length"], 2) == 0.5
 
 
 def test_retrieve_walks_from_needs_to_car_values_with_sources():

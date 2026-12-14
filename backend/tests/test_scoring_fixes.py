@@ -51,13 +51,13 @@ def test_long_sedan_is_not_compact():
     assert BY_NAME["Toyota Yaris Cross"]["_features"]["compact"] > 0.6
 
 
-def test_city_weights_energy_cost_twice_length():
-    # Thanaree 5 Dec 2026: city = (2 x energy cost per km + 1 x length) / 3
+def test_city_weights_energy_cost_and_length_equally():
+    # 14 Dec 2026 audit item 4: city = (energy cost per km + length) / 2 (was 2:1 from 5 Dec)
     for car in BY_NAME.values():
         f = car["_features"]
         if f["city_cost"] is None or f["compact"] is None:
             continue
-        expected = (2 * f["city_cost"] + f["compact"]) / 3
+        expected = (f["city_cost"] + f["compact"]) / 2
         assert abs(car["lifestyle_fit"]["city"] - expected) < 1e-3
 
 
@@ -245,9 +245,9 @@ def test_usage_lifestyles_and_legacy_mapping():
     # driver-assist systems are scored in the safety card only, never in a lifestyle
     feats = {k for v in cfg.LIFESTYLE_FEATURES.values() for k in v}
     assert not feats & {"aeb", "lane_assist", "adaptive_cruise", "parking_aid"}
-    # a petrol car never worries about EV range
+    # a petrol car has no EV range to score: the feature is left out, not a free full mark (14 Dec 2026)
     car = next(x for x in CARS_V2 if x["fuelType"] == "petrol")
-    assert car["_features"]["ev_range"] == 1.0
+    assert car["_features"]["ev_range"] is None
 
 
 def test_five_cards_and_chat_asks_fuel():
@@ -363,3 +363,31 @@ def test_kids_scores_crash_tests_and_untested_is_the_middle():
     four = next(car for car in CARS_V2 if car.get("crash_stars") == 4)
     _, detail = score_lifestyle(four, ["kids"])
     assert "ผลทดสอบการชนดี" in detail[0]["has"]
+
+
+def test_picked_body_type_comes_first_and_others_go_to_their_own_box():
+    # 14 Dec 2026 audit item 1: picking coupe used to rank SUVs above real coupes
+    r = run(budget=3500000, budget_min=2000000, lifestyles=["long_trips"], body_preferred=["coupe"], fuel_preferred=["petrol"])
+    designs = [x["criteria"]["design"] for x in r["results"]]
+    assert designs == sorted(designs, reverse=True) and designs[0] == 1.0
+    assert all(d > 0 for d in designs)
+    assert r["other_body_results"] and all(x["criteria"]["design"] == 0 for x in r["other_body_results"])
+    assert [x["rank"] for x in r["results"]] == list(range(1, len(r["results"]) + 1))
+
+
+def test_ties_are_broken_by_use_then_crash_then_running_cost():
+    from app.matching import tie_key
+    c = Criteria(budget=800000, lifestyles=["cargo", "offroad"], body_preferred=["pickup"], fuel_preferred=["diesel"])
+    rows = recommend(c)["results"]
+    assert [tie_key(x, c) for x in rows] == sorted(tie_key(x, c) for x in rows)
+
+
+def test_long_trips_non_ev_has_no_free_range_mark():
+    from app.matching import CARS_V2
+    from app import matching_config as cfg
+    for car in CARS_V2:
+        if car["fuelType"] != "ev":
+            f = car["_features"]
+            known = [f[k] for k in ("cargo_trip", "trip_cost") if f[k] is not None]
+            if known:
+                assert abs(car["lifestyle_fit"]["long_trips"] - sum(known) / len(known)) < 1e-3
