@@ -288,3 +288,20 @@ def test_scoring_prompt_has_no_code_names():
     body = chat.HOW_IT_WORKS_CONTEXT.split("\n", 4)[-1]  # skip the rule line that lists the banned names
     for name in ("price_score", "fit_score", "matching_config", "(budget)", "(design)", "(powertrain)", "(brand)"):
         assert name not in body, name
+
+
+def test_consult_finds_number_models_and_other_market_names():
+    from app.chat import _consult_car_context, ChatMessage, _keep_known_citations, OUTSIDE_SAID_RE, _drop_vague_other
+    _, _, picked = _consult_car_context([ChatMessage(role="user", content="ฮอนด้า ซิตี้ กับ มาสด้า 2 คันไหนประหยัดกว่า")])
+    names = [c["name"] for c in picked]
+    assert "Honda City" in names and any(n.startswith("Mazda2") for n in names)
+    _, _, picked = _consult_car_context([ChatMessage(role="user", content="BYD Seagull ดีไหม")])
+    assert [c["name"] for c in picked] == ["BYD Atto 1"]
+    _, _, picked = _consult_car_context([ChatMessage(role="user", content="โตโยต้า 7 ที่นั่ง งบ 5 แสน")])
+    assert picked == []
+    assert OUTSIDE_SAID_RE.search("Ferrari 296 GTB ไม่ได้อยู่ในฐานข้อมูลของ KUI CAR")
+    cut = _drop_vague_other("ไม่มีข้อมูลราคาครับ แต่เรามีรุ่นอื่นในฐานข้อมูลที่อาจตรงกับความต้องการของคุณครับ")
+    assert "รุ่นอื่น" not in cut and cut
+    g = {"sources": [{"id": "S1", "text": "ราคาเริ่มต้นในไทย 989,000 บาท"}]}
+    out = _keep_known_citations("ราคา 989,000 บาท [S1] แรง 122 แรงม้า [​S1]", g)
+    assert out.count("[S1]") == 1 and "​" not in out

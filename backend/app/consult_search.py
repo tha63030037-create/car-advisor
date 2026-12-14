@@ -52,6 +52,8 @@ TH_ALIASES = {
     "โมเดลวาย": "model y", "โมเดลทรี": "model 3", "โมเดล": "model",
     "เอ็กซ์เตนเดอร์": "extender", "ไซเบอร์สเตอร์": "cyberster", "ทิกโก้": "tiggo", "ฟอเรสเตอร์": "forester",
     "ครอสเทรค": "crosstrek", "เอาท์แลนเดอร์": "outlander",
+    # names the same car goes by in other markets
+    "ซีกัลล์": "seagull", "ซีกัล": "seagull", "ซีกอล": "seagull", "เซิร์ฟ": "surf",
 }
 # Thai words that start with an alias but mean something else: เกียร์ (gear), มินิแวน (minivan)
 _NOT_BEFORE = {"เกีย": r"(?!ร)", "มินิ": r"(?!แวน|มอล|มัม|บาร์)", "ซีล": r"(?!ด|ยาง|ประตู|กระจก|ซิลิ|ขอบ)",
@@ -74,7 +76,26 @@ def normalize(text):
     t = re.sub(r"\b(hr|cr|br|wr)\s?v\b", r"\1-v", t)
     t = re.sub(r"\bd\s?max\b", "d-max", t)
     t = re.sub(r"\bmu\s?x\b", "mu-x", t)
+    for pat, repl in _SAME_CAR:
+        t = pat.sub(repl, t)
     return re.sub(r"[ \t]+", " ", t).strip()
+
+
+# the same car sold here under another name: BYD Seagull (China) / Dolphin Surf / Dolphin Mini is the BYD Atto 1 in Thailand
+_SAME_CAR = [
+    (re.compile(r"(?:\bbyd\s+)?\b(?:seagull|dolphin\s*-?\s*(?:mini|surf))\b"), "byd atto 1"),
+]
+SAME_CAR_NOTES = [
+    (re.compile(r"seagull|dolphin\s*-?\s*(?:mini|surf)|ซีกัล|ซีกอล|ดอลฟิน\s*(?:มินิ|เซิร์ฟ)", re.I),
+     "ผู้ใช้เรียกรถด้วยชื่อตลาดอื่น: BYD Seagull / Dolphin Surf / Dolphin Mini คือรถรุ่นเดียวกับ BYD Atto 1 ที่ขายในไทย "
+     "ประโยคแรกให้บอกว่า 'Seagull ในไทยขายในชื่อ BYD Atto 1' แล้วตอบด้วยข้อมูล BYD Atto 1 ด้านบน "
+     "ห้ามบอกว่ารุ่นนี้ไม่มีในฐานข้อมูล และห้ามใส่ชื่อนี้ใน outside_cars"),
+]
+
+
+def same_car_notes(text):
+    """Notes for the LLM when the user named a car by its name in another market."""
+    return [note for pat, note in SAME_CAR_NOTES if pat.search(text or "")]
 
 
 # makes and models that are cars but are not in our data (the chat should still talk about them)

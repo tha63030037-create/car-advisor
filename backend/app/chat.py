@@ -773,6 +773,7 @@ GRAPH_RULES = (
     "\n\n=== หลักฐานจาก GraphRAG ของ KUI CAR ===\n"
     "- ข้อมูลด้านล่างได้จากการเดินกราฟ ความต้องการ → คุณสมบัติรถ → ค่าของรถแต่ละคัน → หลักฐาน (สเปก ราคา ผลทดสอบชน กระทู้ Pantip)\n"
     "- เมื่อพูดถึงตัวเลข สเปก ผลทดสอบชน หรือเสียงจากเจ้าของรถ ให้ใส่รหัสหลักฐานต่อท้ายประโยค เช่น [S2] ใช้เฉพาะรหัสที่มีด้านล่าง\n"
+    "- ใส่รหัสหลักฐานเฉพาะเมื่อข้อความของหลักฐานนั้นพูดถึงข้อมูลนั้นจริง (เช่น แรงม้าหรืออัตราสิ้นเปลืองห้ามอ้าง [S#] ที่เป็นเรื่องราคา) ข้อมูลที่ไม่มีหลักฐานตรงตัวไม่ต้องใส่รหัส\n"
     "- ค่าที่ติด (ค่าประมาณ) ต้องบอกลูกค้าว่าเป็นค่าประมาณ กระทู้ Pantip เป็นแค่หัวข้อที่คนตั้งถาม ไม่ใช่ข้อสรุปว่ารถมีปัญหา\n"
     "- ถ้าลูกค้าถามเรื่องที่ไม่มีในหลักฐาน ให้บอกตรงๆ ว่ายังไม่มีข้อมูลนี้ในระบบ ห้ามเดา\n"
 )
@@ -789,10 +790,32 @@ def _graph_context(crit, question, car_ids):
         return None
 
 
+_ZW_RE = re.compile(r"[\u200b-\u200f\u2060\ufeff]")
+_CITE_NUM_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def _nums(text):
+    return {n.replace(",", "").rstrip(".") for n in _CITE_NUM_RE.findall(text or "")}
+
+
 def _keep_known_citations(reply, g):
-    """Drop [S#] markers that do not name a retrieved source."""
-    ok = {s["id"] for s in (g or {}).get("sources", [])}
-    return re.sub(r"\s?\[(S\d+)\]", lambda m: m.group(0) if m.group(1) in ok else "", reply or "")
+    """Drop [S#] markers that do not name a retrieved source, and markers put after a number the
+    source does not contain ("122 แรงม้า [S1]" when S1 is the price): a citation must back the claim."""
+    texts = {s["id"]: s.get("text", "") for s in (g or {}).get("sources", [])}
+    reply = _ZW_RE.sub("", reply or "")
+    out, last = [], 0
+    for m in re.finditer(r"\s?\[(S\d+)\]", reply):
+        seg = reply[last:m.start()]
+        out.append(seg)
+        sid = m.group(1)
+        # the claim is the text since the previous marker or sentence break
+        claim = re.split(r"[\n.!?]|\]|ครับ|ค่ะ", seg)[-1] if seg.strip() else ""
+        cn = _nums(claim)
+        if sid in texts and (not cn or not texts[sid] or cn & _nums(texts[sid])):
+            out.append(m.group(0))
+        last = m.end()
+    out.append(reply[last:])
+    return re.sub(r"[ \t]{2,}", " ", "".join(out))
 
 
 def _cited_sources(reply, g):
@@ -1058,6 +1081,10 @@ def _consult_car_context(messages, page_car_id=None):
                     score += 10
                 elif core and len(core) >= 2 and core not in _GENERIC_MODEL and not core.isdigit() and re.search(r"(?<![a-z0-9])" + re.escape(core) + r"(?![a-z0-9])", low):
                     score += 9
+                elif brand and core and re.match(r"\d", core.split()[0]) and re.search(
+                        r"(?<![a-z])" + re.escape(brand) + r"\s*-?\s*" + re.escape(core.split()[0])
+                        + r"(?![a-z0-9])(?!\s*(?:ที่|คน|แสน|ล้าน|ปี|ดาว|บาท|ประตู|กม|km))", low):
+                    score += 10  # "มาสด้า 2" -> Mazda2 (model "2 Hatchback"), "mg 5" -> MG5
                 elif core and len(core.split()[0]) >= 4 and core.split()[0] not in _GENERIC_MODEL and not core.split()[0].isdigit() \
                         and re.search(r"(?<![a-z0-9])" + re.escape(core.split()[0]) + r"(?![a-z0-9])", low):
                     score += 7  # "อินโนว่า" -> Innova Zenix, "hilux" -> every Hilux
@@ -1442,11 +1469,23 @@ OUTSIDE_CAR_RULE = (
     "แต่ประโยคแรกต้องบอกชัดว่า 'รุ่นนี้ยังไม่มีในฐานข้อมูลของ KUI CAR ข้อมูลต่อไปนี้เป็นความรู้ทั่วไป ยังไม่ได้ตรวจกับแหล่งทางการ' "
     "ห้ามบอกราคา ตัวเลขสเปก หรือวันเปิดตัวแบบเจาะจง ให้เล่าภาพรวม (ทรงรถ แนวการใช้งาน จุดเด่นที่คนพูดถึง) แล้วบอกให้กดลิงก์ด้านล่างเพื่อเช็กข้อมูลล่าสุด "
     "ใส่ชื่อรุ่นนั้นใน outside_cars (ระบบจะแนบลิงก์เว็บทางการของแบรนด์และลิงก์ค้นหาให้เอง ห้ามพิมพ์ URL เอง) "
-    "ถ้ามีรุ่นในรายการด้านล่างที่ใกล้เคียง ชวนดูเทียบได้\n"
+    "ถ้าจะชวนดูรุ่นอื่น ต้องเอ่ยชื่อรุ่นจริงจากรายการข้อมูลรถด้านล่างเท่านั้น ถ้าไม่มีรายการ ห้ามชวนดู 'รุ่นอื่น' ลอย ๆ "
+    "ให้ถามงบหรือการใช้งานแทน 1 คำถาม และไม่ต้องพูดซ้ำว่าไม่มีในฐานข้อมูลอีกรอบ\n"
 )
 
 # real links for a car we have no data on: the brand's official site from our own data, plus search pages
-OUTSIDE_SAID_RE = re.compile(r"ไม่มีในฐานข้อมูล|ไม่อยู่ในฐานข้อมูล|ยังไม่มีข้อมูล|นอกฐานข้อมูล")
+OUTSIDE_SAID_RE = re.compile(r"ไม่(?:ได้)?(?:มี|อยู่)(?:ข้อมูล)?ใน(?:ฐานข้อมูล|ระบบ)|ยังไม่มีข้อมูล|นอกฐานข้อมูล")
+# "เรามีรุ่นอื่นที่อาจตรงกับ..." without naming one: an empty promise, ask the model again
+VAGUE_OTHER_RE = re.compile(r"(?:มี|ดู|เลือก)\s*(?:รุ่น|คัน|ตัว)อื่น(?:\s*ๆ)?(?:ใน(?:ฐานข้อมูล|ระบบ|รายการ))?(?:ที่|ซึ่ง)?\s*(?:อาจ|น่าจะ)?\s*(?:ใกล้เคียง|ตรง|เหมาะ|คล้าย)")
+
+
+def _drop_vague_other(reply):
+    """Cut the sentence (up to its ครับ/ค่ะ or line end) that offers unnamed 'other models'."""
+    parts = re.split(r"(?<=ครับ)|(?<=ค่ะ)|(?<=\n)", reply or "")
+    kept = "".join(p for p in parts if not VAGUE_OTHER_RE.search(p)).strip()
+    return kept or reply
+
+
 
 _PRICE_UNIT_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*(ล้าน|แสน)(?!\s*(?:กม|กิโล|km))")
 _PRICE_BAHT_RE = re.compile(r"(?<![\d,.])(\d{1,3}(?:,\d{3})+|\d{6,8})\s*(?:บาท|฿|thb)", re.I)
@@ -1540,6 +1579,8 @@ def consult_turn(req):
         ctx_txt = (ctx_txt + "\n" if ctx_txt else "") + (
             "ผู้ใช้ถามถึง %s ซึ่งไม่มีในฐานข้อมูล KUI CAR (รถในรายการข้างบนถ้ามี เป็นรุ่นอื่นที่เรามีข้อมูล ห้ามเอาสเปกมาปนกัน) "
             "ตอบตามกฎรถนอกระบบ และใส่ชื่อนี้ใน outside_cars" % ", ".join(asked_outside))
+    for note in cs.same_car_notes(last_user):
+        ctx_txt = (ctx_txt + "\n" if ctx_txt else "") + note
     g = _graph_context({}, last_user, [c["id"] for c in picked_cars[:3]]) if picked_cars else None
     if g:
         ctx_txt = (ctx_txt + GRAPH_RULES + g["context"]).strip()
@@ -1614,6 +1655,8 @@ def consult_turn(req):
                                             or bool(_unverified_numbers(reply, picked_cars, last_user)))
                 ok = reply and not denied_links and not invented
                 problems = _fact_problems(reply, last_user, picked_cars) if ok else []
+                if ok and VAGUE_OTHER_RE.search(reply) and not any(_car_named_in(c, reply) for c in picked_cars):
+                    problems = problems + ["ชวนดู 'รุ่นอื่น' โดยไม่บอกชื่อรุ่น ให้ตัดประโยคนั้นออก แล้วถามงบหรือการใช้งานแทน 1 คำถาม"]
                 if invented and attempt == 0:
                     print("[chat] consult reply named a car/price outside the data, asking again")
                     history = history + [
@@ -1623,6 +1666,9 @@ def consult_turn(req):
                          "ให้ตอบหลักคิดแล้วถามกลับ 1 คำถาม"},
                     ]
                     continue
+                if problems and attempt == 1 and all(p.startswith("ชวนดู") for p in problems):
+                    reply = _drop_vague_other(reply)
+                    problems = []
                 if problems:
                     print("[chat] consult reply failed the fact check:", problems[:3])
                     history = history + [

@@ -118,18 +118,20 @@ def test_model_calls_our_car_outside_gets_our_link(monkeypatch):
 
 def test_any_brand_model_we_lack_is_labelled_and_linked(monkeypatch):
     from app.matching import CARS_V2
-    assert chat.cs.outside_names("BYD Seagull ดีไหม", CARS_V2) == ["BYD Seagull"]
+    assert chat.cs.outside_names("BYD Song ดีไหม", CARS_V2) == ["BYD Song"]
+    # BYD Seagull is the Atto 1 we sell, not an outside car
+    assert chat.cs.outside_names("BYD Seagull ดีไหม", CARS_V2) == []
     assert chat.cs.outside_names("BMW M3", CARS_V2) == ["BMW M3"]
     assert chat.cs.outside_names("โตโยต้า 7 ที่นั่ง งบ 5 แสน", CARS_V2) == []
     assert chat.cs.outside_names("BMW 320d", CARS_V2) == []
     # the model forgot both the label and outside_cars: code adds them
     monkeypatch.setattr(chat, "pick_provider", lambda: ("fake", "k"))
-    monkeypatch.setattr(chat, "_call_llm", lambda *a, **k: '{"reply": "Seagull เป็นแฮทช์แบ็กไฟฟ้าคันเล็กครับ", "quick_replies": []}')
-    data = _post("BYD Seagull ดีไหม")
+    monkeypatch.setattr(chat, "_call_llm", lambda *a, **k: '{"reply": "Song เป็นแฮทช์แบ็กไฟฟ้าคันเล็กครับ", "quick_replies": []}')
+    data = _post("BYD Song ดีไหม")
     assert "ไม่มีในฐานข้อมูล" in data["reply"]
-    assert any("Seagull" in l["url"] for l in data["links"])
+    assert any("Song" in l["url"] for l in data["links"])
     monkeypatch.setattr(chat, "pick_provider", lambda: (None, None))
-    data = _post("BYD Seagull ดีไหม")
+    data = _post("BYD Song ดีไหม")
     assert "ไม่มีในฐานข้อมูล" in data["reply"]
 
 
