@@ -34,8 +34,13 @@ const STARTER_CHIPS = [
   "ไปโชว์รูมควรถามเซลส์เรื่องอะไรดี?",
 ];
 
+// asked on a car page (/car/12): Roomi gets the car's id, so "คันนี้" means this car
+const CAR_PAGE_CHIPS = ["คันนี้เหมาะกับใคร?", "คันนี้มีเรื่องที่คนใช้บ่นไหม?", "ไปโชว์รูมควรถามอะไรเรื่องคันนี้?"];
+
 export default function FloatingRoomChat() {
   const path = usePathname() || "";
+  const pageCarMatch = path.match(/^\/car\/(\d+)/);
+  const pageCarId = pageCarMatch ? Number(pageCarMatch[1]) : null;
   const cmp = useCompare();
 
   const [open, setOpen] = useState(false);
@@ -126,6 +131,7 @@ export default function FloatingRoomChat() {
           criteria: {},
           asked: [],
           intent: "consult",
+          page_car_id: pageCarId,
         });
         setMsgs((cur) => [
           ...cur,
@@ -152,7 +158,7 @@ export default function FloatingRoomChat() {
         setBusy(false);
       }
     },
-    [busy, msgs],
+    [busy, msgs, pageCarId],
   );
 
   // Listen for custom "kuicar:open-room-chat" events from anywhere in the app
@@ -182,7 +188,9 @@ export default function FloatingRoomChat() {
 
   const hasGlobalTray = cmp.ids.length > 0 && !path.startsWith("/compare") && !path.startsWith("/advisor");
   const raised = hasGlobalTray || hasAdvisorTray;
-  const shownChips = quickChips.length > 0 ? quickChips : (msgs.length === 0 ? STARTER_CHIPS : []);
+  const starter = pageCarId !== null ? CAR_PAGE_CHIPS : STARTER_CHIPS;
+  const shownChips =
+    msgs.length === 0 ? starter : quickChips.length > 0 ? quickChips : [];
 
   return (
     <div className={`vroomi-root${raised ? " raised" : ""}${open ? " is-open" : ""}`}>

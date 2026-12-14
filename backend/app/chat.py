@@ -20,6 +20,8 @@ import re
 from typing import Any, Dict, List, Optional
 
 import httpx
+
+from app import consult_search as cs
 import time
 from pydantic import BaseModel, Field
 
@@ -61,6 +63,7 @@ class ChatRequest(BaseModel):
     asked: List[str] = []   # topics already asked, so the bot never repeats itself
     intent: Optional[str] = None   # None/"recommend" = 5-step advisor; "consult" = free Q&A & car lookup;
     # "refine" = follow-up chat after the 5 tap questions were answered on the form (criteria are complete)
+    page_car_id: Optional[int] = None   # consult chat opened on /car/{id}: "คันนี้" means this car
 
 
 class ChatResponse(BaseModel):
@@ -808,6 +811,7 @@ def _has_hallucinated_car(reply, allowed_cars, user_text=""):
         from app.matching import CARS_V2
         # Normalize non-breaking spaces / narrow spaces / non-breaking hyphens from LLM output
         low = re.sub(r"[\u00a0\u202f\u2009]+", " ", (reply or "").lower()).replace("\u2011", "-")
+        low = low + " \n " + cs.normalize(low)  # Thai spellings ("ยาริส เอทีฟ") count as naming the car
         allowed_names = {name.lower() for name, _ in allowed_cars}
         allowed_prices = {name.lower(): price for name, price in allowed_cars}
         valid_prices = [price for _, price in allowed_cars]
@@ -822,17 +826,25 @@ def _has_hallucinated_car(reply, allowed_cars, user_text=""):
             allowed_stems.add(nm)
             if len(toks) >= 2:
                 allowed_stems.add(" ".join(toks[:2]))
-        # 1. Check if reply mentions any car from CARS_V2 outside allowed_cars (full name or 2-word stem)
+        # 1. Check if reply mentions any car from CARS_V2 outside allowed_cars (full name or 2-word stem).
+        #    Allowed names are blanked first: "honda city" inside "honda city hatchback e:hev rs" is not a new car.
+        named = low
+        for nm in sorted(allowed_names, key=len, reverse=True):
+            named = named.replace(nm, " ")
         for c in CARS_V2:
             nm = c["name"].lower()
             toks = nm.split()
             stem = " ".join(toks[:2]) if len(toks) >= 2 else nm
-            if nm in low and nm not in allowed_names:
+            if nm in named and nm not in allowed_names:
                 return True
-            if len(stem) >= 6 and stem in low and stem not in allowed_stems:
+            if len(stem) >= 6 and stem in named and stem not in allowed_stems:
                 return True
+        ub = parse_budget(user_text or "")
+        if ub:
+            user_nums |= {int(ub), int(ub * 1.05)}
         # 2. Check EVERY price-like number >= 100,000 anywhere in reply (not just 45 chars after name!)
-        if valid_prices:
+        #    With no cars in context every such number is invented, unless the user said it.
+        if True:
             for m in re.finditer(r"(?<!\d)([1-9]\d{0,2},\d{3}(?:,\d{3})?)(?!\d)", low):
                 stated = int(m.group(1).replace(",", ""))
                 if stated < 100000:
@@ -844,7 +856,7 @@ def _has_hallucinated_car(reply, allowed_cars, user_text=""):
                 if stated in user_nums:
                     continue
                 # Must match a real allowed car price within ±10,000 THB
-                if not any(abs(stated - rp) <= 10000 for rp in valid_prices):
+                if not any(abs(stated - rp) <= 10000 for rp in valid_prices) and not any(abs(stated - u) <= 10000 for u in user_nums):
                     return True
         # 3. Also check explicit name->price pairing within 60 chars so prices aren't swapped between two cars
         for nm, real_price in allowed_prices.items():
@@ -1017,7 +1029,7 @@ def _wants_recommend_mode(text, req_criteria):
     return False
 
 
-def _consult_car_context(messages):
+def _consult_car_context(messages, page_car_id=None):
     """Look up real cars in CARS_V2 matching the user's question (by model name, brand, or
     budget/fuel/body query like 'EV ไม่เกิน 6 แสน') so consult mode answers with 100% real Thailand data.
     Checks the latest user message first so previous topics do not bleed into a fresh question."""
@@ -1025,13 +1037,14 @@ def _consult_car_context(messages):
         from app.matching import CARS_V2
         user_msgs = [m.content for m in messages if m.role == "user"]
         if not user_msgs:
-            return "", []
+            return "", [], []
 
+        browse_filters = {}
         _SUFFIX_RE = re.compile(r"\b(?:e:hev|hev|hybrid|phev|dm-i|ev|turbo|4matic\+|awd|2wd|4wd)\b")
         _GENERIC_MODEL = {"ev", "hev", "hybrid", "phev", "gt", "rs", "pro", "max", "plus", "mini", "s", "x", "e"}
 
-        def _search(text):
-            low = re.sub(r"[\u00a0\u202f]+", " ", text.lower())
+        def _search(text, allow_browse=True):
+            low = cs.normalize(text)
             scored = []
             for c in CARS_V2:
                 nm = c["name"].lower()
@@ -1055,29 +1068,16 @@ def _consult_car_context(messages):
                 if score > 0:
                     scored.append((score, c["price"], c))
 
-            # Category/budget browse questions like "EV ไม่เกิน 6 แสนมีรุ่นไหนบ้าง"
-            b = parse_budget(text)
-            wants_ev = any(w in low for w in ("ev", "ไฟฟ้า"))
-            wants_hev = any(w in low for w in ("ไฮบริด", "hybrid", "hev"))
-            wants_suv = "suv" in low
-            wants_pickup = any(w in low for w in ("กระบะ", "pickup"))
-            wants_sedan = any(w in low for w in ("เก๋ง", "ซีดาน", "sedan"))
-            if not scored and (b or wants_ev or wants_hev or wants_suv or wants_pickup or wants_sedan):
-                for c in CARS_V2:
-                    if wants_ev and c["fuelType"] != "ev":
-                        continue
-                    if wants_hev and c["fuelType"] != "hybrid":
-                        continue
-                    if wants_suv and c["bodyType"] != "suv":
-                        continue
-                    if wants_pickup and c["bodyType"] != "pickup":
-                        continue
-                    if wants_sedan and c["bodyType"] != "sedan":
-                        continue
-                    if b and c["price"] > b * 1.1:
-                        continue
-                    sort_key = abs(c["price"] - int(b * 0.85)) if b else c["price"]
-                    scored.append((2, sort_key, c))
+            # Category/budget browse questions like "EV ไม่เกิน 6 แสนมีรุ่นไหนบ้าง", "งบ 8 แสน 7 ที่นั่ง"
+            f = cs.parse_filters(text)
+            if f and scored and max(x[0] for x in scored) <= 3:
+                # brand only ("โตโยต้า 7 ที่นั่ง"): keep the brand's cars that pass the stated filters
+                keep = {c["id"] for c in cs.browse([x[2] for x in scored], f, limit=50)}
+                scored = [(4, x[1], x[2]) for x in scored if x[2]["id"] in keep] or scored
+            elif not scored and allow_browse and cs.is_browse(text, f):
+                for i, c in enumerate(cs.browse(CARS_V2, f)):
+                    scored.append((2, i, c))
+                browse_filters.update(f)
             return scored
 
         def _dedupe_exact(hits):
@@ -1085,7 +1085,14 @@ def _consult_car_context(messages):
             # If we have exact name/model matches (score >= 10), keep only high-confidence matches
             # and drop shorter base-model overlaps (e.g. "Toyota Yaris" when user asked for "Toyota GR Yaris")
             top_score = hits[0][0] if hits else 0
-            if top_score >= 10:
+            if top_score >= 9:
+                # "ยาริส เอทีฟ" matches both "Yaris Ativ" and plain "Yaris": keep only the longer model
+                def _mod(car):
+                    return re.sub(r"\s+", " ", _SUFFIX_RE.sub("", car.get("model", "").lower())).strip()
+                strong = [x for x in hits if x[0] >= 9]
+                hits = [x for x in hits if not (x[0] >= 9 and any(
+                    y[2]["brand"] == x[2]["brand"] and _mod(y[2]) != _mod(x[2]) and _mod(y[2]).startswith(_mod(x[2]) + " ")
+                    for y in strong))]
                 exact_names = [x[2]["name"].lower() for x in hits if x[0] >= 12]
                 filtered = []
                 for sc, pr, car in hits:
@@ -1107,7 +1114,7 @@ def _consult_car_context(messages):
             # Walk backwards through recent conversation (user & assistant) to keep previously compared cars in play
             prev_scored = []
             for prev in reversed(messages[:-1][-6:]):
-                hits = _dedupe_exact(_search(prev.content))
+                hits = _dedupe_exact(_search(prev.content, allow_browse=(prev.role == "user")))
                 for sc, sort_k, car in hits:
                     if car["id"] not in distinct_cur:
                         prev_scored.append((max(1, sc - 1), sort_k, car))
@@ -1116,10 +1123,18 @@ def _consult_car_context(messages):
                     break
             scored = (scored + prev_scored[:2]) if scored else prev_scored
         picked = [x[2] for x in scored[:8]]
+        page_car = next((c for c in CARS_V2 if page_car_id is not None and c["id"] == page_car_id), None)
+        if page_car and page_car not in picked and (THIS_CAR_RE.search(user_msgs[-1]) or not picked):
+            picked = [page_car] + picked[:7]
         if not picked:
             return "", [], []
         allowed = []
-        lines = ["ข้อมูลรถจริงจากฐานข้อมูล KUI CAR ประเทศไทย (263 รุ่น — อ้างอิงเฉพาะราคาและสเปกจริงด้านล่าง ห้ามแต่งสเปกหรือราคานอกเหนือจากนี้):"]
+        lines = ["ข้อมูลรถจริงจากฐานข้อมูล KUI CAR ประเทศไทย (%d รุ่น — อ้างอิงเฉพาะราคาและสเปกจริงด้านล่าง ห้ามแต่งสเปกหรือราคานอกเหนือจากนี้):" % len(CARS_V2)]
+        if page_car:
+            lines.append("ผู้ใช้กำลังเปิดหน้ารถ %s อยู่ ถ้าเขาพูดว่า 'คันนี้/รุ่นนี้/ตัวนี้' หมายถึงคันนี้" % page_car["name"])
+        if browse_filters:
+            lines.append("รายการนี้คัดจากเงื่อนไขที่ผู้ใช้พิมพ์: %s (เรียงจากราคาใกล้งบที่สุด) บอกผู้ใช้ว่าคัดตามเงื่อนไขนี้ "
+                         "และถ้ามีหลายคันให้หยิบ 2-3 คันที่ตรงที่สุดพร้อมเหตุผลสั้น ๆ" % cs.describe(browse_filters))
         for c in picked:
             allowed.append((c["name"], c["price"]))
             ncap = f" · NCAP {c['crash_stars']} ดาว ({c['crash_test']['program']})" if c.get("crash_stars") and c.get("crash_test") else ""
@@ -1140,6 +1155,8 @@ def _consult_car_context(messages):
         print("[chat] consult_car_context error:", repr(e)[:200])
         return "", [], []
 
+
+THIS_CAR_RE = re.compile(r"คันนี้|รุ่นนี้|ตัวนี้|อันนี้|หน้านี้|this car")
 
 LINK_REQUEST_RE = re.compile(r"ลิง[ก์ค]|ลิ้ง|link|url|เว็บทางการ|เว็บศูนย์|เว็บหลัก|หน้าสเป[กค]|ดูรายละเอียด")
 
@@ -1309,6 +1326,21 @@ HOW_IT_WORKS_CONTEXT = (
 )
 
 
+def _names_known_car(norm_text):
+    """True when the (normalized) text names a brand or a distinctive model we have data for."""
+    try:
+        from app.matching import CARS_V2
+    except Exception:
+        return False
+    for c in CARS_V2:
+        b = (c.get("brand") or "").lower()
+        if len(b) >= 2 and re.search(r"(?<![a-z])" + re.escape(b) + r"(?![a-z])", norm_text):
+            return True
+        if _car_named_in(c, norm_text):
+            return True
+    return False
+
+
 def _consult_guardrail(last_user, picked_cars):
     """Pre-LLM strict guardrail: block unsafe/illegal inputs and out-of-domain queries without hallucination."""
     if not last_user:
@@ -1334,7 +1366,8 @@ def _consult_guardrail(last_user, picked_cars):
             done=False,
             links=[],
         )
-    has_car_kw = bool(CAR_DOMAIN_RE.search(last_user))
+    norm = cs.normalize(last_user)
+    has_car_kw = bool(CAR_DOMAIN_RE.search(last_user)) or _names_known_car(norm)
     has_scoring_kw = bool(SCORING_DOMAIN_RE.search(last_user))
     if not (has_car_kw or has_scoring_kw) and OFFTOPIC_EXPLICIT_RE.search(last_user):
         return ChatResponse(
@@ -1362,7 +1395,7 @@ def _consult_guardrail(last_user, picked_cars):
         or has_scoring_kw
         or bool(GREETING_OR_META_RE.search(last_user))
         or bool(START_RECOMMEND_RE.search(last_user))
-        or any(_car_named_in(c, last_user) for c in (picked_cars or []))  # naming a car we sell is in scope
+        or any(_car_named_in(c, last_user) or _car_named_in(c, norm) for c in (picked_cars or []))  # naming a car we sell is in scope
         or (bool(picked_cars) and (bool(LINK_REQUEST_RE.search(last_user.lower())) or bool(CAR_FOLLOWUP_RE.search(last_user))))
     )
     if not in_scope:
@@ -1389,11 +1422,20 @@ def _consult_guardrail(last_user, picked_cars):
     return None
 
 
+NO_CARS_RULE = (
+    "\n\n=== ตอนนี้ไม่มีรายการรถแนบมา ===\n"
+    "- ห้ามเอ่ยชื่อรุ่นรถหรือราคาใด ๆ เลย (ระบบยังไม่ได้ดึงข้อมูลรถจริงสำหรับคำถามนี้)\n"
+    "- ถ้าเป็นคำถามความรู้ทั่วไป (เช่น แบต EV เสื่อมไหม ไฮบริดต่างจาก EV ยังไง) ตอบหลักคิดให้ได้ความ 2-4 บรรทัด ถ้าไม่แน่ใจตัวเลขให้บอกว่าแล้วแต่รุ่นและควรเช็กกับศูนย์\n"
+    "- ถ้าผู้ใช้อยากได้คำแนะนำรุ่นแต่ยังไม่บอกข้อมูลพอ ให้ถามกลับ 1 คำถามที่ช่วยคัดได้มากที่สุด (งบประมาณ หรือใช้ทำอะไร/นั่งกี่คน) "
+    "และ quick_replies เป็นตัวอย่างคำตอบที่กดแล้วรูมคัดรถให้ได้เลย เช่น \"งบ 8 แสน 5 ที่นั่ง\", \"งบ 1.2 ล้าน 7 ที่นั่ง\"\n"
+)
+
+
 def consult_turn(req):
     """Friendly free-form Q&A / casual chat with a car-savvy friend (strictly independent of /advisor)."""
     provider, api_key = pick_provider()
     last_user = next((m.content for m in reversed(req.messages) if m.role == "user"), "").strip()
-    ctx_txt, allowed_cars, picked_cars = _consult_car_context(req.messages)
+    ctx_txt, allowed_cars, picked_cars = _consult_car_context(req.messages, req.page_car_id)
     guardrail_resp = _consult_guardrail(last_user, picked_cars)
     if guardrail_resp is not None:
         return guardrail_resp
@@ -1452,7 +1494,7 @@ def consult_turn(req):
             "- กฎเหล็กเรื่องลิงก์: ห้ามบอกว่า 'ไม่มีลิงก์' หรือ 'ส่งลิงก์ไม่ได้'! เพราะระบบจะแนบปุ่มลิงก์ดูสเปกใน KUI CAR และลิงก์เว็บทางการให้ใต้ข้อความนี้โดยอัตโนมัติ\n"
             "- ปุ่ม quick_replies ต้องเป็นคำถามเรื่องรถที่เราตอบได้จริงเท่านั้น (ห้ามใส่ 'พูดคุยเรื่องอื่น' หรือ 'อยากดูโปรโมชั่น')\n"
             "- ตอบเป็น JSON เดียวเท่านั้น: {\"reply\": \"คำตอบภาษาไทย\", \"quick_replies\": [\"คำถามต่อสั้นๆ 1\", \"คำถามต่อสั้นๆ 2\"]}\n"
-            + ("\n\n" + ctx_txt if ctx_txt else "")
+            + ("\n\n" + ctx_txt if ctx_txt else NO_CARS_RULE)
         )
         for attempt in range(2):  # one retry when the reply gets a fact wrong
             try:
@@ -1465,8 +1507,18 @@ def consult_turn(req):
                     if str(q).strip() and not BANNED_CONSULT_QUICK_RE.search(str(q))
                 ][:3]
                 denied_links = bool(car_links and re.search(r"ไม่มีลิง[ก์ค]|ส่งลิง[ก์ค]ไม่ได้|ไม่สามารถส่งลิง[ก์ค]", reply))
-                ok = reply and not denied_links and (not allowed_cars or not _has_hallucinated_car(reply, allowed_cars, last_user))
+                invented = bool(reply) and _has_hallucinated_car(reply, allowed_cars, last_user)
+                ok = reply and not denied_links and not invented
                 problems = _fact_problems(reply, last_user, picked_cars) if ok else []
+                if invented and attempt == 0:
+                    print("[chat] consult reply named a car/price outside the data, asking again")
+                    history = history + [
+                        {"role": "assistant", "content": reply},
+                        {"role": "user", "content": "คำตอบมีชื่อรุ่นหรือราคาที่ไม่อยู่ในข้อมูลที่ให้ไว้ ตอบใหม่เป็น JSON แบบเดิม "
+                         "โดยเอ่ยชื่อรุ่นและราคาได้เฉพาะจากรายการข้อมูลรถด้านบน ถ้าไม่มีรายการ ห้ามเอ่ยชื่อรุ่นหรือราคาเลย "
+                         "ให้ตอบหลักคิดแล้วถามกลับ 1 คำถาม"},
+                    ]
+                    continue
                 if problems:
                     print("[chat] consult reply failed the fact check:", problems[:3])
                     history = history + [
