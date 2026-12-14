@@ -218,7 +218,7 @@ def browse(cars, f, limit=8):
             continue
         if f.get("seats_min") and (c.get("seats") or 0) < f["seats_min"]:
             continue
-        if b and c["price"] > b * 1.05:
+        if b and c["price"] > b:  # the user's budget as they said it, no silent margin
             continue
         if f.get("high_clearance"):
             gc = c.get("ground_clearance_mm") or 0
@@ -256,7 +256,7 @@ def describe(f):
     if f.get("seats_min"):
         parts.append("%d ที่นั่งขึ้นไป" % f["seats_min"])
     if f.get("budget"):
-        parts.append("ราคาไม่เกินราว %s บาท" % format(int(f["budget"] * 1.05), ","))
+        parts.append("ราคาไม่เกิน %s บาท" % format(int(f["budget"]), ","))
     if f.get("high_clearance"):
         parts.append("ใต้ท้องสูง 200 มม.ขึ้นไปหรือขับสี่")
     if f.get("awd"):

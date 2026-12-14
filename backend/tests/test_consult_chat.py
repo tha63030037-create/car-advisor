@@ -314,3 +314,12 @@ def test_links_follow_thai_names_in_the_reply():
     links = _links_for_reply("ฮอนด้า ซิตี้ 20 km/l ส่วนมาสด้า 2 19 km/l ซิตี้ประหยัดกว่าเล็กน้อยครับ", q, picked)
     urls = [l["url"] for l in links]
     assert "/car/22" in urls and ("/car/36" in urls or "/car/37" in urls)
+
+
+def test_budget_is_the_users_number_no_margin():
+    from app import consult_search as cs
+    from app.matching import CARS_V2
+    f = cs.parse_filters("งบ 8 แสน 7 ที่นั่ง")
+    assert all(c["price"] <= 800000 for c in cs.browse(CARS_V2, f))
+    assert "800,000" in cs.describe(f) and "840,000" not in cs.describe(f)
+    assert "525,000" not in cs.describe(cs.parse_filters("โตโยต้า 7 ที่นั่ง งบ 5 แสน"))

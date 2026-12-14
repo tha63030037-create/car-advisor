@@ -864,7 +864,7 @@ def _has_hallucinated_car(reply, allowed_cars, user_text=""):
                 return True
         ub = parse_budget(user_text or "")
         if ub:
-            user_nums |= {int(ub), int(ub * 1.05)}
+            user_nums.add(int(ub))
         # 2. Check EVERY price-like number >= 100,000 anywhere in reply (not just 45 chars after name!)
         #    With no cars in context every such number is invented, unless the user said it.
         if True:
@@ -1166,6 +1166,7 @@ def _consult_car_context(messages, page_car_id=None):
             if nomatch:
                 return (NOMATCH_PREFIX + nomatch[0] + " ในฐานข้อมูล %d รุ่นของ KUI CAR\n"
                         "- บอกผู้ใช้ตรง ๆ ว่าไม่มีรุ่นที่ตรงทุกเงื่อนไข ห้ามหยิบรุ่นที่ไม่ตรงมาแนะนำแทน ห้ามเอ่ยชื่อรุ่นหรือราคาเอง\n"
+                        "- พูดถึงงบด้วยตัวเลขที่ผู้ใช้พิมพ์เท่านั้น (เช่น งบ 5 แสน ก็พูดว่า 5 แสน) ห้ามบวกเผื่อเอง\n"
                         "- ชวนผ่อนเงื่อนไขทีละข้อ เช่น เพิ่มงบ ลดจำนวนที่นั่ง หรือเปิดดูแบรนด์/ขุมพลังอื่น" % len(CARS_V2)), [], []
             return "", [], []
         allowed = []
@@ -1174,7 +1175,8 @@ def _consult_car_context(messages, page_car_id=None):
             lines.append("ผู้ใช้กำลังเปิดหน้ารถ %s อยู่ ถ้าเขาพูดว่า 'คันนี้/รุ่นนี้/ตัวนี้' หมายถึงคันนี้" % page_car["name"])
         if browse_filters:
             lines.append("รายการนี้คัดจากเงื่อนไขที่ผู้ใช้พิมพ์: %s (เรียงจากราคาใกล้งบที่สุด) บอกผู้ใช้ว่าคัดตามเงื่อนไขนี้ "
-                         "และถ้ามีหลายคันให้หยิบ 2-3 คันที่ตรงที่สุดพร้อมเหตุผลสั้น ๆ" % cs.describe(browse_filters))
+                         "และถ้ามีหลายคันให้หยิบ 2-3 คันที่ตรงที่สุดพร้อมเหตุผลสั้น ๆ "
+                         "พูดถึงงบด้วยตัวเลขที่ผู้ใช้พิมพ์เท่านั้น ห้ามบวกเผื่อหรือปัดตัวเลขเอง" % cs.describe(browse_filters))
         for c in picked:
             allowed.append((c["name"], c["price"]))
             ncap = f" · NCAP {c['crash_stars']} ดาว ({c['crash_test']['program']})" if c.get("crash_stars") and c.get("crash_test") else ""
@@ -1510,7 +1512,7 @@ def _unverified_numbers(reply, picked_cars, user_text=""):
     user_vals = set()
     ub = parse_budget(user_text or "")
     if ub:
-        user_vals |= {int(ub), int(ub * 1.05)}
+        user_vals.add(int(ub))
     for m in _PRICE_UNIT_RE.finditer(user_text or ""):
         user_vals.add(int(float(m.group(1).replace(",", "")) * (1000000 if m.group(2) == "ล้าน" else 100000)))
     bad = []
