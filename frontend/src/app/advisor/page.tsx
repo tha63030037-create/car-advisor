@@ -465,6 +465,7 @@ export default function Advisor() {
 
   const BrandChips = () => (
     <>
+      {showAllBrands && <input className="search" placeholder="ค้นหาแบรนด์ เช่น Subaru" value={brandQuery} onChange={(e) => setBrandQuery(e.target.value)} />}
       <div className="chips">
         {brandList.map((b) => (
           <button key={b} type="button" className={`chip ${a.brands.includes(b) ? "on" : ""}`} onClick={() => toggle("brands", b)}>{b}</button>
@@ -474,7 +475,6 @@ export default function Advisor() {
           <button type="button" className="chip more" onClick={() => setShowAllBrands(true)}>+ ดูทั้งหมด {allBrands.length} แบรนด์</button>
         )}
       </div>
-      {showAllBrands && <input className="search" placeholder="ค้นหาแบรนด์ เช่น Subaru" value={brandQuery} onChange={(e) => setBrandQuery(e.target.value)} />}
     </>
   );
 
@@ -1221,7 +1221,7 @@ export default function Advisor() {
         .adv .chip.on { background: var(--acc); border-color: var(--acc); color: #fff; font-weight: 600; }
         .adv .chip.sm { font-size: 13px; padding: 5px 12px; }
         .adv .chip.more { border-style: dashed; color: var(--acc); }
-        .adv .search { width: 100%; margin-top: 8px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 12px; font: inherit; }
+        .adv .search { width: 100%; margin: 0 0 10px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 12px; font: inherit; }
         .adv .budget-box { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
         .adv .budget-box .cb-input { margin-top: 0; max-width: 240px; font-weight: 700; font-size: 16px; color: var(--ink); }
         .adv .budget-unit { font-size: 14px; font-weight: 700; color: var(--mut); white-space: nowrap; }
