@@ -1364,3 +1364,7 @@
   .cw-pills { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
   .cw-pills::-webkit-scrollbar { display: none; }
 }
+
+/* room banner: full-colour Race Engineer mascot */
+.cw-rb-art img { width: clamp(150px, 17vw, 230px); }
+@media (max-width: 760px) { .cw-rb-art img { width: 150px; } }
