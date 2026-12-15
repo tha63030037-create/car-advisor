@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import React, { useEffect, useMemo, useState } from "react";
+import Icon from "../components/Icons";
 import { CarPhoto, CompareButton, Stars, useCatalogue } from "../components/Site";
 import { baht, BODY_TH, FUEL_TH } from "../lib/api";
 
@@ -69,11 +70,11 @@ export default function Cars() {
       <p className="page-lede">รถ {cars ? cars.length : "–"} รุ่นที่ยังขายในไทย ราคาขายปกติของรุ่นเริ่มต้น กดที่รถเพื่อดูภาพ 3 มุม ค่าใช้จ่ายต่อปี ความปลอดภัย และคำถามที่ควรถามโชว์รูม (ภาพรถเป็นภาพประกอบสร้างด้วย AI)</p>
 
       <div className="presets" role="group" aria-label="ตัวกรองด่วนยอดนิยม">
-        <button type="button" className={`preset ${fuel === "ev" ? "on" : ""}`} aria-pressed={fuel === "ev"} onClick={() => setFuel(fuel === "ev" ? null : "ev")}>⚡ EV ไฟฟ้าล้วน</button>
-        <button type="button" className={`preset ${fuel === "hybrid" ? "on" : ""}`} aria-pressed={fuel === "hybrid"} onClick={() => setFuel(fuel === "hybrid" ? null : "hybrid")}>🔋 ไฮบริดประหยัด</button>
-        <button type="button" className={`preset ${seatsMin === 7 ? "on" : ""}`} aria-pressed={seatsMin === 7} onClick={() => setSeatsMin(seatsMin === 7 ? null : 7)}>👨‍👩‍👧‍👦 7+ ที่นั่ง</button>
-        <button type="button" className={`preset ${maxPrice === 800000 ? "on" : ""}`} aria-pressed={maxPrice === 800000} onClick={() => setMaxPrice(maxPrice === 800000 ? null : 800000)}>💰 งบไม่เกิน 8 แสน</button>
-        <button type="button" className={`preset ${ncap5 ? "on" : ""}`} aria-pressed={ncap5} onClick={() => setNcap5((v) => !v)}>⭐ NCAP 5 ดาว</button>
+        <button type="button" className={`preset ${fuel === "ev" ? "on" : ""}`} aria-pressed={fuel === "ev"} onClick={() => setFuel(fuel === "ev" ? null : "ev")}><Icon name="bolt" size={18} /> EV ไฟฟ้าล้วน</button>
+        <button type="button" className={`preset ${fuel === "hybrid" ? "on" : ""}`} aria-pressed={fuel === "hybrid"} onClick={() => setFuel(fuel === "hybrid" ? null : "hybrid")}><Icon name="battery" size={18} /> ไฮบริดประหยัด</button>
+        <button type="button" className={`preset ${seatsMin === 7 ? "on" : ""}`} aria-pressed={seatsMin === 7} onClick={() => setSeatsMin(seatsMin === 7 ? null : 7)}><Icon name="seats" size={18} /> 7+ ที่นั่ง</button>
+        <button type="button" className={`preset ${maxPrice === 800000 ? "on" : ""}`} aria-pressed={maxPrice === 800000} onClick={() => setMaxPrice(maxPrice === 800000 ? null : 800000)}><Icon name="tag" size={18} /> งบไม่เกิน 8 แสน</button>
+        <button type="button" className={`preset ${ncap5 ? "on" : ""}`} aria-pressed={ncap5} onClick={() => setNcap5((v) => !v)}><Icon name="shield" size={18} /> NCAP 5 ดาว</button>
       </div>
 
       <div className="filters panel" role="search" aria-label="ค้นหาในรายการรถ">
@@ -152,7 +153,7 @@ export default function Cars() {
                 <p className="t-tag">{BODY_TH[c.bodyType] || c.bodyType} · {FUEL_TH[c.fuelType] || c.fuelType} · {c.seats} ที่นั่ง</p>
                 <div className="t-badges">
                   {c.crash_stars === 5 && <span className="t-score">★ NCAP 5 ดาว</span>}
-                  {c.fuelType === "ev" && <span className="t-chip ev">⚡ EV</span>}
+                  {c.fuelType === "ev" && <span className="t-chip ev"><Icon name="bolt" size={13} /> EV</span>}
                   {c.fuelType === "hybrid" && <span className="t-chip hy">ไฮบริด</span>}
                   {c.crash_stars != null && c.crash_stars < 5 && <span className="t-chip"><Stars n={c.crash_stars} program={c.crash_test?.program} /></span>}
                 </div>
@@ -184,7 +185,7 @@ export default function Cars() {
       <style jsx>{`
         .presets { display: flex; gap: 8px; margin: 0 0 14px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; }
         .presets::-webkit-scrollbar { display: none; }
-        .preset { flex: none; white-space: nowrap; min-height: 42px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: .12s; }
+        .preset { display: inline-flex; align-items: center; gap: 8px; flex: none; white-space: nowrap; min-height: 42px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: .12s; }
         .preset:hover { border-color: var(--accent); color: var(--accent); }
         .preset.on { background: var(--accent); border-color: var(--accent); color: #fff; }
         .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; background: transparent !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; }

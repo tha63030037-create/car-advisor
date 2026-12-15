@@ -1280,3 +1280,10 @@
   .cw-hero2 { padding-bottom: 60px; }
   .cw-hero2 h1 { max-width: 12ch; }
 }
+
+/* category chips with solid icons */
+.cw-pills { gap: 14px; }
+.cw-pill { gap: 10px; min-height: 54px; padding: 0 22px; border-radius: 14px; background: #E8E8E8; font-size: 17px; font-weight: 600; }
+.cw-pill:hover { background: #DEDCD9; }
+.cw-pill.hi { background: #DDF9FB; }
+.cw-pill .kc-ic { flex: none; color: #171717; }

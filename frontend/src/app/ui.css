@@ -194,3 +194,5 @@ h1, h2, h3, .page-title { letter-spacing: -.02em; }
 /* heavy display headings (carwow-style) */
 .page-title { font-weight: 800; letter-spacing: -.03em; }
 .h2 { font-weight: 800; }
+.kc-ic { display: inline-block; vertical-align: middle; flex: none; }
+.t-chip.ev .kc-ic { color: #1CDCE8; }

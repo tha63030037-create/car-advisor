@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import React, { useEffect, useMemo, useState } from "react";
 import { CarPhoto, useCatalogue } from "./components/Site";
 import { baht, BODY_TH, CARDS, CRIT_COLOR, FUEL_TH, Key, postJSON, RecommendResponse, Result } from "./lib/api";
+import Icon from "./components/Icons";
 import { recommendationReason } from "./lib/recommendationReason";
 
 /* Example buyers use the same scoring endpoint as the advisor. */
@@ -32,15 +33,15 @@ const PERSONAS: { key: string; label: string; brief: string; criteria: Record<st
 ];
 
 const QUICK_PILLS: { label: string; icon: string; href: string; highlight?: boolean }[] = [
-  { label: "EV ไฟฟ้า", icon: "⚡", href: "/cars?fuel=ev", highlight: true },
-  { label: "ไฮบริด", icon: "🔋", href: "/cars?fuel=hybrid" },
-  { label: "SUV", icon: "🚙", href: "/cars?body=suv" },
-  { label: "ซีดาน", icon: "🚗", href: "/cars?body=sedan" },
-  { label: "แฮทช์แบ็ก", icon: "🚘", href: "/cars?body=hatchback" },
-  { label: "กระบะ", icon: "🛻", href: "/cars?body=pickup" },
-  { label: "7+ ที่นั่ง", icon: "👨‍👩‍👧‍👦", href: "/cars?seats=7" },
-  { label: "ไม่เกิน 8 แสน", icon: "💰", href: "/cars?maxPrice=800000" },
-  { label: "NCAP 5 ดาว", icon: "⭐", href: "/cars?ncap5=1" },
+  { label: "EV ไฟฟ้า", icon: "bolt", href: "/cars?fuel=ev", highlight: true },
+  { label: "ไฮบริด", icon: "battery", href: "/cars?fuel=hybrid" },
+  { label: "SUV", icon: "suv", href: "/cars?body=suv" },
+  { label: "ซีดาน", icon: "sedan", href: "/cars?body=sedan" },
+  { label: "แฮทช์แบ็ก", icon: "hatch", href: "/cars?body=hatchback" },
+  { label: "กระบะ", icon: "pickup", href: "/cars?body=pickup" },
+  { label: "7+ ที่นั่ง", icon: "seats", href: "/cars?seats=7" },
+  { label: "ไม่เกิน 8 แสน", icon: "tag", href: "/cars?maxPrice=800000" },
+  { label: "NCAP 5 ดาว", icon: "shield", href: "/cars?ncap5=1" },
 ];
 
 const BROWSE_CARDS: { label: string; tag: string; href: string; img: string; alt: string; rear?: boolean }[] = [
@@ -196,7 +197,7 @@ export default function Home() {
         <div className="cw-pills">
           {QUICK_PILLS.map((pill) => (
             <Link key={pill.label} href={pill.href} className={`cw-pill ${pill.highlight ? "hi" : ""}`}>
-              <span aria-hidden>{pill.icon}</span> {pill.label}
+              <Icon name={pill.icon} size={20} /> {pill.label}
             </Link>
           ))}
         </div>
