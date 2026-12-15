@@ -336,13 +336,6 @@ export default function Home() {
             </div>
           )}
         </div>
-        <div className="demo-cta">
-          <span>อยากรู้ว่าคันไหนเหมาะกับชีวิตและงบของคุณจริงๆ?</span>
-          <div className="demo-cta-acts">
-            <Link href="/advisor" className="btn btn-primary btn-s">🎯 ตอบ 5 ข้อ ให้รูมช่วยเลือกรถ →</Link>
-            <Link href="/chat" className="btn btn-ghost btn-s">💬 ถามน้องรูม AI (ตัวเสริม)</Link>
-          </div>
-        </div>
       </section>
 
       <div className="cw-dark">
