@@ -59,7 +59,7 @@ ALWAYS_THEMES = ["problem", "service"]
 
 # keyword entity linking: words in a question -> graph nodes
 ATTR_WORDS = {
-    "length": ["ความยาว", "ยาวกี่", "ยาวไหม", "ยาวมั้ย", "คันยาว", "จอด", "ที่แคบ", "ซอย", "ขนาดรถ", "คันเล็ก", "คันใหญ่"],
+    "length": ["ความยาว", "ยาวกี่", "ยาวเท่าไหร่", "ยาวเท่าไร", "ยาวไหม", "ยาวมั้ย", "คันยาว", "จอด", "ที่แคบ", "ซอย", "ขนาดรถ", "คันเล็ก", "คันใหญ่"],
     "energy_cost": ["กินน้ำมัน", "ประหยัด", "ค่าน้ำมัน", "ค่าไฟ", "สิ้นเปลือง", "km/l", "กม./ลิตร", "ต่อกิโล"],
     "ev_range": ["วิ่งได้กี่", "ระยะวิ่ง", "ชาร์จ", "แบต", "range"],
     "boot": ["ท้ายรถ", "ที่เก็บของ", "กระโปรงท้าย", "ความจุท้าย", "สัมภาระ", "กระเป๋า", "กระบะ", "ขนของ"],
@@ -121,7 +121,8 @@ def field_url(source, attr):
     segs = _segments(source)
     words = FIELD_SOURCE_WORDS.get(attr, [])
     for seg in segs:
-        low = " %s " % seg.lower()
+        # "Not yet verified: horsepower, consumption" names the field only to say it is unchecked
+        low = " %s " % _NOT_VERIFIED_RE.sub(" ", seg.lower())
         if attr == "seats" and "fold" in low:
             continue
         if any(w in low for w in words):
@@ -131,10 +132,30 @@ def field_url(source, attr):
     if attr == "price":
         return None
     for seg in segs:
+        nv = " ".join(_NOT_VERIFIED_RE.findall(seg.lower()))
+        if any(w.strip() in nv for w in words):
+            continue  # this spec sheet says the field was not checked against it
         if any(w in seg.lower() for w in SPEC_SHEET_WORDS):
             u = _urls(seg)
             if u:
                 return u[0]
+    return None
+
+
+_NOT_VERIFIED_RE = re.compile(r"not yet verified:[^.·]*", re.I)
+
+
+def _calculated_consumption(source):
+    """Consumption worked out by us (battery kWh / official range), not a published figure."""
+    return any("calculated" in seg.lower() and "consumption" in seg.lower() for seg in _segments(source))
+
+
+def _calculated_url(source):
+    """Link of the 'Consumption calculated ...' line (the battery / range page), or None."""
+    for seg in _segments(source):
+        if "calculated" in seg.lower() and "consumption" in seg.lower():
+            u = _urls(seg)
+            return u[0] if u else None
     return None
 
 
@@ -247,17 +268,23 @@ def build():
             if all(v is None for v in scores.values()):
                 continue
             value = _fmt_value(car, a)
-            estimated = field in est or (a == "length" and "length_mm" in est)
+            # consumption: "calculated 12.5 kWh/100km = battery / official range" is our own arithmetic
+            # (labelled, linked to the battery/range page); "Not yet verified: consumption" with no
+            # such line is an unchecked value (no link)
+            calculated = a == "energy_cost" and field not in est and _calculated_consumption(src)
+            estimated = field in est or (a == "length" and "length_mm" in est) \
+                or (a == "energy_cost" and not calculated and _not_verified(src, "consumption"))
             edges.append({"from": cid, "to": "attr:" + a, "rel": "has_value", "scores": scores,
                           "value": value, "estimated": estimated})
             if value is not None and a != "crash":  # crash evidence = the crash-test chunks below
                 # an estimated value has no source to link to: linking the maker's site would make it
                 # look checked against the spec sheet (review 14 Dec, #2)
-                url = None if estimated else field_url(src, a)
+                url = None if estimated else (_calculated_url(src) if calculated else field_url(src, a))
                 chunks["%s:spec:%s" % (cid, a)] = {
                     "car_id": car["id"], "topic": "spec", "attr": a,
-                    "source_kind": "estimate" if estimated else "spec_sheet",
-                    "text": "%s: %s %s%s" % (car["name"], label, value, " (ค่าประมาณ)" if estimated else ""),
+                    "source_kind": "estimate" if estimated else ("calculated" if calculated else "spec_sheet"),
+                    "text": "%s: %s %s%s" % (car["name"], label, value, " (ค่าประมาณ)" if estimated else (
+                        " (คำนวณจากความจุแบต ÷ ระยะวิ่งทางการ ไม่ใช่ตัวเลขที่ผู้ผลิตประกาศ)" if calculated else "")),
                     "url": url, "date": car.get("collected_on"), "estimated": estimated,
                 }
         if car.get("warrantyYears"):
@@ -487,7 +514,8 @@ def retrieve(car_ids: List[int], needs: List[str], question: str = "", max_chunk
                 "chunk": _attr_chunk(g, cid, a),
             })
         # spec values first, then price and crash tests, owner threads last
-        mine = [_attr_chunk(g, cid, a) for a in attrs]
+        # price first (short, always asked), then spec values, crash tests, owner threads last
+        mine = ["car:%d:price" % cid] + [_attr_chunk(g, cid, a) for a in attrs]
         for t in topics:
             mine += [k for k in g["chunks"] if k.startswith("car:%d:%s" % (cid, t))]
         is_ev = g["nodes"]["car:%d" % cid]["fuelType"] == "ev"

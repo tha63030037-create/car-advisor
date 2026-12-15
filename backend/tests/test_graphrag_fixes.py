@@ -28,24 +28,27 @@ def test_followup_shows_the_sources_the_model_was_given(monkeypatch):
     seen = {}
 
     def fake_llm(provider, key, system, history, json_mode=False):
-        m = re.search(r"\[S1\] ([^\n]*?)(?: — https?://\S+)?\n", system)
-        seen["s1"] = m.group(1)
+        # the first spec source (the price lines would trip the price guard, which is not under test)
+        sid, seen["s1"] = next((i, t) for i, t in re.findall(r"^  \[(S\d+)\] ([^\n]*?)(?: — https?://\S+)?$", system, re.M)
+                               if "ราคา" not in t)
+        seen["sid"] = sid
         num = re.findall(r"\d+(?:\.\d+)?", seen["s1"].split(":", 1)[1])[0]
         crit = dict(DONE, budget=1500000)
-        return json.dumps({"criteria": crit, "ack": "คันแรกในลิสต์ตัวเลข %s [S1] ครับ" % num,
+        return json.dumps({"criteria": crit, "ack": "คันแรกในลิสต์ตัวเลข %s [%s] ครับ" % (num, sid),
                            "question": "", "topic": None}, ensure_ascii=False)
 
     monkeypatch.setattr(chat, "pick_provider", lambda: ("groq", "test"))
     monkeypatch.setattr(chat, "_call_llm", fake_llm)
-    before = chat._graph_context(DONE, "", [r["id"] for r in chat._followup_context(DONE)[1]["results"][:3]])
     req = ChatRequest(messages=[ChatMessage(role="user", content="เพิ่มงบเป็น 1.5 ล้าน")],
                       criteria=dict(DONE), asked=list(ALL_ASKED))
     r = chat.chat_turn(req)
     after_crit = chat._followup_context(r.criteria)[1]["results"][:3]
     after = chat._graph_context(r.criteria, "", [x["id"] for x in after_crit])
-    assert before["sources"][0]["text"] != after["sources"][0]["text"]  # the old code would have shown this one
-    assert "[S1]" in r.reply
-    assert r.sources and r.sources[0]["id"] == "S1" and r.sources[0]["text"] == seen["s1"]
+    sid = seen["sid"]
+    old_shown = next(x["text"] for x in after["sources"] if x["id"] == sid)
+    assert old_shown != seen["s1"]  # the old code (second retrieval) would have shown this one
+    assert "[%s]" % sid in r.reply
+    assert [x["id"] for x in r.sources] == [sid] and r.sources[0]["text"] == seen["s1"]
 
 
 def test_reply_without_citations_shows_no_sources():
@@ -169,3 +172,37 @@ def test_warranty_is_evidence_and_missing_data_is_said():
     assert "ไม่มี" in r["context"] and "แบตเตอรี่" in r["context"]
     r = graphrag.retrieve([12], [], "ลุยน้ำได้ลึกแค่ไหน")
     assert "ความลึกลุยน้ำ" in r["context"]
+
+
+# ---------------------------------------------------------------- fix review 15 Dec, A/C/D
+def test_unverified_consumption_is_not_linked_as_a_spec():
+    src = ("Specs: FWD 224 PS: paultan.org/a Not yet verified: airbags, consumption, warranty"
+           " · EV range 600 km NEDC: headlightmag.com/b")
+    assert graphrag.field_url(src, "energy_cost") is None
+    assert graphrag.field_url(src, "seats") == "https://paultan.org/a"
+    for car in CARS_V2:
+        ch = graphrag.graph()["chunks"].get("car:%d:spec:energy_cost" % car["id"])
+        if ch and graphrag._not_verified(car.get("source"), "consumption"):
+            assert ch["source_kind"] in ("estimate", "calculated"), car["name"]
+            if ch["source_kind"] == "estimate":
+                assert ch["url"] is None
+
+
+def test_calculated_consumption_is_labelled():
+    calc = [c for c in graphrag.graph()["chunks"].values() if c["source_kind"] == "calculated"]
+    assert len(calc) >= 40
+    assert all("คำนวณ" in c["text"] and c["attr"] == "energy_cost" for c in calc)
+    bz = graphrag.graph()["chunks"]["car:126:spec:energy_cost"]  # Toyota bZ4X
+    assert bz["source_kind"] == "calculated" and bz["url"] is None  # its spec page says "not yet verified"
+
+
+def test_four_cars_many_needs_still_get_prices():
+    ids = [1, 22, 83, 84]
+    r = graphrag.retrieve(ids, ["city", "long_trips", "kids", "cargo"], "")
+    assert {s["car_id"] for s in r["sources"] if s["topic"] == "price"} == set(ids)
+
+
+def test_more_thai_names_and_length_words():
+    e = graphrag.link_entities("ดีแมคซ์ ยาวเท่าไหร่")
+    assert _names(e["cars"]) and all("D-Max" in n for n in _names(e["cars"]))
+    assert "length" in e["attributes"]
