@@ -1354,3 +1354,13 @@
 .cw-hero2 { padding-bottom: clamp(176px, 13vw, 176px); }
 .cw-panel-sec { margin-bottom: -12px; }
 .cw-panel-sec { margin-bottom: -4px; }
+
+/* pills: single row on desktop */
+@media (min-width: 761px) {
+  .cw-pills { flex-wrap: nowrap; gap: 8px; }
+  .cw-pill { gap: 7px; min-height: 46px; padding: 0 14px; border-radius: 12px; font-size: 15px; white-space: nowrap; flex: 0 0 auto; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .cw-pills { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  .cw-pills::-webkit-scrollbar { display: none; }
+}
