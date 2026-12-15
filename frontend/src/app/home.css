@@ -1351,3 +1351,6 @@
 .cw-hero2 { padding-bottom: clamp(170px, 13vw, 184px); }
 .cw-hero2-cars img { bottom: clamp(60px, 6vw, 80px); }
 .cw-hero2-cars img { width: min(28vw, 410px); }
+.cw-hero2 { padding-bottom: clamp(176px, 13vw, 176px); }
+.cw-panel-sec { margin-bottom: -12px; }
+.cw-panel-sec { margin-bottom: -4px; }
