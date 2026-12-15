@@ -76,6 +76,11 @@ def normalize(text):
     t = re.sub(r"\b(hr|cr|br|wr)\s?v\b", r"\1-v", t)
     t = re.sub(r"\bd\s?max\b", "d-max", t)
     t = re.sub(r"\bmu\s?x\b", "mu-x", t)
+    # "mx5" / "miata" -> "mx-5" (we have the Mazda MX-5), bare "supra" -> "gr supra" (the old A80/MK4 stays outside)
+    t = re.sub(r"\bmx\s?-?\s?5\b|\bmiata\b", "mx-5", t)
+    t = re.sub(r"(?<!gr )(?<!gr)\bsupra\b(?!\s*-?\s*(?:mk|a\d0|jza|jzx|ma\d))", "gr supra", t)
+    # "benz" alone is our brand Mercedes-Benz
+    t = re.sub(r"(?<!mercedes-)(?<!mercedes )\bbenz\b", "mercedes-benz", t)
     for pat, repl in _SAME_CAR:
         t = pat.sub(repl, t)
     return re.sub(r"[ \t]+", " ", t).strip()
@@ -108,8 +113,93 @@ OTHER_CAR_RE = re.compile(
 )
 
 
+# well-known old, sports and foreign models the user may type with no brand ("รู้จัก rx7 มั้ย"):
+# (pattern on normalize()d text, the name we show and search for). None of these is in our data.
+CLASSIC_MODELS = [
+    (r"\brx\s?-?\s?7\b|อาร์เอ็กซ์\s*(?:7|เซเว่น)", "Mazda RX-7"),
+    (r"\brx\s?-?\s?8\b|อาร์เอ็กซ์\s*(?:8|เอท)", "Mazda RX-8"),
+    (r"\brx\s?-?\s?3\b", "Mazda RX-3"),
+    (r"\b(?:ae\s?-?\s?86|trueno|levin)\b|เทรโน่|ทรูโน่|เลวิน", "Toyota AE86 (Corolla Levin/Sprinter Trueno)"),
+    (r"\b(?:gt|ft)\s?-?\s?86\b|\btoyota 86\b|^86\b", "Toyota 86"),
+    (r"\bs\s?-?\s?2000\b", "Honda S2000"),
+    (r"\bs\s?-?\s?660\b", "Honda S660"),
+    (r"\bnsx\b", "Honda NSX"),
+    (r"\bintegra\b", "Honda Integra"),
+    (r"\bprelude\b", "Honda Prelude"),
+    (r"\bcr\s?-?\s?x\b", "Honda CR-X"),
+    (r"\bcivic\s*(?:eg|ek|es|fd|fb|dimension|ไดเมนชั่น)\b|\bcivic\s*(?:ตาโต|เตารีด|นางฟ้า)", "Honda {M}"),
+    (r"\bjazz\s*gk\b|\bjazz\s*ge\b", "Honda {M}"),
+    (r"\b(?:skyline|r3[2-5])\b|สกายไลน์", "Nissan Skyline GT-R"),
+    (r"\bgt\s?-?\s?r\b|จีทีอาร์", "Nissan GT-R"),
+    (r"\b(?:silvia|s1[345])\b|ซิลเวีย", "Nissan Silvia"),
+    (r"\b(?:180|200|240)\s?sx\b", "Nissan 180SX/240SX"),
+    (r"\b(?:300\s?zx|350\s?z|370\s?z|fairlady)\b|แฟร์เลดี้", "Nissan Fairlady Z"),
+    (r"\bcefiro\b|เซฟิโร่", "Nissan Cefiro"),
+    (r"\bsupra\s*-?\s*(?:mk\s?[1-4]|a\d0|jza\d*)\b|ซุปร้า|ซูปร้า", "Toyota {M}"),
+    (r"\bcelica\b|เซลิก้า", "Toyota Celica"),
+    (r"\bmr\s?-?\s?(?:2|s)\b", "Toyota MR2"),
+    (r"\b(?:chaser|mark\s?ii|soarer|starlet)\b", "Toyota {M}"),
+    (r"\b(?:lancer\s*)?evo(?:lution)?\s*(?:[1-9]|x|i{1,3}|iv|v|vi{1,3}|ix)?\b|อีโว", "Mitsubishi Lancer Evolution"),
+    (r"\bimpreza\b|\bsti\b|อิมเพรสซ่า", "Subaru Impreza WRX STI"),
+    (r"\bcorvette\b", "Chevrolet Corvette"),
+    (r"\bcamaro\b", "Chevrolet Camaro"),
+    (r"\bdodge\s+(?:challenger|charger|viper)\b|\bviper\b", "Dodge {M}"),
+    (r"\bbeetle\b|เต่าโฟล์ค", "Volkswagen Beetle"),
+    (r"\bgolf\s*(?:gti|r|mk\s?\d)\b", "Volkswagen {M}"),
+    (r"\b(?:w124|w123|w140|190e)\b", "Mercedes-Benz {M}"),
+    (r"\be(?:30|36|46|90|92)\b", "BMW {M}"),
+    (r"\b(?:lotus|elise|exige)\b", "Lotus"),
+    (r"\b(?:delorean)\b", "DeLorean DMC-12"),
+]
+CLASSIC_MODELS = [(re.compile(p), n) for p, n in CLASSIC_MODELS]
+
+
+def classic_names(norm_text):
+    """Names from CLASSIC_MODELS the (normalized) text mentions, in order, no repeats."""
+    out = []
+    for pat, name in CLASSIC_MODELS:
+        m = pat.search(norm_text or "")
+        if not m:
+            continue
+        if "{M}" in name:  # keep the generation the user typed: "Toyota Supra MK4", "BMW E46"
+            words = m.group(0).split()
+            name = name.replace("{M}", " ".join(w.upper() if any(ch.isdigit() for ch in w) or len(w) <= 3 else w.capitalize()
+                                                 for w in words)).strip()
+        if name not in out:
+            out.append(name)
+    if "Nissan Skyline GT-R" in out and "Nissan GT-R" in out:
+        out.remove("Nissan GT-R")
+    return out
+
+
+# a car-like model code with no brand: rx7, s2000, 350z, w124, r34. Not phones, consoles, games or diseases.
+_CODE_RE = re.compile(r"(?<![a-z0-9])(?:[a-z]{1,4}\s?-?\s?\d{1,4}[a-z]{0,2}|\d{3}[a-z]{1,2})(?![a-z0-9])")
+_NOT_CAR_CODE = re.compile(
+    r"\b(?:ps\s?\d|xbox|switch|nintendo|iphone|ipad|ipod|macbook|galaxy|samsung|pixel|xiaomi\s*(?:\d|redmi|mi)|redmi|oppo|vivo|"
+    r"huawei|realme|rtx|gtx|rx\s?\d{3,4}|ryzen|intel|core\s?i\d|windows|covid|sars|h\dn\d|pm\s?2\.?5|mp[34]|"
+    r"gta|gt\s?7|fifa|fc\s?\d|pubg|dota|valorant|airpods|watch|tv|ram|ssd|usb|hdmi|wifi|[345]g|4k|8k|bts|mrt|arl)\b")
+
+
+# units and terms, not model names: "ev 500", "euro 5", "200 hp"
+_GENERIC_CODE_PREFIX = {"ev", "bev", "hev", "phev", "km", "kwh", "kw", "hp", "ps", "cc", "nm", "rpm", "kg", "mm", "cm", "suv",
+                        "mpv", "ppv", "abs", "ncap", "euro", "gen", "ver", "v", "no", "x", "th", "st", "nd", "rd", "q", "step",
+                        "level", "lv", "type", "top", "vat", "e", "b", "rm"}
+
+
+def car_code(text):
+    """'รู้จัก rx7 มั้ย' -> 'rx7': a brandless token shaped like a car model code, '' if none or not a car."""
+    low = (text or "").lower()
+    if _NOT_CAR_CODE.search(low):
+        return ""
+    for m in _CODE_RE.finditer(low):
+        letters = re.match(r"[a-z]*", m.group(0)).group(0)
+        if letters not in _GENERIC_CODE_PREFIX:
+            return m.group(0).strip()
+    return ""
+
+
 def names_other_car(norm_text):
-    return bool(OTHER_CAR_RE.search(norm_text or ""))
+    return bool(OTHER_CAR_RE.search(norm_text or "")) or bool(classic_names(norm_text))
 
 
 MODEL_BRAND = {"vios": "Toyota", "revo": "Toyota", "hilux revo": "Toyota", "vigo": "Toyota", "commuter": "Toyota",
@@ -278,6 +368,8 @@ def outside_names(text, cars):
     by_brand = {}
     for c in cars:
         by_brand.setdefault((c.get("brand") or "").lower(), []).append(c)
+    classics = classic_names(norm)
+    out.extend(classics)
     for brand, group in by_brand.items():
         if len(brand) < 2:
             continue
@@ -285,6 +377,8 @@ def outside_names(text, cars):
             words = m.group(1).split()
             if not words or words[0] in GENERIC_AFTER_BRAND:
                 continue
+            if any(pat.search(" ".join(words)) for pat, _ in CLASSIC_MODELS):
+                continue  # "nissan gtr" is already named "Nissan GT-R" above
             if words[0].isdigit() and re.match(r"\s*(?:ที่|คน|แสน|ล้าน|ปี|ดาว|บาท|ประตู|กม|km)", norm[m.start(1) + len(words[0]):]):
                 continue  # "โตโยต้า 7 ที่นั่ง" is a seat count, not a model
             models = " | ".join(((c.get("model") or "") + " " + c["name"]).lower() for c in group)

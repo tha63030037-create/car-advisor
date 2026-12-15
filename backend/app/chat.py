@@ -1511,6 +1511,7 @@ def _consult_guardrail(last_user, picked_cars):
         or bool(GREETING_OR_META_RE.search(last_user))
         or bool(START_RECOMMEND_RE.search(last_user))
         or any(_car_named_in(c, last_user) or _car_named_in(c, norm) for c in (picked_cars or []))  # naming a car we sell is in scope
+        or bool(cs.car_code(last_user))  # "รู้จัก rx7 มั้ย": a brandless model code, the model decides if it is a car
         or (bool(picked_cars) and (bool(LINK_REQUEST_RE.search(last_user.lower())) or bool(CAR_FOLLOWUP_RE.search(last_user))))
     )
     if not in_scope:
@@ -1674,6 +1675,12 @@ def consult_turn(req):
         ctx_txt = (ctx_txt + "\n" if ctx_txt else "") + (
             "ผู้ใช้ถามถึง %s ซึ่งไม่มีในฐานข้อมูล KUI CAR (รถในรายการข้างบนถ้ามี เป็นรุ่นอื่นที่เรามีข้อมูล ห้ามเอาสเปกมาปนกัน) "
             "ตอบตามกฎรถนอกระบบ และใส่ชื่อนี้ใน outside_cars" % ", ".join(asked_outside))
+    code = (cs.car_code(last_user) if last_user and not asked_outside and not picked_cars
+            and not CAR_DOMAIN_RE.search(last_user) and not SCORING_DOMAIN_RE.search(last_user) else "")
+    if code:
+        ctx_txt = (ctx_txt + "\n" if ctx_txt else "") + (
+            "ผู้ใช้พิมพ์ '%s' ซึ่งไม่ตรงกับรถรุ่นไหนในฐานข้อมูล KUI CAR ถ้าเป็นชื่อรถ (เช่น รุ่นเก่า รถสปอร์ต รุ่นต่างประเทศ) "
+            "ให้ตอบตามกฎรถนอกระบบ และใส่ชื่อเต็มของรุ่นนั้น (ยี่ห้อ + รุ่น) ใน outside_cars ถ้าไม่ใช่รถ ให้บอกสุภาพว่ารูมถนัดเรื่องรถ" % code)
     for note in cs.same_car_notes(last_user):
         ctx_txt = (ctx_txt + "\n" if ctx_txt else "") + note
     g = _graph_context({}, last_user, [c["id"] for c in picked_cars[:3]]) if picked_cars else None
@@ -1813,6 +1820,10 @@ def consult_turn(req):
         reply = ("รุ่น %s ยังไม่มีในฐานข้อมูลของ KUI CAR ครับ รูมเลยยังไม่อยากเดาราคาหรือสเปกให้ "
                  "กดลิงก์ด้านล่างเพื่อเช็กข้อมูลล่าสุดจากเว็บทางการหรือรีวิวได้เลย ถ้าอยากได้รุ่นใกล้เคียงที่มีขายในไทย บอกงบกับการใช้งานมาได้นะครับ" % nm)
         extra_links = list(extra_links) + _outside_links(asked_outside)
+    elif code:
+        reply = ("ถ้า %s เป็นชื่อรถ รุ่นนี้ยังไม่มีในฐานข้อมูลของ KUI CAR ครับ รูมเลยยังไม่อยากเดาราคาหรือสเปกให้ "
+                 "กดลิงก์ด้านล่างเพื่อเช็กข้อมูลจากรีวิวหรือกระทู้ได้เลย ถ้าอยากได้รุ่นใกล้เคียงที่มีขายในไทย บอกงบกับการใช้งานมาได้นะครับ" % code.upper())
+        extra_links = list(extra_links) + _outside_links([code.upper()])
     elif last_user and START_RECOMMEND_RE.search(last_user):
         reply = "ได้เลยครับ! ถ้าอยากให้จัดอันดับรถตามงบและไลฟ์สไตล์แบบละเอียด กดปุ่ม '🎯 ไปหน้าตอบ 5 ข้อ หาคันที่ใช่' ด้านล่างได้เลยครับ ส่วนในแชทนี้คุยปรึกษาเล่น ๆ กับรูมต่อได้ตลอด!"
     elif picked_cars:
