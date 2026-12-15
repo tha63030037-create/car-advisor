@@ -158,3 +158,25 @@ def test_brandless_code_llm_reply_is_labelled_unless_model_says_not_a_car(monkey
     monkeypatch.setattr(chat, "_call_llm", lambda *a, **k: '{"reply": "อันนี้ไม่ใช่รถนะครับ รูมถนัดเรื่องรถ", "quick_replies": []}')
     data = _post("รู้จัก zx81 ไหม")
     assert "ไม่มีในฐานข้อมูล" not in data["reply"] and not any("google" in l["url"] for l in data["links"])
+
+
+@pytest.mark.parametrize("q", [
+    "เปลี่ยนยาง r16 ยี่ห้อไหนดี", "ยางขอบ r17 ราคาเท่าไหร่", "เกียร์ cvt กับ dct 7 สปีด ต่างกันยังไง",
+    "ชาร์จ ac 7kw ที่บ้านดีไหม", "หัวชาร์จ ccs2 คืออะไร", "แบตเตอรี่ ns60 ใช้กับรถอะไร", "เกียร์ at 6 สปีด ทนไหม",
+    "ชาร์จ dc 150 kw กี่นาทีเต็ม", "ตัวอ่าน obd2 ใช้ยังไง", "หลอดไฟ h4 led ดีไหม",
+    "vitamin d3", "ครีมกันแดด spf 50", "ปืน ak47", "ff7 remake", "เที่ยวบิน tg 628",
+])
+def test_part_and_off_topic_codes_are_not_car_names(q):
+    assert chat.cs.car_code(q) == "", q
+    assert chat.cs.outside_names(q, CARS_V2) == [], q
+
+
+def test_car_tech_question_gets_no_outside_label(monkeypatch):
+    monkeypatch.setattr(chat, "pick_provider", lambda: ("fake", "k"))
+    monkeypatch.setattr(chat, "_call_llm", lambda *a, **k: '{"reply": "ยางขอบ 16 เลือกตามสเปกรถครับ", "quick_replies": []}')
+    data = _post("เปลี่ยนยาง r16 ยี่ห้อไหนดี")
+    assert "ไม่มีในฐานข้อมูล" not in data["reply"]
+
+
+def test_vw_golf_named_once():
+    assert chat.cs.outside_names("vw golf gti", CARS_V2) == ["Volkswagen Golf GTI"]

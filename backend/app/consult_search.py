@@ -180,14 +180,20 @@ _NOT_CAR_CODE = re.compile(
     r"huawei|realme|rtx|gtx|rx\s?\d{3,4}|ryzen|intel|core\s?i\d|windows|covid|sars|h\dn\d|pm\s?2\.?5|mp[34]|"
     r"gta|gt\s?7|fifa|fc\s?\d|pubg|dota|valorant|airpods|watch|tv|ram|ssd|usb|hdmi|wifi|[345]g|4k|8k|bts|mrt|arl|"
     r"nct|exo|got7|twice|airbus|boeing|a3[2-8]0|co2|gopro|hero|nikon|canon|sony|fuji(?:film)?|lumix|leica|dji|"
-    r"กระดาษ|เครื่องบิน|ตึก|อาคาร|ห้อง|ชั้น|วงเกาหลี|ศิลปิน|กล้อง(?!หน้ารถ|ถอย|รอบคัน))")
+    r"กระดาษ|เครื่องบิน|เที่ยวบิน|flight|ตึก|อาคาร|ห้อง|ชั้น|วงเกาหลี|ศิลปิน|กล้อง(?!หน้ารถ|ถอย|รอบคัน)|"
+    r"vitamin|วิตามิน|spf|ครีม|ปืน|ak\s?-?47|m16|ff\s?\d+|final fantasy|เกม|game|"
+    # car parts and tech: "ยาง r16", "เกียร์ dct 7 สปีด", "ชาร์จ ac 7kw", "แบต ns60", "obd2", "หลอด h4" are car
+    # questions, not model names: they go to the normal answer, not the outside-car label
+    r"ยาง|ขอบ|ล้อ|แม็ก|เกียร์|สปีด|ชาร์จ|หัวชาร์จ|แบต|หลอด|ไฟหน้า|obd|น้ำมันเครื่อง|ฟิล์ม|กรอง|เบรก|โช้ค|"
+    r"kw\b|kwh|ccs|type\s?2|chademo)")
 
 
 # units and terms, not model names: "ev 500", "euro 5", "200 hp"
 _GENERIC_CODE_PREFIX = {"ev", "bev", "hev", "phev", "km", "kwh", "kw", "hp", "ps", "cc", "nm", "rpm", "kg", "mm", "cm", "suv",
                         "mpv", "ppv", "abs", "ncap", "euro", "gen", "ver", "v", "no", "x", "th", "st", "nd", "rd", "q", "step",
                         "level", "lv", "type", "top", "vat", "e", "b", "rm", "a", "co", "ml", "mg", "g", "m", "l",
-                        "w", "mah", "gb", "tb", "hz", "pm", "ep", "ss", "season", "part", "vol", "ch"}
+                        "w", "mah", "gb", "tb", "hz", "pm", "ep", "ss", "season", "part", "vol", "ch", "r", "at", "mt", "cvt",
+                        "dct", "ac", "dc", "ns", "h", "d", "spf", "tg", "fd", "iso"}
 
 
 def is_our_model_code(code, cars):
@@ -408,6 +414,8 @@ def outside_names(text, cars):
             out.append(" ".join(x.upper() if any(ch.isdigit() for ch in x) and len(x) <= 4 else x.capitalize() if i else x
                                 for i, x in enumerate(label.split())))
     other = other_car_name(text)
+    if other and any(w in c.lower() for c in classics for w in other.lower().split()[1:]):
+        other = ""  # "vw golf gti" is already "Volkswagen Golf GTI"
     if other and not any(other.lower() in o.lower() or o.lower() in other.lower() for o in out):
         out.append(other)
     return out[:2]
