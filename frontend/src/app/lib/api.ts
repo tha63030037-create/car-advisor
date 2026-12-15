@@ -221,6 +221,7 @@ export interface GraphSource {
   source_kind: string;
   text: string;
   url?: string | null;
+  urls?: string[] | null;
   date?: string | null;
   estimated?: boolean;
 }
@@ -235,7 +236,11 @@ export interface GraphPath {
 }
 export const SOURCE_KIND_TH: Record<string, string> = {
   spec_sheet: "สเปก",
+  estimate: "ค่าประมาณ ไม่มีแหล่งยืนยัน",
+  calculated: "คำนวณเอง",
+  price: "ราคา",
   official_price: "ราคา",
+  no_data: "ไม่มีข้อมูล",
   crash_test: "ผลทดสอบชน",
   pantip: "Pantip",
 };

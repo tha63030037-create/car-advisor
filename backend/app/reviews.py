@@ -57,8 +57,14 @@ def fetched():
     return _load().get("fetched")
 
 
+# words that contain a theme keyword but mean something else: "ระดับ 5 ดาว" is not "ดับ" (stalling)
+_FALSE_FRIENDS = ["ระดับ", "ดับเบิ้ล", "ดับเบิล", "ประกันภัย", "ประกันชั้น"]
+
+
 def themes_of(title):
     t = title.lower()
+    for w in _FALSE_FRIENDS:
+        t = t.replace(w, " ")
     return [k for k, (_, words) in THEMES.items() if any(w in t for w in words)]
 
 

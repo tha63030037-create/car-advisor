@@ -667,8 +667,8 @@ export default function Advisor() {
                           {explainData.sources.map((s) => (
                             <li key={s.id}>
                               <b>[{s.id}]</b> <span className="gk">{SOURCE_KIND_TH[s.source_kind] || s.source_kind}</span> {s.text}
-                              {s.estimated ? " (ค่าประมาณ)" : ""}
                               {s.url && <> · <a href={s.url} target="_blank" rel="noopener noreferrer">เปิดลิงก์ ↗</a></>}
+                              {s.urls && s.urls.slice(1).map((u, k) => <span key={u}> · <a href={u} target="_blank" rel="noopener noreferrer">กระทู้ {k + 2} ↗</a></span>)}
                             </li>
                           ))}
                         </ol>
@@ -1048,8 +1048,8 @@ export default function Advisor() {
                           {aiCompare.sources.map((s) => (
                             <li key={s.id}>
                               <b>[{s.id}]</b> <span className="gk">{SOURCE_KIND_TH[s.source_kind] || s.source_kind}</span> {s.text}
-                              {s.estimated ? " (ค่าประมาณ)" : ""}
                               {s.url && <> · <a href={s.url} target="_blank" rel="noopener noreferrer">เปิดลิงก์ ↗</a></>}
+                              {s.urls && s.urls.slice(1).map((u, k) => <span key={u}> · <a href={u} target="_blank" rel="noopener noreferrer">กระทู้ {k + 2} ↗</a></span>)}
                             </li>
                           ))}
                         </ol>

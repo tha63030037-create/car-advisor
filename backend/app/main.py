@@ -239,7 +239,7 @@ def car_checklist(car_id: int, budget: Optional[int] = None):
 
 @app.get("/api/v2/graph")
 def graph_summary():
-    """GraphRAG schema: 7 needs, 11 attributes, weighted need->attribute edges, node/chunk counts."""
+    """GraphRAG schema: 7 needs, 12 attributes, weighted need->attribute edges, node/chunk counts."""
     from . import graphrag
     return graphrag.summary()
 
@@ -247,7 +247,8 @@ def graph_summary():
 @app.get("/api/v2/graph/retrieve")
 def graph_retrieve(car_ids: str = "", needs: str = "", q: str = ""):
     """What the chat would retrieve: paths need -> attribute -> car value, and cited evidence.
-    car_ids and needs are comma-separated, e.g. ?car_ids=202,1&needs=city,kids&q=กินน้ำมันไหม"""
+    car_ids and needs are comma-separated, e.g. ?car_ids=202,1&needs=city,kids&q=กินน้ำมันไหม
+    At most 4 cars are walked; ids past that or not in the catalogue come back in dropped_car_ids."""
     from . import graphrag
     ids = [int(x) for x in car_ids.split(",") if x.strip().isdigit()]
     ns = [x for x in needs.split(",") if x in match_cfg.LIFESTYLES]

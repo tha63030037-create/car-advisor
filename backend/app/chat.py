@@ -798,20 +798,62 @@ def _nums(text):
     return {n.replace(",", "").rstrip(".") for n in _CITE_NUM_RE.findall(text or "")}
 
 
+# words that show a claim is about a source's topic, for claims with no number to compare
+_CITE_TOPIC_WORDS = {
+    "price": ["ราคา", "บาท", "แพง", "ถูก", "งบ", "แสน", "ล้าน"],
+    "safety": ["ชน", "ncap", "ดาว", "ปลอดภัย", "ทดสอบ", "ถุงลม"],
+    "owners": ["pantip", "พันทิป", "กระทู้", "เจ้าของ", "ผู้ใช้", "รีวิว", "คนใช้", "คนถาม", "บ่น"],
+}
+
+
+def _claim_fits_source(claim, src):
+    """Does the claim (words before a [S#]) talk about what the source says? A claim with numbers
+    must share one with the source; one without numbers must use a word of the source's topic
+    ("มี ISOFIX [S6]" cannot cite the price); a claim naming a car cannot cite another car's source."""
+    from app import graphrag
+    text = src.get("text", "")
+    if not claim.strip():
+        return True
+    cars = graphrag.link_cars(claim)
+    if cars and src.get("car_id") is not None and src["car_id"] not in cars:
+        return False
+    cn = _nums(claim)
+    if cn:
+        return not text or bool(cn & _nums(text))
+    low = claim.lower()
+    topic = src.get("topic")
+    if topic in ("spec",) and src.get("attr"):
+        a = src["attr"]
+        words = list(graphrag.ATTR_WORDS.get(a, []))
+        label = graphrag.ATTRIBUTES.get(a, (None,))[0]
+        if label:
+            words += [w for w in re.split(r"\s+|หรือ", label) if len(w) >= 3]
+        return any(w.lower() in low for w in words)
+    if topic in _CITE_TOPIC_WORDS:
+        words = list(_CITE_TOPIC_WORDS[topic])
+        if topic == "owners" and src.get("theme"):
+            from app import reviews
+            words += reviews.THEMES.get(src["theme"], ("", []))[1]
+        return any(w in low for w in words)
+    return True
+
+
 def _keep_known_citations(reply, g):
-    """Drop [S#] markers that do not name a retrieved source, and markers put after a number the
-    source does not contain ("122 แรงม้า [S1]" when S1 is the price): a citation must back the claim."""
-    texts = {s["id"]: s.get("text", "") for s in (g or {}).get("sources", [])}
+    """Keep a [S#] marker only when it names a retrieved source that backs the claim before it:
+    same number ("122 แรงม้า [S1]" when S1 is the price is dropped), same topic for claims with no
+    number, and the same car when the claim names one."""
+    by_id = {s["id"]: s for s in (g or {}).get("sources", [])}
     reply = _ZW_RE.sub("", reply or "")
-    out, last = [], 0
+    out, last, prev_claim = [], 0, ""
     for m in re.finditer(r"\s?\[(S\d+)\]", reply):
         seg = reply[last:m.start()]
         out.append(seg)
         sid = m.group(1)
-        # the claim is the text since the previous marker or sentence break
-        claim = re.split(r"[\n.!?]|\]|ครับ|ค่ะ", seg)[-1] if seg.strip() else ""
-        cn = _nums(claim)
-        if sid in texts and (not cn or not texts[sid] or cn & _nums(texts[sid])):
+        # the claim is the text since the previous marker or sentence break; "[S1][S2]" share one
+        # ("6.6 km/kWh" is one number, not a sentence break)
+        claim = re.split(r"[\n!?]|(?<!\d)\.|\.(?!\d)|\]|ครับ|ค่ะ", seg)[-1] if seg.strip() else prev_claim
+        prev_claim = claim
+        if sid in by_id and _claim_fits_source(claim, by_id[sid]):
             out.append(m.group(0))
         last = m.end()
     out.append(reply[last:])
@@ -819,11 +861,18 @@ def _keep_known_citations(reply, g):
 
 
 def _cited_sources(reply, g):
-    """Sources the reply cites; all retrieved ones when it cites none (the UI shows them as 'ที่มา')."""
+    """Only the sources the reply cites. A reply that cites nothing shows no 'ที่มา' list: showing
+    the first retrieved sources would present evidence the answer never used (review 14 Dec, #6)."""
     if not g:
         return []
     used = set(re.findall(r"\[(S\d+)\]", reply or ""))
-    return [s for s in g["sources"] if s["id"] in used] or g["sources"][:8]
+    return [s for s in g["sources"] if s["id"] in used]
+
+
+def _shown_paths(g, sources):
+    """Graph paths for the UI; a path's [S#] is kept only when that source is in the list shown."""
+    ids = {s["id"] for s in sources}
+    return [dict(p, source=p.get("source") if p.get("source") in ids else None) for p in (g or {}).get("paths", [])]
 
 
 def _has_hallucinated_car(reply, allowed_cars, user_text=""):
@@ -916,12 +965,14 @@ def _followup_quick_replies(crit):
 
 
 def llm_turn(req, provider, api_key):
-    """Returns (criteria, ack, question, topic, quick_replies)."""
+    """Returns (criteria, ack, question, topic, quick_replies, graph): graph is the GraphRAG
+    retrieval whose [S#] ids the model saw (None while still asking questions)."""
     history = [{"role": m.role, "content": m.content} for m in req.messages[-MAX_HISTORY:]]
     if not history or history[0]["role"] != "user":
         history.insert(0, {"role": "user", "content": "สวัสดีครับ"})
     # temperature 0 everywhere (spec 5.6: same message -> same criteria)
     pend = pending_topics(req.criteria, req.asked)
+    g = None
     system = SYSTEM_PROMPT + "\n\nเงื่อนไขที่เก็บได้แล้ว (อัปเดตต่อจากนี้): " + json.dumps(req.criteria, ensure_ascii=False)
     if pend:
         system += (
@@ -963,7 +1014,7 @@ def llm_turn(req, provider, api_key):
             if not (ack or question):
                 raise ValueError("empty reply")
             topic = data.get("topic") if data.get("topic") in TOPICS else None
-            return crit, ack, question, topic, quick
+            return crit, ack, question, topic, quick, g
         except (ValueError, json.JSONDecodeError) as e:
             last_err = e
     raise RuntimeError("LLM returned invalid JSON twice: %s" % last_err)
@@ -1698,7 +1749,7 @@ def consult_turn(req):
                         next_topic=None, asked=[], quick_replies=quick[:3],
                         engine="llm:" + provider, done=False,
                         links=_links_for_reply(reply, last_user, picked_cars, extra_links) + _outside_links(outside),
-                        sources=_cited_sources(reply, g), graph_paths=(g or {}).get("paths", []),
+                        sources=_cited_sources(reply, g), graph_paths=_shown_paths(g, _cited_sources(reply, g)),
                     )
                 if reply:
                     print("[chat] consult guardrail caught wrong price/link denial, using factual fallback")
@@ -1758,7 +1809,7 @@ def consult_turn(req):
         next_topic=None, asked=[], quick_replies=default_quick,
         engine="rules", done=False,
         links=_links_for_reply(reply, last_user, picked_cars, extra_links),
-        sources=_cited_sources(reply, g), graph_paths=(g or {}).get("paths", []),
+        sources=_cited_sources(reply, g), graph_paths=_shown_paths(g, _cited_sources(reply, g)),
     )
 
 
@@ -1771,10 +1822,11 @@ def chat_turn(req):
         return consult_turn(req)
     was_done = bool(req.criteria.get("budget")) and next_topic(req.criteria, req.asked) is None
     sources, paths = [], []
+    g_seen = None  # the evidence (and [S#] numbering) the model answered from
     asked = mark_no_preference(last_user, req.asked)
     if provider and last_user:
         try:
-            crit, ack, question, topic, quick = llm_turn(req.model_copy(update={"asked": asked}), provider, api_key)
+            crit, ack, question, topic, quick, g_seen = llm_turn(req.model_copy(update={"asked": asked}), provider, api_key)
             crit = guard_brand_only(req, crit)
             engine = "llm:" + provider
             nt = next_topic(crit, asked)
@@ -1832,10 +1884,16 @@ def chat_turn(req):
                 else:
                     reply = f"อัปเดตเงื่อนไขให้แล้วครับ ({summarize(crit)}) ลองดูอันดับใหม่ด้านขวา หรือบอกรูมได้เลยว่าอยากปรับงบ ขุมพลัง หรือตัดแบรนด์ไหนออกครับ"
             quick = _followup_quick_replies(crit)
-            g = _graph_context(crit, last_user, [r["id"] for r in (rec or {}).get("results", [])[:3]])
+            # one retrieval per turn: check and show the citations against the very sources the model
+            # was given. Retrieving again from the updated criteria renumbers [S#] when the top 3
+            # changes, so "[S1]" pointed at another car's fact (review 14 Dec, #1).
+            g = g_seen if engine.startswith("llm") else None
             if g:
                 reply = _keep_known_citations(reply, g)
-                sources, paths = _cited_sources(reply, g), g["paths"]
+                sources = _cited_sources(reply, g)
+                paths = _shown_paths(g, sources)
+            else:
+                reply = re.sub(r"\s?\[S\d+\]", "", reply)
     missing = [k for k in ("budget",) if not crit.get("budget")]
     return ChatResponse(
         reply=reply, criteria=crit, missing=missing, ready=not missing,
