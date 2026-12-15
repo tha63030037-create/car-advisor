@@ -35,7 +35,9 @@ def _guard(text):
     ("อาร์เอ็กซ์เซเว่น", "Mazda RX-7"),
     ("rx8 เครื่องโรตารี่ดีไหม", "Mazda RX-8"),
     ("รู้จัก ae86 ไหม", "Toyota AE86 (Corolla Levin/Sprinter Trueno)"),
-    ("86 ดีไหม", "Toyota 86"),
+    ("gt86", "Toyota GT86"),
+    ("เออี86", "Toyota AE86 (Corolla Levin/Sprinter Trueno)"),
+    ("nissan gt-r r35", "Nissan GT-R"),
     ("s2000 เป็นไง", "Honda S2000"),
     ("honda nsx", "Honda NSX"),
     ("gtr r34 แรงไหม", "Nissan Skyline GT-R"),
@@ -60,6 +62,16 @@ def test_classic_and_sports_cars_pass_and_are_named(q, name):
     ("miata", "Mazda MX-5"),
     ("อยากได้ supra", "Toyota GR Supra"),
     ("gr supra ราคา", "Toyota GR Supra"),
+    ("ซุปร้า ดีไหม", "Toyota GR Supra"),
+    ("supra a90", "Toyota GR Supra"),
+    ("supra mk5", "Toyota GR Supra"),
+    ("86 ดีไหม", "Toyota GR86"),
+    ("gr 86 ราคา", "Toyota GR86"),
+    ("โตโยต้า 86", "Toyota GR86"),
+    ("benz c220", "Mercedes-Benz C 220 d"),
+    ("เบนซ์ c220", "Mercedes-Benz C 220 d"),
+    ("cla 250", "Mercedes-Benz CLA 250+ EV"),
+    ("mercedes benz glc", "Mercedes-Benz GLC 220 d"),
 ])
 def test_short_names_of_cars_we_have_find_our_car(q, car):
     _, _, cars = chat._consult_car_context([chat.ChatMessage(role="user", content=q)], None)
@@ -71,6 +83,8 @@ def test_short_names_of_cars_we_have_find_our_car(q, car):
 @pytest.mark.parametrize("q", [
     "จองกุกหล่อไหม", "สูตรต้มยำกุ้ง", "iphone 15 ดีไหม", "ps5 ซื้อดีไหม", "covid19 หายยัง",
     "ไปเที่ยวญี่ปุ่นที่ไหนดี", "bts ไปสยาม", "samsung galaxy s24 ดีไหม", "การ์ดจอ rtx 4090 แรงไหม",
+    "evolution ของมนุษย์", "sti โรค", "ร้าน starlet", "สกายไลน์ ร้านอาหาร", "nct 127 คัมแบ็ก", "กาแฟ 500ml",
+    "co2 คืออะไร", "กระดาษ a4", "gopro hero 12", "nikon z6", "lotus's ไปไหม",
 ])
 def test_real_off_topic_is_still_refused(q):
     resp = _guard(q)
@@ -134,3 +148,13 @@ def test_codes_that_are_units_or_terms_are_not_cars():
     assert chat.cs.classic_names(chat.cs.normalize("ที่ชาร์จ charger แบบไหนดี")) == []
     assert chat.cs.classic_names(chat.cs.normalize("corona ระบาดอีกแล้ว")) == []
     assert chat.cs.classic_names(chat.cs.normalize("ไปตีกอล์ฟ golf ที่ไหนดี")) == []
+
+
+def test_brandless_code_llm_reply_is_labelled_unless_model_says_not_a_car(monkeypatch):
+    monkeypatch.setattr(chat, "pick_provider", lambda: ("fake", "k"))
+    monkeypatch.setattr(chat, "_call_llm", lambda *a, **k: '{"reply": "KP61 คือ Toyota Starlet รุ่นเก่าครับ", "quick_replies": []}')
+    data = _post("รถ kp61 ดีไหม")
+    assert "ไม่มีในฐานข้อมูล" in data["reply"] and any("KP61" in l["url"] for l in data["links"])
+    monkeypatch.setattr(chat, "_call_llm", lambda *a, **k: '{"reply": "อันนี้ไม่ใช่รถนะครับ รูมถนัดเรื่องรถ", "quick_replies": []}')
+    data = _post("รู้จัก zx81 ไหม")
+    assert "ไม่มีในฐานข้อมูล" not in data["reply"] and not any("google" in l["url"] for l in data["links"])

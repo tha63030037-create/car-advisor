@@ -1142,6 +1142,9 @@ def _consult_car_context(messages, page_car_id=None):
                 elif core and len(core.split()[0]) >= 4 and core.split()[0] not in _GENERIC_MODEL and not core.split()[0].isdigit() \
                         and re.search(r"(?<![a-z0-9])" + re.escape(core.split()[0]) + r"(?![a-z0-9])", low):
                     score += 7  # "อินโนว่า" -> Innova Zenix, "hilux" -> every Hilux
+                elif any(len(re.sub(r"[\s\-]", "", m.group(0))) >= 4 and cs.is_our_model_code(m.group(0), [c])
+                         for m in cs._CODE_RE.finditer(low)):
+                    score += 9  # "benz c220" / "cla 250" -> C 220 d / CLA 250+ EV
                 elif brand and re.search(r"(?<![a-z])" + re.escape(brand) + r"(?![a-z])", low):
                     # Brand mentioned: boost models whose distinctive token also appears
                     toks = [t for t in core.split() if len(t) >= 2 and t not in _GENERIC_MODEL]
@@ -1676,7 +1679,9 @@ def consult_turn(req):
             "ผู้ใช้ถามถึง %s ซึ่งไม่มีในฐานข้อมูล KUI CAR (รถในรายการข้างบนถ้ามี เป็นรุ่นอื่นที่เรามีข้อมูล ห้ามเอาสเปกมาปนกัน) "
             "ตอบตามกฎรถนอกระบบ และใส่ชื่อนี้ใน outside_cars" % ", ".join(asked_outside))
     code = (cs.car_code(last_user) if last_user and not asked_outside and not picked_cars
-            and not CAR_DOMAIN_RE.search(last_user) and not SCORING_DOMAIN_RE.search(last_user) else "")
+            and not SCORING_DOMAIN_RE.search(last_user) else "")
+    if code and cs.is_our_model_code(code, _ALL):
+        code = ""  # "cla 250" is our CLA 250+ EV, not an unknown car
     if code:
         ctx_txt = (ctx_txt + "\n" if ctx_txt else "") + (
             "ผู้ใช้พิมพ์ '%s' ซึ่งไม่ตรงกับรถรุ่นไหนในฐานข้อมูล KUI CAR ถ้าเป็นชื่อรถ (เช่น รุ่นเก่า รถสปอร์ต รุ่นต่างประเทศ) "
@@ -1752,6 +1757,8 @@ def consult_turn(req):
                 for n in asked_outside:
                     if not any(n.lower() in o.lower() or o.lower() in n.lower() for o in outside):
                         outside.append(n)
+                if code and not outside and not re.search(r"ถนัด(?:เฉพาะ)?เรื่องรถ|ไม่ใช่(?:ชื่อ)?รถ", reply or ""):
+                    outside.append(code.upper())  # a brandless code the model treated as a car: label + links too
                 denied_links = bool(car_links and re.search(r"ไม่มีลิง[ก์ค]|ส่งลิง[ก์ค]ไม่ได้|ไม่สามารถส่งลิง[ก์ค]", reply))
                 invented = bool(reply) and (_has_hallucinated_car(reply, allowed_cars, last_user)
                                             or bool(_unverified_numbers(reply, picked_cars, last_user)))
