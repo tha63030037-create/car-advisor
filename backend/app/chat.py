@@ -22,6 +22,7 @@ from typing import Any, Dict, List, Optional
 import httpx
 
 from app import consult_search as cs
+from app import chat_answers as ca
 import time
 from pydantic import BaseModel, Field
 
@@ -1114,6 +1115,8 @@ def _consult_car_context(messages, page_car_id=None):
             return "", [], []
 
         browse_filters, nomatch = {}, []
+        unplugged = any(ca.no_charger(m) for m in user_msgs)
+        pool = [c for c in CARS_V2 if c["fuelType"] != "ev"] if unplugged else CARS_V2
         _SUFFIX_RE = re.compile(r"\b(?:e:hev|hev|hybrid|phev|dm-i|ev|turbo|4matic\+|awd|2wd|4wd)\b")
         _GENERIC_MODEL = {"ev", "hev", "hybrid", "phev", "gt", "rs", "pro", "max", "plus", "mini", "s", "x", "e"}
 
@@ -1153,14 +1156,14 @@ def _consult_car_context(messages, page_car_id=None):
             f = cs.parse_filters(text)
             if f and scored and max(x[0] for x in scored) <= 3:
                 # brand only ("โตโยต้า 7 ที่นั่ง"): keep the brand's cars that pass the stated filters
-                kept = cs.browse([x[2] for x in scored], f, limit=8)
+                kept = cs.browse([x[2] for x in scored if x[2] in pool], f, limit=8)
                 if allow_browse and not kept:
                     nomatch.append("%s ที่ตรงเงื่อนไข %s" % (scored[0][2]["brand"], cs.describe(f)))
                 scored = [(4, i, c) for i, c in enumerate(kept)]
                 if kept:
                     browse_filters.update(f)
             elif not scored and allow_browse and cs.is_browse(text, f):
-                for i, c in enumerate(cs.browse(CARS_V2, f)):
+                for i, c in enumerate(cs.browse(pool, f)):
                     scored.append((2, i, c))
                 browse_filters.update(f)
                 if not scored:
@@ -1228,6 +1231,8 @@ def _consult_car_context(messages, page_car_id=None):
             lines.append("รายการนี้คัดจากเงื่อนไขที่ผู้ใช้พิมพ์: %s (เรียงจากราคาใกล้งบที่สุด) บอกผู้ใช้ว่าคัดตามเงื่อนไขนี้ "
                          "และถ้ามีหลายคันให้หยิบ 2-3 คันที่ตรงที่สุดพร้อมเหตุผลสั้น ๆ "
                          "พูดถึงงบด้วยตัวเลขที่ผู้ใช้พิมพ์เท่านั้น ห้ามบวกเผื่อหรือปัดตัวเลขเอง" % cs.describe(browse_filters))
+        if unplugged:
+            lines.append(NO_CHARGER_NOTE)
         for c in picked:
             allowed.append((c["name"], c["price"]))
             ncap = f" · NCAP {c['crash_stars']} ดาว ({c['crash_test']['program']})" if c.get("crash_stars") and c.get("crash_test") else ""
@@ -1248,6 +1253,13 @@ def _consult_car_context(messages, page_car_id=None):
         print("[chat] consult_car_context error:", repr(e)[:200])
         return "", [], []
 
+
+NO_CHARGER_NOTE = (
+    "ผู้ใช้ไม่มีที่ชาร์จไฟ: ห้ามแนะนำรถไฟฟ้าล้วน (EV) และห้ามบอกว่า EV ไม่ต้องชาร์จ ถ้าเขาถามถึง EV เอง "
+    "ให้เตือนว่าต้องพึ่งตู้ชาร์จสาธารณะเป็นประจำ ส่วน PHEV ถ้าไม่ได้ชาร์จจะกินน้ำมันมากกว่าที่ระบุ"
+)
+
+NO_CHARGER_WARNING = "⚠️ คุณไม่มีที่ชาร์จ: รถ EV ต้องชาร์จเสมอ และ PHEV ถ้าไม่ชาร์จจะไม่ประหยัดตามที่ระบุครับ"
 
 NOMATCH_PREFIX = "ไม่พบรุ่นที่ตรงเงื่อนไข: ไม่มี "
 
@@ -1615,11 +1627,33 @@ NO_CARS_RULE = (
 )
 
 
+def _fixed_answer(last_user, picked_cars):
+    """Money figures and basic terms come from code (chat_answers), not from the model."""
+    if not last_user or UNSAFE_RE.search(last_user) or OFFTOPIC_EXPLICIT_RE.search(last_user):
+        return None
+    from app.matching import CARS_V2
+    reply = ca.money_answer(last_user, CARS_V2, picked_cars, parse_budget)
+    named = any(_car_named_in(c, cs.normalize(last_user)) for c in picked_cars)
+    if reply is None and not named:
+        reply = ca.glossary_answer(last_user)
+    if reply is None:
+        return None
+    advisor = {"label": "🎯 ไปหน้าตอบ 5 ข้อ หาคันที่ใช่", "url": "/advisor", "kind": "internal"}
+    return ChatResponse(
+        reply=reply, criteria={}, missing=[], ready=False, next_topic=None, asked=[],
+        quick_replies=["เงินเดือน 25,000 ผ่อนรถได้แค่ไหน?", "ดาวน์คืออะไร?", "รถคันแรกควรดูอะไรบ้าง?"],
+        engine="rules", done=False, links=_car_links_for(picked_cars, limit=3) + [advisor],
+    )
+
+
 def consult_turn(req):
     """Friendly free-form Q&A / casual chat with a car-savvy friend (strictly independent of /advisor)."""
     provider, api_key = pick_provider()
     last_user = next((m.content for m in reversed(req.messages) if m.role == "user"), "").strip()
     ctx_txt, allowed_cars, picked_cars = _consult_car_context(req.messages, req.page_car_id)
+    fixed = _fixed_answer(last_user, picked_cars)
+    if fixed is not None:
+        return fixed
     guardrail_resp = _consult_guardrail(last_user, picked_cars)
     if guardrail_resp is not None:
         return guardrail_resp
@@ -1741,6 +1775,9 @@ def consult_turn(req):
                     # the rule is not left to the model: a car we have no data on is always labelled
                     reply = ("%s ยังไม่มีในฐานข้อมูลของ KUI CAR ครับ ข้อมูลต่อไปนี้เป็นความรู้ทั่วไป ยังไม่ได้ตรวจกับแหล่งทางการ "
                              "เช็กข้อมูลล่าสุดได้จากลิงก์ด้านล่างนะครับ\n\n" % ", ".join(outside)) + reply
+                if ok and any(ca.no_charger(m["content"]) for m in history if m["role"] == "user") \
+                        and any(c["fuelType"] in ("ev", "phev") for c in picked_cars):
+                    reply = NO_CHARGER_WARNING + "\n\n" + reply
                 if ok:
                     quick = qrs or default_quick
                     reply = _fix_terms(_keep_known_citations(reply, g))
@@ -1788,6 +1825,7 @@ def consult_turn(req):
                 f"ถุงลม {c['airbags']} ใบ · ประกัน {c['warrantyYears']} ปี{ncap}"
             )
         reply = (
+            (NO_CHARGER_WARNING + "\n" if ca.no_charger(last_user) else "") +
             "รูมดึงข้อมูลจริงจากฐานข้อมูล KUI CAR มาให้ดูครับ:\n"
             + "\n".join(lines)
             + "\n\nอยากให้เล่าฟีลลิ่งการใช้จริงหรือเสียงผู้ใช้ใน Pantip ของรุ่นไหนต่อ ถามได้เลยนะครับ!"
