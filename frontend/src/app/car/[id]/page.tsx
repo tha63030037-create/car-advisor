@@ -402,7 +402,7 @@ export default function CarPage({ params }: { params: { id: string } }) {
         )}
         <p className="small muted">
           {car.photo.angles ? (
-            <>รูป: ภาพสตูดิโอ 3 มุม (มุมหน้า 3/4 · ด้านข้าง · ด้านท้าย) สร้างเพื่อมาตรฐานมุมมองเดียวกัน อ้างอิงจากรุ่นขายจริง</>
+            <>รูป: ภาพประกอบ 3 มุมสร้างด้วย AI โดยอ้างอิงรุ่นที่ขายจริง รายละเอียดบางจุดอาจไม่ตรงกับตัวรถ โปรดดูรถจริงที่โชว์รูมหรือเว็บทางการ</>
           ) : (
             <>รูป: {credit.ai ? credit.full : <>{credit.full.split(" · ")[0]} {credit.url && <a href={credit.url} target="_blank" rel="noreferrer">ดูต้นฉบับ</a>} · ดัดแปลงโดยตัดพื้นหลัง</>}</>
           )}

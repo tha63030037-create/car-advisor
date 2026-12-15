@@ -67,7 +67,7 @@ export function SiteFooter() {
           </div>
           <p>
             เราไม่ได้แค่รู้เรื่องรถ แต่เราเข้าใจคุณ — แพลตฟอร์มที่ปรึกษาด้านรถยนต์อัจฉริยะ (งานค้นคว้าอิสระ หลักสูตร MADT สถาบันบัณฑิตพัฒนบริหารศาสตร์ NIDA) · ข้อมูลราคาขายปกติอัปเดตเดือนธันวาคม 2569
-            พร้อมชุดภาพสตูดิโอ 3 มุมมาตรฐานเดียวกันทุกคันอ้างอิงจากรุ่นขายจริงในประเทศไทย
+            ภาพรถ 3 มุมเป็นภาพประกอบสร้างด้วย AI อ้างอิงรุ่นที่ขายในประเทศไทย อาจไม่ตรงกับรถจริงทุกรายละเอียด
           </p>
         </div>
         <div className="sf-cols">
@@ -156,7 +156,7 @@ export function CompareTray() {
   const { cars } = useCatalogue();
   const router = useRouter();
   const path = usePathname() || "";
-  if (cmp.ids.length === 0 || path.startsWith("/compare") || path.startsWith("/advisor")) return null;
+  if (cmp.ids.length === 0 || path.startsWith("/compare") || path.startsWith("/advisor") || path.startsWith("/feedback")) return null;
   const picked = cmp.ids.map((id) => cars?.find((c) => c.id === id)).filter(Boolean) as CarSummary[];
   return (
     <div className="tray" role="region" aria-label="รถที่เลือกไว้เทียบ">

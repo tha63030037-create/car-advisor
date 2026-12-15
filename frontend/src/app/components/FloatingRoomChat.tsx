@@ -54,7 +54,7 @@ export default function FloatingRoomChat() {
   const streamRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const hidden = path.startsWith("/chat") || path.startsWith("/admin");
+  const hidden = path.startsWith("/chat") || path.startsWith("/admin") || path.startsWith("/feedback");
 
   // Restore stored chat history after hydration
   useEffect(() => {

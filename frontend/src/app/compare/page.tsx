@@ -331,7 +331,7 @@ export default function Compare() {
       out.push({
         icon: "🛡️",
         label: "ผลทดสอบชน (แยกตามมาตรฐาน)",
-        winner: tested.map((c) => `${c.name.split(" ").slice(-1)[0]} ${c.crash_stars}★`).join(" · "),
+        winner: tested.map((c) => `${c.name.replace(`${c.brand} `, "")} ${c.crash_stars}★`).join(" · "),
         detail: "ระบุหน่วยงานและปีแยกแต่ละคัน ไม่เทียบดาวข้ามมาตรฐาน NCAP",
       });
     }
@@ -434,7 +434,7 @@ export default function Compare() {
           <section className="empty-stage">
             <div className="empty-head">
               <h2>เลือกคู่เทียบยอดฮิตในไทย หรือกดเพิ่มรถเอง</h2>
-              <p className="muted">กด 1 ครั้งเพื่อเทียบ 3 รุ่นพร้อมภาพสตูดิโอ 3 มุมและสรุปข้อดี-ข้อต่างทันที</p>
+              <p className="muted">กด 1 ครั้งเพื่อเทียบ 3 รุ่นพร้อมภาพประกอบ 3 มุมและสรุปข้อดี-ข้อต่างทันที</p>
             </div>
             <div className="battle-grid">
               {PRESET_PAIRS.map((p) => (

@@ -252,7 +252,7 @@ export default function Home() {
         <div className="cw-browse-head">
           <div>
             <h2 id="browse-deals-title" className="cw-section-title">เลือกดูตามงบและสไตล์</h2>
-            <p className="cw-section-sub">คัดหมวดยอดฮิตจากรถใหม่ที่ขายในไทย พร้อมภาพสตูดิโอ 3 มุมและราคาอัปเดตล่าสุด</p>
+            <p className="cw-section-sub">คัดหมวดยอดฮิตจากรถใหม่ที่ขายในไทย พร้อมภาพประกอบ 3 มุม (สร้างด้วย AI) และราคาอัปเดตล่าสุด</p>
           </div>
           <Link href="/cars" className="link cw-browse-all">ดูรถทั้งหมด {cars ? cars.length : 263} รุ่น →</Link>
         </div>
@@ -404,7 +404,7 @@ export default function Home() {
           </li>
           <li>
             <b>ตัดสินใจอย่างมั่นใจ · No More Overthinking</b>
-            <span>ดูเหตุผลประกอบทุกคะแนน ค่าใช้จ่ายต่อปี เครื่องคิดเลขค่างวด และเทียบรถ 3 มุมพร้อมกันได้สูงสุด 3 คัน</span>
+            <span>ดูเหตุผลประกอบทุกคะแนน ค่าใช้จ่ายต่อปี ถามค่างวดกับน้องรูมได้ และเทียบรถ 3 มุมพร้อมกันได้สูงสุด 3 คัน</span>
           </li>
         </ol>
       </section>
@@ -436,7 +436,7 @@ export default function Home() {
           <div><b className="num">{cars ? cars.length : "–"}</b><span>รุ่นที่ยังขายในไทย จาก {brands || "–"} แบรนด์</span></div>
           <div><b>ธ.ค. 2569</b><span>ราคาป้ายที่บันทึกไว้ โปรดยืนยันกับโชว์รูม</span></div>
           <div><b className="num">{cars?.filter((c) => c.crash_test).length ?? "–"}</b><span>รุ่นมีผลทดสอบชนจริงจาก ASEAN NCAP, ANCAP, Euro NCAP, IIHS, JNCAP, C-NCAP และ NHTSA</span></div>
-          <div><b className="num">{studioCount || cars?.length || "–"}</b><span>รุ่นครบภาพสตูดิโอ 3 มุม (หน้า 3/4 · ข้าง · ท้าย) อ้างอิงจากรุ่นขายจริง</span></div>
+          <div><b className="num">{studioCount || cars?.length || "–"}</b><span>รุ่นมีภาพประกอบ 3 มุม (หน้า 3/4 · ข้าง · ท้าย) สร้างด้วย AI</span></div>
         </div>
         <p className="muted small" style={{ marginTop: 14 }}>
           อยากรู้ว่าคะแนนคิดยังไง AI ทำอะไรและไม่ทำอะไร <Link href="/how-it-works" className="link">อ่านวิธีคิดของระบบ</Link>

@@ -143,7 +143,7 @@ export function CarGallery({ car }: { car: CarSummary }) {
           {active
             ? <span className="muted small">ภาพตัวอย่างสี{active.thaiName}</span>
             : isStudioAngle
-              ? <span className="muted small">ภาพสตูดิโอ 3 มุม AI Car Advisor · {activeAngleLabel}</span>
+              ? <span className="muted small">ภาพประกอบสร้างด้วย AI · {activeAngleLabel}</span>
               : <PhotoCredit credit={car.photo.credit} />}
           {view && <a href={view.url} target="_blank" rel="noreferrer" className="link">{view.label} <span aria-hidden>↗</span></a>}
         </div>

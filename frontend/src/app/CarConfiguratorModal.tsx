@@ -232,7 +232,7 @@ export const CarConfiguratorModal: React.FC<Props> = ({ car, isOpen, onClose }) 
                 gap: "6px",
               }}
             >
-              <span>🚗 {car.name} (ภาพสตูดิโอตรงรุ่น)</span>
+              <span>🚗 {car.name} (ภาพประกอบสร้างด้วย AI)</span>
             </button>
 
             <button
