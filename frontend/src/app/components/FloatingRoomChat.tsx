@@ -384,14 +384,14 @@ export default function FloatingRoomChat() {
           font-family: inherit;
         }
         .vroomi-root .vf-pill {
-          background: #0b1b3b;
+          background: #171717;
           color: #fff;
           font-size: 13px;
           font-weight: 700;
           padding: 7px 14px;
           border-radius: 999px;
-          border: 1px solid rgba(139, 61, 255, 0.45);
-          box-shadow: 0 8px 22px rgba(11, 27, 59, 0.24);
+          border: 1px solid rgba(28,220,232, 0.45);
+          box-shadow: 0 8px 22px rgba(23,23,23, 0.24);
           white-space: nowrap;
           transition: transform 0.15s ease, background 0.15s ease;
         }
@@ -404,16 +404,16 @@ export default function FloatingRoomChat() {
           width: 60px;
           height: 60px;
           border-radius: 50%;
-          background: linear-gradient(135deg, #5a00d6 0%, #8b3dff 100%);
+          background: linear-gradient(135deg, #171717 0%, #333333 100%);
           border: 2.5px solid #ffffff;
-          box-shadow: 0 10px 28px rgba(90, 0, 214, 0.36);
+          box-shadow: 0 10px 28px rgba(23,23,23, 0.36);
           display: grid;
           place-items: center;
           transition: transform 0.18s ease, box-shadow 0.18s ease;
         }
         .vroomi-root .vroomi-fab:hover .vf-circle {
           transform: translateY(-2px) scale(1.04);
-          box-shadow: 0 14px 34px rgba(90, 0, 214, 0.44);
+          box-shadow: 0 14px 34px rgba(23,23,23, 0.44);
         }
         .vroomi-root .vf-av {
           width: 48px;
@@ -434,9 +434,9 @@ export default function FloatingRoomChat() {
           width: 12px;
           height: 12px;
           border-radius: 50%;
-          background: #00e5ff;
-          border: 2px solid #0b1b3b;
-          box-shadow: 0 0 8px rgba(0, 229, 255, 0.9);
+          background: #1CDCE8;
+          border: 2px solid #171717;
+          box-shadow: 0 0 8px rgba(28,220,232, 0.9);
         }
 
         .vroomi-root .vroomi-pop {
@@ -445,18 +445,18 @@ export default function FloatingRoomChat() {
           background: #fff;
           border: 1.5px solid #d9ccff;
           border-radius: 22px;
-          box-shadow: 0 22px 54px rgba(11, 27, 59, 0.24);
+          box-shadow: 0 22px 54px rgba(23,23,23, 0.24);
           display: flex;
           flex-direction: column;
           overflow: hidden;
-          color: #0b1b3b;
+          color: #171717;
         }
         .vroomi-root .vp-head {
           display: flex;
           align-items: center;
           gap: 10px;
           padding: 11px 12px;
-          background: linear-gradient(110deg, #0b1b3b 0%, #5a00d6 75%, #8b3dff 100%);
+          background: linear-gradient(110deg, #171717 0%, #171717 75%, #333333 100%);
           color: #fff;
           flex-shrink: 0;
         }
@@ -550,7 +550,7 @@ export default function FloatingRoomChat() {
           border-bottom-left-radius: 5px;
         }
         .vroomi-root .vp-row.user .vp-bubble {
-          background: linear-gradient(110deg, #5a00d6, #8b3dff);
+          background: linear-gradient(110deg, #171717, #333333);
           color: #fff;
           border-bottom-right-radius: 5px;
         }
@@ -566,7 +566,7 @@ export default function FloatingRoomChat() {
           padding: 4px 9px;
           border-radius: 999px;
           background: #f3ecff;
-          color: #5a00d6 !important;
+          color: #171717 !important;
           text-decoration: none !important;
           font-weight: 600;
         }
@@ -581,7 +581,7 @@ export default function FloatingRoomChat() {
         .vroomi-root .vp-gsrc summary {
           cursor: pointer;
           font-weight: 600;
-          color: #5a00d6;
+          color: #171717;
         }
         .vroomi-root .vp-gsrc ol,
         .vroomi-root .vp-gsrc ul {
@@ -591,7 +591,7 @@ export default function FloatingRoomChat() {
           gap: 3px;
         }
         .vroomi-root .vp-gsrc a {
-          color: #5a00d6;
+          color: #171717;
         }
         .vroomi-root .vp-gk {
           display: inline-block;
@@ -638,7 +638,7 @@ export default function FloatingRoomChat() {
           flex-shrink: 0;
           border: 1.25px solid #d9ccff;
           background: #fff;
-          color: #5a00d6;
+          color: #171717;
           border-radius: 999px;
           padding: 5px 10px;
           font: inherit;
@@ -649,7 +649,7 @@ export default function FloatingRoomChat() {
         }
         .vroomi-root .vp-quick button:hover {
           background: #f7f3ff;
-          border-color: #8b3dff;
+          border-color: #333333;
         }
 
         .vroomi-root .vp-ask {
@@ -668,15 +668,15 @@ export default function FloatingRoomChat() {
           padding: 0 14px;
           font: inherit;
           font-size: 13.5px;
-          color: #0b1b3b;
+          color: #171717;
         }
         .vroomi-root .vp-ask input:focus {
-          outline: 2px solid #8b3dff;
+          outline: 2px solid #333333;
           border-color: transparent;
         }
         .vroomi-root .vp-ask button {
           border: 0;
-          background: #5a00d6;
+          background: #171717;
           color: #fff;
           border-radius: 999px;
           padding: 0 16px;

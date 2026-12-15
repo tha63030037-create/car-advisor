@@ -54,6 +54,8 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
+    <>
+    <Link href="/advisor" className="sf-strip">ตอบ 5 ข้อ ให้น้องรูมหาคันที่ใช่ให้ — ฟรี ไม่ต้องสมัครสมาชิก →</Link>
     <footer className="sf">
       <div className="wrap sf-grid">
         <div className="sf-brand">
@@ -92,6 +94,7 @@ export function SiteFooter() {
         </div>
       </div>
     </footer>
+    </>
   );
 }
 

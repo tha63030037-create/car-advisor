@@ -416,7 +416,7 @@ export default function CarPage({ params }: { params: { id: string } }) {
         .intro { margin: 0 0 18px; }
         .model-type { margin: 0 0 5px; font-size: 14px; font-weight: 600; color: var(--accent-ink); }
         .top { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: clamp(14px, 2vw, 24px); align-items: start; }
-        .top-info { padding: clamp(18px, 3vw, 28px); border-radius: 20px; background: radial-gradient(circle at 90% 10%, rgba(139, 61, 255, .28), transparent 46%), var(--kc-gradient-dark, linear-gradient(135deg, #24104D 0%, #0B1B3B 100%)); color: #fff; box-shadow: 0 18px 40px rgba(11, 27, 59, .22); }
+        .top-info { padding: clamp(18px, 3vw, 28px); border-radius: 20px; background: radial-gradient(circle at 90% 10%, rgba(28,220,232, .28), transparent 46%), var(--kc-gradient-dark, linear-gradient(135deg, #222222 0%, #171717 100%)); color: #fff; box-shadow: 0 18px 40px rgba(23,23,23, .22); }
         h1 { font-size: clamp(30px, 4.4vw, 54px); line-height: 1.12; letter-spacing: -.6px; margin: 0; }
         .price-label { margin: 0 0 3px; font-size: 14px; color: #B4C2DC; }
         .price { font-size: clamp(30px, 3.8vw, 45px); line-height: 1.15; font-weight: 700; margin: 0; letter-spacing: -.4px; }
@@ -427,7 +427,7 @@ export default function CarPage({ params }: { params: { id: string } }) {
         .price-fit { display: grid; gap: 6px; padding: 12px 0 14px; border-top: 1px solid rgba(255, 255, 255, .18); font-size: 14px; }
         .pf-head { display: flex; align-items: center; gap: 10px; }
         .pf-head div { display: grid; }
-        .pf-av { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle, #5A00D6, #24104D); border: 1.5px solid var(--kc-cyan, #00E5FF); padding: 2px; object-fit: contain; flex-shrink: 0; }
+        .pf-av { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle, #171717, #222222); border: 1.5px solid var(--kc-cyan, #1CDCE8); padding: 2px; object-fit: contain; flex-shrink: 0; }
         .price-fit strong { font-size: 19px; color: #E7DCFF; }
         .price-fit span { font-weight: 600; }
         .price-fit p { margin: 0; color: #E4EAF7; }
@@ -441,9 +441,9 @@ export default function CarPage({ params }: { params: { id: string } }) {
         .fit-top-acts { display: flex; gap: 6px; }
         .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
         .top-acts :global(.btn) { min-height: 44px; }
-        .btn-official { width: 100%; background: linear-gradient(110deg, var(--kc-royal-purple, #5A00D6) 0%, var(--kc-electric-violet, #8B3DFF) 100%); color: #fff !important; border-color: transparent; font-weight: 700; box-shadow: 0 6px 18px rgba(90, 0, 214, .32); }
+        .btn-official { width: 100%; background: linear-gradient(110deg, var(--kc-royal-purple, #171717) 0%, var(--kc-electric-violet, #333333) 100%); color: #fff !important; border-color: transparent; font-weight: 700; box-shadow: 0 6px 18px rgba(23,23,23, .32); }
         .btn-official:hover { filter: brightness(1.08); }
-        .top-info :global(:focus-visible) { outline-color: var(--kc-cyan, #00E5FF); }
+        .top-info :global(:focus-visible) { outline-color: var(--kc-cyan, #1CDCE8); }
         .detail-nav { position: sticky; top: 74px; z-index: 5; overflow-x: auto; display: flex; border-block: 1px solid var(--line); background: var(--bg); margin-top: 16px; }
         .detail-nav a { display: inline-flex; align-items: center; min-height: 49px; padding-inline: 12px; white-space: nowrap; text-decoration: none; color: var(--ink-2); font-weight: 600; font-size: 14px; }
         .detail-nav a { border-bottom: 3px solid transparent; }
@@ -464,7 +464,7 @@ export default function CarPage({ params }: { params: { id: string } }) {
         .btn-pick { background: linear-gradient(110deg, #0F9D74, #059669); color: #fff; border: 0; font-weight: 700; cursor: pointer; }
         .selected-banner { margin-bottom: 18px; padding: 16px 20px; border-radius: 20px; background: linear-gradient(135deg, #E8FBF3 0%, #F3ECFF 100%); border: 1.5px solid #0F9D74; display: grid; gap: 12px; }
         .sb-kicker { display: inline-block; font-size: 12px; font-weight: 800; color: #0F9D74; background: #fff; padding: 2px 10px; border-radius: 999px; margin-bottom: 4px; }
-        .sb-copy strong { display: block; font-size: 17px; color: #0B1B3B; }
+        .sb-copy strong { display: block; font-size: 17px; color: #171717; }
         .sb-copy p { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
         .sb-acts { display: flex; flex-wrap: wrap; gap: 8px; }
         .block { margin-top: 28px; }
@@ -489,7 +489,7 @@ export default function CarPage({ params }: { params: { id: string } }) {
         .crash-prog { font-size: 14px; font-weight: 600; color: var(--accent-ink); text-decoration: none; }
         .crash-prog:hover { text-decoration: underline; }
         .crash-note { margin: 0; }
-        .award-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; background: #F4EEFF; color: #5A00D6; border: 1px solid rgba(90, 0, 214, .22); font-size: 12.5px; font-weight: 700; }
+        .award-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; background: #F4EEFF; color: #171717; border: 1px solid rgba(23,23,23, .22); font-size: 12.5px; font-weight: 700; }
         .cost-row.total { font-size: 17px; }
         .cost-row.total b { color: var(--accent); }
         .checks { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
