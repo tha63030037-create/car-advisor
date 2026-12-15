@@ -84,7 +84,18 @@ export interface Answers {
   fuels: string[];
   bodies: string[];
   brands: string[];
+  /** can the buyer charge at home or at work? unanswered counts as "not sure" */
+  charger?: "yes" | "no" | null;
+  /** true when 6 or more people ride regularly, so only 7-seaters fit */
+  seats7?: boolean;
 }
+
+/** Warning for a car that needs a plug when the buyer has not said they have one. */
+export const chargerNote = (charger: Answers["charger"], fuelType?: string) =>
+  charger === "yes" ? null
+    : fuelType === "ev" ? "🔌 รถไฟฟ้าต้องมีที่ชาร์จประจำ"
+      : fuelType === "phev" ? "🔌 PHEV ถ้าไม่ได้ชาร์จจะกินน้ำมันมากกว่าที่ระบุ"
+        : null;
 
 export const budgetOf = (key: string | null) => BUDGET_RANGES.find((b) => b.key === key) || null;
 
