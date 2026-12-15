@@ -586,11 +586,24 @@ export default function AdminConsolePage() {
   const [tab, setTab] = useState<ConsoleTab>("status");
   const [refresh, setRefresh] = useState(0);
   useEffect(() => {
-    try { setApiKey(sessionStorage.getItem("kc_admin_key") || ""); } catch {}
+    try {
+      // #key=... in the URL (never sent to the server) sets and remembers the key, then is removed
+      const m = /[#&]key=([^&]+)/.exec(window.location.hash);
+      if (m) {
+        const k = decodeURIComponent(m[1]);
+        localStorage.setItem("kc_admin_key", k);
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+        setApiKey(k);
+        return;
+      }
+      setApiKey(localStorage.getItem("kc_admin_key") || sessionStorage.getItem("kc_admin_key") || "");
+    } catch {}
   }, []);
   const saveKey = (k: string) => {
     setApiKey(k);
-    try { sessionStorage.setItem("kc_admin_key", k); } catch {}
+    try {
+      if (k) localStorage.setItem("kc_admin_key", k); else localStorage.removeItem("kc_admin_key");
+    } catch {}
   };
   return (
     <ConsoleShell tab={tab} setTab={setTab} apiKey={apiKey} setApiKey={saveKey} onRefresh={() => setRefresh((n) => n + 1)}>

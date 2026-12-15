@@ -55,7 +55,7 @@ export default function ConsoleShell({
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
               placeholder="Admin API Key"
-              title="Admin API Key (เก็บไว้เฉพาะแท็บนี้)"
+              title="Admin API Key (จำไว้ในเบราว์เซอร์เครื่องนี้ ไม่ต้องกรอกซ้ำ)"
               autoComplete="off"
             />
             <button type="button" onClick={onRefresh}>↻ รีเฟรช</button>
