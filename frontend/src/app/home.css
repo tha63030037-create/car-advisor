@@ -1299,3 +1299,16 @@
 /* tweak: smaller, lighter hero title; panel sits lower */
 .cw-hero2 h1 { font-weight: 700; font-size: clamp(32px, 5vw, 58px); letter-spacing: -.02em; }
 .cw-panel-sec { margin-top: 28px; }
+
+/* hero v3: match reference - black hero, white slanted bars behind cars, panel straddles the bottom edge */
+.cw-hero2 { overflow: hidden; padding-bottom: clamp(190px, 20vw, 250px); }
+.cw-hero2-cars::before, .cw-hero2-cars::after { content: ""; position: absolute; top: 0; bottom: 0; width: 8%; background: #fff; opacity: 1; z-index: 0; }
+.cw-hero2-cars::before { left: 6%; right: auto; transform: skewX(-22deg); }
+.cw-hero2-cars::after { right: 6%; left: auto; transform: skewX(22deg); }
+.cw-hero2-cars img { z-index: 1; top: auto; bottom: clamp(70px, 9vw, 110px); width: min(34vw, 470px); opacity: 1; filter: drop-shadow(0 14px 18px rgba(0,0,0,.45)); }
+.cw-hero2-cars .l { left: -7%; right: auto; transform: scaleX(-1); }
+.cw-hero2-cars .r { right: -7%; left: auto; transform: none; }
+.cw-hero2 h1 { font-weight: 800; font-size: clamp(34px, 5.4vw, 64px); }
+.cw-panel-sec { margin-top: clamp(-200px, -16vw, -150px); }
+.cw-hero2-cars img { width: min(31vw, 440px); }
+.cw-hero2-cars .l { left: -3%; } .cw-hero2-cars .r { right: -3%; }
