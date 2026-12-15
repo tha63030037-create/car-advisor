@@ -1312,3 +1312,10 @@
 .cw-panel-sec { margin-top: clamp(-200px, -16vw, -150px); }
 .cw-hero2-cars img { width: min(31vw, 440px); }
 .cw-hero2-cars .l { left: -3%; } .cw-hero2-cars .r { right: -3%; }
+
+.cw-hero2 { padding-bottom: clamp(270px, 26vw, 330px); }
+.cw-hero2-btns { position: relative; z-index: 2; }
+.cw-hero2-btns a { min-height: 48px; padding: 0 26px; border-radius: 8px; font-size: 17px; }
+.cw-hero2-cars img { bottom: clamp(190px, 22vw, 270px); }
+.cw-hero2 { padding-bottom: clamp(190px, 20vw, 250px); }
+.cw-hero2-cars img { bottom: clamp(100px, 12vw, 150px); }
