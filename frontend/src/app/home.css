@@ -1299,14 +1299,3 @@
 /* tweak: smaller, lighter hero title; panel sits lower */
 .cw-hero2 h1 { font-weight: 700; font-size: clamp(32px, 5vw, 58px); letter-spacing: -.02em; }
 .cw-panel-sec { margin-top: 28px; }
-/* hero cars: white side panels, cars fully visible and facing the centre */
-.cw-hero2-cars::before, .cw-hero2-cars::after { opacity: 1; width: 24%; }
-.cw-hero2-cars::before { left: 1%; } .cw-hero2-cars::after { right: 1%; }
-.cw-hero2-cars img { top: auto; bottom: 14%; width: min(24vw, 340px); opacity: 1; filter: drop-shadow(0 10px 14px rgba(0,0,0,.25)); }
-.cw-hero2-cars .l { left: 3%; right: auto; transform: scaleX(-1); }
-.cw-hero2-cars .r { right: 3%; left: auto; transform: none; }
-.cw-hero2-cars::before, .cw-hero2-cars::after { z-index: 0; width: 30%; }
-.cw-hero2-cars::before { left: -6%; transform: skewX(-18deg); }
-.cw-hero2-cars::after { right: -6%; transform: skewX(18deg); }
-.cw-hero2-cars img { z-index: 1; width: min(24vw, 330px); }
-.cw-hero2-cars .l { left: 1%; } .cw-hero2-cars .r { right: 1%; }
