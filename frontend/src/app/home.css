@@ -1287,3 +1287,12 @@
 .cw-pill:hover { background: #DEDCD9; }
 .cw-pill.hi { background: #DDF9FB; }
 .cw-pill .kc-ic { flex: none; color: #171717; }
+
+/* hero: two-button start like carwow */
+.cw-hero2-btns { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:28px; }
+.cw-hero2-btns a { display:inline-flex; align-items:center; justify-content:center; min-height:52px; padding:0 28px; border-radius:10px; font-weight:800; font-size:17px; text-decoration:none; }
+.cw-hero2-btns .cw-hero-primary { background:#1CDCE8; color:#171717 !important; }
+.cw-hero2-btns .cw-hero-primary:hover { background:#33E9F2; }
+.cw-hero2-btns .cw-hero-ghost { border:1.5px solid #fff; color:#fff !important; background:transparent; }
+.cw-hero2-btns .cw-hero-ghost:hover { background:#fff; color:#171717 !important; }
+.cw-panel-sec { margin-top:-36px; position:relative; z-index:3; }

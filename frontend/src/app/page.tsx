@@ -134,10 +134,17 @@ export default function Home() {
         <div className="wrap cw-hero2-in">
           <h1 id="home-title">
             เลือกรถที่ใช่
-            <Link href="/advisor" className="cw-go" aria-label="เริ่มตอบ 5 ข้อ">›</Link>
           </h1>
           <p className="cw-hero2-sub">ตอบสั้นๆ 5 ข้อ ให้น้องรูมจับคู่จาก {cars ? cars.length : 263} รุ่นในไทย พร้อมเหตุผลของทุกคะแนน</p>
 
+          <div className="cw-hero2-btns">
+            <Link href="/advisor" className="cw-hero-primary">เริ่มเลือกรถ (5 ข้อ)</Link>
+            <Link href="/cars" className="cw-hero-ghost">ดูรถทั้งหมด</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="wrap cw-panel-sec" aria-label="ค้นหารถ">
           <div className="cw-panel">
             <div className="cw-tabs" role="tablist" aria-label="เลือกวิธีหารถ">
               {([["find", "หารถ"], ["compare", "เทียบรถ"], ["chat", "ถามน้องรูม"]] as const).map(([k, l]) => (
@@ -189,7 +196,6 @@ export default function Home() {
               </div>
             )}
           </div>
-        </div>
       </section>
 
       {/* ----------------------------------------------- Quick Category Pill Strip */}
