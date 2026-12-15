@@ -1347,3 +1347,7 @@
 .cw-panel-or { margin-top: 12px; font-size: 14px; gap: 8px; }
 .cw-panel .cw-outline-btn { min-height: 34px; padding: 0 14px; font-size: 13px; border-radius: 8px; }
 .cw-panel-sec { margin-top: clamp(-140px, -11vw, -110px); margin-bottom: 8px; }
+/* tighter gap under hero buttons */
+.cw-hero2 { padding-bottom: clamp(170px, 13vw, 184px); }
+.cw-hero2-cars img { bottom: clamp(60px, 6vw, 80px); }
+.cw-hero2-cars img { width: min(28vw, 410px); }
