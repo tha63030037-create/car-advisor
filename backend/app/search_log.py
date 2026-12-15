@@ -105,7 +105,21 @@ def summarize(rows):
             for k, v in p.items():
                 if v == best:
                     first_card[k] += 1
+    # how important users rate each of the 5 ranking cards (zone 3 = most important, 1 = least)
+    importance = {}
+    with_pr = [r.priorities for r in rows if r.priorities]
+    for card in ("budget", "lifestyle", "design", "powertrain", "brand"):
+        vals = [int(p[card]) for p in with_pr if p.get(card) in (1, 2, 3)]
+        if vals:
+            importance[card] = {
+                "mean": round(sum(vals) / len(vals), 2),
+                "n": len(vals),
+                "zone_counts": {z: vals.count(z) for z in (3, 2, 1)},
+            }
+    importance = dict(sorted(importance.items(), key=lambda kv: -kv[1]["mean"]))
     return {
+        "priority_importance": importance,
+        "searches_with_priorities": len(with_pr),
         "total_searches": len(rows),
         "unique_sessions": len({r.session_id for r in rows if r.session_id}),
         "by_source": dict(sources),
