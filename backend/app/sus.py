@@ -11,7 +11,10 @@ import io
 import statistics
 from typing import List, Optional
 
-SUS_ITEMS_TH = [
+# Question wording versions. v1 = Google Form wording (8 Dec 2026), v2 = short wording (15 Dec 2026).
+# Answers store the version in category_ratings["sus_v"]; rows without it are v1.
+SUS_VERSION = 2
+SUS_ITEMS_V1 = [
     "ฉันคิดว่าอยากใช้ KUI CAR บ่อย ๆ เวลาหาข้อมูลซื้อรถ",
     "ฉันรู้สึกว่า KUI CAR ซับซ้อนเกินความจำเป็น",
     "ฉันคิดว่า KUI CAR ใช้งานง่าย",
@@ -23,6 +26,20 @@ SUS_ITEMS_TH = [
     "ฉันรู้สึกมั่นใจขณะใช้งาน KUI CAR",
     "ฉันต้องเรียนรู้หลายอย่างก่อนจะใช้ KUI CAR ได้",
 ]
+SUS_ITEMS_V2 = [
+    "ฉันอยากใช้ KUI CAR อีกตอนหาซื้อรถ",
+    "KUI CAR ซับซ้อนเกินไป",
+    "KUI CAR ใช้ง่าย",
+    "ฉันต้องมีคนสอนก่อนถึงจะใช้เป็น",
+    "การ์ดจัดอันดับ 5 ใบ ช่วยให้ฉันเลือกรถได้ง่ายขึ้น",
+    "คำตอบในแชทกับผลแนะนำ ทำให้ฉันสับสน",
+    "คนทั่วไปน่าจะใช้เป็นเร็ว",
+    "KUI CAR ใช้ยุ่งยาก",
+    "ฉันมั่นใจกับรถที่ KUI CAR แนะนำ",
+    "ฉันต้องเรียนรู้หลายอย่างก่อนเริ่มใช้",
+]
+SUS_ITEMS_BY_VERSION = {1: SUS_ITEMS_V1, 2: SUS_ITEMS_V2}
+SUS_ITEMS_TH = SUS_ITEMS_V2
 
 
 def sus_score(answers: List[int]) -> Optional[float]:
@@ -53,6 +70,10 @@ def answers_of(row) -> Optional[dict]:
     return {"sus": [int(v) for v in sus], "trust": cr.get("trust"), "understand": cr.get("understand")}
 
 
+def version_of(row) -> int:
+    return int((row.category_ratings or {}).get("sus_v") or 1)
+
+
 def latest_per_session(rows):
     """One answer per browser: the latest one counts (a re-submit replaces the earlier answer)."""
     latest = {}
@@ -66,14 +87,22 @@ def _mean(vals):
     return round(float(statistics.mean(vals)), 2) if vals else None
 
 
-def summarize(rows):
-    rows = latest_per_session(rows)
+def summarize(rows, version=None):
+    """Summary of one wording version (default: the current one); versions are never averaged together."""
+    version = version or SUS_VERSION
+    counts = {}
+    for r in rows:
+        counts[version_of(r)] = counts.get(version_of(r), 0) + 1
+    rows = latest_per_session([r for r in rows if version_of(r) == version])
     parsed = [(r, answers_of(r)) for r in rows]
     parsed = [(r, a) for r, a in parsed if a]
     scores = [sus_score(a["sus"]) for _, a in parsed]
     n = len(scores)
     mean = round(float(statistics.mean(scores)), 1) if n else None
+    items = SUS_ITEMS_BY_VERSION.get(version, SUS_ITEMS_V2)
     return {
+        "version": version,
+        "submissions_by_version": counts,
         "respondents": n,
         "total_submissions": len(rows),
         "sus_mean": mean,
@@ -85,7 +114,7 @@ def summarize(rows):
         "pct_at_or_above_68": round(100.0 * sum(1 for s in scores if s >= 68) / n, 1) if n else None,
         "benchmark": {"average": 68, "grade_a": 80.3, "grade_f_below": 51},
         "item_means": [
-            {"item": i + 1, "text": SUS_ITEMS_TH[i], "positive": i % 2 == 0,
+            {"item": i + 1, "text": items[i], "positive": i % 2 == 0,
              "mean": _mean([a["sus"][i] for _, a in parsed])}
             for i in range(10)
         ],
@@ -118,13 +147,13 @@ def to_csv(rows) -> str:
     buf = io.StringIO()
     buf.write("﻿")  # Excel opens Thai text correctly with a BOM
     w = csv.writer(buf)
-    w.writerow(["id", "created_at_utc", "session_id"] + [f"q{i}" for i in range(1, 11)]
+    w.writerow(["id", "created_at_utc", "session_id", "sus_version"] + [f"q{i}" for i in range(1, 11)]
                + ["sus_score", "q11_trust", "q12_understand", "flow_used", "comment"])
     for r in sorted(rows, key=lambda r: (r.created_at or 0, r.id or 0)):
         a = answers_of(r)
         if not a:
             continue
         flow = flow_of(r)
-        w.writerow([r.id, r.created_at.strftime("%Y-%m-%d %H:%M:%S") if r.created_at else "", r.session_id]
+        w.writerow([r.id, r.created_at.strftime("%Y-%m-%d %H:%M:%S") if r.created_at else "", r.session_id, version_of(r)]
                    + a["sus"] + [sus_score(a["sus"]), a["trust"], a["understand"], flow, r.message or ""])
     return buf.getvalue()

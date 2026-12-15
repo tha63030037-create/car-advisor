@@ -5,18 +5,18 @@ import React, { useEffect, useMemo, useState } from "react";
 import { submitSusFeedback } from "../lib/feedbackApi";
 import "./feedback.css";
 
-// SUS (System Usability Scale, Brooke 1996), Thai wording = the Google Form version (8 Dec 2026)
+// SUS (System Usability Scale, Brooke 1996), short Thai wording v2 (15 Dec 2026); the server tags answers with sus_v=2
 const SUS_ITEMS = [
-  "ฉันคิดว่าอยากใช้ KUI CAR บ่อย ๆ เวลาหาข้อมูลซื้อรถ",
-  "ฉันรู้สึกว่า KUI CAR ซับซ้อนเกินความจำเป็น",
-  "ฉันคิดว่า KUI CAR ใช้งานง่าย",
-  "ฉันคิดว่าต้องมีคนช่วยอธิบาย ถึงจะใช้ KUI CAR ได้",
-  "ฉันรู้สึกว่าส่วนต่าง ๆ ของ KUI CAR (แชท ผลแนะนำ รายละเอียดรถ เทียบรถ) ทำงานเชื่อมกันได้ดี",
-  "ฉันรู้สึกว่า KUI CAR มีหลายจุดที่ไม่สอดคล้องกัน",
-  "ฉันคิดว่าคนส่วนใหญ่น่าจะเรียนรู้วิธีใช้ KUI CAR ได้เร็ว",
-  "ฉันรู้สึกว่า KUI CAR ใช้งานยุ่งยาก",
-  "ฉันรู้สึกมั่นใจขณะใช้งาน KUI CAR",
-  "ฉันต้องเรียนรู้หลายอย่างก่อนจะใช้ KUI CAR ได้",
+  "ฉันอยากใช้ KUI CAR อีกตอนหาซื้อรถ",
+  "KUI CAR ซับซ้อนเกินไป",
+  "KUI CAR ใช้ง่าย",
+  "ฉันต้องมีคนสอนก่อนถึงจะใช้เป็น",
+  "การ์ดจัดอันดับ 5 ใบ ช่วยให้ฉันเลือกรถได้ง่ายขึ้น",
+  "คำตอบในแชทกับผลแนะนำ ทำให้ฉันสับสน",
+  "คนทั่วไปน่าจะใช้เป็นเร็ว",
+  "KUI CAR ใช้ยุ่งยาก",
+  "ฉันมั่นใจกับรถที่ KUI CAR แนะนำ",
+  "ฉันต้องเรียนรู้หลายอย่างก่อนเริ่มใช้",
 ];
 const OWN_ITEMS = [
   { key: "trust", text: "ฉันเชื่อว่ารถที่ KUI CAR แนะนำ เหมาะกับงบและการใช้งานของฉันจริง" },

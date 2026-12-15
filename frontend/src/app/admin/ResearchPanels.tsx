@@ -8,6 +8,8 @@ import React, { useEffect, useState } from "react";
 import { apiBase } from "../lib/api";
 
 interface SusSummary {
+  version?: number;
+  submissions_by_version?: Record<string, number>;
   respondents: number;
   sus_mean: number | null;
   sus_median: number | null;
@@ -175,8 +177,11 @@ export default function ResearchPanels({ apiKey, tick }: { apiKey: string; tick:
 
       {/* SUS */}
       <Section title="แบบสอบถาม SUS ในแอป (/feedback)"
-        note="คะแนน SUS 0–100 (Brooke 1996) · เกณฑ์อ่านผล: 68 = ค่าเฉลี่ยทั่วไป, 80.3+ = เกรด A, ต่ำกว่า 51 = เกรด F (Sauro 2011) · นับคำตอบล่าสุดต่อเครื่อง"
+        note="คะแนน SUS 0–100 (Brooke 1996) · เกณฑ์อ่านผล: 68 = ค่าเฉลี่ยทั่วไป, 80.3+ = เกรด A, ต่ำกว่า 51 = เกรด F (Sauro 2011) · นับคำตอบล่าสุดต่อเครื่อง · แสดงเฉพาะชุดคำถามปัจจุบัน (v2) ไม่รวมกับชุดเก่า"
         actions={dlBtn("/api/feedback/sus")}>
+        {sus?.submissions_by_version && sus.submissions_by_version["1"] ? (
+          <div style={{ ...sub, marginBottom: "10px" }}>คำตอบชุดเก่า (v1) {sus.submissions_by_version["1"]} รายการ เก็บไว้แล้ว ไม่นับรวมที่นี่ ดูได้จาก CSV (คอลัมน์ sus_version)</div>
+        ) : null}
         {!sus ? <Empty text="ยังโหลดไม่ได้" /> : sus.respondents === 0 ? <Empty text="ยังไม่มีผู้ตอบ" /> : (
           <>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: "12px", marginBottom: "16px" }}>

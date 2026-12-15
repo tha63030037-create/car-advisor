@@ -104,7 +104,8 @@ def submit_feedback(
     elif isinstance(payload, SusFeedbackPayload):
         row.reasons = ["sus", payload.flow_used or "unknown"]
         row.category_ratings = {**{f"sus_{i + 1}": v for i, v in enumerate(payload.sus)},
-                                "trust": payload.trust, "understand": payload.understand}
+                                "trust": payload.trust, "understand": payload.understand,
+                                "sus_v": sus.SUS_VERSION}
         row.match_score = sus.sus_score(payload.sus)
         row.message = (payload.message or "").strip() or None
         row.consent = payload.consent
@@ -413,15 +414,16 @@ def flow_pref_summary(
 def sus_summary(
     api_key: Optional[str] = None,
     x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
+    version: Optional[int] = None,
     db: Session = Depends(get_db),
 ):
     """
-    In-app SUS questionnaire (admin only): mean SUS 0-100 with the usual benchmarks (68 average,
+    In-app SUS questionnaire (admin only; ?version=1 for the old wording, default = current): mean SUS 0-100 with the usual benchmarks (68 average,
     80.3 grade A), per-item means, Q11 trust and Q12 understanding means, comments.
     One answer per browser (the latest).
     """
     _require_admin(x_api_key or api_key)
-    return sus.summarize(db.query(FeedbackModel).filter(FeedbackModel.kind == "sus").all())
+    return sus.summarize(db.query(FeedbackModel).filter(FeedbackModel.kind == "sus").all(), version)
 
 
 @router.get("/feedback/sus")

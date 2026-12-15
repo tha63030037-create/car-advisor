@@ -78,3 +78,15 @@ def test_sus_validation_and_admin_lock():
 def test_empty_summary():
     s = client.get("/api/feedback/sus/summary", headers=KEY).json()
     assert s["respondents"] == 0 and s["sus_mean"] is None and s["sus_band"] is None
+
+
+def test_sus_versions_are_not_mixed():
+    from types import SimpleNamespace as N
+    from app.sus import summarize
+    old = N(id=1, session_id="a", created_at=None, message=None, reasons=["sus", "chat"],
+            category_ratings={**{f"sus_{i}": 5 for i in range(1, 11)}})  # no sus_v -> v1
+    new = N(id=2, session_id="b", created_at=None, message=None, reasons=["sus", "chat"],
+            category_ratings={**{f"sus_{i}": 3 for i in range(1, 11)}, "sus_v": 2})
+    assert summarize([old, new])["respondents"] == 1
+    assert summarize([old, new])["submissions_by_version"] == {1: 1, 2: 1}
+    assert summarize([old, new], version=1)["version"] == 1
