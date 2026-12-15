@@ -247,6 +247,15 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="wrap cw-trust" aria-label="ทำไมเชื่อถือได้">
+        <ul>
+          <li><strong>263 รุ่น</strong><span>ที่ยังขายในไทย</span></li>
+          <li><strong>5 ปี</strong><span>ค่าใช้จ่ายรวมต่อคัน</span></li>
+          <li><strong>3 มุม</strong><span>เทียบรถพร้อมกัน</span></li>
+          <li><strong>ทุกคะแนน</strong><span>เห็นที่มาและเหตุผล</span></li>
+        </ul>
+      </section>
+
       {/* --------------------------------------- 3x2 Premium Automotive Gallery Cards */}
       <section className="wrap cw-browse" aria-labelledby="browse-deals-title">
         <div className="cw-browse-head">

@@ -51,20 +51,29 @@ h1, h2, h3, .page-title, .h2, .h3 { font-family: var(--font-display); }
 
 /* ---------------------------------------------------------------- header */
 /* White/Soft-Gray header with full-color KUI CAR Primary Horizontal SVG logo (min width >= 120px) */
-.sh { position: sticky; top: 0; z-index: 40; background: rgba(255, 255, 255, .95); backdrop-filter: saturate(1.4) blur(14px); color: var(--ink); border-bottom: 1px solid var(--line); }
+.sh { position: sticky; top: -34px; z-index: 40; background: rgba(255, 255, 255, .95); backdrop-filter: saturate(1.4) blur(14px); color: var(--ink); border-bottom: 1px solid var(--line); }
+.sh-bar { background: var(--navy); color: rgba(255,255,255,.86); font-size: 12.5px; }
+.sh-bar-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 34px; }
+.sh-bar a { color: var(--kc-cyan, #00E5FF); text-decoration: none; font-weight: 600; white-space: nowrap; }
+.sh-bar a:hover { text-decoration: underline; }
+@media (max-width: 640px) { .sh-bar-in span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
 .sh-in { max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 32px); height: 74px; display: flex; align-items: center; gap: 18px; }
 .sh-logo { display: inline-flex; align-items: center; text-decoration: none; padding: 4px 2px; flex-shrink: 0; }
 .sh-logo-img { display: block; width: 128px; min-width: 120px; height: auto; }
 .sh-nav { display: flex; gap: 4px; margin-left: auto; align-items: center; }
 .sh-nav a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink-2); font-size: 14.5px; font-weight: 500; padding: 8px 14px; border-radius: 10px; white-space: nowrap; transition: background .15s, color .15s; }
 .sh-nav a:hover { background: var(--line-soft); color: var(--ink); }
-.sh-nav a.on { color: var(--accent); font-weight: 700; background: var(--accent-wash); }
+.sh-nav a { position: relative; }
+.sh-nav a.on { color: var(--accent); font-weight: 700; background: transparent; }
+.sh-nav a.on::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: -13px; height: 3px; border-radius: 3px 3px 0 0; background: var(--accent); }
 .sh-cnt { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11.5px; font-weight: 700; line-height: 1; }
 .sh-cta { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; background: linear-gradient(110deg, var(--kc-royal-purple, #5A00D6) 0%, var(--kc-electric-violet, #8B3DFF) 100%); color: #fff !important; font-weight: 700; font-size: 14px; padding: 10px 18px; border-radius: 999px; white-space: nowrap; box-shadow: 0 6px 18px rgba(90, 0, 214, .24); transition: transform .15s, box-shadow .15s, filter .15s; }
 .sh-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(139, 61, 255, .34); filter: brightness(1.05); }
 .sh-cta-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--kc-cyan, #00E5FF); box-shadow: 0 0 8px rgba(0, 229, 255, .85); flex-shrink: 0; }
 .sh-menu { display: none; margin-left: auto; background: var(--line-soft); border: 1px solid var(--line); border-radius: 10px; width: 44px; height: 44px; font-size: 18px; color: var(--ink); cursor: pointer; }
 @media (max-width: 860px) {
+  .sh-nav a.on::after { display: none; }
+  .sh-nav a.on { background: var(--accent-wash); }
   .sh-in { height: 68px; }
   .sh-logo-img { width: 120px; min-width: 120px; }
   .sh-nav, .sh-in > .sh-cta { display: none; }
@@ -94,6 +103,7 @@ h1, h2, h3, .page-title, .h2, .h3 { font-family: var(--font-display); }
 .btn-dark:hover { background: #142854; }
 .btn-ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
 .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+.btn-ghost { box-shadow: 0 1px 0 rgba(11,27,59,.04); }
 .btn-s { min-height: 38px; padding: 0 14px; font-size: 14px; border-radius: 11px; }
 .btn[disabled] { opacity: .45; cursor: default; box-shadow: none; }
 .link { color: var(--accent); font-weight: 600; text-decoration: none; background: none; border: 0; font: inherit; cursor: pointer; padding: 0; }

@@ -446,7 +446,8 @@ export default function CarPage({ params }: { params: { id: string } }) {
         .top-info :global(:focus-visible) { outline-color: var(--kc-cyan, #00E5FF); }
         .detail-nav { position: sticky; top: 74px; z-index: 5; overflow-x: auto; display: flex; border-block: 1px solid var(--line); background: var(--bg); margin-top: 16px; }
         .detail-nav a { display: inline-flex; align-items: center; min-height: 49px; padding-inline: 12px; white-space: nowrap; text-decoration: none; color: var(--ink-2); font-weight: 600; font-size: 14px; }
-        .detail-nav a:hover { color: var(--accent); background: var(--accent-wash); }
+        .detail-nav a { border-bottom: 3px solid transparent; }
+        .detail-nav a:hover { color: var(--accent); border-bottom-color: var(--accent); }
         .cp :global([id]) { scroll-margin-top: 128px; }
         .keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
         .keys div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }

@@ -147,29 +147,35 @@ export default function Cars() {
         {!cars && !err && Array.from({ length: 8 }).map((_, i) => <div key={i} className="skeleton" style={{ aspectRatio: "4 / 3.4" }} />)}
         {visible.map((c) => (
             <article key={c.id} className="tile">
-              <Link href={`/car/${c.id}`} className="t-photo" aria-label={`ดูรายละเอียด ${c.name}`}>
+              <Link href={`/car/${c.id}`} className="t-photo" aria-label={`ดูรายละเอียด ${c.name}`} tabIndex={-1}>
                 <CarPhoto photo={c.photo} alt="" />
                 <span className={`t-fuel ${c.fuelType}`}>
                   {c.fuelType === "ev" ? "⚡ EV" : c.fuelType === "hybrid" ? "🔋 ไฮบริด" : FUEL_TH[c.fuelType] || c.fuelType}
                 </span>
                 {c.crash_stars === 5 ? (
-                  <span className="t-pill-r star">★ 5 ดาว</span>
+                  <span className="t-pill-r star">★ NCAP 5 ดาว</span>
                 ) : c.photo.angles ? (
                   <span className="t-pill-r">3 มุม</span>
                 ) : null}
               </Link>
               <div className="t-body">
+                <p className="t-brand">{c.brand}</p>
                 <h2 className="t-name"><Link href={`/car/${c.id}`}>{c.name}</Link></h2>
-                <div className="t-price-row">
-                  <span className="t-price num">{baht(c.price)} บาท</span>
-                </div>
                 <div className="t-meta">
                   <span>{BODY_TH[c.bodyType] || c.bodyType}</span>
-                  <span>{FUEL_TH[c.fuelType]}</span>
                   <span>{c.seats} ที่นั่ง</span>
+                  {c.crash_test && c.crash_stars !== 5 && <span><Stars n={c.crash_stars} program={c.crash_test.program} /></span>}
                 </div>
-                {c.crash_test && <div className="t-ncap small"><Stars n={c.crash_stars} program={c.crash_test.program} /> <span className="muted">{c.crash_test.program}</span></div>}
-                <div className="t-act"><CompareButton id={c.id} compact /></div>
+                <div className="t-foot">
+                  <div className="t-price-box">
+                    <span className="t-from">ราคาเริ่มต้น</span>
+                    <span className="t-price num">{baht(c.price)} <small>บาท</small></span>
+                  </div>
+                  <div className="t-act">
+                    <Link href={`/car/${c.id}`} className="btn btn-s btn-primary t-go">ดูรายละเอียด</Link>
+                    <CompareButton id={c.id} compact />
+                  </div>
+                </div>
               </div>
             </article>
         ))}
@@ -185,8 +191,9 @@ export default function Cars() {
       )}
 
       <style jsx>{`
-        .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-        .preset { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: .12s; }
+        .presets { display: flex; gap: 8px; margin: 0 0 14px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; }
+        .presets::-webkit-scrollbar { display: none; }
+        .preset { flex: none; white-space: nowrap; min-height: 42px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: .12s; }
         .preset:hover { border-color: var(--accent); color: var(--accent); }
         .preset.on { background: var(--accent); border-color: var(--accent); color: #fff; }
         .filters { display: grid; grid-template-columns: minmax(180px, 1.5fr) repeat(5, minmax(0, 1fr)); align-items: end; gap: 10px; margin-bottom: 14px; }
@@ -204,7 +211,7 @@ export default function Cars() {
         .empty { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
         .empty p { margin: 0; }
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
-        .cars :global(.tile) { display: flex; flex-direction: column; text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; transition: border-color .18s, box-shadow .2s, transform .2s cubic-bezier(.22, 1, .36, 1); }
+        .cars :global(.tile) { position: relative; display: flex; flex-direction: column; text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; transition: border-color .18s, box-shadow .2s, transform .2s cubic-bezier(.22, 1, .36, 1); }
         .cars :global(.tile:hover) { border-color: #B8C2CD; box-shadow: var(--shadow-lg); transform: translateY(-4px); }
         .cars :global(.t-photo) { position: relative; display: block; background: #E3E2DF; overflow: hidden; }
         .cars :global(.tile .car-img) { border-radius: 0; object-fit: contain; background: #E3E2DF; mix-blend-mode: normal; transition: transform .3s ease; }
@@ -214,15 +221,21 @@ export default function Cars() {
         .t-fuel.hybrid { background: #1B7F5C; color: #fff; }
         .t-pill-r { position: absolute; right: 10px; top: 10px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(255, 255, 255, .86); color: #1E2430; backdrop-filter: blur(4px); }
         .t-pill-r.star { background: #FFF5D6; color: #8A5D00; border: 1px solid #F2D27C; }
-        .t-body { padding: 13px 15px 15px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-        .t-name { margin: 0; font-weight: 700; font-size: 17.5px; line-height: 1.35; }
+        .t-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+        .t-brand { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+        .t-name { margin: 0; font-weight: 700; font-size: 19px; line-height: 1.3; letter-spacing: -.01em; }
         .t-name :global(a) { color: inherit; text-decoration: none; }
-        .t-name :global(a:hover) { text-decoration: underline; }
-        .t-price-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
-        .t-price { font-weight: 700; color: var(--ink); font-size: 16px; }
-        .t-mo { font-size: 12.5px; font-weight: 600; color: var(--accent-ink); background: var(--accent-wash); padding: 1px 7px; border-radius: 6px; }
-        .t-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--muted); }
-        .t-act { margin-top: auto; padding-top: 8px; }
+        .t-name :global(a)::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+        .t-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: 13px; color: var(--muted); }
+        .t-meta span + span { position: relative; }
+        .t-meta span + span::before { content: ""; position: absolute; left: -7px; top: 50%; width: 3px; height: 3px; margin-top: -1.5px; border-radius: 50%; background: #B8C2CD; }
+        .t-foot { margin-top: auto; padding-top: 14px; display: grid; gap: 10px; border-top: 1px solid var(--line-soft); margin-top: 12px; }
+        .t-price-box { display: grid; line-height: 1.15; }
+        .t-from { font-size: 12px; color: var(--muted); font-weight: 500; }
+        .t-price { font-weight: 800; color: var(--ink); font-size: 24px; letter-spacing: -.02em; }
+        .t-price small { font-size: 13px; font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
+        .t-act { display: flex; gap: 8px; position: relative; z-index: 2; }
+        .t-act :global(.t-go) { flex: 1; min-height: 44px; }
         .t-act :global(button) { min-height: 44px; }
         .load-more { display: grid; place-items: center; gap: 8px; margin-top: 24px; }
         .load-more p { margin: 0; }
