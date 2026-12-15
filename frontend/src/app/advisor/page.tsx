@@ -1231,7 +1231,7 @@ export default function Advisor() {
         .adv .seg button { width: 34px; height: 32px; border-radius: 9px; border: 1.5px solid var(--line); background: #fff; font: inherit; font-weight: 700; cursor: pointer; }
         .adv .seg button.on { color: #fff; }
         .adv .qacts { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid #DEDCD9; gap: 10px; flex-wrap: wrap; }
-        .adv .qacts-r { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .adv .qacts-r { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; justify-content: flex-end; }
         .adv .go { border: 0; background: linear-gradient(110deg, #171717, #333333); color: #fff; border-radius: 999px; padding: 10px 22px; font: inherit; font-weight: 700; cursor: pointer; }
         .adv .go:disabled { opacity: .45; cursor: default; }
         .adv .go.wide { width: 100%; margin-top: 10px; }
