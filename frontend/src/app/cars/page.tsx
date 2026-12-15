@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import React, { useEffect, useMemo, useState } from "react";
+import Icon from "../components/Icons";
 import { CarPhoto, CompareButton, Stars, useCatalogue } from "../components/Site";
 import { baht, BODY_TH, FUEL_TH } from "../lib/api";
 
@@ -69,11 +70,11 @@ export default function Cars() {
       <p className="page-lede">รถ {cars ? cars.length : "–"} รุ่นที่ยังขายในไทย ราคาขายปกติของรุ่นเริ่มต้น กดที่รถเพื่อดูภาพ 3 มุม ค่าใช้จ่ายต่อปี ความปลอดภัย และคำถามที่ควรถามโชว์รูม (ภาพรถเป็นภาพประกอบสร้างด้วย AI)</p>
 
       <div className="presets" role="group" aria-label="ตัวกรองด่วนยอดนิยม">
-        <button type="button" className={`preset ${fuel === "ev" ? "on" : ""}`} aria-pressed={fuel === "ev"} onClick={() => setFuel(fuel === "ev" ? null : "ev")}>⚡ EV ไฟฟ้าล้วน</button>
-        <button type="button" className={`preset ${fuel === "hybrid" ? "on" : ""}`} aria-pressed={fuel === "hybrid"} onClick={() => setFuel(fuel === "hybrid" ? null : "hybrid")}>🔋 ไฮบริดประหยัด</button>
-        <button type="button" className={`preset ${seatsMin === 7 ? "on" : ""}`} aria-pressed={seatsMin === 7} onClick={() => setSeatsMin(seatsMin === 7 ? null : 7)}>👨‍👩‍👧‍👦 7+ ที่นั่ง</button>
-        <button type="button" className={`preset ${maxPrice === 800000 ? "on" : ""}`} aria-pressed={maxPrice === 800000} onClick={() => setMaxPrice(maxPrice === 800000 ? null : 800000)}>💰 งบไม่เกิน 8 แสน</button>
-        <button type="button" className={`preset ${ncap5 ? "on" : ""}`} aria-pressed={ncap5} onClick={() => setNcap5((v) => !v)}>⭐ NCAP 5 ดาว</button>
+        <button type="button" className={`preset ${fuel === "ev" ? "on" : ""}`} aria-pressed={fuel === "ev"} onClick={() => setFuel(fuel === "ev" ? null : "ev")}><Icon name="bolt" size={18} /> EV ไฟฟ้าล้วน</button>
+        <button type="button" className={`preset ${fuel === "hybrid" ? "on" : ""}`} aria-pressed={fuel === "hybrid"} onClick={() => setFuel(fuel === "hybrid" ? null : "hybrid")}><Icon name="battery" size={18} /> ไฮบริดประหยัด</button>
+        <button type="button" className={`preset ${seatsMin === 7 ? "on" : ""}`} aria-pressed={seatsMin === 7} onClick={() => setSeatsMin(seatsMin === 7 ? null : 7)}><Icon name="seats" size={18} /> 7+ ที่นั่ง</button>
+        <button type="button" className={`preset ${maxPrice === 800000 ? "on" : ""}`} aria-pressed={maxPrice === 800000} onClick={() => setMaxPrice(maxPrice === 800000 ? null : 800000)}><Icon name="tag" size={18} /> งบไม่เกิน 8 แสน</button>
+        <button type="button" className={`preset ${ncap5 ? "on" : ""}`} aria-pressed={ncap5} onClick={() => setNcap5((v) => !v)}><Icon name="shield" size={18} /> NCAP 5 ดาว</button>
       </div>
 
       <div className="filters panel" role="search" aria-label="ค้นหาในรายการรถ">
@@ -147,29 +148,26 @@ export default function Cars() {
         {!cars && !err && Array.from({ length: 8 }).map((_, i) => <div key={i} className="skeleton" style={{ aspectRatio: "4 / 3.4" }} />)}
         {visible.map((c) => (
             <article key={c.id} className="tile">
-              <Link href={`/car/${c.id}`} className="t-photo" aria-label={`ดูรายละเอียด ${c.name}`}>
-                <CarPhoto photo={c.photo} alt="" />
-                <span className={`t-fuel ${c.fuelType}`}>
-                  {c.fuelType === "ev" ? "⚡ EV" : c.fuelType === "hybrid" ? "🔋 ไฮบริด" : FUEL_TH[c.fuelType] || c.fuelType}
-                </span>
-                {c.crash_stars === 5 ? (
-                  <span className="t-pill-r star">★ 5 ดาว</span>
-                ) : c.photo.angles ? (
-                  <span className="t-pill-r">3 มุม</span>
-                ) : null}
-              </Link>
-              <div className="t-body">
+              <div className="t-head">
                 <h2 className="t-name"><Link href={`/car/${c.id}`}>{c.name}</Link></h2>
-                <div className="t-price-row">
-                  <span className="t-price num">{baht(c.price)} บาท</span>
+                <p className="t-tag">{BODY_TH[c.bodyType] || c.bodyType} · {FUEL_TH[c.fuelType] || c.fuelType} · {c.seats} ที่นั่ง</p>
+                <div className="t-badges">
+                  {c.crash_stars === 5 && <span className="t-score">★ NCAP 5 ดาว</span>}
+                  {c.fuelType === "ev" && <span className="t-chip ev"><Icon name="bolt" size={13} /> EV</span>}
+                  {c.fuelType === "hybrid" && <span className="t-chip hy">ไฮบริด</span>}
+                  {c.crash_stars != null && c.crash_stars < 5 && <span className="t-chip"><Stars n={c.crash_stars} program={c.crash_test?.program} /></span>}
                 </div>
-                <div className="t-meta">
-                  <span>{BODY_TH[c.bodyType] || c.bodyType}</span>
-                  <span>{FUEL_TH[c.fuelType]}</span>
-                  <span>{c.seats} ที่นั่ง</span>
-                </div>
-                {c.crash_test && <div className="t-ncap small"><Stars n={c.crash_stars} program={c.crash_test.program} /> <span className="muted">{c.crash_test.program}</span></div>}
-                <div className="t-act"><CompareButton id={c.id} compact /></div>
+              </div>
+              <Link href={`/car/${c.id}`} className="t-photo" aria-label={`ดูรายละเอียด ${c.name}`} tabIndex={-1}>
+                <CarPhoto photo={c.photo} alt="" />
+                {c.photo.angles && <span className="t-pill-r">3 มุม</span>}
+              </Link>
+              <div className="t-rows">
+                <Link href={`/car/${c.id}`} className="t-row t-row-main">
+                  <span className="t-row-txt"><span className="t-from">ราคาเริ่มต้น · {c.brand}</span><span className="t-price num">{baht(c.price)} บาท</span></span>
+                  <span className="t-arrow" aria-hidden>→</span>
+                </Link>
+                <div className="t-row t-row-cmp"><span className="t-from">เทียบกับคันอื่น</span><CompareButton id={c.id} compact /></div>
               </div>
             </article>
         ))}
@@ -185,13 +183,17 @@ export default function Cars() {
       )}
 
       <style jsx>{`
-        .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-        .preset { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: .12s; }
+        .presets { display: flex; gap: 8px; margin: 0 0 14px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; }
+        .presets::-webkit-scrollbar { display: none; }
+        .preset { display: inline-flex; align-items: center; gap: 8px; flex: none; white-space: nowrap; min-height: 42px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: .12s; }
         .preset:hover { border-color: var(--accent); color: var(--accent); }
         .preset.on { background: var(--accent); border-color: var(--accent); color: #fff; }
-        .filters { display: grid; grid-template-columns: minmax(180px, 1.5fr) repeat(5, minmax(0, 1fr)); align-items: end; gap: 10px; margin-bottom: 14px; }
-        .field { display: grid; gap: 5px; min-width: 0; font-size: 14px; font-weight: 600; }
-        .search, select { width: 100%; min-width: 0; min-height: 46px; border-radius: 10px; border: 1px solid var(--line); padding: 0 10px; font: inherit; font-size: 16px; font-weight: 400; color: var(--ink); background: var(--surface); }
+        .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; background: transparent !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; }
+        .field { display: block; min-width: 0; font-size: 0; line-height: 0; flex: 0 0 auto; }
+        .search-field { flex: 1 1 240px; }
+        .search, select { width: 100%; min-width: 0; min-height: 46px; border-radius: 999px; border: 0; padding: 0 18px; font: inherit; font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--ink); background: #E8E8E8; }
+        .search { background: #fff; border: 1px solid var(--line); font-weight: 400; }
+        select:hover { background: #DEDCD9; }
         .search:focus { outline: 2.5px solid var(--accent); border-color: transparent; }
         .results-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 10px; }
         .count { margin: 0; font-weight: 700; }
@@ -203,34 +205,37 @@ export default function Cars() {
         .clear-all { margin-left: 4px; min-height: 34px; }
         .empty { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
         .empty p { margin: 0; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
-        .cars :global(.tile) { display: flex; flex-direction: column; text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; transition: border-color .18s, box-shadow .2s, transform .2s cubic-bezier(.22, 1, .36, 1); }
-        .cars :global(.tile:hover) { border-color: #B8C2CD; box-shadow: var(--shadow-lg); transform: translateY(-4px); }
-        .cars :global(.t-photo) { position: relative; display: block; background: #E3E2DF; overflow: hidden; }
-        .cars :global(.tile .car-img) { border-radius: 0; object-fit: contain; background: #E3E2DF; mix-blend-mode: normal; transition: transform .3s ease; }
-        .cars :global(.tile:hover .car-img) { transform: scale(1.04); }
-        .t-fuel { position: absolute; left: 10px; top: 10px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(11, 27, 59, .80); color: #fff; backdrop-filter: blur(4px); }
-        .t-fuel.ev { background: var(--accent); color: #fff; }
-        .t-fuel.hybrid { background: #1B7F5C; color: #fff; }
-        .t-pill-r { position: absolute; right: 10px; top: 10px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(255, 255, 255, .86); color: #1E2430; backdrop-filter: blur(4px); }
-        .t-pill-r.star { background: #FFF5D6; color: #8A5D00; border: 1px solid #F2D27C; }
-        .t-body { padding: 13px 15px 15px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-        .t-name { margin: 0; font-weight: 700; font-size: 17.5px; line-height: 1.35; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; }
+        .cars :global(.tile) { position: relative; display: flex; flex-direction: column; background: #DEDCD9; border: 1px solid transparent; border-radius: 20px; padding: 18px 16px 16px; gap: 6px; transition: box-shadow .2s, transform .2s cubic-bezier(.22, 1, .36, 1), background .2s; }
+        .cars :global(.tile:hover) { background: #D6D4D0; box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+        .t-head { display: grid; gap: 4px; padding: 0 4px; }
+        .t-name { margin: 0; font-weight: 800; font-size: 21px; line-height: 1.25; letter-spacing: -.02em; }
         .t-name :global(a) { color: inherit; text-decoration: none; }
-        .t-name :global(a:hover) { text-decoration: underline; }
-        .t-price-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
-        .t-price { font-weight: 700; color: var(--ink); font-size: 16px; }
-        .t-mo { font-size: 12.5px; font-weight: 600; color: var(--accent-ink); background: var(--accent-wash); padding: 1px 7px; border-radius: 6px; }
-        .t-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--muted); }
-        .t-act { margin-top: auto; padding-top: 8px; }
-        .t-act :global(button) { min-height: 44px; }
+        .t-name :global(a)::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 20px; }
+        .t-tag { margin: 0; font-size: 14px; color: var(--ink-2); }
+        .t-badges { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; margin-top: 2px; }
+        .t-score { font-size: 12.5px; font-weight: 800; padding: 3px 9px; border-radius: 6px; background: #85FFE5; color: #171717; }
+        .t-chip { font-size: 12.5px; font-weight: 700; padding: 3px 9px; border-radius: 6px; background: #fff; color: var(--ink-2); }
+        .t-chip.ev { background: var(--navy); color: var(--kc-cyan, #1CDCE8); }
+        .t-chip.hy { background: #38C498; color: #171717; }
+        .cars :global(.t-photo) { position: relative; display: block; padding: 4px 0 8px; overflow: hidden; border-radius: 14px; }
+        .cars :global(.tile .car-img) { border-radius: 14px; object-fit: contain; background: transparent; mix-blend-mode: multiply; transition: transform .3s ease; }
+        .cars :global(.tile:hover .car-img) { transform: scale(1.04); }
+        .t-pill-r { position: absolute; right: 8px; bottom: 12px; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; background: rgba(23,23,23, .78); color: #fff; }
+        .t-rows { display: grid; gap: 8px; margin-top: auto; position: relative; z-index: 2; }
+        .t-rows :global(.t-row) { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border-radius: 14px; padding: 10px 12px 10px 16px; text-decoration: none; color: var(--ink); min-height: 62px; }
+        .t-rows :global(.t-row-main) { transition: box-shadow .15s; }
+        .t-rows :global(.t-row-main:hover) { box-shadow: inset 0 0 0 2px var(--ink); }
+        .t-row-txt { display: grid; line-height: 1.2; gap: 2px; }
+        .t-from { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+        .t-price { font-weight: 800; font-size: 19px; letter-spacing: -.01em; }
+        .t-arrow { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 18px; }
+        .t-rows :global(.t-row-main:hover .t-arrow) { background: #1CDCE8; color: #171717; }
+        .t-row-cmp { min-height: 52px; padding-block: 6px; }
+        .t-row-cmp :global(button) { min-height: 38px; }
         .load-more { display: grid; place-items: center; gap: 8px; margin-top: 24px; }
         .load-more p { margin: 0; }
-        @media (max-width: 960px) {
-          .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-          .search-field { grid-column: 1 / -1; }
-        }
-        @media (max-width: 560px) { .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 560px) { .filters { gap: 8px; } .field:not(.search-field) { flex: 1 1 calc(50% - 8px); } }
       `}</style>
     </div>
   );

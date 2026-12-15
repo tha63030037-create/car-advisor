@@ -19,10 +19,16 @@ export function SiteHeader() {
   useEffect(() => setOpen(false), [path]);
   return (
     <header className="sh">
+      <div className="sh-bar">
+        <div className="wrap sh-bar-in">
+          <span>ฟรี ไม่ต้องสมัครสมาชิก · ข้อมูลรถ 263 รุ่นที่ขายในไทย · เห็นที่มาของทุกคะแนน</span>
+          <Link href="/how-it-works">ระบบคิดยังไง →</Link>
+        </div>
+      </div>
       <div className="sh-in">
         <Link href="/" className="sh-logo" aria-label="KUI CAR (คุยคาร์) หน้าแรก">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/kui-car-primary.svg" alt="KUI CAR (คุยคาร์) — AI Car Advisor" className="sh-logo-img" width={126} height={55} />
+          <img src="/brand/kui-car-on-dark.svg" alt="KUI CAR (คุยคาร์) — AI Car Advisor" className="sh-logo-img" width={126} height={55} />
         </Link>
         <nav id="site-navigation" className={`sh-nav ${open ? "open" : ""}`} aria-label="เมนูหลัก">
           {NAV.map((n) => (
@@ -48,6 +54,8 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
+    <>
+    <Link href="/advisor" className="sf-strip">ตอบ 5 ข้อ ให้น้องรูมหาคันที่ใช่ให้ — ฟรี ไม่ต้องสมัครสมาชิก →</Link>
     <footer className="sf">
       <div className="wrap sf-grid">
         <div className="sf-brand">
@@ -86,6 +94,7 @@ export function SiteFooter() {
         </div>
       </div>
     </footer>
+    </>
   );
 }
 

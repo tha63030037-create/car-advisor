@@ -244,16 +244,16 @@ export const CarConfiguratorModal: React.FC<Props> = ({ car, isOpen, onClose }) 
                 fontWeight: 700,
                 cursor: "pointer",
                 transition: "all 0.2s",
-                background: viewMode === "3d_webgl" ? "#8b5cf6" : "rgba(255, 255, 255, 0.06)",
+                background: viewMode === "3d_webgl" ? "#53DDEA" : "rgba(255, 255, 255, 0.06)",
                 color: viewMode === "3d_webgl" ? "#ffffff" : "#94a3b8",
-                border: viewMode === "3d_webgl" ? "1px solid #c084fc" : "1px solid transparent",
-                boxShadow: viewMode === "3d_webgl" ? "0 0 12px rgba(139, 92, 246, 0.5)" : "none",
+                border: viewMode === "3d_webgl" ? "1px solid #53DDEA" : "1px solid transparent",
+                boxShadow: viewMode === "3d_webgl" ? "0 0 12px rgba(28,220,232, 0.5)" : "none",
                 display: "flex",
                 alignItems: "center",
                 gap: "6px",
               }}
             >
-              <span>🏎️ 3D WebGL Showroom (หมุน 360° รอบคัน)</span>
+              <span>🏎 3D WebGL Showroom (หมุน 360° รอบคัน)</span>
             </button>
           </div>
 
@@ -552,7 +552,7 @@ export const CarConfiguratorModal: React.FC<Props> = ({ car, isOpen, onClose }) 
                   fontWeight: 600,
                 }}
               >
-                🛡️ Satin Matte
+                🛡 Satin Matte
               </button>
             </div>
           </div>
@@ -635,7 +635,7 @@ export const CarConfiguratorModal: React.FC<Props> = ({ car, isOpen, onClose }) 
                 ✓ แสดงภาพโมเดลตรงรุ่น 100% ({car.name})
               </span>
             )}
-            <span style={{ color: "#38bdf8" }}>⚡️ มาตรฐาน 8K Studio Cyclorama Lighting</span>
+            <span style={{ color: "#38bdf8" }}>⚡ มาตรฐาน 8K Studio Cyclorama Lighting</span>
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>

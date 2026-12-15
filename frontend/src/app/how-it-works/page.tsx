@@ -219,7 +219,7 @@ export default function HowItWorks() {
         @media (max-width: 900px) { .flow ol { grid-template-columns: 1fr 1fr; } }
         @media (max-width: 560px) { .flow ol { grid-template-columns: 1fr; } }
         .flow li { display: flex; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
-        .flow li.ai { border-color: rgba(90, 0, 214, .22); background: var(--accent-wash); }
+        .flow li.ai { border-color: rgba(23,23,23, .22); background: var(--accent-wash); }
         .n { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
         .flow li.ai .n { background: var(--accent); }
         h3 { margin: 2px 0 4px; font-size: 16px; }
@@ -239,9 +239,9 @@ export default function HowItWorks() {
         .f { border-top: 5px solid; }
         .f p { margin: 0 0 8px; font-size: 14.5px; }
         .code { background: #F3F5F7; border-radius: 8px; padding: 8px 10px; color: var(--ink-2); margin: 0 !important; }
-        .map-table-wrap { overflow-x: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: 0 4px 16px rgba(11, 27, 59, .04); }
+        .map-table-wrap { overflow-x: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: 0 4px 16px rgba(23,23,23, .04); }
         .map-table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.55; min-width: 760px; }
-        .map-table th { text-align: left; padding: 12px 14px; background: #0B1B3B; color: #fff; font-weight: 600; font-size: 13px; white-space: nowrap; }
+        .map-table th { text-align: left; padding: 12px 14px; background: #171717; color: #fff; font-weight: 600; font-size: 13px; white-space: nowrap; }
         .map-table td { padding: 11px 14px; border-bottom: 1px solid var(--line-soft); vertical-align: top; color: var(--ink-2); }
         .map-table tr:last-child td { border-bottom: 0; }
         .map-table td b { color: var(--ink); }

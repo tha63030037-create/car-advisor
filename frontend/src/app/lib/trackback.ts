@@ -37,9 +37,9 @@ export const STRETCHES: { v: number; label: string }[] = [
 
 // labels match what buyers say; "จอดในที่แคบ" (not "จอดบ่อย") is what the length measure is about
 export const USES: { key: string; label: string; icon: string }[] = [
-  { key: "city", label: "ขับในเมือง รถติด จอดในที่แคบ", icon: "🏙️" },
-  { key: "long_trips", label: "ขับทางไกล ต่างจังหวัดบ่อย", icon: "🛣️" },
-  { key: "offroad", label: "ทางลุย ขึ้นเขา น้ำท่วม", icon: "⛰️" },
+  { key: "city", label: "ขับในเมือง รถติด จอดในที่แคบ", icon: "🏙" },
+  { key: "long_trips", label: "ขับทางไกล ต่างจังหวัดบ่อย", icon: "🛣" },
+  { key: "offroad", label: "ทางลุย ขึ้นเขา น้ำท่วม", icon: "⛰" },
   { key: "cargo", label: "บรรทุกของ ใช้ทำงาน", icon: "📦" },
   { key: "people", label: "พาคนเยอะ ผู้สูงอายุ", icon: "👨‍👩‍👧‍👦" },
   { key: "kids", label: "มีเด็กเล็ก", icon: "🧒" },
@@ -58,7 +58,7 @@ const BACKEND_USE_LABEL: Record<string, string> = {
 
 export const FUEL_CHOICES: { key: string; label: string; icon: string }[] = [
   { key: "petrol", label: "น้ำมันเบนซิน", icon: "⛽" },
-  { key: "diesel", label: "ดีเซล", icon: "🛢️" },
+  { key: "diesel", label: "ดีเซล", icon: "🛢" },
   { key: "hybrid", label: "ไฮบริด", icon: "🔋" },
   { key: "ev", label: "ไฟฟ้า EV", icon: "⚡" },
 ];
@@ -196,7 +196,7 @@ export function matchRows(a: Answers, car: CarLike, d?: CarDetail | null, r?: Re
   });
 
   rows.push({
-    key: "brand", icon: "🏷️", dim: "แบรนด์",
+    key: "brand", icon: "🏷", dim: "แบรนด์",
     you: a.brands.length ? a.brands.join(", ") : "ไม่ยึดติด",
     car: car.brand,
     status: !a.brands.length ? "na" : a.brands.some((x) => x.toLowerCase() === car.brand.toLowerCase()) ? "ok" : "no",
@@ -240,7 +240,7 @@ export function buyerSpecs(car: CarLike, d?: CarDetail | null, annual?: { total:
 export function kidsCrashNote(uses: string[], d?: CarDetail | null): string | null {
   if (!uses.includes("kids") || !d) return null;
   if (d.crash_stars != null || d.crash_tests?.length) return null;
-  return "⚠️ ยังไม่มีผลทดสอบชน (มีเด็กเล็ก ควรตรวจสอบก่อนซื้อ)";
+  return "⚠ ยังไม่มีผลทดสอบชน (มีเด็กเล็ก ควรตรวจสอบก่อนซื้อ)";
 }
 
 export const STATUS_ICON: Record<Status, string> = { ok: "✓", mid: "~", no: "✗", na: "–" };

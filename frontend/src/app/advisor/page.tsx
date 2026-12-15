@@ -619,12 +619,12 @@ export default function Advisor() {
                 {a.uses.length > 0 && <span className="rpill">🧳 ใช้งาน {a.uses.length} ข้อ</span>}{a.seats7 && <span className="rpill">👥 7 ที่นั่ง</span>}{a.charger === "no" && <span className="rpill">🔌 ชาร์จไม่ได้</span>}
                 {a.fuels.length > 0 && <span className="rpill">🔌 {a.fuels.map((f) => FUEL_CHOICES.find((x) => x.key === f)?.label).join("/")}</span>}
                 {a.bodies.length > 0 && <span className="rpill">🚗 {a.bodies.map((b) => BODY_CHOICES.find((x) => x.key === b)?.label).join("/")}</span>}
-                {a.brands.length > 0 && <span className="rpill">🏷️ {a.brands.join(", ")}</span>}
+                {a.brands.length > 0 && <span className="rpill">🏷 {a.brands.join(", ")}</span>}
               </div>
             </div>
             <div className="res-acts">
               <button type="button" className="sbtn" onClick={() => goToStep(1)}>← กลับแก้ 5 ข้อ</button>
-              <button type="button" className="sbtn pri" onClick={() => setDrawer(true)}>🎛️ ปรับเงื่อนไขสด</button>
+              <button type="button" className="sbtn pri" onClick={() => setDrawer(true)}>🎛 ปรับเงื่อนไขสด</button>
               <button type="button" className="sbtn ghost" onClick={restart}>↺ เริ่มใหม่</button>
             </div>
           </div>
@@ -742,7 +742,7 @@ export default function Advisor() {
                       ...(plugNote ? [plugNote] : []),
                       ...(kidsNote ? [kidsNote] : []),
                       ...r.lifestyle_detail.flatMap((l) => l.missing.map(formatMissingFeature)),
-                      ...(r.safety_warning ? [`⚠️ ${r.safety_warning}`] : []),
+                      ...(r.safety_warning ? [`⚠ ${r.safety_warning}`] : []),
                     ];
                     const why = openWhy === r.id;
                     const inCompare = flowCompareIds.includes(r.id);
@@ -827,7 +827,7 @@ export default function Advisor() {
                                   disabled={!inCompare && compareFull}
                                   onClick={() => toggleCompareCar(r)}
                                 >
-                                  {inCompare ? "✓ เลือกเทียบแล้ว" : "⚖️ เลือกเทียบ"}
+                                  {inCompare ? "✓ เลือกเทียบแล้ว" : "⚖ เลือกเทียบ"}
                                 </button>
                                 <button
                                   type="button"
@@ -915,7 +915,7 @@ export default function Advisor() {
             </div>
             <div className="res-acts">
               <button type="button" className="sbtn" onClick={() => goToStep(2)}>← กลับไปดูอันดับรถ</button>
-              <button type="button" className="sbtn pri" onClick={() => setDrawer(true)}>🎛️ ปรับเงื่อนไขสด</button>
+              <button type="button" className="sbtn pri" onClick={() => setDrawer(true)}>🎛 ปรับเงื่อนไขสด</button>
               <button type="button" className="sbtn ghost" onClick={restart}>↺ เริ่มใหม่</button>
             </div>
           </div>
@@ -1126,7 +1126,7 @@ export default function Advisor() {
         <div className="cmp-tray" role="region" aria-label="รถที่เลือกไว้เทียบในขั้นตอนที่ 3">
           <div className="ct-in">
             <div className="ct-cars">
-              <b>⚖️ เลือกเทียบในขั้นถัดไป ({flowCompareIds.length}/{COMPARE_MAX})</b>
+              <b>⚖ เลือกเทียบในขั้นถัดไป ({flowCompareIds.length}/{COMPARE_MAX})</b>
               {pickedCompareCars.map(({ id, base }) => (
                 <span key={id} className="ct-pill">
                   {base.name}
@@ -1143,7 +1143,7 @@ export default function Advisor() {
                 disabled={flowCompareIds.length < 2}
                 onClick={() => goToStep(3)}
               >
-                ⚖️ เทียบด้วย AI ({flowCompareIds.length} คัน) →
+                ⚖ เทียบด้วย AI ({flowCompareIds.length} คัน) →
               </button>
             </div>
           </div>
@@ -1163,8 +1163,8 @@ export default function Advisor() {
             <details open={a.uses.length > 0}><summary>🧳 การใช้งาน {a.uses.length ? `· ${a.uses.length} ข้อ` : ""}</summary>{UseChips()}</details>
             <details open={a.fuels.length > 0}><summary>🔌 ขุมพลัง {a.fuels.length ? `· ${a.fuels.map((f) => FUEL_CHOICES.find((x) => x.key === f)?.label).join("/")}` : "· อะไรก็ได้"}</summary>{FuelChips()}</details>
             <details open={a.bodies.length > 0}><summary>🚗 ทรงรถ {a.bodies.length ? `· ${a.bodies.length} แบบ` : "· ไหนก็ได้"}</summary>{BodyChips()}</details>
-            <details open={a.brands.length > 0}><summary>🏷️ แบรนด์ {a.brands.length ? `· ${a.brands.join(", ")}` : "· ไม่ยึดติด"}</summary>{BrandChips()}</details>
-            <details><summary>⚖️ น้ำหนักความสำคัญ</summary>{WeightPicker()}</details>
+            <details open={a.brands.length > 0}><summary>🏷 แบรนด์ {a.brands.length ? `· ${a.brands.join(", ")}` : "· ไม่ยึดติด"}</summary>{BrandChips()}</details>
+            <details><summary>⚖ น้ำหนักความสำคัญ</summary>{WeightPicker()}</details>
             <button type="button" className="go wide" onClick={() => setDrawer(false)}>ดูผลลัพธ์</button>
           </div>
         </div>
@@ -1193,9 +1193,9 @@ export default function Advisor() {
 
       <style jsx global>{`
         .adv {
-          --acc: #5A00D6; --acc2: #8B3DFF; --wash: #F3ECFF; --line: #E6E8EF;
-          --ink: #0B1B3B; --mut: #64748B; --ok: #0F9D74; --mid: #D8930F; --no: #D9467A;
-          background: linear-gradient(180deg, #F7F3FF 0%, #F6F8FB 35%);
+          --acc: #171717; --acc2: #333333; --wash: #F0FAFB; --line: #E6E8EF;
+          --ink: #171717; --mut: #64748B; --ok: #0F9D74; --mid: #D8930F; --no: #D9467A;
+          background: linear-gradient(180deg, #F5FCFD 0%, #F6F8FB 35%);
           min-height: calc(100vh - 64px);
           padding: 18px 14px 96px;
           color: var(--ink);
@@ -1207,8 +1207,8 @@ export default function Advisor() {
         .adv .s1-hero p { margin: 0; font-size: 14.5px; color: var(--mut); }
         .adv .s1-hero a { color: var(--acc); font-weight: 700; text-decoration: none; }
 
-        .adv .qcard.all5 { max-width: 900px; margin: 0 auto; background: #fff; border: 1.5px solid #E2D6FF; border-radius: 22px; padding: 20px; box-shadow: 0 10px 28px rgba(90,0,214,.08); display: grid; gap: 14px; }
-        .adv .qsec { padding-top: 14px; border-top: 1px solid #EEF0F4; }
+        .adv .qcard.all5 { max-width: 900px; margin: 0 auto; background: #fff; border: 1.5px solid #DEF5F7; border-radius: 22px; padding: 20px; box-shadow: 0 10px 28px rgba(23,23,23,.08); display: grid; gap: 14px; }
+        .adv .qsec { padding-top: 14px; border-top: 1px solid #DEDCD9; }
         .adv .qsec:first-of-type { padding-top: 0; border-top: 0; }
         .adv .qsec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 15.5px; font-weight: 700; color: var(--ink); }
         .adv .qsec-h small { font-weight: 500; font-size: 12.5px; color: var(--mut); }
@@ -1230,9 +1230,9 @@ export default function Advisor() {
         .adv .seg { display: inline-flex; gap: 4px; }
         .adv .seg button { width: 34px; height: 32px; border-radius: 9px; border: 1.5px solid var(--line); background: #fff; font: inherit; font-weight: 700; cursor: pointer; }
         .adv .seg button.on { color: #fff; }
-        .adv .qacts { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid #EEF0F4; gap: 10px; flex-wrap: wrap; }
-        .adv .qacts-r { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .adv .go { border: 0; background: linear-gradient(110deg, #5A00D6, #8B3DFF); color: #fff; border-radius: 999px; padding: 10px 22px; font: inherit; font-weight: 700; cursor: pointer; }
+        .adv .qacts { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid #DEDCD9; gap: 10px; flex-wrap: wrap; }
+        .adv .qacts-r { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; justify-content: flex-end; }
+        .adv .go { border: 0; background: linear-gradient(110deg, #171717, #333333); color: #fff; border-radius: 999px; padding: 10px 22px; font: inherit; font-weight: 700; cursor: pointer; }
         .adv .go:disabled { opacity: .45; cursor: default; }
         .adv .go.wide { width: 100%; margin-top: 10px; }
         .adv .tiny { font-size: 12.5px; color: var(--mut); margin: 4px 0 0; }
@@ -1246,11 +1246,11 @@ export default function Advisor() {
         .adv .rpill.hi { background: var(--wash); color: var(--acc); }
         .adv .res-acts { display: flex; gap: 6px; flex-wrap: wrap; }
         .adv .sbtn { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: var(--ink); }
-        .adv .sbtn.pri { border-color: #D9CCFF; background: var(--wash); color: var(--acc); }
+        .adv .sbtn.pri { border-color: #53DDEA; background: var(--wash); color: var(--acc); }
         .adv .sbtn.ghost { color: var(--mut); }
 
-        .adv .more-info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; background: #F1ECFF; border: 1.5px solid #CDBBFF; border-radius: 16px; padding: 12px 16px; margin: 14px 0; font-size: 13.5px; color: var(--ink); }
-        .adv .more-btn { align-self: flex-start; background: none; border: 0; padding: 6px 0; font: inherit; font-size: 13.5px; font-weight: 600; color: #5B21B6; cursor: pointer; }
+        .adv .more-info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; background: #F0FAFB; border: 1.5px solid #53DDEA; border-radius: 16px; padding: 12px 16px; margin: 14px 0; font-size: 13.5px; color: var(--ink); }
+        .adv .more-btn { align-self: flex-start; background: none; border: 0; padding: 6px 0; font: inherit; font-size: 13.5px; font-weight: 600; color: #18B1BF; cursor: pointer; }
         .adv .close-call { background: #FFF8E6; border: 1.5px solid #F2D58A; border-radius: 16px; padding: 12px 16px; margin: 14px 0; font-size: 13.5px; color: var(--ink); }
         .adv .close-call .cc-title { font-size: 15px; }
         .adv .close-call p { margin: 4px 0 0; color: var(--mut); }
@@ -1259,13 +1259,13 @@ export default function Advisor() {
         .adv .close-call li strong { min-width: 170px; }
         @media (max-width: 640px) { .adv .close-call li strong { flex-basis: 100%; } }
         .adv .close-call .cc-note { font-size: 12px; margin-top: 8px; }
-        .adv .ai-explain { background: #fff; border: 1.5px solid #D9CCFF; border-radius: 20px; padding: 16px 18px; box-shadow: 0 8px 24px rgba(90,0,214,.08); margin-bottom: 16px; }
+        .adv .ai-explain { background: #fff; border: 1.5px solid #53DDEA; border-radius: 20px; padding: 16px 18px; box-shadow: 0 8px 24px rgba(23,23,23,.08); margin-bottom: 16px; }
         .adv .aie-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
         .adv .aie-av { width: 42px; height: 42px; border-radius: 50%; background: var(--wash); }
         .adv .aie-title { flex: 1; min-width: 220px; display: grid; line-height: 1.3; }
         .adv .aie-title b { font-size: 15.5px; color: var(--ink); }
         .adv .aie-title span { font-size: 12.5px; color: var(--mut); }
-        .adv .aie-chat { border: 1.5px solid #D9CCFF; color: var(--acc); background: #fff; border-radius: 999px; padding: 6px 13px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+        .adv .aie-chat { border: 1.5px solid #53DDEA; color: var(--acc); background: #fff; border-radius: 999px; padding: 6px 13px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
         .adv .aie-chat:hover { background: var(--wash); }
         .adv .aie-loading { margin: 0; font-size: 14px; color: var(--acc); font-weight: 600; }
         .adv .aie-text { font-size: 14.5px; line-height: 1.65; white-space: pre-wrap; color: var(--ink); }
@@ -1279,14 +1279,14 @@ export default function Advisor() {
         .adv .rl-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: 13.5px; color: var(--mut); }
         .adv .survey-pill { border: 1.5px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
         .adv .rank-list { display: grid; gap: 14px; }
-        .adv .rcard { background: #fff; border: 1.5px solid var(--line); border-radius: 20px; overflow: hidden; box-shadow: 0 6px 18px rgba(11,27,59,.05); }
-        .adv .rcard.top3 { border-color: #D9CCFF; }
+        .adv .rcard { background: #fff; border: 1.5px solid var(--line); border-radius: 20px; overflow: hidden; box-shadow: 0 6px 18px rgba(23,23,23,.05); }
+        .adv .rcard.top3 { border-color: #53DDEA; }
         .adv .rc-grid { display: grid; grid-template-columns: 320px 1fr; }
         @media (max-width: 860px) { .adv .rc-grid { grid-template-columns: 1fr; } }
         .adv .rc-photo { position: relative; display: block; background: linear-gradient(180deg, #EEF0F6, #F8FAFC); min-height: 220px; }
         .adv .rc-photo .mimg { width: 100%; height: 100%; object-fit: contain; padding: 8px; }
         .adv .mrank { position: absolute; left: 12px; top: 12px; background: var(--ink); color: #fff; border-radius: 999px; padding: 4px 11px; font-weight: 800; font-size: 13px; }
-        .adv .mrank.gold { background: linear-gradient(110deg, #5A00D6, #8B3DFF); }
+        .adv .mrank.gold { background: linear-gradient(110deg, #171717, #333333); }
         .adv .mscore { position: absolute; right: 12px; top: 12px; background: #fff; border: 2px solid var(--acc); border-radius: 14px; padding: 4px 10px; display: grid; text-align: center; line-height: 1.1; color: var(--acc); }
         .adv .mscore b { font-size: 19px; } .adv .mscore small { font-size: 11px; }
 
@@ -1304,14 +1304,14 @@ export default function Advisor() {
         .adv .track th { text-align: left; font-size: 11.5px; color: var(--mut); font-weight: 600; padding: 0 6px 4px; }
         .adv .track td { padding: 5px 6px; border-top: 1px solid #F0F1F5; vertical-align: top; }
         .adv .track .ti { width: 22px; padding-right: 0; } .adv .track .ts { width: 28px; text-align: center; }
-        .adv .ts span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-weight: 800; font-size: 12px; background: #EEF0F4; color: var(--mut); }
+        .adv .ts span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-weight: 800; font-size: 12px; background: #DEDCD9; color: var(--mut); }
         .adv .track tr.ok .ts span { background: #DDF5EC; color: var(--ok); }
         .adv .track tr.mid .ts span { background: #FCEFD6; color: var(--mid); }
         .adv .track tr.no .ts span { background: #FCE3EC; color: var(--no); }
         .adv .track tr.na td { color: var(--mut); }
 
         .adv .specs { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 6px; }
-        .adv .spec { background: #F7F8FB; border-radius: 12px; padding: 8px 10px; display: grid; gap: 1px; }
+        .adv .spec { background: #F5F2F8; border-radius: 12px; padding: 8px 10px; display: grid; gap: 1px; }
         .adv .spec small { font-size: 11.5px; color: var(--mut); } .adv .spec sup { color: var(--mid); }
         .adv .spec b { font-size: 14px; } .adv .spec span { font-size: 11.5px; color: var(--mut); }
         .adv .spec.loading { color: var(--mut); font-size: 13px; place-items: center; }
@@ -1320,9 +1320,9 @@ export default function Advisor() {
         .adv .rc-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid #F0F1F5; }
         .adv .rc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
         .adv .act-btn { border-radius: 999px; padding: 8px 15px; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
-        .adv .act-btn.cmp { border: 1.5px solid #D9CCFF; background: #fff; color: var(--acc); }
+        .adv .act-btn.cmp { border: 1.5px solid #53DDEA; background: #fff; color: var(--acc); }
         .adv .act-btn.cmp-on { border: 1.5px solid var(--ink); background: var(--ink); color: #fff; }
-        .adv .act-btn.pick { border: 0; background: linear-gradient(110deg, #0F9D74, #059669); color: #fff; }
+        .adv .act-btn.pick { border: 0; background: #38C498; color: #171717; }
         .adv .act-btn:disabled { opacity: .45; cursor: default; }
 
         .adv .mlinks { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; align-items: center; }
@@ -1338,7 +1338,7 @@ export default function Advisor() {
         .adv .warn-box .nm-line { font-size: 13px; color: #7A5200; margin-top: 4px; }
 
         /* Sticky Compare Tray */
-        .adv .cmp-tray { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; background: rgba(11,27,59,.96); color: #fff; border-top: 1px solid rgba(255,255,255,.15); padding: 10px 16px; backdrop-filter: blur(8px); }
+        .adv .cmp-tray { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; background: rgba(23,23,23,.96); color: #fff; border-top: 1px solid rgba(255,255,255,.15); padding: 10px 16px; backdrop-filter: blur(8px); }
         .adv .ct-in { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
         .adv .ct-cars { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; }
         .adv .ct-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.14); border-radius: 999px; padding: 4px 10px; font-weight: 600; }
@@ -1348,9 +1348,9 @@ export default function Advisor() {
         .adv .ct-clear { border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 13px; cursor: pointer; }
 
         /* Drawer */
-        .adv .side { display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(11,27,59,.45); justify-content: flex-end; }
+        .adv .side { display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(23,23,23,.45); justify-content: flex-end; }
         .adv .side.open { display: flex; }
-        .adv .side-in { width: min(410px, 100%); height: 100%; max-height: 100vh; border-radius: 22px 0 0 22px; overflow: auto; background: #fff; border-left: 1px solid var(--line); padding: 16px; position: relative; box-shadow: -12px 0 36px rgba(11,27,59,.24); }
+        .adv .side-in { width: min(410px, 100%); height: 100%; max-height: 100vh; border-radius: 22px 0 0 22px; overflow: auto; background: #fff; border-left: 1px solid var(--line); padding: 16px; position: relative; box-shadow: -12px 0 36px rgba(23,23,23,.24); }
         .adv .close { display: block; position: absolute; right: 12px; top: 10px; border: 0; background: none; font-size: 18px; cursor: pointer; }
         .adv .profile { display: grid; gap: 6px; }
         .adv .ph { display: grid; margin-bottom: 4px; } .adv .ph b { font-size: 16px; }
@@ -1371,8 +1371,8 @@ export default function Advisor() {
         .adv .sv-foot button { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
 
         /* Stage 3: In-flow AI Comparison */
-        .adv .cmp3-shell { background: #fff; border: 1.5px solid var(--line); border-radius: 22px; padding: 16px; box-shadow: 0 8px 24px rgba(11,27,59,.06); }
-        .adv .cmp3-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #EEF0F4; }
+        .adv .cmp3-shell { background: #fff; border: 1.5px solid var(--line); border-radius: 22px; padding: 16px; box-shadow: 0 8px 24px rgba(23,23,23,.06); }
+        .adv .cmp3-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #DEDCD9; }
         .adv .cmp3-lbl { font-size: 14px; font-weight: 700; color: var(--ink); }
         .adv .cmp3-pills { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--ink); }
         .adv .cmp3-pills button { min-height: 34px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: rgba(255,255,255,.76); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
@@ -1380,24 +1380,24 @@ export default function Advisor() {
         .adv .cmp3-grid { display: grid; grid-template-columns: repeat(var(--cn, 3), minmax(0, 1fr)); gap: 14px; }
         @media (max-width: 860px) { .adv .cmp3-grid { grid-template-columns: 1fr; } }
         .adv .cmp3-card { position: relative; border: 1.5px solid var(--line); border-radius: 18px; background: #fff; overflow: hidden; display: flex; flex-direction: column; }
-        .adv .cmp3-card.win { border-color: var(--acc); box-shadow: 0 10px 26px rgba(90,0,214,.14); }
-        .adv .cmp3-rm { position: absolute; right: 10px; top: 10px; z-index: 3; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(11,27,59,.15); background: rgba(255,255,255,.92); font-weight: 700; cursor: pointer; display: grid; place-items: center; }
+        .adv .cmp3-card.win { border-color: var(--acc); box-shadow: 0 10px 26px rgba(23,23,23,.14); }
+        .adv .cmp3-rm { position: absolute; right: 10px; top: 10px; z-index: 3; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(23,23,23,.15); background: rgba(255,255,255,.92); font-weight: 700; cursor: pointer; display: grid; place-items: center; }
         .adv .cmp3-photo { position: relative; display: block; aspect-ratio: 16 / 9; background: #E3E2DF; }
         .adv .cmp3-photo .mimg { width: 100%; height: 100%; object-fit: contain; }
         .adv .cmp3-photo .mscore { left: 10px; right: auto; top: 10px; }
         .adv .cmp3-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-        .adv .cmp3-win { align-self: flex-start; font-size: 11.5px; font-weight: 800; color: var(--acc); background: var(--wash); border: 1px solid #D9CCFF; padding: 2px 9px; border-radius: 999px; }
+        .adv .cmp3-win { align-self: flex-start; font-size: 11.5px; font-weight: 800; color: var(--acc); background: var(--wash); border: 1px solid #53DDEA; padding: 2px 9px; border-radius: 999px; }
         .adv .cmp3-name { font-size: 17px; font-weight: 800; color: var(--ink); text-decoration: none; }
         .adv .cmp3-price { font-size: 16px; font-weight: 800; color: var(--acc); }
         .adv .cmp3-meta { display: flex; flex-wrap: wrap; gap: 5px; font-size: 12.5px; color: var(--mut); }
         .adv .cmp3-acts { margin-top: auto; padding-top: 8px; display: grid; gap: 6px; justify-items: center; }
         .adv .cmp3-det { font-size: 13px; color: var(--acc); font-weight: 700; text-decoration: none; }
-        .adv .cmp3-wbox { background: var(--wash); border: 1px solid #D9CCFF; color: var(--ink); padding: 9px 13px; border-radius: 12px; font-size: 14px; margin-bottom: 10px; }
+        .adv .cmp3-wbox { background: var(--wash); border: 1px solid #53DDEA; color: var(--ink); padding: 9px 13px; border-radius: 12px; font-size: 14px; margin-bottom: 10px; }
         .adv .cmp3-wbox b { color: var(--acc); }
         .adv .cmp3-panel { margin-top: 16px; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; }
         .adv .cmp3-panel h3 { margin: 0 0 10px; font-size: 16px; color: var(--ink); }
         .adv .cmp3-tscroll { overflow-x: auto; }
-        .adv .cmp3-st { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; background: #EEF0F4; color: var(--mut); margin-right: 4px; }
+        .adv .cmp3-st { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; background: #DEDCD9; color: var(--mut); margin-right: 4px; }
         .adv td.ok .cmp3-st { background: #DDF5EC; color: var(--ok); }
         .adv td.mid .cmp3-st { background: #FCEFD6; color: var(--mid); }
         .adv td.no .cmp3-st { background: #FCE3EC; color: var(--no); }
