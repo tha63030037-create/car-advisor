@@ -38,6 +38,13 @@ interface ClickSummary {
   most_clicked_cars: Record<string, number>;
 }
 
+interface SearchSummary {
+  priority_importance: Record<string, { mean: number; n: number; zone_counts: Record<string, number> }>;
+  searches_with_priorities: number;
+}
+
+const CARD_LABEL: Record<string, string> = { budget: "งบประมาณ", lifestyle: "การใช้งาน", design: "รูปทรงดีไซน์", powertrain: "ขุมพลัง", brand: "แบรนด์รถ" };
+
 interface FlowPrefSummary {
   respondents: number;
   counts: Record<string, number>;
@@ -112,6 +119,7 @@ export default function ResearchPanels({ apiKey, tick }: { apiKey: string; tick:
   const [sus, setSus] = useState<SusSummary | null>(null);
   const [clicks, setClicks] = useState<ClickSummary | null>(null);
   const [flow, setFlow] = useState<FlowPrefSummary | null>(null);
+  const [search, setSearch] = useState<SearchSummary | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
 
   useEffect(() => {
@@ -121,6 +129,7 @@ export default function ResearchPanels({ apiKey, tick }: { apiKey: string; tick:
     Promise.all([
       getJSON<SusSummary>("/api/feedback/sus/summary", apiKey).then(setSus).catch((e) => errs.push(e.message)),
       getJSON<ClickSummary>("/api/result-click/summary", apiKey).then(setClicks).catch((e) => errs.push(e.message)),
+      getJSON<SearchSummary>("/api/search-log/summary", apiKey).then(setSearch).catch((e) => errs.push(e.message)),
       getJSON<FlowPrefSummary>("/api/feedback/flow-pref/summary", apiKey).then(setFlow).catch((e) => errs.push(e.message)),
     ]).then(() => alive && setErrors(errs));
     return () => { alive = false; };
@@ -143,6 +152,26 @@ export default function ResearchPanels({ apiKey, tick }: { apiKey: string; tick:
       {errors.length > 0 && (
         <div style={{ ...sub, color: "#f87171", marginBottom: "12px" }}>โหลดบางส่วนไม่สำเร็จ: {errors.join(" · ")}</div>
       )}
+
+      {/* 5 ranking cards: which one users care about most */}
+      <Section title="ผู้ใช้ให้ความสำคัญกับเรื่องไหนมากที่สุด (การ์ด 5 ใบ)"
+        note="เรียงตามค่าเฉลี่ยระดับความสำคัญที่ผู้ใช้ตั้ง (3 = สำคัญมาก, 2 = กลาง, 1 = น้อย) จากการจัดอันดับที่บันทึกไว้">
+        {!search ? <Empty text="ยังโหลดไม่ได้" /> : Object.keys(search.priority_importance || {}).length === 0 ? <Empty text="ยังไม่มีข้อมูลการจัดอันดับ" /> : (
+          <div style={{ display: "grid", gap: "10px" }}>
+            <div style={label}>จากการจัดอันดับ {search.searches_with_priorities} ครั้ง</div>
+            {Object.entries(search.priority_importance).map(([k, v], i) => (
+              <div key={k} style={{ display: "grid", gridTemplateColumns: "28px minmax(110px, 180px) 1fr 200px", alignItems: "center", gap: "10px", fontSize: "13px" }}>
+                <b style={{ color: i === 0 ? "#1CDCE8" : "#94A3B8" }}>#{i + 1}</b>
+                <span style={{ color: "#e2e8f0" }}>{CARD_LABEL[k] || k}</span>
+                <div style={{ height: "8px", background: "rgba(255,255,255,0.08)", borderRadius: "4px", overflow: "hidden" }}>
+                  <div style={{ width: `${Math.round((v.mean / 3) * 100)}%`, height: "100%", background: "#1CDCE8" }} />
+                </div>
+                <span style={{ color: "#94A3B8", textAlign: "right" }}>เฉลี่ย {v.mean.toFixed(2)}/3 · มาก {v.zone_counts["3"] ?? 0} · กลาง {v.zone_counts["2"] ?? 0} · น้อย {v.zone_counts["1"] ?? 0}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </Section>
 
       {/* SUS */}
       <Section title="แบบสอบถาม SUS ในแอป (/feedback)"
