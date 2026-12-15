@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
 import ResearchPanels from "./ResearchPanels";
+import ConsoleShell, { ConsoleTab } from "./ConsoleShell";
+import StatusPanel from "./StatusPanel";
+import { apiBase } from "../lib/api";
 
 interface FeedbackItem {
   id: number;
@@ -35,10 +37,8 @@ interface SummaryData {
   category_counts?: Record<string, number> | null;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-
-export default function AdminDashboardPage() {
-  const [apiKey, setApiKey] = useState("");
+function FeedbackPanel({ apiKey, refreshSignal }: { apiKey: string; refreshSignal: number }) {
+  const API_BASE = apiBase();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [summary, setSummary] = useState<SummaryData | null>(null);
@@ -80,8 +80,9 @@ export default function AdminDashboardPage() {
   };
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    if (apiKey) fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apiKey, refreshSignal]);
 
   const filteredItems = items.filter((item) => {
     if (activeTab !== "all" && item.kind !== activeTab) return false;
@@ -97,114 +98,13 @@ export default function AdminDashboardPage() {
   });
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: "#0e1014",
-        color: "#f5f1e8",
-        fontFamily: "'Space Grotesk', sans-serif",
-        padding: "24px 20px 80px",
-      }}
-    >
+    <div style={{ color: "#f5f1e8", fontFamily: "inherit" }}>
       <div style={{ maxWidth: "1280px", margin: "0 auto" }}>
-        {/* TOP BAR */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: "16px",
-            marginBottom: "28px",
-            paddingBottom: "16px",
-            borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            <Link
-              href="/"
-              style={{
-                color: "#c9a14a",
-                textDecoration: "none",
-                fontSize: "13px",
-                fontWeight: 600,
-              }}
-            >
-              ← Back to App
-            </Link>
-            <span style={{ color: "#64748B" }}>|</span>
-            <div style={{ display: "flex", alignItems: "baseline", gap: "8px" }}>
-              <span
-                style={{
-                  background: "#c9a14a",
-                  color: "#121419",
-                  padding: "2px 8px",
-                  borderRadius: "4px",
-                  fontSize: "12px",
-                  fontWeight: 800,
-                  fontFamily: "'Oswald', sans-serif",
-                }}
-              >
-                ADMIN
-              </span>
-              <h1
-                style={{
-                  margin: 0,
-                  fontSize: "20px",
-                  fontFamily: "'Oswald', sans-serif",
-                  letterSpacing: "0.5px",
-                  textTransform: "uppercase",
-                  color: "#f5f1e8",
-                }}
-              >
-                User Feedback Dashboard
-              </h1>
-            </div>
+        {!apiKey && (
+          <div style={{ padding: "14px 18px", background: "rgba(28,220,232,0.1)", border: "1px solid rgba(28,220,232,0.4)", borderRadius: "8px", color: "#1CDCE8", fontSize: "13.5px", marginBottom: "24px" }}>
+            ใส่ Admin API Key ที่แถบด้านบนเพื่อดูข้อมูลฟีดแบ็ก
           </div>
-
-          {/* API KEY & REFRESH */}
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-            <input
-              type="password"
-              value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
-              placeholder="Admin API Key"
-              title="Admin API Key"
-              style={{
-                padding: "8px 12px",
-                background: "#181b20",
-                border: "1px solid rgba(255, 255, 255, 0.15)",
-                borderRadius: "6px",
-                color: "#f5f1e8",
-                fontSize: "12px",
-                fontFamily: "monospace",
-                width: "200px",
-              }}
-            />
-            <button
-              type="button"
-              onClick={fetchData}
-              disabled={loading}
-              style={{
-                padding: "8px 16px",
-                background: "#c9a14a",
-                color: "#121419",
-                border: "none",
-                borderRadius: "6px",
-                fontSize: "12.5px",
-                fontWeight: 700,
-                cursor: "pointer",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px",
-              }}
-            >
-              <span>↻</span>
-              <span>{loading ? "Loading..." : "Refresh Data"}</span>
-            </button>
-          </div>
-        </div>
-
+        )}
         {error && (
           <div
             style={{
@@ -288,7 +188,7 @@ export default function AdminDashboardPage() {
               <div style={{ fontSize: "12px", color: "#94A3B8", textTransform: "uppercase" }}>
                 Purchased in Top 3
               </div>
-              <div style={{ fontSize: "28px", fontWeight: 800, color: "#c9a14a", marginTop: "4px" }}>
+              <div style={{ fontSize: "28px", fontWeight: 800, color: "#1CDCE8", marginTop: "4px" }}>
                 {summary.purchased_in_top3_percentage}%
               </div>
               <div style={{ fontSize: "11px", color: "#64748B", marginTop: "4px" }}>
@@ -350,7 +250,7 @@ export default function AdminDashboardPage() {
                     fontSize: "12px",
                     letterSpacing: "1.5px",
                     textTransform: "uppercase",
-                    color: "#c9a14a",
+                    color: "#1CDCE8",
                   }}
                 >
                   DIAGNOSTIC REPORT · ผลคะแนนประเมิน 5 ด้าน
@@ -381,7 +281,7 @@ export default function AdminDashboardPage() {
                 const score = summary.category_averages ? summary.category_averages[dim.key] || 0 : 0;
                 const count = summary.category_counts ? summary.category_counts[dim.key] || 0 : 0;
                 const pct = (score / 5) * 100;
-                const statusColor = score >= 4.0 ? "#34D399" : score >= 3.0 ? "#c9a14a" : score > 0 ? "#F87171" : "#64748B";
+                const statusColor = score >= 4.0 ? "#34D399" : score >= 3.0 ? "#1CDCE8" : score > 0 ? "#F87171" : "#64748B";
                 const statusLabel = score >= 4.0 ? "🟢 ดีมาก (จุดเด่น)" : score >= 3.0 ? "🟡 ปานกลาง" : score > 0 ? "🔴 ควรปรับปรุงเร่งด่วน" : "ยังไม่มีข้อมูล";
 
                 return (
@@ -482,7 +382,7 @@ export default function AdminDashboardPage() {
                   fontSize: "12.5px",
                   fontWeight: 600,
                   cursor: "pointer",
-                  background: activeTab === tab.id ? "#c9a14a" : "rgba(255, 255, 255, 0.05)",
+                  background: activeTab === tab.id ? "#1CDCE8" : "rgba(255, 255, 255, 0.05)",
                   color: activeTab === tab.id ? "#121419" : "#94A3B8",
                   border: "none",
                   transition: "all 0.15s ease",
@@ -577,7 +477,7 @@ export default function AdminDashboardPage() {
                                 ? "#38BDF8"
                                 : item.kind === "unclear_question"
                                 ? "#F59E0B"
-                                : "#c9a14a",
+                                : "#1CDCE8",
                           }}
                         >
                           {item.kind}
@@ -591,7 +491,7 @@ export default function AdminDashboardPage() {
                             <span style={{ color: "#F87171", fontWeight: 700 }}>👎 No</span>
                           )
                         ) : item.rating ? (
-                          <span style={{ color: "#c9a14a", fontWeight: 700 }}>
+                          <span style={{ color: "#1CDCE8", fontWeight: 700 }}>
                             {"★".repeat(item.rating)} ({item.rating}/5)
                           </span>
                         ) : (
@@ -620,7 +520,7 @@ export default function AdminDashboardPage() {
                                     padding: "2px 6px",
                                     borderRadius: "4px",
                                     background: v >= 4 ? "rgba(52, 211, 153, 0.15)" : v >= 3 ? "rgba(201, 161, 74, 0.15)" : "rgba(248, 113, 113, 0.15)",
-                                    color: v >= 4 ? "#34D399" : v >= 3 ? "#c9a14a" : "#F87171",
+                                    color: v >= 4 ? "#34D399" : v >= 3 ? "#1CDCE8" : "#F87171",
                                     border: `1px solid ${v >= 4 ? "rgba(52, 211, 153, 0.3)" : v >= 3 ? "rgba(201, 161, 74, 0.3)" : "rgba(248, 113, 113, 0.3)"}`,
                                   }}
                                 >
@@ -659,7 +559,7 @@ export default function AdminDashboardPage() {
                           <span style={{ color: "#64748B" }}>—</span>
                         )}
                       </td>
-                      <td style={{ padding: "14px 16px", whiteSpace: "nowrap", color: "#c9a14a", fontWeight: 600 }}>
+                      <td style={{ padding: "14px 16px", whiteSpace: "nowrap", color: "#1CDCE8", fontWeight: 600 }}>
                         {item.purchased_car || <span style={{ color: "#64748B", fontWeight: 400 }}>—</span>}
                       </td>
                       <td style={{ padding: "14px 16px", whiteSpace: "nowrap", color: "#94A3B8", fontSize: "11px" }}>
@@ -677,5 +577,25 @@ export default function AdminDashboardPage() {
         )}
       </div>
     </div>
+  );
+}
+
+
+export default function AdminConsolePage() {
+  const [apiKey, setApiKey] = useState("");
+  const [tab, setTab] = useState<ConsoleTab>("status");
+  const [refresh, setRefresh] = useState(0);
+  useEffect(() => {
+    try { setApiKey(sessionStorage.getItem("kc_admin_key") || ""); } catch {}
+  }, []);
+  const saveKey = (k: string) => {
+    setApiKey(k);
+    try { sessionStorage.setItem("kc_admin_key", k); } catch {}
+  };
+  return (
+    <ConsoleShell tab={tab} setTab={setTab} apiKey={apiKey} setApiKey={saveKey} onRefresh={() => setRefresh((n) => n + 1)}>
+      {tab === "status" && <StatusPanel apiKey={apiKey} refreshSignal={refresh} />}
+      {tab === "feedback" && <FeedbackPanel apiKey={apiKey} refreshSignal={refresh} />}
+    </ConsoleShell>
   );
 }

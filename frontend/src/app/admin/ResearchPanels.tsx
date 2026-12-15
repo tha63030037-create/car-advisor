@@ -5,7 +5,7 @@ import React, { useEffect, useState } from "react";
 // Research numbers for the IS report: SUS (in-app questionnaire), result clicks, flow preference.
 // Reads the existing admin endpoints with the same API key as the rest of the admin page.
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+import { apiBase } from "../lib/api";
 
 interface SusSummary {
   respondents: number;
@@ -62,17 +62,17 @@ const big: React.CSSProperties = { fontSize: "28px", fontWeight: 800, color: "#f
 const sub: React.CSSProperties = { fontSize: "11.5px", color: "#64748B", marginTop: "4px", lineHeight: 1.5 };
 const pct = (v: number | null | undefined) => (v === null || v === undefined ? "—" : `${v}%`);
 const num = (v: number | null | undefined, d = 1) => (v === null || v === undefined ? "—" : v.toFixed(d));
-const susColor = (v: number | null) => (v === null ? "#64748B" : v >= 80.3 ? "#34D399" : v >= 68 ? "#c9a14a" : "#F87171");
+const susColor = (v: number | null) => (v === null ? "#64748B" : v >= 80.3 ? "#34D399" : v >= 68 ? "#1CDCE8" : "#F87171");
 
 async function getJSON<T>(path: string, apiKey: string): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, { headers: { "X-API-Key": apiKey } });
+  const res = await fetch(`${apiBase()}${path}`, { headers: { "X-API-Key": apiKey } });
   if (!res.ok) throw new Error(`${path} → ${res.status}`);
   return res.json();
 }
 
 function Section({ title, note, children, actions }: { title: string; note?: string; children: React.ReactNode; actions?: React.ReactNode }) {
   return (
-    <div style={{ background: "#14171c", border: "1px solid rgba(201,161,74,0.3)", borderRadius: "14px", padding: "20px 22px", marginBottom: "22px" }}>
+    <div style={{ background: "#14171c", border: "1px solid rgba(28,220,232,0.3)", borderRadius: "14px", padding: "20px 22px", marginBottom: "22px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: "8px", marginBottom: "14px" }}>
         <div>
           <h3 style={{ margin: 0, fontSize: "17px", color: "#f5f1e8" }}>{title}</h3>
@@ -94,7 +94,7 @@ function Bars({ rows }: { rows: { k: string; v: number; total: number }[] }) {
           <div key={r.k} style={{ display: "grid", gridTemplateColumns: "minmax(120px, 220px) 1fr 70px", alignItems: "center", gap: "10px", fontSize: "13px" }}>
             <span style={{ color: "#e2e8f0" }}>{r.k}</span>
             <div style={{ height: "8px", background: "rgba(255,255,255,0.08)", borderRadius: "4px", overflow: "hidden" }}>
-              <div style={{ width: `${p}%`, height: "100%", background: "#c9a14a" }} />
+              <div style={{ width: `${p}%`, height: "100%", background: "#1CDCE8" }} />
             </div>
             <span style={{ color: "#94A3B8", textAlign: "right" }}>{r.v} ({p}%)</span>
           </div>
@@ -128,10 +128,10 @@ export default function ResearchPanels({ apiKey, tick }: { apiKey: string; tick:
 
   const csv = (path: string) => () => {
     // the CSV endpoints accept ?api_key= so the browser can download directly
-    window.open(`${API_BASE}${path}${path.includes("?") ? "&" : "?"}api_key=${encodeURIComponent(apiKey)}`, "_blank");
+    window.open(`${apiBase()}${path}${path.includes("?") ? "&" : "?"}api_key=${encodeURIComponent(apiKey)}`, "_blank");
   };
   const dlBtn = (path: string) => (
-    <button type="button" onClick={csv(path)} style={{ padding: "6px 12px", background: "transparent", color: "#c9a14a", border: "1px solid rgba(201,161,74,0.5)", borderRadius: "6px", fontSize: "12px", cursor: "pointer" }}>
+    <button type="button" onClick={csv(path)} style={{ padding: "6px 12px", background: "transparent", color: "#1CDCE8", border: "1px solid rgba(28,220,232,0.5)", borderRadius: "6px", fontSize: "12px", cursor: "pointer" }}>
       ⬇ CSV
     </button>
   );
@@ -189,7 +189,7 @@ export default function ResearchPanels({ apiKey, tick }: { apiKey: string; tick:
             )}
             {sus.comments.length > 0 && (
               <details>
-                <summary style={{ cursor: "pointer", fontSize: "13px", color: "#c9a14a" }}>ความเห็นเพิ่มเติม ({sus.comments.length})</summary>
+                <summary style={{ cursor: "pointer", fontSize: "13px", color: "#1CDCE8" }}>ความเห็นเพิ่มเติม ({sus.comments.length})</summary>
                 <ul style={{ margin: "8px 0 0", paddingLeft: "18px", fontSize: "13px", color: "#e2e8f0", lineHeight: 1.6 }}>
                   {sus.comments.map((c, i) => <li key={i}>{c.message} <span style={{ color: "#64748B" }}>(SUS {c.sus} · {c.created_at})</span></li>)}
                 </ul>
@@ -206,8 +206,8 @@ export default function ResearchPanels({ apiKey, tick }: { apiKey: string; tick:
         {!clicks ? <Empty text="ยังโหลดไม่ได้" /> : clicks.total_clicks === 0 ? <Empty text="ยังไม่มีการคลิก" /> : (
           <>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "12px", marginBottom: "16px" }}>
-              <div style={card}><div style={label}>คลิกแรกที่อันดับ 1</div><div style={{ ...big, color: "#c9a14a" }}>{pct(clicks.pct_first_click_rank1)}</div><div style={sub}>จาก {clicks.rankings_with_a_click} ผลจัดอันดับที่มีคลิก</div></div>
-              <div style={card}><div style={label}>คลิกแรกใน Top 3</div><div style={{ ...big, color: "#c9a14a" }}>{pct(clicks.pct_first_click_top3)}</div><div style={sub}>ตัวเลขหลักสำหรับรายงาน</div></div>
+              <div style={card}><div style={label}>คลิกแรกที่อันดับ 1</div><div style={{ ...big, color: "#1CDCE8" }}>{pct(clicks.pct_first_click_rank1)}</div><div style={sub}>จาก {clicks.rankings_with_a_click} ผลจัดอันดับที่มีคลิก</div></div>
+              <div style={card}><div style={label}>คลิกแรกใน Top 3</div><div style={{ ...big, color: "#1CDCE8" }}>{pct(clicks.pct_first_click_top3)}</div><div style={sub}>ตัวเลขหลักสำหรับรายงาน</div></div>
               <div style={card}><div style={label}>ทุกคลิก: อันดับ 1 / Top 3</div><div style={{ ...big, fontSize: "24px" }}>{pct(clicks.pct_clicks_rank1)} / {pct(clicks.pct_clicks_top3)}</div><div style={sub}>Top 5 {pct(clicks.pct_clicks_top5)}</div></div>
               <div style={card}><div style={label}>คลิกทั้งหมด</div><div style={big}>{clicks.total_clicks}</div><div style={sub}>{clicks.unique_sessions} เครื่อง</div></div>
             </div>
