@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kanit:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kanit:wght@400;500;600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap');
 
 /* KUI CAR (คุยคาร์) Design System v2.0 — Light showroom canvas + Midnight Navy dark anchors + Royal Purple/Electric Violet brand + precision Cyan cues */
 :root {
@@ -190,3 +190,7 @@ h1, h2, h3, .page-title { letter-spacing: -.02em; }
   .sh-nav.open { background: #171717; border-bottom: 1px solid #2B2B2B; box-shadow: 0 16px 32px rgba(0,0,0,.4); }
   .sh-nav a.on { background: #2B2B2B; }
 }
+
+/* heavy display headings (carwow-style) */
+.page-title { font-weight: 800; letter-spacing: -.03em; }
+.h2 { font-weight: 800; }

@@ -1169,3 +1169,114 @@
 .cw-dock-label { color: #D0D0D0; }
 .cw-dock-link { color: #fff !important; }
 .cw-dock-sep { color: #777; }
+
+/* =================================================================
+   Full redesign pass — carwow-style layout (black hero, tab panel,
+   heavy headings, gray deal cards, dark band, FAQ)
+   ================================================================= */
+.cw-h2 { margin: 0; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 4.4vw, 52px); line-height: 1.1; letter-spacing: -.03em; color: var(--ink); }
+
+/* hero */
+.cw-hero2 { position: relative; overflow: hidden; background: #171717; color: #fff; padding: clamp(36px, 5vw, 60px) 0 clamp(56px, 6vw, 80px); text-align: center; }
+.cw-hero2-cars { position: absolute; inset: 0; pointer-events: none; }
+.cw-hero2-cars img { position: absolute; top: 24%; width: min(36vw, 480px); opacity: .95; filter: drop-shadow(0 18px 28px rgba(0,0,0,.5)); }
+.cw-hero2-cars .l { left: -9%; }
+.cw-hero2-cars .r { right: -9%; transform: scaleX(-1); }
+.cw-hero2-cars::before, .cw-hero2-cars::after { content: ""; position: absolute; top: 0; bottom: 0; width: 22%; background: #fff; opacity: .06; transform: skewX(-18deg); }
+.cw-hero2-cars::before { left: 6%; } .cw-hero2-cars::after { right: 6%; }
+.cw-hero2-in { position: relative; z-index: 2; }
+.cw-hero2 h1 { margin: 0 auto; max-width: 14ch; font-family: var(--font-display); font-weight: 800; font-size: clamp(40px, 7vw, 84px); line-height: 1.05; letter-spacing: -.035em; display: inline-flex; align-items: center; gap: 16px; }
+.cw-go { display: inline-grid; place-items: center; width: clamp(40px, 5vw, 58px); height: clamp(40px, 5vw, 58px); border-radius: 50%; background: #38C498; color: #171717; text-decoration: none; font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; line-height: 1; padding-bottom: 5px; flex: none; }
+.cw-go:hover { background: #4FD8AE; }
+.cw-hero2-sub { margin: 14px auto 0; font-size: clamp(15px, 1.6vw, 18px); color: #E8E8E8; max-width: 58ch; }
+
+/* tab panel */
+.cw-panel { position: relative; margin: 34px auto 0; max-width: 800px; background: #2E2E2E; border-radius: 22px; box-shadow: 0 24px 60px rgba(0,0,0,.4); text-align: left; }
+.cw-tabs { display: flex; justify-content: center; gap: clamp(14px, 3vw, 32px); border-bottom: 1px solid #444; padding: 0 16px; }
+.cw-tabs button { background: none; border: 0; color: #fff; font: inherit; font-weight: 700; font-size: 17px; padding: 20px 4px 16px; border-bottom: 3px solid transparent; cursor: pointer; }
+.cw-tabs button:hover { color: #1CDCE8; }
+.cw-tabs button.on { border-bottom-color: #fff; }
+.cw-panel-body { padding: 24px clamp(16px, 4vw, 38px) 26px; }
+.cw-panel .cw-search { background: #fff; border-radius: 999px; padding: 4px 4px 4px 24px; display: flex; align-items: center; position: relative; border: 0; }
+.cw-panel .cw-search input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; font-size: 17px; color: #171717; min-height: 52px; }
+.cw-panel .cw-search-btn { flex: none; width: 52px; height: 52px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+.cw-panel-or { margin: 18px 0 0; text-align: center; color: #fff; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; font-size: 16px; }
+.cw-panel .cw-outline-btn, .cw-trend-more .cw-outline-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1.5px solid #fff; color: #fff !important; background: transparent; font-weight: 800; text-decoration: none; }
+.cw-panel .cw-outline-btn:hover { background: #fff; color: #171717 !important; }
+.cw-trend-more .cw-outline-btn { border-color: #171717; color: #171717 !important; }
+.cw-trend-more .cw-outline-btn:hover { background: #171717; color: #fff !important; }
+.cw-panel-links { display: grid; gap: 10px; justify-items: stretch; }
+.cw-panel-links p { margin: 0 0 4px; color: #E8E8E8; }
+.cw-panel-links a:not(.cw-outline-btn) { color: #fff; text-decoration: none; padding: 14px 18px; border-radius: 14px; background: #3A3A3A; font-weight: 600; }
+.cw-panel-links a:not(.cw-outline-btn):hover { background: #444; color: #1CDCE8; }
+.cw-panel-links .cw-outline-btn { justify-self: center; }
+.cw-suggest { color: #171717; }
+
+/* search sits inside hero now: drop the old floating dock offset */
+.cw-pills-sec { padding-top: 28px; }
+
+/* section heading blocks */
+.cw-browse-head { justify-content: center; text-align: center; }
+.cw-browse-head > div { width: 100%; }
+.cw-browse-head .cw-section-sub { text-align: center; }
+.cw-browse-all { display: none; }
+.cw-browse { padding-top: 36px; }
+
+/* browse cards: one row of six warm-gray tiles */
+.cw-cards6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+.cw-card { background: #DEDCD9; border: 0; border-radius: 18px; padding: 12px 12px 14px; }
+.cw-card:hover { background: #D4D2CE; transform: translateY(-3px); }
+.cw-card-top { display: none; }
+.cw-card-stage { height: 92px; }
+.cw-card-stage img { mix-blend-mode: multiply; }
+.cw-card-label { font-weight: 800; font-size: 14.5px; }
+.cw-card-sub { display: none; }
+@media (max-width: 1000px) { .cw-cards6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .cw-cards6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* trending deal cards */
+.cw-trend { padding-top: 56px; }
+.cw-trend-head { text-align: center; margin-bottom: 26px; }
+.cw-trend-head p { margin: 8px 0 0; color: var(--muted); }
+.dc-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.dc { position: relative; display: flex; flex-direction: column; gap: 4px; background: #DEDCD9; border-radius: 20px; padding: 18px 16px 16px; text-decoration: none; color: #171717; transition: transform .2s cubic-bezier(.22,1,.36,1), box-shadow .2s; }
+.dc:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.dc-name { font-weight: 900; font-size: 22px; letter-spacing: -.02em; padding: 0 4px; }
+.dc-tag { font-size: 14px; color: #333; padding: 0 4px; }
+.dc .dc-img { mix-blend-mode: multiply; background: transparent; margin: 8px 0; }
+.dc-price { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; background: #fff; border-radius: 14px; padding: 10px 12px 10px 16px; min-height: 64px; }
+.dc-price span { grid-column: 1; font-size: 12.5px; color: var(--muted); }
+.dc-price b { grid-column: 1; font-size: 20px; font-weight: 800; }
+.dc-price i { grid-column: 2; grid-row: 1 / span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #171717; color: #fff; font-style: normal; font-size: 18px; }
+.dc:hover .dc-price i { background: #1CDCE8; color: #171717; }
+.cw-trend-more { text-align: center; margin: 26px 0 0; }
+@media (max-width: 900px) { .dc-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .dc-row { grid-template-columns: 1fr; } }
+
+/* headings across the home page */
+.home .h2.big { font-family: var(--font-display); font-weight: 800; font-size: clamp(28px, 3.8vw, 44px); letter-spacing: -.03em; line-height: 1.12; }
+
+/* dark editorial band */
+.cw-dark { background: #171717; color: #fff; padding: 24px 0 40px; margin-top: 24px; }
+.cw-dark .h2, .cw-dark h2 { color: #fff; }
+.cw-dark .muted, .cw-dark .sub { color: #CFCFCF; }
+.cw-dark .c5, .cw-dark .steps li { background: #2B2B2B; border-color: #3A3A3A; color: #fff; }
+.cw-dark .c5-h, .cw-dark .steps li span { color: #CFCFCF; }
+.cw-dark .steps li b { color: #1CDCE8; }
+.cw-dark .link { color: #1CDCE8; }
+
+/* FAQ */
+.cw-faq { max-width: 860px; }
+.cw-faq .cw-h2 { margin-bottom: 22px; text-align: left; font-size: clamp(26px, 3.4vw, 40px); }
+.cw-faq details { border-bottom: 1px solid var(--line); }
+.cw-faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 4px; font-weight: 700; font-size: 17px; }
+.cw-faq summary::-webkit-details-marker { display: none; }
+.cw-faq summary::after { content: "⌄"; font-size: 22px; transition: transform .2s; }
+.cw-faq details[open] summary::after { transform: rotate(180deg); }
+.cw-faq details p { margin: 0 4px 18px; color: var(--ink-2); max-width: 70ch; }
+
+@media (max-width: 700px) {
+  .cw-hero2-cars { display: none; }
+  .cw-hero2 { padding-bottom: 60px; }
+  .cw-hero2 h1 { max-width: 12ch; }
+}

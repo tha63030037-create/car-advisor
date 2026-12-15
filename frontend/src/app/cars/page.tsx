@@ -187,9 +187,12 @@ export default function Cars() {
         .preset { flex: none; white-space: nowrap; min-height: 42px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: .12s; }
         .preset:hover { border-color: var(--accent); color: var(--accent); }
         .preset.on { background: var(--accent); border-color: var(--accent); color: #fff; }
-        .filters { display: grid; grid-template-columns: minmax(180px, 1.5fr) repeat(5, minmax(0, 1fr)); align-items: end; gap: 10px; margin-bottom: 14px; }
-        .field { display: grid; gap: 5px; min-width: 0; font-size: 14px; font-weight: 600; }
-        .search, select { width: 100%; min-width: 0; min-height: 46px; border-radius: 10px; border: 1px solid var(--line); padding: 0 10px; font: inherit; font-size: 16px; font-weight: 400; color: var(--ink); background: var(--surface); }
+        .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; background: transparent !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; }
+        .field { display: block; min-width: 0; font-size: 0; line-height: 0; flex: 0 0 auto; }
+        .search-field { flex: 1 1 240px; }
+        .search, select { width: 100%; min-width: 0; min-height: 46px; border-radius: 999px; border: 0; padding: 0 18px; font: inherit; font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--ink); background: #E8E8E8; }
+        .search { background: #fff; border: 1px solid var(--line); font-weight: 400; }
+        select:hover { background: #DEDCD9; }
         .search:focus { outline: 2.5px solid var(--accent); border-color: transparent; }
         .results-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 10px; }
         .count { margin: 0; font-weight: 700; }
@@ -231,11 +234,7 @@ export default function Cars() {
         .t-row-cmp :global(button) { min-height: 38px; }
         .load-more { display: grid; place-items: center; gap: 8px; margin-top: 24px; }
         .load-more p { margin: 0; }
-        @media (max-width: 960px) {
-          .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-          .search-field { grid-column: 1 / -1; }
-        }
-        @media (max-width: 560px) { .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 560px) { .filters { gap: 8px; } .field:not(.search-field) { flex: 1 1 calc(50% - 8px); } }
       `}</style>
     </div>
   );
