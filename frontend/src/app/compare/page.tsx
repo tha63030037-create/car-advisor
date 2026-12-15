@@ -863,7 +863,7 @@ export default function Compare() {
         .slot-card:hover :global(.slot-photo .car-img) { transform: scale(1.03); }
         .slot-fuel { position: absolute; left: 10px; top: 10px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(23,23,23, .82); color: #fff; }
         .slot-fuel.ev { background: var(--accent); }
-        .slot-fuel.hybrid { background: #1B7F5C; }
+        .slot-fuel.hybrid { background: #38C498; color: #171717; }
         .slot-body { padding: 13px 14px 14px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
         .cmp-page :global(.slot-name) { font-size: 17px; font-weight: 700; color: var(--ink); text-decoration: none; line-height: 1.3; }
         .cmp-page :global(.slot-name:hover) { text-decoration: underline; }

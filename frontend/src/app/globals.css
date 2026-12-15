@@ -898,7 +898,7 @@ html, body {
 }
 
 .decide-card__badge.badge-selected {
-  background: linear-gradient(135deg, #10B981, #059669) !important;
+  background: #38C498 !important; color: #171717 !important;
   border-color: transparent !important;
   color: #ffffff !important;
   font-weight: 800 !important;

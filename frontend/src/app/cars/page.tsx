@@ -210,10 +210,10 @@ export default function Cars() {
         .t-name :global(a)::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 20px; }
         .t-tag { margin: 0; font-size: 14px; color: var(--ink-2); }
         .t-badges { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; margin-top: 2px; }
-        .t-score { font-size: 12.5px; font-weight: 800; padding: 3px 9px; border-radius: 6px; background: #B8F5DA; color: #07412B; }
+        .t-score { font-size: 12.5px; font-weight: 800; padding: 3px 9px; border-radius: 6px; background: #85FFE5; color: #171717; }
         .t-chip { font-size: 12.5px; font-weight: 700; padding: 3px 9px; border-radius: 6px; background: #fff; color: var(--ink-2); }
         .t-chip.ev { background: var(--navy); color: var(--kc-cyan, #1CDCE8); }
-        .t-chip.hy { background: #DDF4EA; color: #14543D; }
+        .t-chip.hy { background: #38C498; color: #171717; }
         .cars :global(.t-photo) { position: relative; display: block; padding: 4px 0 8px; overflow: hidden; border-radius: 14px; }
         .cars :global(.tile .car-img) { border-radius: 14px; object-fit: contain; background: transparent; mix-blend-mode: multiply; transition: transform .3s ease; }
         .cars :global(.tile:hover .car-img) { transform: scale(1.04); }

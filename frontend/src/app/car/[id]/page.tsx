@@ -461,7 +461,7 @@ export default function CarPage({ params }: { params: { id: string } }) {
         dt { font-size: 13px; color: var(--muted); }
         dd { margin: 2px 0 0; font-weight: 600; }
         .top-acts { display: flex; flex-wrap: wrap; gap: 8px; }
-        .btn-pick { background: linear-gradient(110deg, #0F9D74, #059669); color: #fff; border: 0; font-weight: 700; cursor: pointer; }
+        .btn-pick { background: #38C498; color: #171717; border: 0; font-weight: 700; cursor: pointer; }
         .selected-banner { margin-bottom: 18px; padding: 16px 20px; border-radius: 20px; background: linear-gradient(135deg, #E8FBF3 0%, #F0FAFB 100%); border: 1.5px solid #0F9D74; display: grid; gap: 12px; }
         .sb-kicker { display: inline-block; font-size: 12px; font-weight: 800; color: #0F9D74; background: #fff; padding: 2px 10px; border-radius: 999px; margin-bottom: 4px; }
         .sb-copy strong { display: block; font-size: 17px; color: #171717; }

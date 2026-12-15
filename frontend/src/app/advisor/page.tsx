@@ -1322,7 +1322,7 @@ export default function Advisor() {
         .adv .act-btn { border-radius: 999px; padding: 8px 15px; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
         .adv .act-btn.cmp { border: 1.5px solid #53DDEA; background: #fff; color: var(--acc); }
         .adv .act-btn.cmp-on { border: 1.5px solid var(--ink); background: var(--ink); color: #fff; }
-        .adv .act-btn.pick { border: 0; background: linear-gradient(110deg, #0F9D74, #059669); color: #fff; }
+        .adv .act-btn.pick { border: 0; background: #38C498; color: #171717; }
         .adv .act-btn:disabled { opacity: .45; cursor: default; }
 
         .adv .mlinks { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; align-items: center; }
