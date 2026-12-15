@@ -450,13 +450,13 @@ export function FlowCompareDetails({
         .fcmp-details { margin-top: 16px; display: grid; gap: 14px; }
         .fcmp-bar { background: #fff; border: 1px solid #E6E8EF; border-radius: 18px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
         .fcmp-bar h3 { margin: 0; font-size: 16px; color: #171717; }
-        .fcmp-diff { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: #171717; background: #F3ECFF; padding: 7px 14px; border-radius: 999px; cursor: pointer; user-select: none; }
+        .fcmp-diff { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: #171717; background: #F0FAFB; padding: 7px 14px; border-radius: 999px; cursor: pointer; user-select: none; }
         .fcmp-diff input { accent-color: #171717; width: 16px; height: 16px; cursor: pointer; }
         .fcmp-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 560px; }
         .fcmp-tbl th { text-align: left; font-size: 12.5px; color: #64748B; font-weight: 700; padding: 8px 10px; border-bottom: 1.5px solid #E6E8EF; }
         .fcmp-tbl td { padding: 9px 10px; border-top: 1px solid #F0F1F5; vertical-align: top; }
         .fcmp-lbl { font-weight: 600; color: #171717; width: 220px; }
-        .fcmp-best { background: #F7F2FF; }
+        .fcmp-best { background: #F5FCFC; }
         .fcmp-val { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
         .fcmp-pill { font-size: 10.5px; font-weight: 800; background: #171717; color: #fff; padding: 1px 7px; border-radius: 999px; }
         .fcmp-est { font-size: 10.5px; font-weight: 700; background: #FCEFD6; color: #8A5D00; padding: 1px 6px; border-radius: 6px; }
@@ -472,7 +472,7 @@ export function FlowCompareDetails({
         @media (max-width: 860px) { .fcmp-revgrid { grid-template-columns: 1fr; } }
         .fcmp-revcard { background: #FAFBFE; border: 1px solid #E6E8EF; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
         .fcmp-revhead { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-        .fcmp-cnt { font-size: 11.5px; font-weight: 700; background: #F3ECFF; color: #171717; padding: 2px 8px; border-radius: 999px; }
+        .fcmp-cnt { font-size: 11.5px; font-weight: 700; background: #F0FAFB; color: #171717; padding: 2px 8px; border-radius: 999px; }
         .fcmp-themes { display: flex; flex-wrap: wrap; gap: 4px; }
         .fcmp-th { font-size: 11.5px; background: #fff; border: 1px solid #E6E8EF; border-radius: 999px; padding: 2px 8px; color: #171717; }
         .fcmp-ths { margin: 0; padding-left: 16px; display: grid; gap: 4px; font-size: 12.5px; }

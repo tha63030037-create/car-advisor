@@ -443,7 +443,7 @@ export default function FloatingRoomChat() {
           width: min(384px, calc(100vw - 24px));
           height: min(540px, calc(100vh - 116px));
           background: #fff;
-          border: 1.5px solid #d9ccff;
+          border: 1.5px solid #53DDEA;
           border-radius: 22px;
           box-shadow: 0 22px 54px rgba(23,23,23, 0.24);
           display: flex;
@@ -518,7 +518,7 @@ export default function FloatingRoomChat() {
           display: flex;
           flex-direction: column;
           gap: 9px;
-          background: #fbfafe;
+          background: #FAFEFE;
         }
         .vroomi-root .vp-row {
           display: flex;
@@ -565,13 +565,13 @@ export default function FloatingRoomChat() {
           font-size: 12px;
           padding: 4px 9px;
           border-radius: 999px;
-          background: #f3ecff;
+          background: #F0FAFB;
           color: #171717 !important;
           text-decoration: none !important;
           font-weight: 600;
         }
         .vroomi-root .vp-links a:hover {
-          background: #e7daff;
+          background: #E1F6F8;
         }
         .vroomi-root .vp-gsrc {
           margin-top: 7px;
@@ -597,7 +597,7 @@ export default function FloatingRoomChat() {
           display: inline-block;
           padding: 0 5px;
           border-radius: 5px;
-          background: #f3ecff;
+          background: #F0FAFB;
           font-size: 11px;
         }
 
@@ -610,7 +610,7 @@ export default function FloatingRoomChat() {
           width: 6px;
           height: 6px;
           border-radius: 50%;
-          background: #b8a6e8;
+          background: #53DDEA;
           animation: vroomiBlink 1s infinite;
         }
         .vroomi-root .vp-typing span:nth-child(2) {
@@ -636,7 +636,7 @@ export default function FloatingRoomChat() {
         }
         .vroomi-root .vp-quick button {
           flex-shrink: 0;
-          border: 1.25px solid #d9ccff;
+          border: 1.25px solid #53DDEA;
           background: #fff;
           color: #171717;
           border-radius: 999px;
@@ -648,7 +648,7 @@ export default function FloatingRoomChat() {
           white-space: nowrap;
         }
         .vroomi-root .vp-quick button:hover {
-          background: #f7f3ff;
+          background: #F5FCFD;
           border-color: #333333;
         }
 

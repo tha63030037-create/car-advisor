@@ -148,7 +148,7 @@ a.credit:hover { text-decoration: underline; }
 .sf-tagline { display: grid; gap: 5px; }
 .sf-vibe { color: #fff; font-size: 13.5px; font-weight: 700; letter-spacing: .01em; }
 .sf-room-note { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: rgba(255, 255, 255, .78); }
-.sf-mascot { width: 24px; height: 24px; border-radius: 50%; object-fit: contain; padding: 1.5px; background: radial-gradient(circle, #171717, #1C1336); border: 1px solid rgba(28,220,232, .65); flex-shrink: 0; }
+.sf-mascot { width: 24px; height: 24px; border-radius: 50%; object-fit: contain; padding: 1.5px; background: radial-gradient(circle, #171717, #1F1F1F); border: 1px solid rgba(28,220,232, .65); flex-shrink: 0; }
 .sf-brand p { margin: 0; max-width: 58ch; line-height: 1.65; }
 .sf-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .sf-cols h3 { margin: 0 0 10px; font-size: 13.5px; font-weight: 700; color: #fff; letter-spacing: .01em; }

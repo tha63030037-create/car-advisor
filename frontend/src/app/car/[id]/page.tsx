@@ -421,18 +421,18 @@ export default function CarPage({ params }: { params: { id: string } }) {
         .price-label { margin: 0 0 3px; font-size: 14px; color: #B4C2DC; }
         .price { font-size: clamp(30px, 3.8vw, 45px); line-height: 1.15; font-weight: 700; margin: 0; letter-spacing: -.4px; }
         .price span { font-size: 16px; font-weight: 500; color: #B4C2DC; }
-        .price-mo { margin: 6px 0 0; color: #D7C2FF; }
+        .price-mo { margin: 6px 0 0; color: #53DDEA; }
         .mo-jump { color: #fff; font-weight: 600; text-decoration: underline; }
         .price-date { margin: 4px 0 0; color: #B4C2DC; }
         .price-fit { display: grid; gap: 6px; padding: 12px 0 14px; border-top: 1px solid rgba(255, 255, 255, .18); font-size: 14px; }
         .pf-head { display: flex; align-items: center; gap: 10px; }
         .pf-head div { display: grid; }
         .pf-av { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle, #171717, #222222); border: 1.5px solid var(--kc-cyan, #1CDCE8); padding: 2px; object-fit: contain; flex-shrink: 0; }
-        .price-fit strong { font-size: 19px; color: #E7DCFF; }
+        .price-fit strong { font-size: 19px; color: #E3F6F8; }
         .price-fit span { font-weight: 600; }
         .price-fit p { margin: 0; color: #E4EAF7; }
         .pf-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 2px; }
-        .pf-link { color: #D7C2FF; font-size: 13px; font-weight: 600; text-decoration: none; }
+        .pf-link { color: #53DDEA; font-size: 13px; font-weight: 600; text-decoration: none; }
         .pf-link:hover { color: #fff; text-decoration: underline; }
         .pf-clear { border: 0; background: none; padding: 0; color: rgba(255, 255, 255, .68); font: inherit; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
         .pf-clear:hover { color: #fff; }
@@ -462,7 +462,7 @@ export default function CarPage({ params }: { params: { id: string } }) {
         dd { margin: 2px 0 0; font-weight: 600; }
         .top-acts { display: flex; flex-wrap: wrap; gap: 8px; }
         .btn-pick { background: linear-gradient(110deg, #0F9D74, #059669); color: #fff; border: 0; font-weight: 700; cursor: pointer; }
-        .selected-banner { margin-bottom: 18px; padding: 16px 20px; border-radius: 20px; background: linear-gradient(135deg, #E8FBF3 0%, #F3ECFF 100%); border: 1.5px solid #0F9D74; display: grid; gap: 12px; }
+        .selected-banner { margin-bottom: 18px; padding: 16px 20px; border-radius: 20px; background: linear-gradient(135deg, #E8FBF3 0%, #F0FAFB 100%); border: 1.5px solid #0F9D74; display: grid; gap: 12px; }
         .sb-kicker { display: inline-block; font-size: 12px; font-weight: 800; color: #0F9D74; background: #fff; padding: 2px 10px; border-radius: 999px; margin-bottom: 4px; }
         .sb-copy strong { display: block; font-size: 17px; color: #171717; }
         .sb-copy p { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
@@ -489,7 +489,7 @@ export default function CarPage({ params }: { params: { id: string } }) {
         .crash-prog { font-size: 14px; font-weight: 600; color: var(--accent-ink); text-decoration: none; }
         .crash-prog:hover { text-decoration: underline; }
         .crash-note { margin: 0; }
-        .award-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; background: #F4EEFF; color: #171717; border: 1px solid rgba(23,23,23, .22); font-size: 12.5px; font-weight: 700; }
+        .award-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; background: #F1FBFC; color: #171717; border: 1px solid rgba(23,23,23, .22); font-size: 12.5px; font-weight: 700; }
         .cost-row.total { font-size: 17px; }
         .cost-row.total b { color: var(--accent); }
         .checks { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }

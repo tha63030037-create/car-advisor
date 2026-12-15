@@ -108,7 +108,7 @@ export function FlowStepper({
         }
         .flow-stepper button.fs-btn:hover,
         .flow-stepper a.fs-btn:hover {
-          background: #f3ecff;
+          background: #F0FAFB;
           color: #171717;
         }
         .flow-stepper .fs-num {
@@ -123,8 +123,8 @@ export function FlowStepper({
           color: #64748b;
         }
         .flow-stepper .fs-item.now .fs-btn {
-          background: #f3ecff;
-          border-color: #d9ccff;
+          background: #F0FAFB;
+          border-color: #53DDEA;
           color: #171717;
           font-weight: 700;
         }
@@ -140,7 +140,7 @@ export function FlowStepper({
           color: #0f9d74;
         }
         .flow-stepper .fs-chat {
-          border: 1.5px solid #d9ccff;
+          border: 1.5px solid #53DDEA;
           background: #fff;
           color: #171717;
           border-radius: 999px;
@@ -153,7 +153,7 @@ export function FlowStepper({
           align-items: center;
         }
         .flow-stepper .fs-chat:hover {
-          background: #f3ecff;
+          background: #F0FAFB;
         }
         @media (max-width: 640px) {
           .flow-stepper {

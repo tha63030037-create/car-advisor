@@ -71,7 +71,7 @@
   font-weight: 800;
   letter-spacing: .16em;
   text-transform: uppercase;
-  background: linear-gradient(90deg, #1CDCE8 0%, #D9C4FF 55%, #FFFFFF 100%);
+  background: linear-gradient(90deg, #1CDCE8 0%, #53DDEA 55%, #FFFFFF 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -106,7 +106,7 @@
   font-family: var(--font-display);
   font-size: clamp(18px, 1.9vw, 23px);
   font-weight: 600;
-  color: #E7DCFF;
+  color: #E3F6F8;
 }
 
 .cw-sub {
@@ -537,7 +537,7 @@
 }
 
 .cw-ghost-link {
-  color: #D7C2FF !important;
+  color: #53DDEA !important;
   text-decoration: none;
   font-weight: 600;
   font-size: 13.5px;
@@ -556,7 +556,7 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #3B2372;
+  background: #16A8B6;
   padding: 1px;
   object-fit: contain;
 }
@@ -573,7 +573,7 @@
   width: 76px;
   height: auto;
   flex-shrink: 0;
-  filter: drop-shadow(0 8px 16px rgba(124, 58, 237, .45));
+  filter: drop-shadow(0 8px 16px rgba(28,220,232, .45));
 }
 
 .cw-ai-text {
@@ -682,7 +682,7 @@
 }
 
 .cw-pill.hi:hover {
-  background: #E5D6FF;
+  background: #DEF5F7;
 }
 
 /* ============================================== 3x2 Premium Automotive Gallery Cards */
@@ -744,7 +744,7 @@
 
 .cw-card:hover {
   transform: translateY(-4px);
-  background: linear-gradient(180deg, #FFFFFF 0%, #F4F0FF 100%);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F3FBFC 100%);
   box-shadow: 0 20px 40px rgba(23,23,23, .10);
   border-color: rgba(23,23,23, .28);
 }
@@ -882,7 +882,7 @@
   border-radius: 999px;
   background: rgba(28,220,232, .24);
   border: 1px solid rgba(28,220,232, .32);
-  color: #E7DCFF;
+  color: #E3F6F8;
   font-size: 12.5px;
   font-weight: 700;
 }
