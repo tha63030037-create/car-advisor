@@ -1296,3 +1296,6 @@
 .cw-hero2-btns .cw-hero-ghost { border:1.5px solid #fff; color:#fff !important; background:transparent; }
 .cw-hero2-btns .cw-hero-ghost:hover { background:#fff; color:#171717 !important; }
 .cw-panel-sec { margin-top:-36px; position:relative; z-index:3; }
+/* tweak: smaller, lighter hero title; panel sits lower */
+.cw-hero2 h1 { font-weight: 700; font-size: clamp(32px, 5vw, 58px); letter-spacing: -.02em; }
+.cw-panel-sec { margin-top: 28px; }
