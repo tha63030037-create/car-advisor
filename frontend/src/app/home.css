@@ -1161,3 +1161,11 @@
 
 /* dark editorial band for "criteria" section (carwow-style contrast block) */
 .home .block:has(.cw-criteria-dark) { }
+
+/* ---- dark search panel (carwow-style) ---- */
+.cw-dock { background: #2E2E2E; color: #fff; border-color: #3A3A3A; box-shadow: 0 22px 54px rgba(0,0,0,.35); }
+.cw-search { background: #fff; border-radius: 999px; }
+.cw-dock-foot { border-top-color: #444; }
+.cw-dock-label { color: #D0D0D0; }
+.cw-dock-link { color: #fff !important; }
+.cw-dock-sep { color: #777; }

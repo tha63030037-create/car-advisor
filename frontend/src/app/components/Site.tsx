@@ -28,7 +28,7 @@ export function SiteHeader() {
       <div className="sh-in">
         <Link href="/" className="sh-logo" aria-label="KUI CAR (คุยคาร์) หน้าแรก">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/kui-car-primary.svg" alt="KUI CAR (คุยคาร์) — AI Car Advisor" className="sh-logo-img" width={126} height={55} />
+          <img src="/brand/kui-car-on-dark.svg" alt="KUI CAR (คุยคาร์) — AI Car Advisor" className="sh-logo-img" width={126} height={55} />
         </Link>
         <nav id="site-navigation" className={`sh-nav ${open ? "open" : ""}`} aria-label="เมนูหลัก">
           {NAV.map((n) => (
