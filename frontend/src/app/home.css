@@ -1319,3 +1319,18 @@
 .cw-hero2-cars img { bottom: clamp(190px, 22vw, 270px); }
 .cw-hero2 { padding-bottom: clamp(190px, 20vw, 250px); }
 .cw-hero2-cars img { bottom: clamp(100px, 12vw, 150px); }
+
+/* balance pass: calmer, consistent headings and section rhythm */
+.cw-h2, .home .h2.big, .home .h2 { font-size: clamp(26px, 3vw, 36px) !important; font-weight: 700 !important; letter-spacing: -.01em !important; line-height: 1.2 !important; }
+.home .sec-sub, .home .sub { font-size: 16px; }
+.cw-dark { padding: 56px 0 64px; margin-top: 56px; }
+.cw-dark .cards5 { grid-template-columns: repeat(6, minmax(0,1fr)); }
+.cw-dark .cards5 .c5 { grid-column: span 2; }
+.cw-dark .cards5 .c5:nth-child(n+4) { grid-column: span 3; }
+.home .bodies { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.home .bodies > * { flex: 0 0 calc(25% - 9px); max-width: calc(25% - 9px); }
+@media (max-width: 900px) {
+  .cw-dark .cards5 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .cw-dark .cards5 .c5, .cw-dark .cards5 .c5:nth-child(n+4) { grid-column: auto; }
+  .home .bodies > * { flex-basis: calc(50% - 6px); max-width: calc(50% - 6px); }
+}
