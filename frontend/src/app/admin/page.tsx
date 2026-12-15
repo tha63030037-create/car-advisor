@@ -217,7 +217,7 @@ export default function AdminDashboardPage() {
               marginBottom: "24px",
             }}
           >
-            ⚠️ {error} — Ensure FastAPI backend is running on {API_BASE}
+            ⚠ {error} — Ensure FastAPI backend is running on {API_BASE}
           </div>
         )}
 
@@ -632,7 +632,7 @@ export default function AdminDashboardPage() {
                         )}
                         {item.email && (
                           <div style={{ fontSize: "11px", color: "#94A3B8", marginTop: "4px" }}>
-                            ✉️ {item.email}
+                            ✉ {item.email}
                           </div>
                         )}
                       </td>

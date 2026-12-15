@@ -308,7 +308,7 @@ export function FlowCompareDetails({
           if (!warn && !miss.length) return <span className="mut">ไม่มีข้อจำกัดเด่นชัด</span>;
           return (
             <ul className="fcmp-ul warn">
-              {warn && <li>⚠️ {warn}</li>}
+              {warn && <li>⚠ {warn}</li>}
               {miss.slice(0, 3).map((f) => <li key={f}>• {formatMissingFeature(f)}</li>)}
             </ul>
           );
@@ -319,7 +319,7 @@ export function FlowCompareDetails({
     return [
       { id: "cost", title: "💰 ราคาและค่าใช้จ่ายจริงในการใช้รถ (ไม่รวมค่าผ่อน)", rows: costRows },
       { id: "body", title: "🚗 มิติตัวรถ พื้นที่ใช้งาน และสมรรถนะ", rows: bodyRows },
-      { id: "safety", title: "🛡️ ความปลอดภัยและระบบช่วยขับ (ADAS)", rows: safetyRows },
+      { id: "safety", title: "🛡 ความปลอดภัยและระบบช่วยขับ (ADAS)", rows: safetyRows },
       { id: "after", title: "🔧 ความอุ่นใจหลังซื้อ จุดเด่น และข้อควรระวัง", rows: afterRows },
     ];
   }, [anyEv, isCityBuyer]);

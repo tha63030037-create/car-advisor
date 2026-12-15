@@ -152,7 +152,7 @@ export const CARDS: { key: Key; label: string; short: string; icon: string; hint
   { key: "lifestyle", label: "การใช้งาน", short: "การใช้งาน", icon: "🧳", hint: "ตัวรถเหมาะกับการใช้งานจริงแค่ไหน" },
   { key: "design", label: "รูปทรงดีไซน์", short: "ดีไซน์", icon: "✨", hint: "ตรงทรงที่ชอบ" },
   { key: "powertrain", label: "ขุมพลัง", short: "ขุมพลัง", icon: "🔌", hint: "น้ำมัน ดีเซล ไฮบริด หรือไฟฟ้า ตามที่อยากได้" },
-  { key: "brand", label: "แบรนด์รถ", short: "แบรนด์", icon: "🏷️", hint: "ตรงแบรนด์ที่ชอบ (ไม่เลือกก็ได้ ทุกคันได้เท่ากัน)" },
+  { key: "brand", label: "แบรนด์รถ", short: "แบรนด์", icon: "🏷", hint: "ตรงแบรนด์ที่ชอบ (ไม่เลือกก็ได้ ทุกคันได้เท่ากัน)" },
 ];
 
 export const CRIT_COLOR: Record<Key, string> = {

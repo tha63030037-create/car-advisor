@@ -38,8 +38,8 @@
   --card-light-ink: #F8FAFC;
   --card-light-line: rgba(255, 255, 255, 0.12);
 
-  --font-display: "Plus Jakarta Sans", "Prompt", sans-serif;
-  --font-body: "Prompt", "Plus Jakarta Sans", sans-serif;
+  --font-display: "KC Emoji", "Plus Jakarta Sans", "Prompt", sans-serif;
+  --font-body: "KC Emoji", "Prompt", "Plus Jakarta Sans", sans-serif;
 
   --radius-lg: 24px;
   --radius-md: 18px;

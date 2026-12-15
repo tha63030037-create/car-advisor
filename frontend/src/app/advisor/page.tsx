@@ -619,12 +619,12 @@ export default function Advisor() {
                 {a.uses.length > 0 && <span className="rpill">🧳 ใช้งาน {a.uses.length} ข้อ</span>}{a.seats7 && <span className="rpill">👥 7 ที่นั่ง</span>}{a.charger === "no" && <span className="rpill">🔌 ชาร์จไม่ได้</span>}
                 {a.fuels.length > 0 && <span className="rpill">🔌 {a.fuels.map((f) => FUEL_CHOICES.find((x) => x.key === f)?.label).join("/")}</span>}
                 {a.bodies.length > 0 && <span className="rpill">🚗 {a.bodies.map((b) => BODY_CHOICES.find((x) => x.key === b)?.label).join("/")}</span>}
-                {a.brands.length > 0 && <span className="rpill">🏷️ {a.brands.join(", ")}</span>}
+                {a.brands.length > 0 && <span className="rpill">🏷 {a.brands.join(", ")}</span>}
               </div>
             </div>
             <div className="res-acts">
               <button type="button" className="sbtn" onClick={() => goToStep(1)}>← กลับแก้ 5 ข้อ</button>
-              <button type="button" className="sbtn pri" onClick={() => setDrawer(true)}>🎛️ ปรับเงื่อนไขสด</button>
+              <button type="button" className="sbtn pri" onClick={() => setDrawer(true)}>🎛 ปรับเงื่อนไขสด</button>
               <button type="button" className="sbtn ghost" onClick={restart}>↺ เริ่มใหม่</button>
             </div>
           </div>
@@ -742,7 +742,7 @@ export default function Advisor() {
                       ...(plugNote ? [plugNote] : []),
                       ...(kidsNote ? [kidsNote] : []),
                       ...r.lifestyle_detail.flatMap((l) => l.missing.map(formatMissingFeature)),
-                      ...(r.safety_warning ? [`⚠️ ${r.safety_warning}`] : []),
+                      ...(r.safety_warning ? [`⚠ ${r.safety_warning}`] : []),
                     ];
                     const why = openWhy === r.id;
                     const inCompare = flowCompareIds.includes(r.id);
@@ -827,7 +827,7 @@ export default function Advisor() {
                                   disabled={!inCompare && compareFull}
                                   onClick={() => toggleCompareCar(r)}
                                 >
-                                  {inCompare ? "✓ เลือกเทียบแล้ว" : "⚖️ เลือกเทียบ"}
+                                  {inCompare ? "✓ เลือกเทียบแล้ว" : "⚖ เลือกเทียบ"}
                                 </button>
                                 <button
                                   type="button"
@@ -915,7 +915,7 @@ export default function Advisor() {
             </div>
             <div className="res-acts">
               <button type="button" className="sbtn" onClick={() => goToStep(2)}>← กลับไปดูอันดับรถ</button>
-              <button type="button" className="sbtn pri" onClick={() => setDrawer(true)}>🎛️ ปรับเงื่อนไขสด</button>
+              <button type="button" className="sbtn pri" onClick={() => setDrawer(true)}>🎛 ปรับเงื่อนไขสด</button>
               <button type="button" className="sbtn ghost" onClick={restart}>↺ เริ่มใหม่</button>
             </div>
           </div>
@@ -1126,7 +1126,7 @@ export default function Advisor() {
         <div className="cmp-tray" role="region" aria-label="รถที่เลือกไว้เทียบในขั้นตอนที่ 3">
           <div className="ct-in">
             <div className="ct-cars">
-              <b>⚖️ เลือกเทียบในขั้นถัดไป ({flowCompareIds.length}/{COMPARE_MAX})</b>
+              <b>⚖ เลือกเทียบในขั้นถัดไป ({flowCompareIds.length}/{COMPARE_MAX})</b>
               {pickedCompareCars.map(({ id, base }) => (
                 <span key={id} className="ct-pill">
                   {base.name}
@@ -1143,7 +1143,7 @@ export default function Advisor() {
                 disabled={flowCompareIds.length < 2}
                 onClick={() => goToStep(3)}
               >
-                ⚖️ เทียบด้วย AI ({flowCompareIds.length} คัน) →
+                ⚖ เทียบด้วย AI ({flowCompareIds.length} คัน) →
               </button>
             </div>
           </div>
@@ -1163,8 +1163,8 @@ export default function Advisor() {
             <details open={a.uses.length > 0}><summary>🧳 การใช้งาน {a.uses.length ? `· ${a.uses.length} ข้อ` : ""}</summary>{UseChips()}</details>
             <details open={a.fuels.length > 0}><summary>🔌 ขุมพลัง {a.fuels.length ? `· ${a.fuels.map((f) => FUEL_CHOICES.find((x) => x.key === f)?.label).join("/")}` : "· อะไรก็ได้"}</summary>{FuelChips()}</details>
             <details open={a.bodies.length > 0}><summary>🚗 ทรงรถ {a.bodies.length ? `· ${a.bodies.length} แบบ` : "· ไหนก็ได้"}</summary>{BodyChips()}</details>
-            <details open={a.brands.length > 0}><summary>🏷️ แบรนด์ {a.brands.length ? `· ${a.brands.join(", ")}` : "· ไม่ยึดติด"}</summary>{BrandChips()}</details>
-            <details><summary>⚖️ น้ำหนักความสำคัญ</summary>{WeightPicker()}</details>
+            <details open={a.brands.length > 0}><summary>🏷 แบรนด์ {a.brands.length ? `· ${a.brands.join(", ")}` : "· ไม่ยึดติด"}</summary>{BrandChips()}</details>
+            <details><summary>⚖ น้ำหนักความสำคัญ</summary>{WeightPicker()}</details>
             <button type="button" className="go wide" onClick={() => setDrawer(false)}>ดูผลลัพธ์</button>
           </div>
         </div>

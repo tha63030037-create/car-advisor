@@ -101,7 +101,7 @@ export default function ChatPage() {
           </div>
           <div className="ch-acts">
             <Link href="/advisor" className="ch-main-btn">🎯 ตอบ 5 ข้อแนะนำรถ</Link>
-            <Link href="/compare" className="ch-sec-btn">⚖️ เทียบรถ</Link>
+            <Link href="/compare" className="ch-sec-btn">⚖ เทียบรถ</Link>
           </div>
         </header>
 

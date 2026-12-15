@@ -79,7 +79,7 @@ const ROWS: GroupDef[] = [
   },
   {
     id: "grp-specs",
-    icon: "🏎️",
+    icon: "🏎",
     group: "สมรรถนะและขนาดตัวรถ",
     rows: [
       { label: "พละกำลังสูงสุด", get: (c) => `${c.horsepower} แรงม้า`, best: "max", value: (c) => c.horsepower, bar: true },
@@ -105,7 +105,7 @@ const ROWS: GroupDef[] = [
   },
   {
     id: "grp-safety",
-    icon: "🛡️",
+    icon: "🛡",
     group: "ความปลอดภัยและระบบช่วยขับ (ADAS)",
     rows: [
       {
@@ -162,7 +162,7 @@ const PRESET_PAIRS: { title: string; tag: string; subtitle: string; ids: number[
   { title: "EV ยอดฮิตงบ 5–8 แสน", tag: "⚡ EV ไฟฟ้า", subtitle: "BYD Dolphin · BYD Atto 3 · GAC Aion Y", ids: [82, 83, 96] },
   { title: "SUV ไฮบริดยอดนิยม", tag: "🔋 ไฮบริด", subtitle: "Corolla Cross · HR-V e:HEV · Haval Jolion", ids: [6, 29, 89] },
   { title: "อีโคคาร์คันแรก 5–6 แสน", tag: "🚗 ประหยัดคุ้ม", subtitle: "Yaris Ativ · Honda City · Nissan Almera", ids: [1, 22, 46] },
-  { title: "PPV 7 ที่นั่งสายลุย", tag: "🏔️ 7 ที่นั่ง", subtitle: "Toyota Fortuner · Isuzu MU-X · Pajero", ids: [12, 55, 193] },
+  { title: "PPV 7 ที่นั่งสายลุย", tag: "🏔 7 ที่นั่ง", subtitle: "Toyota Fortuner · Isuzu MU-X · Pajero", ids: [12, 55, 193] },
 ];
 
 export default function Compare() {
@@ -303,7 +303,7 @@ export default function Compare() {
     const byHp = [...list].sort((a, b) => b.horsepower - a.horsepower);
     if (byHp[0].horsepower > byHp[byHp.length - 1].horsepower) {
       out.push({
-        icon: "🏎️",
+        icon: "🏎",
         label: "พละกำลังแรงสุด",
         winner: byHp[0].name,
         detail: `${byHp[0].horsepower} แรงม้า`,
@@ -315,21 +315,21 @@ export default function Compare() {
     const byWarr = [...list].sort((a, b) => b.warrantyYears - a.warrantyYears);
     if (sameNcapProgram && (byStars[0].crash_stars || 0) > (byStars[byStars.length - 1].crash_stars || 0)) {
       out.push({
-        icon: "🛡️",
+        icon: "🛡",
         label: "ผลทดสอบชนเด่นสุด",
         winner: byStars[0].name,
         detail: `${byStars[0].crash_stars} ดาว (${crashLabel(byStars[0].crash_test)})`,
       });
     } else if (byWarr[0].warrantyYears > byWarr[byWarr.length - 1].warrantyYears) {
       out.push({
-        icon: "🛡️",
+        icon: "🛡",
         label: "รับประกันยาวสุด",
         winner: byWarr[0].name,
         detail: `${byWarr[0].warrantyYears} ปี`,
       });
     } else if (tested.length > 0) {
       out.push({
-        icon: "🛡️",
+        icon: "🛡",
         label: "ผลทดสอบชน (แยกตามมาตรฐาน)",
         winner: tested.map((c) => `${c.name.replace(`${c.brand} `, "")} ${c.crash_stars}★`).join(" · "),
         detail: "ระบุหน่วยงานและปีแยกแต่ละคัน ไม่เทียบดาวข้ามมาตรฐาน NCAP",
@@ -366,7 +366,7 @@ export default function Compare() {
             {list.length > 0 && (
               <>
                 <button type="button" className="hero-btn no-print" onClick={() => window.print()}>
-                  🖨️ พิมพ์คู่มือไปโชว์รูม ({list.length} คัน)
+                  🖨 พิมพ์คู่มือไปโชว์รูม ({list.length} คัน)
                 </button>
                 <button type="button" className="hero-btn no-print" onClick={shareLink}>
                   {copied ? "✓ คัดลอกลิงก์แล้ว!" : "🔗 แชร์หน้านี้"}
@@ -673,7 +673,7 @@ export default function Compare() {
                     <p className="muted small">เปรียบเทียบคำถามสำคัญจากสเปกจริงก่อนเดินเข้าโชว์รูม แยกส่วนคุยกับพนักงานขายและไฟแนนซ์ชัดเจน</p>
                   </div>
                   <button type="button" className="btn btn-primary btn-s no-print" onClick={() => window.print()}>
-                    🖨️ พิมพ์ใบเทียบไปโชว์รูม
+                    🖨 พิมพ์ใบเทียบไปโชว์รูม
                   </button>
                 </div>
                 <div className="cs-grid">

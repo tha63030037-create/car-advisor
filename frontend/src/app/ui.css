@@ -1,4 +1,14 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kanit:wght@400;500;600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap');
+/* Emoji → solid monochrome glyphs (follow text colour). Only fetched when an emoji is on the page. */
+@font-face {
+  font-family: 'KC Emoji';
+  src: url('/fonts/noto-emoji-700.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+1F000-1FAFF, U+26A0-26FF, U+2705, U+2709, U+270A-270D, U+2728, U+2753, U+2764, U+2B50, U+200D;
+}
+
 
 /* KUI CAR (คุยคาร์) Design System v2.0 — Light showroom canvas + Midnight Navy dark anchors + Royal Purple/Electric Violet brand + precision Cyan cues */
 :root {
@@ -25,8 +35,8 @@
   --r-l: var(--kc-radius-lg, 22px);
   --shadow: var(--kc-shadow-card, 0 12px 32px rgba(23,23,23, 0.10));
   --shadow-lg: 0 10px 24px rgba(23,23,23, .09), 0 22px 48px rgba(23,23,23, .12);
-  --font: 'Inter', 'Noto Sans Thai', system-ui, sans-serif;
-  --font-display: 'Inter', 'Kanit', 'Noto Sans Thai', system-ui, sans-serif;
+  --font: 'KC Emoji', 'Inter', 'Noto Sans Thai', system-ui, sans-serif;
+  --font-display: 'KC Emoji', 'Inter', 'Kanit', 'Noto Sans Thai', system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }

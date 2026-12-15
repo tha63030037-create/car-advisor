@@ -253,7 +253,7 @@ export const CarConfiguratorModal: React.FC<Props> = ({ car, isOpen, onClose }) 
                 gap: "6px",
               }}
             >
-              <span>🏎️ 3D WebGL Showroom (หมุน 360° รอบคัน)</span>
+              <span>🏎 3D WebGL Showroom (หมุน 360° รอบคัน)</span>
             </button>
           </div>
 
@@ -552,7 +552,7 @@ export const CarConfiguratorModal: React.FC<Props> = ({ car, isOpen, onClose }) 
                   fontWeight: 600,
                 }}
               >
-                🛡️ Satin Matte
+                🛡 Satin Matte
               </button>
             </div>
           </div>
@@ -635,7 +635,7 @@ export const CarConfiguratorModal: React.FC<Props> = ({ car, isOpen, onClose }) 
                 ✓ แสดงภาพโมเดลตรงรุ่น 100% ({car.name})
               </span>
             )}
-            <span style={{ color: "#38bdf8" }}>⚡️ มาตรฐาน 8K Studio Cyclorama Lighting</span>
+            <span style={{ color: "#38bdf8" }}>⚡ มาตรฐาน 8K Studio Cyclorama Lighting</span>
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>

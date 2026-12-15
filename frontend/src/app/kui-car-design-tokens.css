@@ -13,7 +13,7 @@
   --kc-gradient-brand: linear-gradient(110deg, #171717 0%, #333333 58%, #1CDCE8 100%);
   --kc-gradient-dark: linear-gradient(135deg, #222222 0%, #171717 100%);
 
-  --kc-font-en: 'Inter', 'Arial', sans-serif;
+  --kc-font-en: 'KC Emoji', 'Inter', 'Arial', sans-serif;
   --kc-font-th: 'Kanit', 'Noto Sans Thai', sans-serif;
 
   --kc-radius-sm: 8px;

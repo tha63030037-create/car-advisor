@@ -397,7 +397,7 @@ export const RecommendationRating: React.FC<RecommendationRatingProps> = ({
                 fontWeight: 600,
               }}
             >
-              ⚠️ {errorMessage}
+              ⚠ {errorMessage}
             </p>
           )}
 
