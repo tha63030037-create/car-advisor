@@ -1,6 +1,947 @@
 {
  "source": "Pantip public comments of recent threads; counts and links only, no text or names",
- "fetched": null,
+ "fetched": "2026-12-16",
  "min_owners": 2,
- "families": {}
+ "families": {
+  "BMW|X1": {
+   "cars": [
+    165
+   ],
+   "threads_read": 12,
+   "issues": {
+    "transmission": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43452996#comment19"
+     ]
+    },
+    "leak": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43240334#comment18"
+     ]
+    }
+   }
+  },
+  "BYD|Atto 3": {
+   "cars": [
+    83
+   ],
+   "threads_read": 2,
+   "issues": {
+    "ev_battery": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44301440#comment12"
+     ]
+    },
+    "rust_paint": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44301440#comment12"
+     ]
+    }
+   }
+  },
+  "BYD|Dolphin": {
+   "cars": [
+    82
+   ],
+   "threads_read": 12,
+   "issues": {
+    "ev_battery": {
+     "owners": 3,
+     "links": [
+      "https://pantip.com/topic/44016022#comment10",
+      "https://pantip.com/topic/43946694#comment6"
+     ]
+    },
+    "rust_paint": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43946694#comment6"
+     ]
+    },
+    "brakes": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43946694#comment15"
+     ]
+    }
+   }
+  },
+  "BYD|Seal": {
+   "cars": [
+    84,
+    140,
+    142
+   ],
+   "threads_read": 12,
+   "issues": {
+    "screen": {
+     "owners": 2,
+     "links": [
+      "https://pantip.com/topic/44069904#comment2"
+     ]
+    },
+    "battery12v": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44069904#comment2"
+     ]
+    },
+    "service": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44069904#comment2"
+     ]
+    },
+    "transmission": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43979621#comment2"
+     ]
+    },
+    "ev_battery": {
+     "owners": 3,
+     "links": [
+      "https://pantip.com/topic/43979621#comment4",
+      "https://pantip.com/topic/43951094#comment2"
+     ]
+    }
+   }
+  },
+  "Deepal|S07": {
+   "cars": [
+    92
+   ],
+   "threads_read": 10,
+   "issues": {
+    "service": {
+     "owners": 5,
+     "links": [
+      "https://pantip.com/topic/43371280#comment3",
+      "https://pantip.com/topic/43220732#comment13"
+     ]
+    },
+    "screen": {
+     "owners": 2,
+     "links": [
+      "https://pantip.com/topic/43371280#comment6",
+      "https://pantip.com/topic/43220732#comment13"
+     ]
+    }
+   }
+  },
+  "Ford|Everest": {
+   "cars": [
+    98
+   ],
+   "threads_read": 12,
+   "issues": {
+    "service": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43958365#comment2"
+     ]
+    },
+    "transmission": {
+     "owners": 2,
+     "links": [
+      "https://pantip.com/topic/43625635#comment1"
+     ]
+    }
+   }
+  },
+  "Ford|Ranger": {
+   "cars": [
+    99,
+    100,
+    213
+   ],
+   "threads_read": 12,
+   "issues": {
+    "service": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43821342#comment18"
+     ]
+    }
+   }
+  },
+  "GWM|ORA 5": {
+   "cars": [
+    148,
+    149
+   ],
+   "threads_read": 2,
+   "issues": {
+    "service": {
+     "owners": 2,
+     "links": [
+      "https://pantip.com/topic/44081197#comment4"
+     ]
+    },
+    "ev_battery": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44081197#comment19"
+     ]
+    }
+   }
+  },
+  "Honda|Accord": {
+   "cars": [
+    34
+   ],
+   "threads_read": 12,
+   "issues": {
+    "screen": {
+     "owners": 2,
+     "links": [
+      "https://pantip.com/topic/43761057#comment8",
+      "https://pantip.com/topic/43748024#comment1"
+     ]
+    },
+    "rust_paint": {
+     "owners": 2,
+     "links": [
+      "https://pantip.com/topic/43761057#comment8",
+      "https://pantip.com/topic/43748024#comment1"
+     ]
+    },
+    "battery12v": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43748024#comment1"
+     ]
+    }
+   }
+  },
+  "Honda|CR-V": {
+   "cars": [
+    31
+   ],
+   "threads_read": 12,
+   "issues": {
+    "service": {
+     "owners": 2,
+     "links": [
+      "https://pantip.com/topic/44091160#comment7",
+      "https://pantip.com/topic/44081571#comment29"
+     ]
+    },
+    "transmission": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44081571#comment7"
+     ]
+    },
+    "brakes": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44012042#comment43"
+     ]
+    },
+    "rust_paint": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43953751#comment1"
+     ]
+    }
+   }
+  },
+  "Honda|Civic": {
+   "cars": [
+    25,
+    27
+   ],
+   "threads_read": 12,
+   "issues": {
+    "service": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44004703#comment7"
+     ]
+    }
+   }
+  },
+  "Honda|HR-V": {
+   "cars": [
+    29
+   ],
+   "threads_read": 12,
+   "issues": {
+    "ev_battery": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44181594#comment9"
+     ]
+    },
+    "screen": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44181594#comment10"
+     ]
+    },
+    "rust_paint": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44094417#comment12"
+     ]
+    },
+    "brakes": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44012042#comment43"
+     ]
+    }
+   }
+  },
+  "Isuzu|D-Max": {
+   "cars": [
+    53,
+    54,
+    205,
+    206,
+    207,
+    270
+   ],
+   "threads_read": 12,
+   "issues": {
+    "screen": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43984484#comment6"
+     ]
+    },
+    "leak": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43984484#comment6"
+     ]
+    }
+   }
+  },
+  "Isuzu|MU-X": {
+   "cars": [
+    55
+   ],
+   "threads_read": 12,
+   "issues": {
+    "transmission": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44081571#comment7"
+     ]
+    },
+    "service": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44081571#comment29"
+     ]
+    }
+   }
+  },
+  "Jaecoo|5": {
+   "cars": [
+    156
+   ],
+   "threads_read": 5,
+   "issues": {
+    "rust_paint": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44260156#comment6"
+     ]
+    }
+   }
+  },
+  "MG|HS": {
+   "cars": [
+    79
+   ],
+   "threads_read": 4,
+   "issues": {
+    "transmission": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44271745#comment6"
+     ]
+    }
+   }
+  },
+  "MG|S5": {
+   "cars": [
+    144
+   ],
+   "threads_read": 3,
+   "issues": {
+    "service": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44154007#comment16"
+     ]
+    },
+    "aircon": {
+     "owners": 2,
+     "links": [
+      "https://pantip.com/topic/44043477#comment2"
+     ]
+    },
+    "leak": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44043477#comment2"
+     ]
+    },
+    "rust_paint": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44043477#comment8"
+     ]
+    }
+   }
+  },
+  "MG|ZS": {
+   "cars": [
+    76
+   ],
+   "threads_read": 12,
+   "issues": {
+    "rust_paint": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43234364#comment4"
+     ]
+    },
+    "ev_battery": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/42512320#comment6"
+     ]
+    }
+   }
+  },
+  "Mazda|CX-3": {
+   "cars": [
+    39
+   ],
+   "threads_read": 12,
+   "issues": {
+    "transmission": {
+     "owners": 4,
+     "links": [
+      "https://pantip.com/topic/43643251#comment9",
+      "https://pantip.com/topic/43557251#comment11"
+     ]
+    },
+    "service": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43643251#comment9"
+     ]
+    },
+    "aircon": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43643251#comment15"
+     ]
+    },
+    "leak": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43557251#comment11"
+     ]
+    },
+    "rust_paint": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43557251#comment11"
+     ]
+    }
+   }
+  },
+  "Mazda|CX-30": {
+   "cars": [
+    40
+   ],
+   "threads_read": 12,
+   "issues": {
+    "screen": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43368034#comment1"
+     ]
+    }
+   }
+  },
+  "Mazda|CX-5": {
+   "cars": [
+    41
+   ],
+   "threads_read": 12,
+   "issues": {
+    "service": {
+     "owners": 2,
+     "links": [
+      "https://pantip.com/topic/42623632#comment2",
+      "https://pantip.com/topic/42426268#comment4"
+     ]
+    },
+    "aircon": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/42426268#comment4"
+     ]
+    },
+    "brakes": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/42426268#comment4"
+     ]
+    },
+    "rust_paint": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/42426268#comment4"
+     ]
+    }
+   }
+  },
+  "Mercedes-Benz|S-Class": {
+   "cars": [
+    219
+   ],
+   "threads_read": 1,
+   "issues": {
+    "rust_paint": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43728622#comment8"
+     ]
+    }
+   }
+  },
+  "Mitsubishi|Attrage": {
+   "cars": [
+    61
+   ],
+   "threads_read": 12,
+   "issues": {
+    "aircon": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43074920#comment5"
+     ]
+    },
+    "noise": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43074920#comment5"
+     ]
+    }
+   }
+  },
+  "Mitsubishi|Mirage": {
+   "cars": [
+    194
+   ],
+   "threads_read": 12,
+   "issues": {
+    "aircon": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43074920#comment5"
+     ]
+    },
+    "noise": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43074920#comment5"
+     ]
+    }
+   }
+  },
+  "Mitsubishi|Xpander": {
+   "cars": [
+    59,
+    60
+   ],
+   "threads_read": 12,
+   "issues": {
+    "screen": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43836527#comment2"
+     ]
+    },
+    "ev_battery": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43836527#comment2"
+     ]
+    },
+    "rust_paint": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43191094#comment4"
+     ]
+    },
+    "service": {
+     "owners": 3,
+     "links": [
+      "https://pantip.com/topic/43159150#comment16"
+     ]
+    }
+   }
+  },
+  "Nissan|Almera": {
+   "cars": [
+    46
+   ],
+   "threads_read": 12,
+   "issues": {
+    "rust_paint": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43791670#comment5"
+     ]
+    }
+   }
+  },
+  "Nissan|Navara": {
+   "cars": [
+    49
+   ],
+   "threads_read": 12,
+   "issues": {
+    "aircon": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44263244#comment4",
+      "https://pantip.com/topic/43281485#comment5"
+     ]
+    },
+    "screen": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43281485#comment5"
+     ]
+    },
+    "transmission": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43281485#comment5"
+     ]
+    },
+    "service": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43281485#comment5"
+     ]
+    },
+    "leak": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43236826#comment3"
+     ]
+    }
+   }
+  },
+  "Nissan|X-Trail": {
+   "cars": [
+    195
+   ],
+   "threads_read": 7,
+   "issues": {
+    "screen": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43654422#comment15"
+     ]
+    },
+    "service": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43654422#comment15"
+     ]
+    }
+   }
+  },
+  "Subaru|Forester": {
+   "cars": [
+    68
+   ],
+   "threads_read": 6,
+   "issues": {
+    "aircon": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/42535081#comment9"
+     ]
+    },
+    "leak": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/42535081#comment9"
+     ]
+    }
+   }
+  },
+  "Suzuki|Swift": {
+   "cars": [
+    63
+   ],
+   "threads_read": 12,
+   "issues": {
+    "aircon": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43863443#comment3"
+     ]
+    },
+    "screen": {
+     "owners": 2,
+     "links": [
+      "https://pantip.com/topic/43863443#comment3"
+     ]
+    },
+    "battery12v": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43863443#comment3"
+     ]
+    },
+    "ev_battery": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43863443#comment3"
+     ]
+    },
+    "rust_paint": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43863443#comment3"
+     ]
+    }
+   }
+  },
+  "Tesla|Model 3": {
+   "cars": [
+    9
+   ],
+   "threads_read": 12,
+   "issues": {
+    "ev_battery": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43938383#comment1"
+     ]
+    }
+   }
+  },
+  "Toyota|Alphard": {
+   "cars": [
+    21
+   ],
+   "threads_read": 9,
+   "issues": {
+    "transmission": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43547902#comment3"
+     ]
+    },
+    "service": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43547902#comment3"
+     ]
+    },
+    "rust_paint": {
+     "owners": 2,
+     "links": [
+      "https://pantip.com/topic/43547902#comment3",
+      "https://pantip.com/topic/42816663#comment4"
+     ]
+    }
+   }
+  },
+  "Toyota|Corolla": {
+   "cars": [
+    4,
+    6
+   ],
+   "threads_read": 5,
+   "issues": {
+    "ev_battery": {
+     "owners": 4,
+     "links": [
+      "https://pantip.com/topic/43621561#comment5"
+     ]
+    },
+    "rust_paint": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43621561#comment12"
+     ]
+    }
+   }
+  },
+  "Toyota|Innova": {
+   "cars": [
+    11
+   ],
+   "threads_read": 6,
+   "issues": {
+    "ev_battery": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43077559#comment3"
+     ]
+    },
+    "service": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43077559#comment7"
+     ]
+    },
+    "screen": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/43077559#comment10"
+     ]
+    }
+   }
+  },
+  "Toyota|Yaris": {
+   "cars": [
+    1,
+    2,
+    3,
+    274
+   ],
+   "threads_read": 12,
+   "issues": {
+    "ev_battery": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44305367#comment3"
+     ]
+    },
+    "service": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44305367#comment3"
+     ]
+    },
+    "rust_paint": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44305367#comment3"
+     ]
+    }
+   }
+  },
+  "Volvo|EX30": {
+   "cars": [
+    125
+   ],
+   "threads_read": 5,
+   "issues": {
+    "screen": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44095647#comment8"
+     ]
+    },
+    "aircon": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44050972#comment11"
+     ]
+    }
+   }
+  },
+  "Volvo|XC60": {
+   "cars": [
+    102
+   ],
+   "threads_read": 6,
+   "issues": {
+    "service": {
+     "owners": 4,
+     "links": [
+      "https://pantip.com/topic/42973588#comment2",
+      "https://pantip.com/topic/42663284#comment26"
+     ]
+    },
+    "transmission": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/42973588#comment7"
+     ]
+    },
+    "noise": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/42973588#comment7"
+     ]
+    },
+    "rust_paint": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/42973588#comment7"
+     ]
+    }
+   }
+  },
+  "Volvo|XC90": {
+   "cars": [
+    227
+   ],
+   "threads_read": 1,
+   "issues": {
+    "service": {
+     "owners": 3,
+     "links": [
+      "https://pantip.com/topic/42973588#comment2"
+     ]
+    },
+    "transmission": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/42973588#comment7"
+     ]
+    },
+    "noise": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/42973588#comment7"
+     ]
+    },
+    "rust_paint": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/42973588#comment7"
+     ]
+    }
+   }
+  },
+  "Zeekr|7X": {
+   "cars": [
+    137
+   ],
+   "threads_read": 1,
+   "issues": {
+    "service": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44088225#comment12"
+     ]
+    }
+   }
+  }
+ }
 }
