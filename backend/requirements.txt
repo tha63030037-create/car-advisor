@@ -4,3 +4,4 @@ pydantic>=2.0
 sqlalchemy>=2.0
 httpx>=0.24
 psycopg[binary]>=3.1
+openpyxl>=3.1

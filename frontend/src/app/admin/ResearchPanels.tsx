@@ -16,9 +16,12 @@ interface SusSummary {
   sus_max: number | null;
   sus_band: string | null;
   pct_at_or_above_68: number | null;
-  item_means: { item: number; text: string; positive: boolean; mean: number | null }[];
+  item_means: { item: number; text: string; positive: boolean; mean: number | null; counts?: Record<string, number> }[];
   trust_mean: number | null;
   understand_mean: number | null;
+  trust_counts?: Record<string, number>;
+  understand_counts?: Record<string, number>;
+  respondents_table?: { no: number; created_at: string | null; flow_used: string; sus: number[]; sus_score: number; trust: number | null; understand: number | null; message: string }[];
   by_flow_used: Record<string, { n: number; sus_mean: number }>;
   comments: { created_at: string | null; sus: number; message: string }[];
 }
@@ -111,6 +114,118 @@ function Bars({ rows }: { rows: { k: string; v: number; total: number }[] }) {
   );
 }
 
+const Q11_TEXT = "ฉันเชื่อว่ารถที่ KUI CAR แนะนำ เหมาะกับงบและการใช้งานของฉันจริง";
+const Q12_TEXT = "ฉันเข้าใจว่าทำไมรถแต่ละคันได้คะแนนเท่านั้น";
+
+const th: React.CSSProperties = { padding: "8px 8px", background: "#1f2a44", color: "#f5f1e8", fontWeight: 700, fontSize: "12px", textAlign: "center", borderBottom: "1px solid rgba(255,255,255,0.1)", whiteSpace: "nowrap", position: "sticky", top: 0 };
+const td: React.CSSProperties = { padding: "7px 8px", fontSize: "12.5px", color: "#e2e8f0", textAlign: "center", borderBottom: "1px solid rgba(255,255,255,0.06)" };
+
+// 1-5 answer cell: green = good answer, red = bad (flipped for the negative SUS items)
+function answerBg(v: number | null | undefined, positive: boolean) {
+  if (v === null || v === undefined) return "transparent";
+  const good = positive ? v : 6 - v;
+  return good >= 4 ? "rgba(52,211,153,0.22)" : good >= 3 ? "rgba(250,204,21,0.16)" : "rgba(248,113,113,0.22)";
+}
+
+function verdict(mean: number | null, positive: boolean) {
+  if (mean === null) return { t: "—", c: "#64748B" };
+  const good = positive ? mean : 6 - mean;
+  return good >= 4 ? { t: "ดี", c: "#34D399" } : good >= 3 ? { t: "กลาง ๆ", c: "#FACC15" } : { t: "ควรปรับปรุง", c: "#F87171" };
+}
+
+function ItemTable({ sus }: { sus: SusSummary }) {
+  const rows = [
+    ...sus.item_means.map((it) => ({ no: it.item, text: it.text, positive: it.positive, counts: it.counts || {}, mean: it.mean, extra: false })),
+    { no: 11, text: Q11_TEXT, positive: true, counts: sus.trust_counts || {}, mean: sus.trust_mean, extra: true },
+    { no: 12, text: Q12_TEXT, positive: true, counts: sus.understand_counts || {}, mean: sus.understand_mean, extra: true },
+  ];
+  const maxCount = Math.max(1, ...rows.flatMap((r) => [1, 2, 3, 4, 5].map((k) => r.counts[String(k)] || 0)));
+  return (
+    <div style={{ overflowX: "auto", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "10px", marginBottom: "16px" }}>
+      <table style={{ width: "100%", borderCollapse: "collapse", minWidth: "760px" }}>
+        <thead>
+          <tr>
+            <th style={th}>ข้อ</th>
+            <th style={{ ...th, textAlign: "left" }}>คำถาม</th>
+            {[1, 2, 3, 4, 5].map((k) => <th key={k} style={th}>ตอบ {k}</th>)}
+            <th style={th}>ค่าเฉลี่ย</th>
+            <th style={th}>ผล</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => {
+            const v = verdict(r.mean, r.positive);
+            return (
+              <tr key={r.no} style={r.extra ? { background: "rgba(28,220,232,0.04)" } : undefined}>
+                <td style={{ ...td, fontWeight: 700, color: r.positive ? "#34D399" : "#F87171" }}>{r.no}</td>
+                <td style={{ ...td, textAlign: "left", lineHeight: 1.5 }}>
+                  {r.text}
+                  <span style={{ marginLeft: "6px", fontSize: "11px", color: "#64748B" }}>{r.extra ? "(นอก SUS)" : r.positive ? "(เชิงบวก)" : "(เชิงลบ ยิ่งต่ำยิ่งดี)"}</span>
+                </td>
+                {[1, 2, 3, 4, 5].map((k) => {
+                  const c = r.counts[String(k)] || 0;
+                  return <td key={k} style={{ ...td, background: c ? `rgba(28,220,232,${0.08 + 0.4 * (c / maxCount)})` : "transparent", color: c ? "#f5f1e8" : "#475569" }}>{c}</td>;
+                })}
+                <td style={{ ...td, fontWeight: 800, background: answerBg(r.mean === null ? null : Math.round(r.mean), r.positive) }}>{num(r.mean, 2)}</td>
+                <td style={{ ...td, color: v.c, fontWeight: 700, whiteSpace: "nowrap" }}>{v.t}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function RespondentTable({ sus }: { sus: SusSummary }) {
+  const rows = sus.respondents_table || [];
+  if (!rows.length) return null;
+  return (
+    <div style={{ overflow: "auto", maxHeight: "460px", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "10px", marginBottom: "14px" }}>
+      <table style={{ width: "100%", borderCollapse: "collapse", minWidth: "980px" }}>
+        <thead>
+          <tr>
+            <th style={th}>#</th>
+            <th style={th}>วันที่ส่ง</th>
+            <th style={th}>วิธีที่ใช้</th>
+            {Array.from({ length: 10 }, (_, i) => (
+              <th key={i} style={{ ...th, background: i % 2 === 0 ? "#1d4d3a" : "#5a2328" }}>ข้อ {i + 1}</th>
+            ))}
+            <th style={th}>SUS</th>
+            <th style={th}>ข้อ 11</th>
+            <th style={th}>ข้อ 12</th>
+            <th style={{ ...th, textAlign: "left" }}>ความเห็น</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.no}>
+              <td style={{ ...td, color: "#94A3B8" }}>{r.no}</td>
+              <td style={{ ...td, whiteSpace: "nowrap", color: "#94A3B8" }}>{r.created_at || "—"}</td>
+              <td style={{ ...td, whiteSpace: "nowrap" }}>{USED_LABEL[r.flow_used] || r.flow_used}</td>
+              {r.sus.map((v, i) => <td key={i} style={{ ...td, background: answerBg(v, i % 2 === 0), fontWeight: 600 }}>{v}</td>)}
+              <td style={{ ...td, fontWeight: 800, color: susColor(r.sus_score) }}>{num(r.sus_score)}</td>
+              <td style={{ ...td, background: answerBg(r.trust, true) }}>{r.trust ?? "—"}</td>
+              <td style={{ ...td, background: answerBg(r.understand, true) }}>{r.understand ?? "—"}</td>
+              <td style={{ ...td, textAlign: "left", minWidth: "200px", color: "#cbd5e1" }}>{r.message || ""}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colSpan={3} style={{ ...td, fontWeight: 700, color: "#1CDCE8" }}>ค่าเฉลี่ย</td>
+            {sus.item_means.map((it) => <td key={it.item} style={{ ...td, fontWeight: 700 }}>{num(it.mean, 2)}</td>)}
+            <td style={{ ...td, fontWeight: 800, color: susColor(sus.sus_mean) }}>{num(sus.sus_mean)}</td>
+            <td style={{ ...td, fontWeight: 700 }}>{num(sus.trust_mean, 2)}</td>
+            <td style={{ ...td, fontWeight: 700 }}>{num(sus.understand_mean, 2)}</td>
+            <td style={td} />
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  );
+}
+
 function Empty({ text }: { text: string }) {
   return <div style={{ ...sub, fontSize: "13px", padding: "6px 0" }}>{text}</div>;
 }
@@ -145,6 +260,14 @@ export default function ResearchPanels({ apiKey, tick }: { apiKey: string; tick:
     </button>
   );
 
+  const xlsBtn = (path: string) => (
+    <div style={{ display: "flex", gap: "8px" }}>
+      <button type="button" onClick={csv(path)} style={{ padding: "6px 14px", background: "#1CDCE8", color: "#0b0d10", border: "none", borderRadius: "6px", fontSize: "12px", fontWeight: 700, cursor: "pointer" }}>
+        ⬇ รายงาน Excel
+      </button>
+    </div>
+  );
+
   if (!apiKey) return null;
 
   return (
@@ -176,7 +299,7 @@ export default function ResearchPanels({ apiKey, tick }: { apiKey: string; tick:
       {/* SUS */}
       <Section title="แบบสอบถาม SUS ในแอป (/feedback)"
         note="คะแนน SUS 0–100 (Brooke 1996) · เกณฑ์อ่านผล: 68 = ค่าเฉลี่ยทั่วไป, 80.3+ = เกรด A, ต่ำกว่า 51 = เกรด F (Sauro 2011) · นับคำตอบล่าสุดต่อเครื่อง"
-        actions={dlBtn("/api/feedback/sus")}>
+        actions={<div style={{ display: "flex", gap: "8px" }}>{xlsBtn("/api/feedback/sus/xlsx")}{dlBtn("/api/feedback/sus")}</div>}>
         {!sus ? <Empty text="ยังโหลดไม่ได้" /> : sus.respondents === 0 ? <Empty text="ยังไม่มีผู้ตอบ" /> : (
           <>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: "12px", marginBottom: "16px" }}>
@@ -201,16 +324,14 @@ export default function ResearchPanels({ apiKey, tick }: { apiKey: string; tick:
                 <div style={sub}>ค่าเฉลี่ยสเกล 1–5</div>
               </div>
             </div>
-            <div style={{ ...label, marginBottom: "6px" }}>ค่าเฉลี่ยรายข้อ (ข้อคี่ยิ่งสูงยิ่งดี · ข้อคู่เป็นข้อเชิงลบ ยิ่งต่ำยิ่งดี)</div>
-            <div style={{ display: "grid", gap: "4px", marginBottom: "14px" }}>
-              {sus.item_means.map((it) => (
-                <div key={it.item} style={{ display: "grid", gridTemplateColumns: "28px 1fr 60px", gap: "8px", fontSize: "12.5px", color: "#cbd5e1" }}>
-                  <span style={{ color: it.positive ? "#34D399" : "#F87171" }}>{it.item}</span>
-                  <span>{it.text}</span>
-                  <span style={{ textAlign: "right", fontWeight: 700 }}>{num(it.mean, 2)}</span>
-                </div>
-              ))}
-            </div>
+            <div style={{ ...label, marginBottom: "6px" }}>ตารางคะแนนรายข้อ: มีกี่คนตอบแต่ละระดับ (1 = ไม่เห็นด้วยอย่างยิ่ง … 5 = เห็นด้วยอย่างยิ่ง)</div>
+            <ItemTable sus={sus} />
+            {(sus.respondents_table || []).length > 0 && (
+              <>
+                <div style={{ ...label, marginBottom: "6px" }}>คะแนนรายคน (หัวเขียว = ข้อเชิงบวก ยิ่งสูงยิ่งดี · หัวแดง = ข้อเชิงลบ ยิ่งต่ำยิ่งดี · ช่องเขียว = คำตอบดี, แดง = คำตอบไม่ดี)</div>
+                <RespondentTable sus={sus} />
+              </>
+            )}
             {Object.keys(sus.by_flow_used).length > 0 && (
               <div style={{ ...sub, fontSize: "12.5px", marginBottom: "10px" }}>
                 SUS แยกตามวิธีที่ใช้: {Object.entries(sus.by_flow_used).map(([k, v]) => `${USED_LABEL[k] || k} ${v.sus_mean} (n=${v.n})`).join(" · ")}

@@ -7,9 +7,16 @@ Reading the mean (Sauro 2011; Bangor, Kortum & Miller 2009): 68 = average of ~50
 80.3+ = top 10% (grade A), below 51 = bottom 15% (grade F).
 """
 import csv
+import datetime
 import io
 import statistics
 from typing import List, Optional
+
+Q11_TH = "ฉันเชื่อว่ารถที่ KUI CAR แนะนำ เหมาะกับงบและการใช้งานของฉันจริง"
+Q12_TH = "ฉันเข้าใจว่าทำไมรถแต่ละคันได้คะแนนเท่านั้น"
+FLOW_TH = {"quick": "3 คำถามหลัก", "steps": "ทีละข้อ", "chat": "แชท", "manual": "ตอบเอง", "both": "ทั้งสองแบบ",
+           "compare": "หน้าเทียบรถ", "unknown": "ไม่ระบุ"}
+TH_TZ = datetime.timezone(datetime.timedelta(hours=7))
 
 SUS_ITEMS_TH = [
     "ฉันคิดว่าอยากใช้ KUI CAR บ่อย ๆ เวลาหาข้อมูลซื้อรถ",
@@ -86,19 +93,42 @@ def summarize(rows):
         "benchmark": {"average": 68, "grade_a": 80.3, "grade_f_below": 51},
         "item_means": [
             {"item": i + 1, "text": SUS_ITEMS_TH[i], "positive": i % 2 == 0,
-             "mean": _mean([a["sus"][i] for _, a in parsed])}
+             "mean": _mean([a["sus"][i] for _, a in parsed]),
+             "counts": _counts([a["sus"][i] for _, a in parsed])}
             for i in range(10)
+        ],
+        "trust_counts": _counts([a["trust"] for _, a in parsed]),
+        "understand_counts": _counts([a["understand"] for _, a in parsed]),
+        "respondents_table": [
+            {"no": i + 1, "created_at": _th_time(r.created_at), "flow_used": flow_of(r),
+             "sus": a["sus"], "sus_score": sus_score(a["sus"]), "trust": a["trust"],
+             "understand": a["understand"], "message": r.message or ""}
+            for i, (r, a) in enumerate(sorted(parsed, key=lambda p: (p[0].created_at or 0, p[0].id or 0)))
         ],
         "trust_mean": _mean([a["trust"] for _, a in parsed]),
         "understand_mean": _mean([a["understand"] for _, a in parsed]),
         "by_flow_used": _by_flow(parsed),
         "comments": [
-            {"created_at": r.created_at.strftime("%Y-%m-%d %H:%M") if r.created_at else None,
+            {"created_at": _th_time(r.created_at),
              "sus": sus_score(a["sus"]), "message": r.message}
             for r, a in sorted(parsed, key=lambda p: p[0].created_at or 0, reverse=True)
             if (r.message or "").strip()
         ][:50],
     }
+
+
+def _counts(vals):
+    """How many people picked 1..5 for one item."""
+    return {str(k): sum(1 for v in vals if v == k) for k in range(1, 6)}
+
+
+def _th_time(dt) -> Optional[str]:
+    """Stored times are UTC; show Thai time (UTC+7) in the admin page and the Excel report."""
+    if not dt:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=datetime.timezone.utc)
+    return dt.astimezone(TH_TZ).strftime("%Y-%m-%d %H:%M")
 
 
 def flow_of(row) -> str:

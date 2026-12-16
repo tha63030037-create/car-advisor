@@ -78,3 +78,39 @@ def test_sus_validation_and_admin_lock():
 def test_empty_summary():
     s = client.get("/api/feedback/sus/summary", headers=KEY).json()
     assert s["respondents"] == 0 and s["sus_mean"] is None and s["sus_band"] is None
+
+
+def test_sus_summary_has_per_item_table():
+    send("a", BEST, trust=5, understand=4, message="ดีมาก")
+    send("b", NEUTRAL, trust=3, understand=3)
+    s = client.get("/api/feedback/sus/summary", headers=KEY).json()
+    assert s["item_means"][0]["counts"] == {"1": 0, "2": 0, "3": 1, "4": 0, "5": 1}
+    assert s["trust_counts"]["5"] == 1 and s["understand_counts"]["3"] == 1
+    t = s["respondents_table"]
+    assert [r["no"] for r in t] == [1, 2] and t[0]["sus"] == BEST and t[0]["sus_score"] == 100.0
+    assert t[0]["message"] == "ดีมาก"
+
+
+def test_sus_excel_report():
+    import io
+    from openpyxl import load_workbook
+    send("a", WORST)
+    send("a", BEST, trust=5, understand=5, message="ใช้ง่ายดี", flow_used="chat")
+    send("b", NEUTRAL, flow_used="manual")
+    r = client.get("/api/feedback/sus/xlsx", headers=KEY)
+    assert r.status_code == 200 and "spreadsheetml" in r.headers["content-type"]
+    wb = load_workbook(io.BytesIO(r.content))
+    assert wb.sheetnames == ["สรุป", "คะแนนรายคน", "คะแนนรายข้อ", "ความเห็น", "ข้อมูลดิบ"]
+    per = wb["คะแนนรายคน"]
+    assert per["A4"].value == "ลำดับ" and per["D4"].value == "ข้อ 1" and per["N4"].value == "คะแนน SUS"
+    assert per["N5"].value == 100.0 and per["N6"].value == 50.0  # latest answer per browser only
+    assert per["N7"].value.startswith("=AVERAGE(")
+    items = wb["คะแนนรายข้อ"]
+    assert items["A5"].value == 1 and items["H5"].value == 1 and items["A16"].value == 12
+    assert wb["ข้อมูลดิบ"].max_row == 4  # header + 3 submissions
+    assert client.get("/api/feedback/sus/xlsx").status_code == 401
+
+
+def test_sus_excel_report_empty():
+    r = client.get("/api/feedback/sus/xlsx", headers=KEY)
+    assert r.status_code == 200 and r.content[:2] == b"PK"
