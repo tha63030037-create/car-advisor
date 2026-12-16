@@ -723,7 +723,7 @@ export default function Advisor() {
                   />
                   <div className="rl-top">
                     <span>เลือกเทียบได้สูงสุด {COMPARE_MAX} คัน แล้วกด <b>“เทียบด้วย AI”</b> ด้านล่าง หรือกด <b>“✅ เลือกคันนี้”</b> ไปดูคู่มือโชว์รูมทันที</span>
-                    <button type="button" className="survey-pill" onClick={() => setSurveyOpen(true)}>📝 ประเมินระบบ (SUS 2 นาที)</button>
+                    <button type="button" className="survey-pill" onClick={() => setSurveyOpen(true)}>📝 ทำแบบประเมิน 2 นาที</button>
                   </div>
 
                   {results.map((r) => {
@@ -1170,11 +1170,11 @@ export default function Advisor() {
             <div className="sv-head">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/mascot/room-avatar.png" alt="" width={40} height={40} />
-              <div><b>รูมขอเวลา 2 นาทีนะครับ</b><span>ช่วยประเมินความง่ายในการใช้งาน KUI CAR (ไม่เก็บชื่อ)</span></div>
+              <div><b>รูมขอเวลา 2 นาทีนะครับ</b><span>บอกหน่อยว่าเว็บนี้ใช้ง่ายแค่ไหน (ไม่เก็บชื่อ)</span></div>
               <button type="button" className="sv-x" aria-label="ปิด" onClick={() => setSurveyOpen(false)}>✕</button>
             </div>
             <div className="sv-body">
-              <p>แบบประเมินความง่ายในการใช้งาน (SUS) 10 ข้อ + อีก 2 ข้อสั้น ๆ ใช้เวลาราว 2 นาที</p>
+              <p>12 ข้อสั้น ๆ ส่วนใหญ่แค่กด 1–5 คำตอบของคุณช่วยให้รูมรู้ว่าต้องปรับตรงไหน และเป็นข้อมูลจริงในงานวิจัยของนักศึกษา NIDA</p>
               <p className="sv-note">เปิดในแท็บใหม่ ผลแนะนำรถในหน้านี้ยังอยู่ครบ</p>
             </div>
             <div className="sv-foot">
