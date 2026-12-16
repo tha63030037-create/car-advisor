@@ -564,7 +564,7 @@ export default function Advisor() {
               <div className="sub">คนนั่งประจำกี่คน</div>
               <div className="chips">
                 <button type="button" className={`chip ${a.seats7 === false ? "on" : ""}`} onClick={() => setA((x) => ({ ...x, seats7: false }))}>ไม่เกิน 5 คน</button>
-                <button type="button" className={`chip ${a.seats7 ? "on" : ""}`} onClick={() => setA((x) => ({ ...x, seats7: true }))}>6 คนขึ้นไป (เอาเฉพาะ 7 ที่นั่ง)</button>
+                <button type="button" className={`chip ${a.seats7 ? "on" : ""}`} onClick={() => setA((x) => ({ ...x, seats7: true }))}>6 คนขึ้นไป</button>
               </div>
             </div>
 
