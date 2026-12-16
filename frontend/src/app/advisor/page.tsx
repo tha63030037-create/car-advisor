@@ -16,7 +16,7 @@ import { CloseCall } from "../components/CloseCall";
 import { FlowCompareDetails } from "../components/FlowCompareDetails";
 import { FlowStepper } from "../components/FlowStepper";
 import {
-  baht, BODY_TH, CARDS, CarDetail, clearLastCriteria, COMPARE_MAX, CompareExplainResponse,
+  baht, BODY_TH, CARDS, CarDetail, clearLastCriteria, COMPARE_MAX, CompareExplainResponse, readCompareIds, useCompare,
   CRIT_COLOR, ExplainResponse, formatMissingFeature, FUEL_TH, getJSON, Key, loadLastCriteria,
   logResultClick, postJSON, RecommendResponse as Resp, Result, ResultClickAction,
   saveLastCriteria, SearchSource, searchLogHeaders, SOURCE_KIND_TH, Zone,
@@ -58,7 +58,10 @@ export default function Advisor() {
   const [anyPicked, setAnyPicked] = useState<AnyKey[]>([]); // "anything is fine" tapped by the buyer
   const [stretchPicked, setStretchPicked] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [flowCompareIds, setFlowCompareIds] = useState<number[]>([]);
+  // Compare list is shared app-wide (/cars, /car/[id], /compare) so picks carry over between pages
+  const cmp = useCompare();
+  const flowCompareIds = cmp.ids;
+  const setFlowCompareIds = cmp.setAll;
   const [compareAngle, setCompareAngle] = useState<AngleKey>("front34");
   const [aiCompare, setAiCompare] = useState<CompareExplainResponse | null>(null);
   const [aiCompareBusy, setAiCompareBusy] = useState(false);
@@ -97,7 +100,7 @@ export default function Advisor() {
 
     let restoredA = EMPTY;
     let restoredZones = DEFAULT_ZONES;
-    let restoredCompare: number[] = [];
+    const restoredCompare = readCompareIds();
     let restoredPicked: Key[] = [];
     let restoredAny: AnyKey[] = [];
     let restoredStretch = false;
@@ -109,9 +112,6 @@ export default function Advisor() {
         const parsed = JSON.parse(raw);
         if (parsed?.a) restoredA = { ...EMPTY, ...parsed.a };
         if (parsed?.zones) restoredZones = { ...DEFAULT_ZONES, ...parsed.zones };
-        if (Array.isArray(parsed?.flowCompareIds)) {
-          restoredCompare = parsed.flowCompareIds.filter((n: unknown) => typeof n === "number" && n > 0).slice(0, COMPARE_MAX);
-        }
         if (parsed?.step === 2 || parsed?.step === 3) savedStep = parsed.step;
         if (Array.isArray(parsed?.anyPicked)) restoredAny = ANY_KEYS.filter((k) => parsed.anyPicked.includes(k));
         restoredStretch = parsed?.stretchPicked === true;
@@ -154,7 +154,6 @@ export default function Advisor() {
     setPicked(restoredPicked);
     setAnyPicked(restoredAny);
     setStretchPicked(restoredStretch);
-    setFlowCompareIds(restoredCompare);
     setStep(targetStep);
     hasBudgetRef.current = validBudget;
     flowCompareRef.current = restoredCompare;
@@ -179,9 +178,9 @@ export default function Advisor() {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      window.sessionStorage.setItem(ADVISOR_STATE_KEY, JSON.stringify({ a, zones, step, flowCompareIds, picked, anyPicked, stretchPicked }));
+      window.sessionStorage.setItem(ADVISOR_STATE_KEY, JSON.stringify({ a, zones, step, picked, anyPicked, stretchPicked }));
     } catch { /* ignore storage errors */ }
-  }, [hydrated, a, zones, step, flowCompareIds, picked, anyPicked, stretchPicked]);
+  }, [hydrated, a, zones, step, picked, anyPicked, stretchPicked]);
 
   const goToStep = (next: 1 | 2 | 3) => {
     const valid: 1 | 2 | 3 =
@@ -365,7 +364,7 @@ export default function Advisor() {
   const toggleCompareCar = (r: Result) => {
     const exists = flowCompareIds.includes(r.id);
     if (!exists && flowCompareIds.length >= COMPARE_MAX) return;
-    setFlowCompareIds((prev) => (prev.includes(r.id) ? prev.filter((id) => id !== r.id) : [...prev, r.id]));
+    cmp.toggle(r.id);
     if (!exists) clickResult(r, "compare");
   };
 

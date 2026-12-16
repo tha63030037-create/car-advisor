@@ -9,7 +9,7 @@ import { FlowStepper } from "../../components/FlowStepper";
 import { CompareButton, crashLabel, Stars } from "../../components/Site";
 import {
   ADAS_TH, NOT_VERIFIED, priceSourceText, unv, baht, BODY_TH, CarDetail, CARDS, clearLastCriteria, CRIT_COLOR, formatMissingFeature, FUEL_TH, getJSON, loadLastCriteria, logResultClick, parseCredit, postJSON,
-  RecommendResponse, Result,
+  RecommendResponse, Result, useCompare,
 } from "../../lib/api";
 import { recommendationReason } from "../../lib/recommendationReason";
 
@@ -40,6 +40,8 @@ export default function CarPage({ params }: { params: { id: string } }) {
   const [fitState, setFitState] = useState<"none" | "loading" | "filtered" | "ok">("none");
   const [lastBudget, setLastBudget] = useState<number | null>(null);
   const [selected, setSelected] = useState(false);
+  const [top10, setTop10] = useState<Result[]>([]);
+  const cmp = useCompare();
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("selected") === "1") setSelected(true);
@@ -56,6 +58,7 @@ export default function CarPage({ params }: { params: { id: string } }) {
     setFitState("loading");
     postJSON<RecommendResponse>("/api/v2/recommend", { ...c, top_n: 200 })
       .then((resp) => {
+        setTop10(resp.results.filter((x) => x.rank <= 10).sort((x, y) => x.rank - y.rank));
         const r = resp.results.find((x) => x.id === id);
         if (r) { setFit({ r, total: resp.passed_filters, weights: resp.effective_weights_pct || resp.weights_pct, inactive: resp.inactive_criteria || [] }); setFitState("ok"); }
         else setFitState("filtered");
@@ -220,6 +223,31 @@ export default function CarPage({ params }: { params: { id: string } }) {
             )}
           </div>
       </section>
+
+      {top10.length > 1 && (
+        <section className="block panel top10-cmp" aria-label="เทียบกับรถ 10 อันดับของคุณ">
+          <h2 className="h2">เทียบกับรถ 10 อันดับที่แนะนำให้คุณ</h2>
+          <p className="muted small">กดเลือกคันที่อยากเทียบ (สูงสุด 3 คัน) รายการนี้ใช้ร่วมกับหน้าผลแนะนำและหน้าเทียบรถ</p>
+          <div className="t10-list">
+            {top10.map((r) => {
+              const on = cmp.has(r.id);
+              const disabled = !on && cmp.full;
+              return (
+                <button key={r.id} type="button" className={`t10-chip ${on ? "on" : ""} ${r.id === id ? "self" : ""}`} aria-pressed={on} disabled={disabled}
+                  onClick={() => cmp.toggle(r.id)} title={disabled ? "เทียบได้สูงสุด 3 คัน" : undefined}>
+                  <b>#{r.rank}</b> {r.name}{r.id === id ? " (คันนี้)" : ""}{on ? " ✓" : ""}
+                </button>
+              );
+            })}
+          </div>
+          <div className="t10-acts">
+            <span className="muted small">เลือกไว้ {cmp.ids.length}/3 คัน</span>
+            {cmp.ids.length >= 2 && <Link href="/advisor?step=3" className="btn btn-s btn-dark">เทียบด้วย AI ตามโจทย์ของคุณ →</Link>}
+            {cmp.ids.length >= 2 && <Link href="/compare" className="btn btn-s btn-ghost">เทียบสเปก 3 มุม</Link>}
+            {cmp.ids.length > 0 && <button type="button" className="btn btn-s btn-ghost" onClick={cmp.clear}>ล้าง</button>}
+          </div>
+        </section>
+      )}
 
       {/* ---------------------------------------------------- personal fit */}
       {fitState !== "none" && (
@@ -433,6 +461,12 @@ export default function CarPage({ params }: { params: { id: string } }) {
         .price-mo { margin: 6px 0 0; color: #53DDEA; }
         .mo-jump { color: #fff; font-weight: 600; text-decoration: underline; }
         .price-date { margin: 4px 0 0; color: #B4C2DC; }
+        .t10-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+        .t10-chip { border: 1px solid #cfd6d8; background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+        .t10-chip.on { background: #171717; color: #fff; border-color: #171717; }
+        .t10-chip.self { border-style: dashed; }
+        .t10-chip:disabled { opacity: .45; cursor: not-allowed; }
+        .t10-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
         .price-fit { display: grid; gap: 6px; padding: 12px 0 14px; border-top: 1px solid rgba(255, 255, 255, .18); font-size: 14px; }
         .pf-head { display: flex; align-items: center; gap: 10px; }
         .pf-head div { display: grid; }
