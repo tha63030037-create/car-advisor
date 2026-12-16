@@ -84,6 +84,68 @@ F[141] = {"horsepower": (210, "headlightmag.com/?p=333753 (official price BYD Se
           "airbags": (6, "headlightmag.com/?p=333753: Standard 'ถุงลมนิรภัย 6 ตำแหน่ง'")}
 C[-1] = "141 BYD Sealion 5 DM-i: 699,900 is the Standard trim (headlightmag.com/?p=333753, Jul 2026), but car250.com/byd-sealion-5-dm-i-2026-11-2.html (Dec 2026) lists only Dynamic 759,900 (promo 639,900) and Premium — Standard may have left the range"
 C.append("139 BYD Atto 2: power given only as 130 kW and airbags only by type (autospinn.com, Apr 2026); left unverified rather than converting")
+BMWPL = "bmw.co.th/en/topics/price-list.html (official suggested retail price incl. VAT, 'effective from today – 31 December 2026', read 16 Dec 2026)"
+F[267] = {"price": (6679000, "XM 50e (Shadow Line) 6,679,000: " + BMWPL)}
+F[266] = {"price": (6569000, "The New BMW M2 M xDrive 6,569,000: " + BMWPL)}
+F[264] = {"price": (6549000, "740d M Sport 6,549,000 (the only 7 Series petrol/diesel/PHEV trim listed; no 750e): " + BMWPL)}
+F[165] = {"price": (2279000, "X1 sDrive20i M Sport 2,279,000 (2,399,000 is the price with the BSI Standard package): " + BMWPL)}
+C.append("165 BMW X1: app used 2,399,000 = price incl. BSI service package; other BMWs use the base price, so changed to base 2,279,000")
+C.append("264 BMW 7 Series: note said 750e but official list only has 740d M Sport 6,549,000 (app hp 300 / diesel fit the 740d)")
+C.append("168 BMW iX3: app 3,459,000 (50 xDrive); official list 16 Dec 2026 has only iX3 40L xDrive M Sport 2,959,000 — a different trim (374 PS). Needs your decision which to show")
+C.append("261 BMW Z4: not on the official BMW Thailand price list read 16 Dec 2026 — may no longer be sold")
+F[250] = {"price": (799000, "car250.com/gwm-poer-sahar-new-2025.html (29 Nov 2025): PRO 2WD 799,000 'ราคาแนะนำพิเศษช่วงเปิดตัว' (launch price; autospinn.com/2025/11/new-gwm-poer-sahar-diesel-146461 shows it reduced from 849,000)"),
+          "horsepower": (184, "car250.com/gwm-poer-sahar-new-2025.html and autospinn.com/2025/11/new-gwm-poer-sahar-diesel-146461: '135 กิโลวัตต์ หรือ 184 แรงม้า ที่ 3,600 รอบต่อนาที'"),
+          "airbags": (6, "car250.com/gwm-poer-sahar-new-2025.html: 'ถุงลมนิรภัย 6 จุด'; autospinn: 'ถุงลมนิรภัย 6 ตำแหน่ง'"),
+          "consumption": ("14 km/l", "autospinn.com/2025/11/new-gwm-poer-sahar-diesel-146461: 2WD 'เฉลี่ย 14 กม./ล.'"),
+          "warranty": (5, 150000, "car250.com/gwm-poer-sahar-new-2025.html: 'รับประกันคุณภาพตัวรถ 5 ปี หรือ 150,000 กม.' (engine 8 yr/1,000,000 km)")}
+C.append("250 GWM Poer Sahar Diesel: 799,000 is the PRO 2WD launch price (regular said to be 849,000); the old note cited 899,000 which is the ULTRA 2WD")
+C.append("172 MINI Cooper SE / 230 Countryman / 231 Cooper S: official MINI price sheet (Mar–Apr 2026 promotion, mini.co.th) lists Cooper SE Classic 1,425,000 (1,555,000 with MSI) vs app 1,699,000, Countryman S ALL4 Hightrim 2,669,000 (2,799,000 with MSI) vs app 2,599,000; the PDF text is scrambled so not changed")
+VCT = "Volvo Car Thailand retail price sheet V20260401 (azure-eu-assets.contentstack.com/.../VCT_Product_Retail_Price_2026_-_V20260401.pdf, linked from volvocars.com/th, read 16 Dec 2026)"
+VW = "'Volvo Warranty for 3 years or 100,000 kilometers' (HV battery 8 yr/160,000 km): " + VCT
+F[102] = {"price": (3390000, "XC60 Ultra T8 Plug-in Hybrid Bright MY2026 3,390,000: " + VCT), "warranty": (3, 100000, VW)}
+F[227] = {"price": (4490000, "New XC90 Ultra T8 Plug-in Hybrid Bright 4,490,000: " + VCT), "warranty": (3, 100000, VW)}
+F[229] = {"price": (1990000, "EC40 Ultra Single Motor 1,990,000: " + VCT), "warranty": (3, 100000, VW)}
+F[192] = {"price": (2990000, "ES90 Ultra Single Motor Extended Range 2,990,000: " + VCT), "warranty": (3, 100000, VW)}
+F[228] = {"price": (4290000, "EX90 Plus Twin Motor 7 seats 4,290,000: " + VCT), "warranty": (3, 100000, VW)}
+C.append("Volvo 192 ES90 / 228 EX90 / 229 EC40: app warranty 5 yr; official price sheet says 3 yr / 100,000 km")
+C.append("125 Volvo EX30: not on the official Volvo Thailand price sheet V20260401 — price 1,590,000 unconfirmed")
+F[122] = {"price": (1899000, "headlightmag.com/?p=348630 (official price Hyundai STARIA MY2026, 15 Jul 2026): Elite Plus 2.2 8AT 1,899,000 (Premium 1,999,000)"),
+          "horsepower": (177, "headlightmag.com/?p=348630: 177 PS @ 3,800 rpm"),
+          "airbags": (6, "headlightmag.com/?p=348630: 'ถุงลมนิรภัย 6 ตำแหน่ง'"),
+          "warranty": (5, 150000, "headlightmag.com/?p=348630: 'การรับประกันคุณภาพรถยนต์ 5 ปี หรือ 150,000 กิโลเมตร'")}
+C.append("122 Hyundai Staria: app 1,699,000; MY2026 official price (Jul 2026) starts at 1,899,000")
+F[103] = {"price": (1089000, "headlightmag.com/?p=244325 (official price Peugeot 2008 DE NOUVEAU 1.2 Turbo, 28 Nov 2023; no newer official price found): 1,089,000, 130 PS, 6 airbags, warranty 3 yr/100,000 km")}
+C.append("123 Kia Carnival: app shows 'Carnival Diesel EX' 2,234,000; the current official-price article (headlightmag.com/?p=318738, updated Jul 2026) lists only Carnival HEV Premium 2,499,000 / Luxury 2,699,000 — the diesel may no longer be sold")
+F[100] = {"price": (1804000, "autolifethailand.tv/official-price-discount-ford-ranger-raptor-diesel-jan-2026/ (17 Jan 2026): Ranger RAPTOR Diesel 2.0 Bi-Turbo 10AT 4WD regular 1,804,000 (campaign 1,604,000, 60 units)"),
+          "airbags": (7, "autolifethailand.tv/official-price-discount-ford-ranger-raptor-diesel-jan-2026/: 7 airbags (front, side, curtain, driver knee)")}
+C.append("100 Ford Ranger Raptor: app 1,814,000 / 6 airbags; Jan 2026 official-price article regular 1,804,000 / 7 airbags")
+C.append("221 Wuling Binguo EV Lite (369,000) and 222 Mini EV LITE (329,990): no official price found; Nov 2026 articles cover only Binguo EV Pro (429,000 regular) and Mini EV with price 'to be announced'")
+F[88] = {"price": (929000, "headlightmag.com/?p=297346 (official price HAVAL H6 minorchange, 24 Mar 2025): H6 HEV PRO 929,000; same on 9carthai.com/all-new-haval-h6-price/ (updated 15 Jun 2026)"),
+         "airbags": (6, "headlightmag.com/?p=297346: 'ถุงลมนิรภัย 6 ตำแหน่ง'")}
+C.append("88 Haval H6 HEV: app 899,000; official-price article and Jun 2026 price list both 929,000")
+C.append("87 Haval H6 (petrol turbo): no current Thai price — official/9carthai lists have only H6 HEV and PHEV; probably no longer sold")
+F[89] = {"price": (799000, "autolifethailand.tv/discount-official-price-haval-jolion-sport-ultra/ (2 Mar 2024): Jolion HEV Sport regular 799,000 (769,000 was a campaign price, which 9carthai.com/haval-price/ still shows in Jun 2026)")}
+C.append("113 GWM Tank 500 HEV: the Aug 2026 official-price article (headlightmag.com/?p=352924) prices only the new 3.0T diesel (from 1,669,000); the HEV has no current price")
+AUDI = "Audi Thailand recommended price list effective 16 Jun 2026 (media.audi.com/is/content/audi/country/th/assets/Audi-Price-list_.pdf, read 16 Dec 2026)"
+AW = "'All new Audi cars limited warranty for 5 years or up to 150,000 km' (HV battery 8 yr/160,000 km): " + AUDI
+F[239] = {"price": (5099000, "Q7 TFSI e quattro S line edition one 5,099,000: " + AUDI), "warranty": (5, 150000, AW)}
+F[240] = {"price": (5999000, "Q8 TFSI e quattro S line edition one 5,999,000: " + AUDI), "warranty": (5, 150000, AW)}
+F[237] = {"price": (4149000, "Q5 e-hybrid quattro Tech Pro 4,149,000: " + AUDI), "warranty": (5, 150000, AW)}
+F[182] = {"price": (2499000, "Q3 S line Tech Plus 2,499,000: " + AUDI), "warranty": (5, 150000, AW)}
+C.append("Audi: official list says warranty 5 yr / 150,000 km; app had Q3 at 3 yr and Q5/Q7/Q8 as unlimited km")
+C.append("236 Audi A5: app 3,299,000 (Apr 2025 price, A5 Sportback e-hybrid Tech Plus); Jun 2026 official list 3,599,000 — needs a check of which A5 the app means (app hp 367)")
+C.append("238 Audi Q6 e-tron: not on the Jun 2026 official Audi Thailand price list (was 4,699,000 in Apr 2025)")
+F[184] = {"price": (4290000, "headlightmag.com/?p=350626 (official price ALPHARD/VELLFIRE MY2026, 3 Aug 2026): Vellfire HEV Premium E-Four 4,290,000, 250 PS system, warranty 5 yr/150,000 km")}
+F[111] = {"price": (999000, "autospinn.com/2026/08/riddara-rd6-my-2026-151751 (official price RD6 MY2026, 24 Aug 2026): RD6 73.9 kWh 2WD regular 999,000 (special 899,000)"),
+          "warranty": (6, 150000, "autospinn.com/2026/08/riddara-rd6-my-2026-151751: vehicle 6 yr / 150,000 km (battery 8 yr/200,000 km)")}
+C.append("111 Riddara RD6: app 869,000 was the 2025 price; MY2026 entry 2WD is 999,000 regular / 899,000 special. App hp 272 is from the 2025 car; MY2026 power per trim not stated")
+F[204] = {"price": (729900, "headlightmag.com/?p=350920 (official price Starray EM-R, 13 Aug 2026): regular starting price 729,900 (Pro 699,900 was a launch price for the first 300 units)"),
+          "warranty": (6, 160000, "headlightmag.com/?p=350920: 'รับประกันคุณภาพตัวรถ นาน 6 ปี หรือ 160,000 กม.'")}
+C.append("204 Geely Starray EM-R: app 699,900 = launch price; regular 729,900. App warranty 8 yr; source 6 yr/160,000 km")
+F[209] = {"price": (769000, "car250.com/omoda-4-ev-long-range-urban-23.html (2 Dec 2026): regular price 769,000 (early-bird 599,900 to 31 Dec 2026, first 4,000 units)"),
+          "warranty": (8, 200000, "car250.com/omoda-4-ev-long-range-urban-23.html: vehicle 'รับประกันคุณภาพรถยนต์ 8 ปี หรือ 200,000 กม.'")}
+F[251] = {"price": (2399000, "headlightmag.com/?p=361048 (official price XPENG G9L, 11 Nov 2026): G9L Ultra AWD 2,399,000, 430 kW / 585 PS, 'ถุงลมนิรภัย 10 ตำแหน่ง'")}
+C.append("210 BYD Shark 6 / 214 Deepal E07 / 253 Leapmotor C10: no Thai official-price page found in this pass; prices left as they were")
 
 FINDINGS = F
 CONFLICTS = C
