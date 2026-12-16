@@ -47,3 +47,48 @@ def test_sheet_carries_links_in_step_with_questions():
     for c in CARS_V2[:40]:
         for s in checklist.checklist(c["id"])["sections"]:
             assert len(s["must_url"]) == len(s["must"]) == len(s["must_src"])
+
+
+# --- recurring issues from owners' comments (app/owner_issues.py, scripts/fetch_pantip_owners.py) ---
+from app import owner_issues  # noqa: E402
+
+
+def comment(no, mid, msg, replies=()):
+    return {"comment_no": no, "user": {"mid": mid}, "message": msg,
+            "replies": [{"reply_no": i + 1, "user": {"mid": m}, "message": t} for i, (m, t) in enumerate(replies)]}
+
+
+def test_owner_report_needs_own_car_words_and_subject_with_symptom():
+    assert owner_issues.issues_in(owner_issues.clean("รถผมใช้มา 2 ปี แอร์ไม่เย็นเลย")) == ["aircon"]
+    assert not owner_issues.is_owner_report(owner_issues.clean("ได้ยินว่าแอร์ไม่เย็น จริงไหม"))
+    assert owner_issues.issues_in(owner_issues.clean("ของผมแอร์เย็นดี เบรกก็ดี")) == []
+
+
+def test_tally_counts_distinct_owners_and_keeps_no_text():
+    import importlib.util
+    import json
+    import os
+    spec = importlib.util.spec_from_file_location("fpo", os.path.join(os.path.dirname(__file__), "..", "scripts", "fetch_pantip_owners.py"))
+    fpo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fpo)
+    data = {"111": {"comments": [comment(1, 7, "รถผม<br>แอร์ไม่เย็น เข้าศูนย์สองรอบ"),
+                                 comment(2, 7, "ของผมแอร์มีกลิ่นด้วย"),            # same person again
+                                 comment(3, 9, "ไม่มีปัญหาครับ", [(12, "คันเราเกียร์กระตุกตอนรถติด")])]},
+            "222": {"comments": [comment(1, 8, "ใช้มาปีนึง แอร์เสียแล้ว")]}}
+    got = fpo.tally(data)
+    assert got["aircon"]["owners"] == 2
+    assert got["aircon"]["links"] == ["https://pantip.com/topic/111#comment1", "https://pantip.com/topic/222#comment1"]
+    assert got["transmission"]["owners"] == 1
+    assert "แอร์" not in json.dumps(got, ensure_ascii=False)
+
+
+def test_recurring_issue_comes_before_title_questions(monkeypatch):
+    fam = {"issues": {"aircon": {"owners": 3, "links": ["https://pantip.com/topic/5#comment2"]},
+                      "brakes": {"owners": 1, "links": ["https://pantip.com/topic/6#comment1"]}}}
+    monkeypatch.setattr(owner_issues, "_data", {"families": {"Suzuki|Swift": fam}})
+    ths = [th("1", "Suzuki Swift แอร์ไม่เย็น มีอาการ", "2026-10-01"),
+           th("2", "Suzuki Swift เบรคมีเสียงดัง", "2026-10-01")]
+    qs = checklist._owner_checks(CAR, ths, TODAY)
+    assert qs[0]["url"] == "https://pantip.com/topic/5#comment2" and "3 คน" in qs[0]["why"]
+    assert "ระบบเบรก" in qs[1]["text"]          # brakes: 1 owner is not enough, the title question stays
+    assert len(qs) == 2 and not any("แอร์" in q["text"] and "ตั้งกระทู้" in q["text"] for q in qs)
