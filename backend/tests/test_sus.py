@@ -130,3 +130,35 @@ def test_ratelimit_blocks_burst():
     with pytest.raises(HTTPException) as e:
         ratelimit.check(R, "t", 3, 60)
     assert e.value.status_code == 429
+
+
+def test_group_on_shared_wifi_can_all_answer_sus():
+    """Retest 16 Dec 2026: a class on one wifi shares one IP; each device must still get through."""
+    from app import ratelimit
+    ratelimit._hits.clear()
+    for i in range(30):
+        assert send(f"device-{i}", NEUTRAL).status_code == 200, i
+    ratelimit._hits.clear()
+
+
+def test_one_device_cannot_flood_sus():
+    from app import ratelimit
+    ratelimit._hits.clear()
+    codes = [send("same-device", NEUTRAL).status_code for _ in range(5)]
+    assert codes[:3] == [200, 200, 200] and codes[-1] == 429
+    ratelimit._hits.clear()
+
+
+def test_admin_key_in_url_is_not_accepted():
+    assert client.get("/api/feedback/sus/xlsx?api_key=" + KEY["X-API-Key"]).status_code == 401
+    assert client.get("/api/feedback/sus/xlsx", headers=KEY).status_code == 200
+
+
+def test_api_docs_off_on_vercel(monkeypatch):
+    import importlib
+    from app import main
+    monkeypatch.setenv("VERCEL", "1")
+    prod = TestClient(importlib.reload(main).app)
+    assert prod.get("/docs").status_code == 404 and prod.get("/openapi.json").status_code == 404
+    monkeypatch.delenv("VERCEL")
+    importlib.reload(main)

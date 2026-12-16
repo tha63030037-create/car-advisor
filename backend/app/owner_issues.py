@@ -12,6 +12,12 @@ import re
 PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "owner_issues.json")
 MIN_OWNERS = 2   # one person's bad luck is not a pattern
 
+# Off by default (retest 16 Dec 2026): spot checks found most matched comments were not written by an
+# owner of that model (another car, a question, hearsay), so the app does not show these questions.
+# Collection and data stay; set OWNER_COMMENT_QUESTIONS=1 to show them again once matching is reliable.
+def enabled():
+    return os.getenv("OWNER_COMMENT_QUESTIONS", "0") == "1"
+
 # a comment counts as an owner's own report only if it says so
 OWNER_WORDS = ("ใช้มา", "ใช้อยู่", "รถผม", "รถหนู", "รถเรา", "คันผม", "คันหนู", "คันเรา", "ของผม", "ของหนู", "ของเรา",
                "ออกรถ", "ถอยมา", "ขับมา", "เจ้าของ", "ที่บ้านใช้", "ผมใช้", "หนูใช้", "เราใช้", "ผมเจอ", "เคยเจอ", "เจอมา")

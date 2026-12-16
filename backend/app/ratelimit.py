@@ -20,9 +20,10 @@ def client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-def check(request: Request, bucket: str, limit: int, window_s: int) -> None:
-    """Raise 429 when this IP made more than `limit` calls to `bucket` in the last `window_s` seconds."""
-    key = f"{bucket}:{client_ip(request)}"
+def check(request: Request, bucket: str, limit: int, window_s: int, who: str | None = None) -> None:
+    """Raise 429 when this IP (or `who`, e.g. a device's session id) made more than `limit` calls
+    to `bucket` in the last `window_s` seconds."""
+    key = f"{bucket}:{who if who is not None else client_ip(request)}"
     now = time.monotonic()
     with _lock:
         if len(_hits) > _MAX_KEYS:

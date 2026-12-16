@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import os
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
@@ -20,7 +21,11 @@ from app import ratelimit
 app = FastAPI(
     title="KUI CAR (คุยคาร์) — AI Car Advisor API",
     description="Backend API for KUI CAR (คุยคาร์) — Your Vibe. Your Ride. Powered by VROOMI (ROOM).",
-    version="1.0.0"
+    version="1.0.0",
+    # no public API explorer in production (Vercel sets VERCEL=1); local dev keeps /docs
+    docs_url=None if os.getenv("VERCEL") else "/docs",
+    redoc_url=None if os.getenv("VERCEL") else "/redoc",
+    openapi_url=None if os.getenv("VERCEL") else "/openapi.json",
 )
 
 # Initialize feedback database tables
@@ -33,6 +38,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Disposition"],  # admin downloads read the file name
 )
 
 # Register feedback router

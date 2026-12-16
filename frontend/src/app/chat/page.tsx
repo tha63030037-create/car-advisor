@@ -8,6 +8,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { GraphPath, GraphSource, postJSON, SOURCE_KIND_TH } from "../lib/api";
+import { chatText } from "../lib/chatText";
 
 type Msg = {
   kind: "bot" | "user";
@@ -122,7 +123,7 @@ export default function ChatPage() {
                 <img src="/mascot/room-avatar.png" alt="" className="av" />
               )}
               <div className="bubble">
-                {m.text}
+                {m.kind === "bot" ? chatText(m.text) : m.text}
                 {m.links && (
                   <div className="blinks">
                     {m.links.map((l, j) =>

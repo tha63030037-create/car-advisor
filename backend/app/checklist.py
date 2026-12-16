@@ -27,6 +27,9 @@ TOPIC_META = {
 ADAS_TH = {"aeb": "เบรกฉุกเฉินอัตโนมัติ", "lane_assist": "ช่วยรักษาเลน", "adaptive_cruise": "ครูซคอนโทรลอัตโนมัติ",
            "parking_sensors": "เซ็นเซอร์ถอยจอด", "camera_360": "กล้อง 360°"}
 
+# must-tag of questions every buyer should ask (picked from what Pantip threads ask most, not from one thread):
+# shown as a plain tag, never as "ที่มา: Pantip" without a link
+GENERAL = "คำถามทั่วไปที่ผู้ซื้อควรถาม"
 T_OFF, T_EST, T_OWN, T_ASK = "ทางการ", "ประมาณ", "เจ้าของรถ", "ถามโชว์รูม"
 
 
@@ -141,12 +144,13 @@ def _owner_checks(car, ths, today=None):
     """Owner questions: recurring problems from Pantip comments first (2+ owners of this model family),
     then recent thread titles that name this model and a symptom. Each links where owners said it."""
     out = []
-    for i in owner_issues.for_family(owner_issues.family_key(*_base(car))):
+    issues = owner_issues.for_family(owner_issues.family_key(*_base(car))) if owner_issues.enabled() else []
+    for i in issues:
         out.append(_q(i["question"], f"จากเจ้าของรถบน Pantip: {i['owners']} คนเล่าเรื่อง{i['label']}ในคอมเมนต์",
                       "จากเจ้าของรถบน Pantip", i["links"][0] if i["links"] else None))
     if len(out) >= 2:
         return out[:2]
-    covered = {_TOPIC_OF_ISSUE.get(i["key"]) for i in owner_issues.for_family(owner_issues.family_key(*_base(car)))}
+    covered = {_TOPIC_OF_ISSUE.get(i["key"]) for i in issues}
     return (out + [q for q in _title_checks(car, ths, today) if q["topic"] not in covered])[:2]
 
 
@@ -240,8 +244,8 @@ def _topics(car, raw, budget=None):
         facts.append(_fact("ระบบช่วยขับในรุ่นเริ่มต้น", ", ".join(have) or "ไม่มี", T_OFF))
     for name, n in rivals_in_titles(car, ths):
         facts.append(_fact(f"คนเอาไปเทียบกับ {name}", f"{n} กระทู้", T_OWN))
-    qs.append(_q("รุ่นย่อยแต่ละรุ่นต่างกันตรงไหนบ้าง ขอดูตารางอุปกรณ์เทียบกันหน่อย (เช่น เบรกฉุกเฉินอัตโนมัติ กล้อง เบาะ)", "Pantip: คำถามอันดับ 1 คือรุ่นย่อยไหนคุ้ม", "Pantip"))
-    qs.append(_q("รุ่นที่สนใจมีรถพร้อมส่งไหม ถ้าต้องรอ ประมาณกี่สัปดาห์", "Pantip: \"รอรถนานแค่ไหน\" · โชว์รูมเท่านั้นที่รู้", "Pantip"))
+    qs.append(_q("รุ่นย่อยแต่ละรุ่นต่างกันตรงไหนบ้าง ขอดูตารางอุปกรณ์เทียบกันหน่อย (เช่น เบรกฉุกเฉินอัตโนมัติ กล้อง เบาะ)", "Pantip: คำถามอันดับ 1 คือรุ่นย่อยไหนคุ้ม", GENERAL))
+    qs.append(_q("รุ่นที่สนใจมีรถพร้อมส่งไหม ถ้าต้องรอ ประมาณกี่สัปดาห์", "Pantip: \"รอรถนานแค่ไหน\" · โชว์รูมเท่านั้นที่รู้", GENERAL))
     if car.get("crash_test"):
         qs.append(_q(f"คันที่ขายเป็นโฉมเดียวกับที่ทดสอบ {car['crash_test']['program']} หรือไม่", "ผลทดสอบชนใช้ได้เฉพาะโฉมที่ทดสอบ"))
     qs.append(_q("ขอลองขับรุ่นย่อยที่จะซื้อจริง ไม่ใช่รุ่นท็อป", "คู่มือ Motor Expo แนะนำให้ลองขับก่อนตัดสินใจ"))
@@ -263,8 +267,8 @@ def _topics(car, raw, budget=None):
         facts.append(_fact("ผลทดสอบชน", f"{t['program']} " + (f"{t['stars']} ดาว" if t.get("stars") is not None else (t.get("rating") or "")), T_OFF))
     if car.get("ground_clearance_mm"):
         facts.append(_fact("ใต้ท้องรถ", f"{car['ground_clearance_mm']} มม.", T_EST if "ground_clearance_mm" in est else T_OFF))
-    qs.append(_q("ศูนย์บริการที่ใกล้บ้านที่สุดอยู่ที่ไหน ถ้าต้องรออะไหล่ ปกติรอกี่วัน", "Pantip: กระทู้ศูนย์ เช็กระยะ อะไหล่ · สคบ.: กรณีศูนย์ปิด", "Pantip · สคบ."))
-    qs.append(_q("ค่าเช็กระยะรวม 5 ปีประมาณเท่าไร และมีอะไรที่ประกันไม่ครอบคลุมบ้าง", "Pantip: กระทู้เช็กระยะและเปลี่ยนยาง", "Pantip"))
+    qs.append(_q("ศูนย์บริการที่ใกล้บ้านที่สุดอยู่ที่ไหน ถ้าต้องรออะไหล่ ปกติรอกี่วัน", "Pantip: กระทู้ศูนย์ เช็กระยะ อะไหล่ · สคบ.: กรณีศูนย์ปิด", "คำถามทั่วไป · สคบ."))
+    qs.append(_q("ค่าเช็กระยะรวม 5 ปีประมาณเท่าไร และมีอะไรที่ประกันไม่ครอบคลุมบ้าง", "Pantip: กระทู้เช็กระยะและเปลี่ยนยาง", GENERAL))
     qs.append(_q("ลองเชื่อมมือถือ (CarPlay / Android Auto) และใช้เมนูจอระหว่างลองขับ", "J.D. Power IQS 2025: จอ/อินโฟเทนเมนต์เป็นปัญหาอันดับ 1"))
     qs.append(_q("รุ่นนี้ลุยน้ำได้ลึกกี่ มม. ตามคู่มือ ถ้าน้ำเข้าห้องเครื่อง/แบต ประกันคุ้มไหม", "Pantip นับรวมเรื่องน้ำท่วมในหมวดนี้ · ค่ายส่วนใหญ่ไม่ประกาศ"))
     secs["after"] = (facts, qs)
@@ -282,7 +286,7 @@ def _topics(car, raw, budget=None):
     facts.append(_fact("ดอกเบี้ยเช่าซื้อรถใหม่", "ไม่เกิน 10% ต่อปี (effective)", T_OFF, "ประกาศ สคบ. มีผล 11 ม.ค. 2566 ยืนยันกับประกาศ ธปท. ก่อนใช้"))
     facts.append(_fact("ส่วนลดดอกเบี้ยเมื่อปิดก่อนกำหนด", "จ่ายไม่ถึง 1/3 ลด ≥60% · 1/3–2/3 ลด ≥70% · เกิน 2/3 ลดทั้งหมด", T_OFF, "ประกาศ สคบ. 2566"))
     qs.append(_q("ขอใบเสนอราคาแบบแยกรายการหน่อย ทั้งราคารถ ส่วนลด ของแถม และค่าจดทะเบียน", "Motor Expo: ข้อเสนอเป็นส่วนลด + ของแถม ต้องแยกเป็นตัวเงินจึงเทียบได้", "Motor Expo"))
-    qs.append(_q("ถ้าไม่รับของแถม เปลี่ยนเป็นส่วนลดเงินสดแทนได้ไหม", "Pantip: \"ส่วนลด 20,000 ผ่อน 0% ดีไหม\"", "Pantip"))
+    qs.append(_q("ถ้าไม่รับของแถม เปลี่ยนเป็นส่วนลดเงินสดแทนได้ไหม", "Pantip: \"ส่วนลด 20,000 ผ่อน 0% ดีไหม\"", GENERAL))
     qs.append(_q("ประกันชั้น 1 ที่แถมเป็นของบริษัทไหน ซ่อมห้างหรืออู่ คุ้มน้ำท่วมไหม ปีที่ 2 ราวเท่าไร", "ประกันแถมบางฉบับไม่คุ้มภัยธรรมชาติ · ปีที่ 2 จ่ายเอง"))
     qs.append(_q("ถ้าไฟแนนซ์ไม่อนุมัติ หรือรอรถนานเกินกำหนด ขอเงินจองคืนได้ไหม", "คู่มือ Motor Expo ไม่พูดเรื่องนี้ ผู้ซื้อต้องถามเอง"))
     qs.append(_q("ดอกเบี้ยที่เสนอ คิดเป็นอัตราแท้จริงต่อปี (effective) เท่าไร มีค่าธรรมเนียมอื่นอีกไหม", "ธปท. คุมเช่าซื้อตั้งแต่ 3 ธ.ค. 2568 ต้องเปิดเผยค่าธรรมเนียมทั้งหมด", "สคบ. · ธปท."))
@@ -296,29 +300,29 @@ def _topics(car, raw, budget=None):
         facts.append(_fact("เครือข่ายศูนย์", net, T_EST, "ศูนย์กว้าง = ซื้อขายมือสองง่ายกว่า"))
     if fuel == "ev":
         facts.append(_fact("ข้อควรรู้", "ราคา EV มือสองตกเร็ว เป็นเรื่องร้องเรียนหลักของ สคบ.", T_OFF, "Sanook พ.ค. 2026"))
-    qs.append(_q("ถ้าเอารถคันเก่ามาเทิร์น ให้ราคาประมาณเท่าไร", "Pantip: กระทู้เทิร์นรถ/มือสองเทียบมือหนึ่ง", "Pantip"))
-    qs.append(_q("รุ่นนี้จะมีโฉมใหม่หรือปรับโฉมเร็ว ๆ นี้ไหม", "Pantip: กระทู้ราคาตกหลังโฉมใหม่", "Pantip"))
+    qs.append(_q("ถ้าเอารถคันเก่ามาเทิร์น ให้ราคาประมาณเท่าไร", "Pantip: กระทู้เทิร์นรถ/มือสองเทียบมือหนึ่ง", GENERAL))
+    qs.append(_q("รุ่นนี้จะมีโฉมใหม่หรือปรับโฉมเร็ว ๆ นี้ไหม", "Pantip: กระทู้ราคาตกหลังโฉมใหม่", GENERAL))
     qs.append(_q("ประกันตัวรถ" + (" และประกันแบต" if fuel in ("ev", "hybrid") else "") + " โอนให้เจ้าของคนถัดไปได้ไหม", "มีผลกับราคาขายต่อ"))
     secs["resale"] = (facts, qs)
 
     # 5. range and energy: battery questions for EV/HEV/PHEV, tank range for every car that burns fuel
     facts, qs = [], []
     if fuel == "ev":
-        qs.append(_q("ชาร์จเต็มแล้ว ใช้งานจริงวิ่งได้ประมาณกี่กิโล", "Pantip: กระทู้ \"วิ่งได้กี่ กม.\" · ตัวเลขทางการมักมากกว่าใช้จริง", "Pantip"))
+        qs.append(_q("ชาร์จเต็มแล้ว ใช้งานจริงวิ่งได้ประมาณกี่กิโล", "Pantip: กระทู้ \"วิ่งได้กี่ กม.\" · ตัวเลขทางการมักมากกว่าใช้จริง", GENERAL))
     else:
-        qs.append(_q("เติมน้ำมันเต็มถัง ใช้งานจริงวิ่งได้ไกลสุดประมาณกี่กิโล", "Pantip: กระทู้อัตราสิ้นเปลือง/กินน้ำมัน", "Pantip"))
-        qs.append(_q("ขับในเมืองจริง ๆ กินน้ำมันประมาณกี่กิโลต่อลิตร", "Pantip: กระทู้อัตราสิ้นเปลือง · ตัวเลขทางการมักดีกว่าใช้จริง", "Pantip"))
+        qs.append(_q("เติมน้ำมันเต็มถัง ใช้งานจริงวิ่งได้ไกลสุดประมาณกี่กิโล", "Pantip: กระทู้อัตราสิ้นเปลือง/กินน้ำมัน", GENERAL))
+        qs.append(_q("ขับในเมืองจริง ๆ กินน้ำมันประมาณกี่กิโลต่อลิตร", "Pantip: กระทู้อัตราสิ้นเปลือง · ตัวเลขทางการมักดีกว่าใช้จริง", GENERAL))
     if fuel in ("ev", "hybrid"):
         if raw.get("ev_range_km"):
             facts.append(_fact("ระยะวิ่งต่อชาร์จ", f"{raw['ev_range_km']} กม.", T_EST if "ev_range_km" in est else T_OFF,
                                "ตัวเลขตามมาตรฐานทดสอบ ใช้จริงมักน้อยกว่า"))
         facts.append(_fact("รับประกันแบตแรงดันสูง", "แอปยังไม่มีข้อมูลรายรุ่น", T_ASK))
-        qs.append(_q("แบตเตอรี่รับประกันกี่ปี กี่กิโล และความจุต้องลดเหลือเท่าไรถึงเคลมได้", "Pantip: กระทู้แบต · ค่ายรับประกันไม่เท่ากัน", "Pantip"))
+        qs.append(_q("แบตเตอรี่รับประกันกี่ปี กี่กิโล และความจุต้องลดเหลือเท่าไรถึงเคลมได้", "Pantip: กระทู้แบต · ค่ายรับประกันไม่เท่ากัน", GENERAL))
         qs.append(_q("ต้องเข้าเช็กระยะที่ศูนย์ครบทุกครั้งไหม ประกันแบตถึงจะยังอยู่", "เงื่อนไขประกันแบตผูกกับการเช็กระยะ"))
         qs.append(_q("ศูนย์ออกใบผลสุขภาพแบต (SoH) ให้ได้ไหม", "ใช้ตอนเคลมและตอนขายต่อ"))
         qs.append(_q("ประกันภัยจ่ายค่าแบตเต็มก้อนหรือหักค่าเสื่อม", "เกณฑ์ประกัน EV 1 มิ.ย. 2567: วงเงินแบตลดปีละ 10% ต่ำสุด 50%"))
         if plug:
-            qs.append(_q("มีเครื่องชาร์จที่บ้าน (wallbox) แถมพร้อมติดตั้งไหม ต้องเปลี่ยนมิเตอร์ไฟหรือเปล่า", "Pantip: กระทู้ชาร์จ", "Pantip"))
+            qs.append(_q("มีเครื่องชาร์จที่บ้าน (wallbox) แถมพร้อมติดตั้งไหม ต้องเปลี่ยนมิเตอร์ไฟหรือเปล่า", "Pantip: กระทู้ชาร์จ", GENERAL))
     secs["ev"] = (facts, qs)
 
     out = []

@@ -161,8 +161,8 @@ export function ShowroomPrep({ id }: { id: number; budget?: number | null }) {
                       <label>
                         <input type="checkbox" checked={!!asked[q]} onChange={() => toggle(q)} />
                         <span className="pf-box" aria-hidden="true" />
-                        <span className="pf-text">{n}. {q}<span className="pf-src no-print">ที่มา: {s.must_url?.[i]
-                          ? <a href={s.must_url[i]!} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>{s.must_src?.[i]} (อ่านกระทู้)</a>
+                        <span className="pf-text">{n}. {q}<span className="pf-src no-print">{s.must_url?.[i]
+                          ? <>ที่มา: <a href={s.must_url[i]!} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>{s.must_src?.[i]} (อ่านกระทู้)</a></>
                           : s.must_src?.[i]}</span></span>
                       </label>
                     </li>

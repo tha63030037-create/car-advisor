@@ -8,6 +8,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { chatText } from "../lib/chatText";
 import {
   GraphPath,
   GraphSource,
@@ -234,7 +235,7 @@ export default function FloatingRoomChat() {
                   <img src="/mascot/room-avatar.png" alt="" className="vp-mav" width={26} height={26} />
                 )}
                 <div className="vp-bubble">
-                  {m.text}
+                  {m.kind === "bot" ? chatText(m.text) : m.text}
                   {m.links && m.links.length > 0 && (
                     <div className="vp-links">
                       {m.links.map((l, j) =>
