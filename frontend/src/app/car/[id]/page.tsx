@@ -355,10 +355,15 @@ export default function CarPage({ params }: { params: { id: string } }) {
           {Object.entries(car.lifestyle_fit).map(([label, v]) => (
             <div key={label} className="ls-row">
               <span>{label}</span>
-              {v === null ? <span className="muted small">ไม่มีข้อมูล</span> : <span className="bar"><span style={{ width: `${Math.round(v * 100)}%` }} /></span>}
+              {v === null ? <span className="muted small">ไม่มีข้อมูล</span> : (
+                <span className="ls-meter">
+                  <span className="bar"><span style={{ width: `${Math.round(v * 100)}%` }} /></span>
+                  <b className="num ls-pct">{Math.round(v * 100)}%</b>
+                </span>
+              )}
             </div>
           ))}
-          <p className="muted small">คิดจากสัดส่วนอุปกรณ์ที่การใช้งานนั้นต้องการซึ่งรถคันนี้มี</p>
+          <p className="muted small">ตัวเลข % คือความเข้ากันกับการใช้งานนั้น คิดจากสัดส่วนอุปกรณ์ที่การใช้งานนั้นต้องการซึ่งรถคันนี้มี (100% = มีครบทุกอย่างที่ต้องการ, 0% = ไม่มีเลย) เป็นข้อมูลเทียบเบื้องต้น ไม่ใช่คะแนนรวมของรถ</p>
         </section>
 
         {/* ------------------------------------------------------- specs */}
@@ -479,6 +484,9 @@ export default function CarPage({ params }: { params: { id: string } }) {
         .fit-table td { padding: 9px 4px; border-bottom: 1px solid var(--line-soft); }
         .fit-table td:first-child { white-space: nowrap; }
         .fit-table i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 8px; }
+        .ls-meter { display: inline-flex; align-items: center; gap: 10px; flex: 1; justify-content: flex-end; min-width: 0; }
+        .ls-meter .bar { flex: 1; }
+        .ls-pct { min-width: 3.2em; text-align: right; font-size: 14px; }
         .bar { display: inline-block; width: 100%; max-width: 220px; height: 8px; border-radius: 99px; background: var(--line-soft); overflow: hidden; vertical-align: middle; }
         .bar span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
         .note { margin: 10px 0 0; font-size: 14px; }
@@ -503,7 +511,7 @@ export default function CarPage({ params }: { params: { id: string } }) {
         .checks .no span:first-child { background: var(--line-soft); color: var(--muted); }
         .checks .no { color: var(--muted); }
         .checks .unk span:first-child { background: var(--signal-wash); color: #8A5D00; }
-        .ls-row { display: grid; grid-template-columns: 1fr 160px; gap: 12px; align-items: center; padding: 7px 0; font-size: 14.5px; }
+        .ls-row { display: grid; grid-template-columns: 1fr 210px; gap: 12px; align-items: center; padding: 7px 0; font-size: 14.5px; }
         .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 12px; }
         .est-mark { font-size: 11px; font-weight: 600; color: #8A5D00; background: var(--signal-wash); border-radius: 6px; padding: 1px 6px; margin-left: 4px; vertical-align: 1px; }
         .extras { display: grid; gap: 16px; }
