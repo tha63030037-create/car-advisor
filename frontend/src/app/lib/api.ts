@@ -222,7 +222,13 @@ export function apiBase() {
 }
 
 export async function getJSON<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${apiBase()}${path}`, init);
+  let res: Response;
+  try {
+    res = await fetch(`${apiBase()}${path}`, init);
+  } catch {
+    throw new Error("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง");
+  }
+  if (res.status === 429) throw new Error("ส่งคำขอถี่เกินไป กรุณารอสักครู่แล้วลองใหม่");
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }

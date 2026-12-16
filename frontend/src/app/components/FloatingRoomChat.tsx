@@ -697,7 +697,7 @@ export default function FloatingRoomChat() {
             bottom: calc(16px + env(safe-area-inset-bottom));
           }
           .vroomi-root.raised {
-            bottom: calc(88px + env(safe-area-inset-bottom));
+            bottom: calc(150px + env(safe-area-inset-bottom));
           }
           .vroomi-root .vf-pill {
             display: none;
