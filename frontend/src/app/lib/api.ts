@@ -113,6 +113,7 @@ export function priceSourceText(source?: string | null): string {
 
 export interface CarSummary {
   unverified?: string[];
+  price_source_ok?: boolean;
   id: number;
   name: string;
   brand: string;

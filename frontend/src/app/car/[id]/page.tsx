@@ -396,6 +396,9 @@ export default function CarPage({ params }: { params: { id: string } }) {
           </p>
         )}
         <p className="small">{priceSrc}</p>
+        {car.price_source_ok === false && (
+          <p className="small muted">⚠️ แหล่งอ้างอิงที่เรามีไม่ได้ระบุราคานี้ตรงตัว กรุณาตรวจสอบราคาปัจจุบันกับผู้จำหน่ายก่อนตัดสินใจ</p>
+        )}
         {est.size > 0 && (
           <p className="small muted">
             ค่าที่ยังเป็นการประมาณ ยังไม่ได้ยืนยันกับผู้ผลิต: {Array.from(est).map((k) => EST_TH[k] || k).join(", ")}
