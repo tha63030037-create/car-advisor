@@ -748,6 +748,13 @@ def unverified_fields(car):
 NOT_VERIFIED_TH = "ยังไม่ยืนยัน"
 
 
+def price_source_matches(car):
+    """False when no source note quotes the price we display (e.g. the note still cites an older price,
+    or only says 'official price' with no number). Such cars get a 'check with the dealer' flag."""
+    shown = "{:,}".format(int(car.get("price") or 0))
+    return any(shown in seg for seg in (car.get("source") or "").split(" · "))
+
+
 def verified(car, key, value):
     """`value`, or None when our data says this spec is not yet verified (so nothing states it as fact)."""
     return None if key in unverified_fields(car) else value
@@ -760,6 +767,7 @@ def car_public(car, full=True):
                                      "asean_ncap_stars", "crash_stars", "crash_test", "crash_tests",
                                      "photo_is_ai_generated", "official_url", "official_url_scope")}
     base["unverified"] = unverified_fields(car)
+    base["price_source_ok"] = price_source_matches(car)
     if not full:
         return base
     feats = car["_features"]
