@@ -21,7 +21,7 @@ import {
   logResultClick, postJSON, RecommendResponse as Resp, Result, ResultClickAction,
   saveLastCriteria, SearchSource, searchLogHeaders, SOURCE_KIND_TH, Zone,
 } from "../lib/api";
-import { Answers, answersFromCriteria, BODY_CHOICES, budgetOf, buyerSpecs, chargerNote, DEFAULT_ZONES, FUEL_CHOICES, kidsCrashNote, matchRows, POPULAR_BRANDS, QUICK_BUDGETS, STATUS_ICON, STATUS_TH, STRETCHES, USES, electricOnly } from "../lib/trackback";
+import { Answers, answersFromCriteria, BODY_CHOICES, budgetOf, buyerSpecs, DEFAULT_ZONES, FUEL_CHOICES, kidsCrashNote, matchRows, POPULAR_BRANDS, QUICK_BUDGETS, STATUS_ICON, STATUS_TH, STRETCHES, USES, electricOnly } from "../lib/trackback";
 
 /** Post-test SUS questionnaire */
 const SURVEY_SEEN_KEY = "kuicar:survey-prompted";
@@ -208,8 +208,7 @@ export default function Advisor() {
     brand_preferred: a.brands,
     seats_min: a.seats7 ? 7 : null,
     fuel_only: null,
-    // no charger: leave pure EVs out, unless the buyer asked for EVs (then each card warns)
-    fuel_exclude: a.charger === "no" && !a.fuels.includes("ev") ? ["ev"] : [],
+    fuel_exclude: [],
     fuel_preferred: a.fuels.length ? a.fuels : ["any"],
     min_ncap_stars: null,
     body_preferred: a.bodies,
@@ -580,14 +579,6 @@ export default function Advisor() {
             <div className="qsec">
               <div className="qsec-h"><span>4. ขุมพลังที่อยากได้</span><small>จำเป็น · เลือกได้หลายแบบ หรืออะไรก็ได้</small></div>
               {FuelChips()}
-              <div className="sub">ชาร์จรถที่บ้านหรือที่ทำงานได้ไหม</div>
-              <div className="chips">
-                <button type="button" className={`chip ${a.charger === "yes" ? "on" : ""}`} onClick={() => setA((x) => ({ ...x, charger: "yes" }))}>ชาร์จได้</button>
-                <button type="button" className={`chip ${a.charger === "no" ? "on" : ""}`} onClick={() => setA((x) => ({ ...x, charger: "no" }))}>ชาร์จไม่ได้</button>
-              </div>
-              {a.charger === "no" && (
-                <span className="tiny">{a.fuels.includes("ev") ? "คุณเลือกรถไฟฟ้าไว้ จึงยังแสดงให้ แต่ต้องพึ่งตู้ชาร์จสาธารณะ" : "จะไม่แสดงรถไฟฟ้าล้วน"}</span>
-              )}
             </div>
 
             <div className="qsec">
@@ -616,7 +607,7 @@ export default function Advisor() {
               <strong>ขั้นตอนที่ 2 · รถที่ผ่านเกณฑ์และการจัดอันดับ (AI)</strong>
               <div className="res-pills">
                 <span className="rpill hi">💰 {budgetText()}</span>
-                {a.uses.length > 0 && <span className="rpill">🧳 ใช้งาน {a.uses.length} ข้อ</span>}{a.seats7 && <span className="rpill">👥 7 ที่นั่ง</span>}{a.charger === "no" && <span className="rpill">🔌 ชาร์จไม่ได้</span>}
+                {a.uses.length > 0 && <span className="rpill">🧳 ใช้งาน {a.uses.length} ข้อ</span>}{a.seats7 && <span className="rpill">👥 7 ที่นั่ง</span>}
                 {a.fuels.length > 0 && <span className="rpill">🔌 {a.fuels.map((f) => FUEL_CHOICES.find((x) => x.key === f)?.label).join("/")}</span>}
                 {a.bodies.length > 0 && <span className="rpill">🚗 {a.bodies.map((b) => BODY_CHOICES.find((x) => x.key === b)?.label).join("/")}</span>}
                 {a.brands.length > 0 && <span className="rpill">🏷 {a.brands.join(", ")}</span>}
@@ -737,9 +728,7 @@ export default function Advisor() {
                     const okCount = rows.filter((x) => x.status === "ok").length;
                     const asked = rows.filter((x) => x.status !== "na").length;
                     const kidsNote = kidsCrashNote(a.uses, d);
-                    const plugNote = chargerNote(a.charger, d?.fuelType);
                     const cons = [
-                      ...(plugNote ? [plugNote] : []),
                       ...(kidsNote ? [kidsNote] : []),
                       ...r.lifestyle_detail.flatMap((l) => l.missing.map(formatMissingFeature)),
                       ...(r.safety_warning ? [`⚠ ${r.safety_warning}`] : []),
@@ -909,7 +898,7 @@ export default function Advisor() {
               <strong>ขั้นตอนที่ 3 · เทียบรถที่เลือกด้วย AI ({pickedCompareCars.length} คัน)</strong>
               <div className="res-pills">
                 <span className="rpill hi">💰 {budgetText()}</span>
-                {a.uses.length > 0 && <span className="rpill">🧳 ใช้งาน {a.uses.length} ข้อ</span>}{a.seats7 && <span className="rpill">👥 7 ที่นั่ง</span>}{a.charger === "no" && <span className="rpill">🔌 ชาร์จไม่ได้</span>}
+                {a.uses.length > 0 && <span className="rpill">🧳 ใช้งาน {a.uses.length} ข้อ</span>}{a.seats7 && <span className="rpill">👥 7 ที่นั่ง</span>}
                 {a.fuels.length > 0 && <span className="rpill">🔌 {a.fuels.map((f) => FUEL_CHOICES.find((x) => x.key === f)?.label).join("/")}</span>}
               </div>
             </div>
