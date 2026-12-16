@@ -63,7 +63,8 @@ def test_estimated_spec_has_no_link_and_says_estimate():
     ch = graphrag.graph()["chunks"]
     isofix = ch["car:1:spec:isofix"]  # Yaris Ativ ISOFIX is an estimate
     assert isofix["estimated"] and isofix["url"] is None and isofix["source_kind"] == "estimate"
-    assert "(ค่าประมาณ)" in isofix["text"]
+    # an unconfirmed yes/no says so instead of "มี" (retest 16 Dec 2026)
+    assert graphrag.UNVERIFIED_TH in isofix["text"] and "มี" not in isofix["text"].split(":")[1].replace("ยังไม่ยืนยัน ต้องถามโชว์รูม", "")
     for k, c in ch.items():
         if c.get("estimated"):
             assert c["url"] is None and c["source_kind"] == "estimate", k

@@ -39,6 +39,11 @@ def _admin_key():
 RATE_LIMIT_PER_HOUR = 20
 
 
+FEEDBACK_PER_IP_HOUR = 600
+SUS_PER_IP_HOUR = 100       # about 3 class groups on one wifi, each answers once
+SUS_PER_SESSION_HOUR = 3    # one device answers once; a couple of retries are fine
+
+
 @router.post("/feedback", response_model=FeedbackResponse)
 def submit_feedback(
     request: Request,
@@ -52,9 +57,12 @@ def submit_feedback(
     """
     # 0. Per-IP limits (the per-session limit below is bypassable by rotating session_id)
     from app import ratelimit
-    ratelimit.check(request, "feedback", 60, 3600)
+    # Group tests share one wifi (one IP), so the per-IP ceilings fit a full classroom; the tight
+    # limit is per device (session_id), and the per-IP one still stops a script rotating ids.
+    ratelimit.check(request, "feedback", FEEDBACK_PER_IP_HOUR, 3600)
     if payload.kind == "sus":
-        ratelimit.check(request, "sus", 5, 3600)
+        ratelimit.check(request, "sus-dev", SUS_PER_SESSION_HOUR, 3600, who=f"s:{payload.session_id}")
+        ratelimit.check(request, "sus", SUS_PER_IP_HOUR, 3600)
     # 1. Check rate limit
     one_hour_ago = datetime.datetime.utcnow() - datetime.timedelta(hours=1)
     recent_count = (
@@ -128,15 +136,14 @@ def submit_feedback(
 
 @router.get("/feedback/summary", response_model=FeedbackSummaryResponse)
 def get_feedback_summary(
-    api_key: Optional[str] = None,
     x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
     db: Session = Depends(get_db),
 ):
     """
     Returns aggregated feedback metrics for model tuning and UX refinement.
-    Supports X-API-Key header or ?api_key= query parameter.
+    X-API-Key header only: a key in the URL ends up in logs and browser history.
     """
-    token = x_api_key or api_key
+    token = x_api_key
     if not token or not _admin_key() or token != _admin_key():
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -250,16 +257,15 @@ def get_feedback_summary(
 
 @router.get("/feedback/list")
 def list_feedback(
-    api_key: Optional[str] = None,
     x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
     limit: int = 100,
     db: Session = Depends(get_db),
 ):
     """
     Returns the latest raw feedback submissions for admin inspection.
-    Supports ?api_key= query parameter or X-API-Key header.
+    X-API-Key header only: a key in the URL ends up in logs and browser history.
     """
-    token = x_api_key or api_key
+    token = x_api_key
     if not token or not _admin_key() or token != _admin_key():
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -304,14 +310,13 @@ def _require_admin(token: Optional[str]):
 
 @router.get("/search-log")
 def list_search_log(
-    api_key: Optional[str] = None,
     x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
     limit: int = Query(200, ge=1, le=5000),
     format: str = Query("json"),
     db: Session = Depends(get_db),
 ):
     """Anonymous search log (admin only). ?format=csv downloads every row for Excel."""
-    _require_admin(x_api_key or api_key)
+    _require_admin(x_api_key)
     q = db.query(SearchLogModel).order_by(SearchLogModel.created_at.desc())
     if format == "csv":
         rows = q.all()
@@ -325,12 +330,11 @@ def list_search_log(
 
 @router.get("/search-log/summary")
 def search_log_summary(
-    api_key: Optional[str] = None,
     x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
     db: Session = Depends(get_db),
 ):
     """Counts for the report: searches, sessions, budgets, uses, top cards, most-ranked cars."""
-    _require_admin(x_api_key or api_key)
+    _require_admin(x_api_key)
     return search_log.summarize(db.query(SearchLogModel).all())
 
 
@@ -348,14 +352,13 @@ async def post_result_click(request: Request):
 
 @router.get("/result-click")
 def list_result_clicks(
-    api_key: Optional[str] = None,
     x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
     limit: int = Query(200, ge=1, le=5000),
     format: str = Query("json"),
     db: Session = Depends(get_db),
 ):
     """Result clicks (admin only). ?format=csv downloads every row for Excel."""
-    _require_admin(x_api_key or api_key)
+    _require_admin(x_api_key)
     q = db.query(ResultClickModel).order_by(ResultClickModel.created_at.desc())
     if format == "csv":
         return Response(
@@ -368,12 +371,11 @@ def list_result_clicks(
 
 @router.get("/result-click/summary")
 def result_click_summary(
-    api_key: Optional[str] = None,
     x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
     db: Session = Depends(get_db),
 ):
     """Validation numbers: % of clicks (and of first clicks) on rank 1 / top 3."""
-    _require_admin(x_api_key or api_key)
+    _require_admin(x_api_key)
     return result_click.summarize(db.query(ResultClickModel).all())
 
 
@@ -382,7 +384,6 @@ FLOW_CHOICES = ["one_by_one", "three_main", "chat_only"]
 
 @router.get("/feedback/flow-pref/summary")
 def flow_pref_summary(
-    api_key: Optional[str] = None,
     x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
     db: Session = Depends(get_db),
 ):
@@ -391,7 +392,7 @@ def flow_pref_summary(
     split by the flow the user actually went through (quick = 3 main questions, steps = one by one).
     Only the latest answer per browser counts.
     """
-    _require_admin(x_api_key or api_key)
+    _require_admin(x_api_key)
     rows = (db.query(FeedbackModel).filter(FeedbackModel.kind == "flow_pref")
             .order_by(FeedbackModel.created_at.asc()).all())
     latest = {}
@@ -417,7 +418,6 @@ def flow_pref_summary(
 
 @router.get("/feedback/sus/summary")
 def sus_summary(
-    api_key: Optional[str] = None,
     x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
     db: Session = Depends(get_db),
 ):
@@ -426,18 +426,17 @@ def sus_summary(
     80.3 grade A), per-item means, Q11 trust and Q12 understanding means, comments.
     One answer per browser (the latest).
     """
-    _require_admin(x_api_key or api_key)
+    _require_admin(x_api_key)
     return sus.summarize(db.query(FeedbackModel).filter(FeedbackModel.kind == "sus").all())
 
 
 @router.get("/feedback/sus")
 def sus_list(
-    api_key: Optional[str] = None,
     x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
     db: Session = Depends(get_db),
 ):
     """Every SUS answer as CSV for Excel (admin only): q1-q10, sus_score, q11, q12, flow, comment."""
-    _require_admin(x_api_key or api_key)
+    _require_admin(x_api_key)
     rows = db.query(FeedbackModel).filter(FeedbackModel.kind == "sus").all()
     return Response(
         content=sus.to_csv(rows),
@@ -448,7 +447,6 @@ def sus_list(
 
 @router.get("/feedback/sus/xlsx")
 def sus_xlsx(
-    api_key: Optional[str] = None,
     x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
     db: Session = Depends(get_db),
 ):
@@ -456,7 +454,7 @@ def sus_xlsx(
     SUS report as a formatted Excel workbook (admin only): summary, one row per respondent,
     per-question answer counts, comments, raw submissions; plus the 5 ranking cards.
     """
-    _require_admin(x_api_key or api_key)
+    _require_admin(x_api_key)
     rows = db.query(FeedbackModel).filter(FeedbackModel.kind == "sus").all()
     cards = search_log.summarize(db.query(SearchLogModel).all())
     stamp = datetime.datetime.now(sus.TH_TZ).strftime("%Y%m%d")

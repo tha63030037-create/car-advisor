@@ -198,6 +198,9 @@ def _urls(text):
 _G = None
 
 
+UNVERIFIED_TH = "ยังไม่ยืนยัน ต้องถามโชว์รูม"
+
+
 def _fmt_value(car, attr):
     _, _, field, unit = ATTRIBUTES[attr]
     v = car.get(field)
@@ -216,6 +219,9 @@ def _fmt_value(car, attr):
     if v is None:
         return None
     if isinstance(v, bool):
+        # an unconfirmed yes/no is not stated either way (retest 16 Dec 2026)
+        if field in (car.get("estimated") or []):
+            return UNVERIFIED_TH
         return "มี" if v else "ไม่มี"
     if isinstance(v, (int, float)) and unit:
         return "%s %s" % (format(v, ","), unit)
@@ -265,9 +271,10 @@ def build():
         feats = car["_features"]
         for a, (label, fs, field, _) in ATTRIBUTES.items():
             scores = {f: feats.get(f) for f in fs}
-            if all(v is None for v in scores.values()):
-                continue
             value = _fmt_value(car, a)
+            # an unconfirmed value is left out of the score but still shown, marked as such
+            if all(v is None for v in scores.values()) and not (field in est and value is not None):
+                continue
             # consumption: "calculated 12.5 kWh/100km = battery / official range" is our own arithmetic
             # (labelled, linked to the battery/range page); "Not yet verified: consumption" with no
             # such line is an unchecked value (no link)
@@ -283,7 +290,7 @@ def build():
                 chunks["%s:spec:%s" % (cid, a)] = {
                     "car_id": car["id"], "topic": "spec", "attr": a,
                     "source_kind": "estimate" if estimated else ("calculated" if calculated else "spec_sheet"),
-                    "text": "%s: %s %s%s" % (car["name"], label, value, " (ค่าประมาณ)" if estimated else (
+                    "text": "%s: %s %s%s" % (car["name"], label, value, " (ค่าประมาณ)" if estimated and value != UNVERIFIED_TH else (
                         " (คำนวณจากความจุแบต ÷ ระยะวิ่งทางการ ไม่ใช่ตัวเลขที่ผู้ผลิตประกาศ)" if calculated else "")),
                     "url": url, "date": car.get("collected_on"), "estimated": estimated,
                 }
@@ -543,7 +550,7 @@ def retrieve(car_ids: List[int], needs: List[str], question: str = "", max_chunk
         for p in paths:
             lines.append("  %s → %s (%d%%) → %s: %s%s%s" % (
                 p["need_label"], p["attribute_label"], round(100 * p["weight"]), p["car"],
-                p["value"] or "ไม่มีข้อมูล", " (ค่าประมาณ)" if p["estimated"] else "",
+                p["value"] or "ไม่มีข้อมูล", " (ค่าประมาณ)" if p["estimated"] and p["value"] != UNVERIFIED_TH else "",
                 (" [%s]" % p["source"]) if p["source"] else ""))
     if sources:
         lines.append("หลักฐาน (อ้างด้วยรหัสในวงเล็บ ค่าที่ติด (ค่าประมาณ) ไม่มีแหล่งยืนยัน):")

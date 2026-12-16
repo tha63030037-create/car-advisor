@@ -250,9 +250,22 @@ export default function ResearchPanels({ apiKey, tick }: { apiKey: string; tick:
     return () => { alive = false; };
   }, [apiKey, tick]);
 
-  const csv = (path: string) => () => {
-    // the CSV endpoints accept ?api_key= so the browser can download directly
-    window.open(`${apiBase()}${path}${path.includes("?") ? "&" : "?"}api_key=${encodeURIComponent(apiKey)}`, "_blank");
+  const csv = (path: string) => async () => {
+    // the key goes in the X-API-Key header only (a key in the URL lands in logs and history)
+    try {
+      const res = await fetch(`${apiBase()}${path}`, { headers: { "X-API-Key": apiKey } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const name = /filename="?([^";]+)"?/.exec(res.headers.get("content-disposition") || "")?.[1]
+        || path.split("?")[0].split("/").filter(Boolean).join("_");
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {
+      setErrors((cur) => [...cur, `ดาวน์โหลดไม่สำเร็จ: ${(e as Error).message}`]);
+    }
   };
   const dlBtn = (path: string) => (
     <button type="button" onClick={csv(path)} style={{ padding: "6px 12px", background: "transparent", color: "#1CDCE8", border: "1px solid rgba(28,220,232,0.5)", borderRadius: "6px", fontSize: "12px", cursor: "pointer" }}>

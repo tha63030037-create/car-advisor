@@ -86,9 +86,29 @@ def test_recurring_issue_comes_before_title_questions(monkeypatch):
     fam = {"issues": {"aircon": {"owners": 3, "links": ["https://pantip.com/topic/5#comment2"]},
                       "brakes": {"owners": 1, "links": ["https://pantip.com/topic/6#comment1"]}}}
     monkeypatch.setattr(owner_issues, "_data", {"families": {"Suzuki|Swift": fam}})
+    monkeypatch.setenv("OWNER_COMMENT_QUESTIONS", "1")
     ths = [th("1", "Suzuki Swift แอร์ไม่เย็น มีอาการ", "2026-10-01"),
            th("2", "Suzuki Swift เบรคมีเสียงดัง", "2026-10-01")]
     qs = checklist._owner_checks(CAR, ths, TODAY)
     assert qs[0]["url"] == "https://pantip.com/topic/5#comment2" and "3 คน" in qs[0]["why"]
     assert "ระบบเบรก" in qs[1]["text"]          # brakes: 1 owner is not enough, the title question stays
     assert len(qs) == 2 and not any("แอร์" in q["text"] and "ตั้งกระทู้" in q["text"] for q in qs)
+
+
+def test_comment_questions_are_off_by_default(monkeypatch):
+    """Retest 16 Dec 2026: matched comments were mostly not by owners of that model, so they are hidden."""
+    fam = {"issues": {"aircon": {"owners": 3, "links": ["https://pantip.com/topic/5#comment2"]}}}
+    monkeypatch.setattr(owner_issues, "_data", {"families": {"Suzuki|Swift": fam}})
+    monkeypatch.delenv("OWNER_COMMENT_QUESTIONS", raising=False)
+    ths = [th("2", "Suzuki Swift เบรคมีเสียงดัง", "2026-10-01")]
+    qs = checklist._owner_checks(CAR, ths, TODAY)
+    assert not any("หลายคนเล่า" in q["text"] for q in qs)
+    assert qs and "ระบบเบรก" in qs[0]["text"] and qs[0]["url"].startswith("https://pantip.com/topic/")
+
+
+def test_no_pantip_source_tag_without_a_link():
+    from app.matching import CARS_V2
+    for car in CARS_V2[:40]:
+        for s in checklist.checklist(car["id"])["sections"]:
+            for src, url in zip(s["must_src"], s["must_url"]):
+                assert url or "Pantip" not in src, (car["id"], src)

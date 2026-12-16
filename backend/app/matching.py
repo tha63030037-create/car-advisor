@@ -191,8 +191,14 @@ def energy_cost_per_km(car):
 def _features(car):
     """Lifestyle features scored 0-1 for one car; None means unknown (skipped, never 0).
     Measurable ones (length, running cost, boot, ground clearance) are continuous; equipment is yes/no."""
-    def opt(x):
-        return None if x is None else (1.0 if x else 0.0)
+    est = set(car.get("estimated") or [])
+
+    def opt(x, field=None):
+        # a yes/no item we could not confirm ("ยังไม่ยืนยัน") is unknown: never a strength, never a
+        # "missing", never in the fit % (retest 16 Dec 2026: estimated ISOFIX / rear vents did all three)
+        if x is None or (field and field in est):
+            return None
+        return 1.0 if x else 0.0
 
     per_km = energy_cost_per_km(car)
     cargo, bed = car.get("cargo_l"), car.get("has_cargo_bed")
@@ -208,13 +214,13 @@ def _features(car):
         "trip_cost": None if per_km is None else _scale(per_km, *cfg.CITY_COST_PER_KM),
         "cargo_trip": 1.0 if bed else _scale(cargo, *cfg.CARGO_TRIP_L),
         "ground_clearance": _scale(car.get("ground_clearance_mm"), *cfg.GROUND_MM),
-        "four_wd": None if four is None else (1.0 if four in ("4WD", "AWD") else 0.0),
+        "four_wd": None if four is None or "drivetrain" in est else (1.0 if four in ("4WD", "AWD") else 0.0),
         "cargo_work": 1.0 if bed else _scale(cargo, *cfg.CARGO_WORK_L_RANGE),
-        "fold_flat": None if bed else opt(car.get("rear_seat_fold_flat")),  # n/a with a pickup bed
+        "fold_flat": None if bed else opt(car.get("rear_seat_fold_flat"), "rear_seat_fold_flat"),  # n/a with a pickup bed
         "seven_seats": 1.0 if car["seats"] >= 7 else 0.0,
-        "rear_ac": opt(car.get("rear_ac_vents")),
-        "isofix": opt(car.get("isofix")),
-        "rear_doors": None if doors is None else (1.0 if doors >= 4 else 0.0),
+        "rear_ac": opt(car.get("rear_ac_vents"), "rear_ac_vents"),
+        "isofix": opt(car.get("isofix"), "isofix"),
+        "rear_doors": None if doors is None or "doors" in est else (1.0 if doors >= 4 else 0.0),
         "cargo_large": 1.0 if bed else _scale(cargo, *cfg.CARGO_LARGE_L),
         # stars / 5 from the car's crash test; untested = the middle result (3 stars), never 0
         "crash_safety": (car["crash_stars"] if car.get("crash_stars") is not None else cfg.NCAP_UNKNOWN_STARS) / 5.0,
