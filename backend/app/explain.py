@@ -35,7 +35,8 @@ EXPLAIN_PROMPT = PERSONA + """
 - ถ้าคันใดมี safety_warning ต้องบอกลูกค้าเรื่องผลทดสอบชนนั้นตรง ๆ ในเหตุผลของคันนั้น
 - ห้ามอนุมานต่อจากตัวเลข เช่น รถยาวกว่าไม่ได้แปลว่าห้องโดยสารกว้างกว่า และห้ามพูดถึงพื้นที่เก็บของ ความกว้างภายใน หรือความนุ่มนวล ถ้าข้อมูลไม่ได้บอกไว้ตรงๆ
 - "งบ" หมายถึงงบของลูกค้าเท่านั้น ห้ามเรียกราคารถว่างบ
-- รถไฟฟ้าให้เรียก "ค่าไฟ" ไม่ใช่ "ค่าน้ำมัน"
+- รถไฟฟ้าให้เรียก "ค่าไฟ" ไม่ใช่ "ค่าน้ำมัน" ให้ดู energy_label ของแต่ละคัน: ไฮบริดและ e-Power เติมน้ำมันเท่านั้น ห้ามเรียกว่าค่าไฟ แม้ชื่อรุ่นจะมีคำว่า e-Power
+- ระบบช่วยขับขี่ (ADAS) และค่าที่อยู่ใน estimated_fields ห้ามบอกว่า "มี" หรือ "ไม่มี" ให้บอกว่ายังไม่ยืนยัน และห้ามนำไปเป็นจุดเด่นหรือข้อแลก
 - ไม่ต้องเขียนย่อหน้าสรุปค่าใช้จ่ายต่อปีของทั้ง 3 คัน ระบบจะต่อท้ายให้เอง
 
 กติกา
@@ -87,6 +88,7 @@ def _facts(r: Dict[str, Any]) -> Dict[str, Any]:
         "estimated_fields": _mentioned(r["estimated_fields"]),
         "length_mm": r.get("length_mm"),
         "energy_cost_baht_per_km": _per_km(r),
+        "energy_label": _energy_label(r),
     }
 
 
@@ -124,6 +126,14 @@ def _vs_first(r, first):
         out.append("ค่าพลังงานต่อ กม. เท่ากับอันดับ 1" if ka == kb else
                    "ค่าพลังงานต่อ กม. %sอันดับ 1 (%.2f เทียบกับ %.2f บาท/กม.)" % ("สูงกว่า" if ka > kb else "ต่ำกว่า", ka, kb))
     return out
+
+
+def _energy_label(r):
+    """How to name the running cost: only EVs (and plug-ins rated in km/kWh) run on electricity."""
+    car = next((c for c in CARS_V2 if c["id"] == r.get("id")), None) or {}
+    if car.get("fuelType") == "ev" or car.get("economy_unit") == "km/kWh":
+        return "ค่าไฟ"
+    return "ค่าน้ำมัน (เติมน้ำมันเท่านั้น ไม่ใช่ค่าไฟ)"
 
 
 def _per_km(r):
@@ -724,6 +734,7 @@ def _compare_facts(r: Dict[str, Any], personalized: bool) -> Dict[str, Any]:
         "estimated_fields": _mentioned(r.get("estimated_fields", [])),
         "length_mm": r.get("length_mm"),
         "energy_cost_baht_per_km": _per_km(r),
+        "energy_label": _energy_label(r),
     }
     if personalized:
         out.update({
