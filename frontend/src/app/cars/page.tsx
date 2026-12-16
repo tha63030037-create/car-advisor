@@ -152,10 +152,10 @@ export default function Cars() {
                 <h2 className="t-name"><Link href={`/car/${c.id}`}>{c.name}</Link></h2>
                 <p className="t-tag">{BODY_TH[c.bodyType] || c.bodyType} · {FUEL_TH[c.fuelType] || c.fuelType} · {c.seats} ที่นั่ง</p>
                 <div className="t-badges">
-                  {c.crash_stars === 5 && <span className="t-score">★ NCAP 5 ดาว</span>}
+                  {c.crash_stars === 5 && c.crash_test?.program && <span className="t-score">★ {c.crash_test.program} 5 ดาว</span>}
                   {c.fuelType === "ev" && <span className="t-chip ev"><Icon name="bolt" size={13} /> EV</span>}
                   {c.fuelType === "hybrid" && <span className="t-chip hy">ไฮบริด</span>}
-                  {c.crash_stars != null && c.crash_stars < 5 && <span className="t-chip"><Stars n={c.crash_stars} program={c.crash_test?.program} /></span>}
+                  {c.crash_stars != null && c.crash_stars < 5 && c.crash_test?.program && <span className="t-chip"><Stars n={c.crash_stars} program={c.crash_test.program} showProgram /></span>}
                 </div>
               </div>
               <Link href={`/car/${c.id}`} className="t-photo" aria-label={`ดูรายละเอียด ${c.name}`} tabIndex={-1}>

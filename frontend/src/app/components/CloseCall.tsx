@@ -13,7 +13,7 @@ export interface CloseCar {
   /** the yearly figure counts electricity only */
   electricOnly?: boolean;
   /** undefined while the car's specs are still loading */
-  spec?: { length: number | null; stars: number | null };
+  spec?: { length: number | null; stars: number | null; program?: string | null };
 }
 
 const num = (n: number) => n.toLocaleString("th-TH");
@@ -52,7 +52,7 @@ export function CloseCall({ cars }: { cars: CloseCar[] }) {
             {mark(c.id === cheapest, `ราคา ${num(c.price)} บาท`)}
             {c.yearly != null && mark(c.id === thrifty, `ค่าใช้จ่ายราว ${num(c.yearly)} บาท/ปี${c.electricOnly ? " (เฉพาะตอนใช้ไฟ)" : ""}`)}
             {c.spec!.length != null && mark(c.id === shortest, `ยาว ${num(c.spec!.length)} มม.`)}
-            {mark(c.id === safest, c.spec!.stars != null ? `ผลทดสอบชน ${c.spec!.stars} ดาว` : "ยังไม่มีผลดาวทดสอบชน")}
+            {mark(c.id === safest, c.spec!.stars != null && c.spec!.program ? `ผลทดสอบชน ${c.spec!.program} ${c.spec!.stars} ดาว` : "ยังไม่มีผลดาวทดสอบชน")}
           </li>
         ))}
       </ul>

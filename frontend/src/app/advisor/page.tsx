@@ -712,7 +712,7 @@ export default function Advisor() {
                         id: r.id, name: r.name, score: r.score, price: r.price,
                         yearly: r.annual_cost?.total ?? d?.annual_cost?.total ?? null,
                         electricOnly: electricOnly(d?.fuelType, d?.economy_unit),
-                        spec: d && { length: d.length_mm ?? null, stars: d.crash_stars ?? null },
+                        spec: d && { length: d.length_mm ?? null, stars: d.crash_stars ?? null, program: d.crash_test?.program ?? null },
                       };
                     })}
                   />
@@ -1001,7 +1001,7 @@ export default function Advisor() {
                   id, name: base.name, price: base.price,
                   score: ac?.score ?? r?.score ?? null,
                   yearly: r?.annual_cost?.total ?? d?.annual_cost?.total ?? null,
-                  spec: d ? { length: d.length_mm ?? null, stars: d.crash_stars ?? null } : undefined,
+                  spec: d ? { length: d.length_mm ?? null, stars: d.crash_stars ?? null, program: d.crash_test?.program ?? null } : undefined,
                 }))}
               />
 
