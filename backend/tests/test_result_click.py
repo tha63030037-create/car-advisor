@@ -95,3 +95,40 @@ def test_refine_chat_keeps_form_answers_and_does_not_reask(monkeypatch):
     assert r["criteria"]["budget"] == 700000
     assert r["criteria"]["body_preferred"] == []  # "any body" from the form is not overwritten
     assert r["quick_replies"]
+
+
+def _rows():
+    from app.feedback_db import SessionLocal, ResultClickModel
+    db = SessionLocal()
+    try:
+        return db.query(ResultClickModel).order_by(ResultClickModel.id).all()
+    finally:
+        db.close()
+
+
+def test_browse_select_is_stored_unranked_and_not_counted_as_recommendation_click():
+    r = client.post("/api/v2/recommend", json=CRIT, headers={"X-Session-Id": "s1", "X-Source": "steps"}).json()
+    top = r["results"][0]
+    beacon(car_id=top["id"], rank=1, action="detail", source="steps", session_id="s1", search_id=r["search_id"])
+    # visitor from /cars: even a stray rank/search_id must not make it a ranked click
+    beacon(car_id=5, rank=1, action="select", source="browse", session_id="s2", search_id=r["search_id"], car_name="Honda City")
+    rows = _rows()
+    assert (rows[1].source, rows[1].rank, rows[1].search_id) == ("browse", 0, None)
+    s = client.get("/api/result-click/summary", headers=KEY).json()
+    assert s["total_clicks"] == 1 and s["by_action"] == {"detail": 1}
+    assert s["pct_first_click_rank1"] == 100.0 and s["rankings_with_a_click"] == 1
+    assert s["by_source"] == {"steps": 1, "browse": 1}
+    assert s["browse"] == {"selects": 1, "clicks": 1, "unique_sessions": 1, "most_selected_cars": {"Honda City": 1}}
+
+
+def test_car_page_select_after_answering_counts_as_ranked():
+    beacon(car_id=7, rank=3, action="select", source="car_page", session_id="s3", car_name="X")
+    s = client.get("/api/result-click/summary", headers=KEY).json()
+    assert s["total_clicks"] == 1 and s["clicks_by_rank"] == {"3": 1} and s["browse"]["clicks"] == 0
+
+
+def test_old_untagged_car_page_select_is_left_out_of_rank_numbers():
+    beacon(car_id=7, rank=1, action="select", source="form", session_id="old")
+    s = client.get("/api/result-click/summary", headers=KEY).json()
+    assert s["total_clicks"] == 0 and s["untagged_car_page_selects"] == 1 and s["all_rows"] == 1
+    assert s["pct_clicks_rank1"] is None

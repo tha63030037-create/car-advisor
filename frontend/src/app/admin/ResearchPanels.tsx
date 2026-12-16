@@ -39,6 +39,9 @@ interface ClickSummary {
   by_action: Record<string, number>;
   by_source: Record<string, number>;
   most_clicked_cars: Record<string, number>;
+  all_rows?: number;
+  browse?: { selects: number; clicks: number; unique_sessions: number; most_selected_cars: Record<string, number> };
+  untagged_car_page_selects?: number;
 }
 
 interface SearchSummary {
@@ -384,6 +387,17 @@ export default function ResearchPanels({ apiKey, tick }: { apiKey: string; tick:
                 <Bars rows={Object.entries(clicks.by_action).map(([k, v]) => ({ k: ACTION_LABEL[k] || k, v, total: clicks.total_clicks }))} />
               </div>
             </div>
+            {clicks.browse && clicks.browse.clicks > 0 && (
+              <div style={{ ...sub, fontSize: "12.5px", marginTop: "12px" }}>
+                แยกต่างหาก (ไม่นับในตัวเลขอันดับข้างบน): เลือกรถจากหน้ารถทั้งหมดโดยไม่ได้ตอบคำถาม {clicks.browse.selects} ครั้ง จาก {clicks.browse.unique_sessions} เครื่อง
+                {Object.keys(clicks.browse.most_selected_cars).length > 0 && ` · ${Object.entries(clicks.browse.most_selected_cars).map(([k, v]) => `${k} (${v})`).join(" · ")}`}
+              </div>
+            )}
+            {!!clicks.untagged_car_page_selects && (
+              <div style={{ ...sub, fontSize: "12.5px", marginTop: "8px", color: "#FBBF24" }}>
+                มี {clicks.untagged_car_page_selects} แถวเก่าที่กดเลือกรถจากหน้ารายละเอียด ซึ่งแยกไม่ได้ว่ามาจากผลแนะนำหรือหน้ารถทั้งหมด จึงไม่นับในตัวเลขอันดับ (ดู docs/sql/tag_browse_selects.sql)
+              </div>
+            )}
             {Object.keys(clicks.most_clicked_cars).length > 0 && (
               <div style={{ ...sub, fontSize: "12.5px", marginTop: "12px" }}>
                 รถที่ถูกเปิดบ่อย: {Object.entries(clicks.most_clicked_cars).map(([k, v]) => `${k} (${v})`).join(" · ")}

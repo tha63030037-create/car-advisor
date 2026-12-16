@@ -328,7 +328,21 @@ export type ResultClickAction = "detail" | "official" | "score" | "showroom" | "
  * what share of clicks go to rank 1 / the top 3. Sent as a text/plain beacon: no CORS preflight,
  * survives the page navigating to the car page, and never blocks or breaks the click.
  */
-export function logResultClick(c: { car_id: number; rank: number; action: ResultClickAction; source: SearchSource; car_name?: string; search_id?: number }) {
+/** Where a result click came from: a ranking source, or "car_page" / "browse" for the button on /car/:id. */
+export type ClickSource = SearchSource | "car_page" | "browse";
+
+/**
+ * The "เลือกคันนี้ไปโชว์รูม" click on /car/:id. With a rank (the visitor answered the questions this visit and the
+ * car is in their ranking) it is a car-page pick from that ranking; without one the visitor came from the all-cars
+ * list, so it is logged as "browse" (rank 0, not counted as a recommendation-result click).
+ */
+export function selectClickFromCarPage(car: { id: number; name: string }, rank?: number | null) {
+  return rank && rank >= 1
+    ? { car_id: car.id, rank, action: "select" as const, source: "car_page" as const, car_name: car.name }
+    : { car_id: car.id, rank: 0, action: "select" as const, source: "browse" as const, car_name: car.name };
+}
+
+export function logResultClick(c: { car_id: number; rank: number; action: ResultClickAction; source: ClickSource; car_name?: string; search_id?: number }) {
   try {
     const body = JSON.stringify({ ...c, session_id: anonSessionId() });
     const url = `${apiBase()}/api/result-click`;
