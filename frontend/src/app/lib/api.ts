@@ -361,6 +361,11 @@ const COMPARE_KEY = "car-advisor:compare";
 const COMPARE_EVENT = "car-advisor:compare-changed";
 export const COMPARE_MAX = 3;
 
+export const readCompareIds = (): number[] => {
+  const v = readStore<unknown>(COMPARE_KEY, []);
+  return Array.isArray(v) ? v.filter((n): n is number => typeof n === "number" && n > 0).slice(0, COMPARE_MAX) : [];
+};
+
 /** Up to 3 cars picked for side-by-side comparison, shared across pages. */
 export function useCompare() {
   const [ids, setIds] = useState<number[]>([]);
