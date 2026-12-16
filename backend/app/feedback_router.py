@@ -8,7 +8,7 @@ from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from app.feedback_db import get_db, FeedbackModel, SearchLogModel, ResultClickModel
-from app import search_log, result_click, sus
+from app import search_log, result_click, sus, sus_report
 from app.feedback_schemas import (
     FeedbackPayload,
     RatingFeedbackPayload,
@@ -437,4 +437,25 @@ def sus_list(
         content=sus.to_csv(rows),
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": "attachment; filename=kuicar_sus.csv"},
+    )
+
+
+@router.get("/feedback/sus/xlsx")
+def sus_xlsx(
+    api_key: Optional[str] = None,
+    x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
+    db: Session = Depends(get_db),
+):
+    """
+    SUS report as a formatted Excel workbook (admin only): summary, one row per respondent,
+    per-question answer counts, comments, raw submissions; plus the 5 ranking cards.
+    """
+    _require_admin(x_api_key or api_key)
+    rows = db.query(FeedbackModel).filter(FeedbackModel.kind == "sus").all()
+    cards = search_log.summarize(db.query(SearchLogModel).all())
+    stamp = datetime.datetime.now(sus.TH_TZ).strftime("%Y%m%d")
+    return Response(
+        content=sus_report.to_xlsx(rows, cards),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f"attachment; filename=kuicar_sus_report_{stamp}.xlsx"},
     )
