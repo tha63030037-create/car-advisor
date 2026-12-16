@@ -331,7 +331,7 @@ export default function Compare() {
       out.push({
         icon: "🛡",
         label: "ผลทดสอบชน (แยกตามมาตรฐาน)",
-        winner: tested.map((c) => `${c.name.replace(`${c.brand} `, "")} ${c.crash_stars}★`).join(" · "),
+        winner: tested.map((c) => `${c.name.replace(`${c.brand} `, "")} ${c.crash_stars}★ (${c.crash_test?.program})`).join(" · "),
         detail: "ระบุหน่วยงานและปีแยกแต่ละคัน ไม่เทียบดาวข้ามมาตรฐาน NCAP",
       });
     }

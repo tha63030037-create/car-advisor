@@ -118,13 +118,18 @@ export function PhotoCredit({ credit }: { credit?: string | null }) {
     : <span className="credit" title={c.full}>{c.text}</span>;
 }
 
-export function Stars({ n, program }: { n: number | null | undefined; program?: string }) {
+/** Crash-test stars. Pass `showProgram` where no label sits next to them, so the institution is always visible. */
+export function Stars({ n, program, showProgram = false }: { n: number | null | undefined; program?: string; showProgram?: boolean }) {
   if (n === null || n === undefined) return <span className="muted small">ยังไม่มีผลทดสอบ</span>;
-  return (
+  const stars = (
     <span className="stars" aria-label={`${program || "ผลทดสอบชน"} ${n} ดาว จาก 5`}>
       {"★".repeat(n)}<span className="off">{"★".repeat(5 - n)}</span>
     </span>
   );
+  if (!showProgram) return stars;
+  // never show stars alone: without a known institution, show nothing
+  if (!program) return <span className="muted small">ยังไม่มีผลทดสอบ</span>;
+  return <span className="stars-src">{stars} <small className="muted">{program}</small></span>;
 }
 
 /** "ASEAN NCAP" / "ANCAP 2024" / "Euro NCAP 2025" */

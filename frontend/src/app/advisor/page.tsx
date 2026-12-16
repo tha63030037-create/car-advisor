@@ -564,7 +564,7 @@ export default function Advisor() {
               <div className="sub">คนนั่งประจำกี่คน</div>
               <div className="chips">
                 <button type="button" className={`chip ${a.seats7 === false ? "on" : ""}`} onClick={() => setA((x) => ({ ...x, seats7: false }))}>ไม่เกิน 5 คน</button>
-                <button type="button" className={`chip ${a.seats7 ? "on" : ""}`} onClick={() => setA((x) => ({ ...x, seats7: true }))}>6 คนขึ้นไป (เอาเฉพาะ 7 ที่นั่ง)</button>
+                <button type="button" className={`chip ${a.seats7 ? "on" : ""}`} onClick={() => setA((x) => ({ ...x, seats7: true }))}>6 คนขึ้นไป</button>
               </div>
             </div>
 
@@ -712,7 +712,7 @@ export default function Advisor() {
                         id: r.id, name: r.name, score: r.score, price: r.price,
                         yearly: r.annual_cost?.total ?? d?.annual_cost?.total ?? null,
                         electricOnly: electricOnly(d?.fuelType, d?.economy_unit),
-                        spec: d && { length: d.length_mm ?? null, stars: d.crash_stars ?? null },
+                        spec: d && { length: d.length_mm ?? null, stars: d.crash_stars ?? null, program: d.crash_test?.program ?? null },
                       };
                     })}
                   />
@@ -1001,7 +1001,7 @@ export default function Advisor() {
                   id, name: base.name, price: base.price,
                   score: ac?.score ?? r?.score ?? null,
                   yearly: r?.annual_cost?.total ?? d?.annual_cost?.total ?? null,
-                  spec: d ? { length: d.length_mm ?? null, stars: d.crash_stars ?? null } : undefined,
+                  spec: d ? { length: d.length_mm ?? null, stars: d.crash_stars ?? null, program: d.crash_test?.program ?? null } : undefined,
                 }))}
               />
 

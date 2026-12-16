@@ -228,7 +228,7 @@ export default function Home() {
           {(cars || []).filter((c) => c.fuelType === "ev").sort((a, b) => a.price - b.price).slice(0, 6).map((c) => (
             <Link key={c.id} href={`/car/${c.id}`} className="dc">
               <span className="dc-name">{c.name}</span>
-              <span className="dc-tag">{BODY_TH[c.bodyType] || c.bodyType} · {c.seats} ที่นั่ง{c.crash_stars === 5 ? " · NCAP 5 ดาว" : ""}</span>
+              <span className="dc-tag">{BODY_TH[c.bodyType] || c.bodyType} · {c.seats} ที่นั่ง{c.crash_stars === 5 && c.crash_test?.program ? ` · ${c.crash_test.program} 5 ดาว` : ""}</span>
               <CarPhoto photo={c.photo} alt="" className="dc-img" />
               <span className="dc-price"><span>ราคาเริ่มต้น</span><b className="num">{baht(c.price)} บาท</b><i aria-hidden>→</i></span>
             </Link>
