@@ -699,6 +699,13 @@ export default function Advisor() {
                 </div>
               )}
 
+              {results.length > 0 && (
+                <div className="survey-banner">
+                  <span>ช่วยตอบแบบประเมิน 2 นาที บอกว่าผลแนะนำนี้ใช้ง่ายและตรงใจแค่ไหน (ไม่เก็บชื่อ ทำได้เลยโดยไม่ต้องเลือกรถก่อน)</span>
+                  <button type="button" className="sbtn pri" onClick={() => setSurveyOpen(true)}>📝 ทำแบบประเมิน 2 นาที</button>
+                </div>
+              )}
+
               {results.length === 0 ? (
                 <div className="alert">ยังไม่มีรถที่ผ่านเงื่อนไข ลองขยายงบหรือปรับเงื่อนไขที่ปุ่ม “ปรับเงื่อนไขสด” ด้านบน</div>
               ) : (
@@ -1271,6 +1278,7 @@ export default function Advisor() {
         .adv .gk { display: inline-block; padding: 0 6px; border-radius: 6px; background: var(--wash); font-size: 11.5px; }
 
         .adv .rl-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: 13.5px; color: var(--mut); }
+        .adv .survey-banner { display: flex; justify-content: space-between; align-items: center; gap: 10px 14px; flex-wrap: wrap; background: #F0FAFB; border: 1.5px solid #53DDEA; border-radius: 14px; padding: 10px 14px; margin: 0 0 12px; font-size: 13.5px; color: var(--ink); }
         .adv .survey-pill { border: 1.5px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
         .adv .rank-list { display: grid; gap: 14px; }
         .adv .rcard { background: #fff; border: 1.5px solid var(--line); border-radius: 20px; overflow: hidden; box-shadow: 0 6px 18px rgba(23,23,23,.05); }
