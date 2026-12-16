@@ -114,3 +114,19 @@ def test_sus_excel_report():
 def test_sus_excel_report_empty():
     r = client.get("/api/feedback/sus/xlsx", headers=KEY)
     assert r.status_code == 200 and r.content[:2] == b"PK"
+
+
+def test_ratelimit_blocks_burst():
+    import pytest
+    from fastapi import HTTPException
+    from app import ratelimit
+
+    class R:
+        headers = {"x-forwarded-for": "1.2.3.4"}
+        client = None
+
+    for _ in range(3):
+        ratelimit.check(R, "t", 3, 60)
+    with pytest.raises(HTTPException) as e:
+        ratelimit.check(R, "t", 3, 60)
+    assert e.value.status_code == 429
