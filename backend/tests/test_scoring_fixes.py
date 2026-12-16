@@ -321,7 +321,7 @@ def test_checklist_first_section_is_about_this_model():
     assert atto["key"] == "model" and atto["items"] != v27["items"]
     assert any("629,900" in q for q in atto["items"])
     assert any("กินน้ำมัน" in q for q in v27["items"])            # fuel is not in its yearly cost
-    assert any("กระทู้ Pantip" in s for s in cross["sources"])    # quotes a thread about this model
+    assert any("จากเจ้าของรถบน Pantip" in s for s in cross["sources"])    # quotes a thread about this model
     for s in (atto, v27, cross):
         assert 1 <= len(s["must"]) <= 5 and len(s["items"]) == len(s["sources"])
 

@@ -16,7 +16,7 @@ FUEL_TH = {"ev": "ไฟฟ้า", "hybrid": "ไฮบริด", "petrol": "�
 
 # Topic shares: Pantip thread titles of 120 models (1,358 threads, fetched 7 Dec 2026), research doc 11 Dec 2026.
 TOPIC_META = {
-    "model":  ("1. ถามเฉพาะรุ่นนี้", None, "มาจากข้อมูลของรุ่นนี้: ค่าที่ยังไม่ยืนยัน ผลทดสอบชน และกระทู้เจ้าของรถ"),
+    "model":  ("1. ถามเฉพาะรุ่นนี้", None, "มาจากข้อมูลของรุ่นนี้: ค่าที่ยังไม่ยืนยัน ผลทดสอบชน และกระทู้เจ้าของรถบน Pantip ใน 3 ปีล่าสุด"),
     "trim":   ("2. เลือกรุ่นย่อย", 24.7, "Pantip 24.7% ของกระทู้ถามว่ารุ่นย่อยไหนคุ้ม และเทียบกับคู่แข่งรุ่นไหน"),
     "ev":     ("3. EV: แบต / ชาร์จ / ระยะทาง", 3.5, "Pantip 3.5% (แบต ชาร์จ วิ่งได้กี่ กม.) · เกณฑ์ประกันภัย EV 1 มิ.ย. 2567"),
     "after":  ("4. ปัญหาและการดูแลหลังซื้อ", 17.5, "Pantip 17.5% (เช็กระยะ ยาง อาการ ศูนย์) · J.D. Power IQS 2025: เจ้าของรถใหม่ 89% เจอปัญหา จอ/อินโฟเทนเมนต์มากสุด · สคบ. รับเรื่องร้องเรียน EV กว่า 1,300 เรื่อง"),
@@ -34,9 +34,10 @@ def _fact(label, value, tag, note=None):
     return {"label": label, "value": value, "tag": tag, "note": note}
 
 
-def _q(text, why, must=None):
-    """must = short source tag; set only on the must-ask questions printed on the 1-page sheet."""
-    return {"text": text, "why": why, "must": must}
+def _q(text, why, must=None, url=None):
+    """must = short source tag; set only on the must-ask questions printed on the 1-page sheet.
+    url = the public page the question came from (an owner's thread), shown as a link next to it."""
+    return {"text": text, "why": why, "must": must, "url": url}
 
 
 def _base(car):
@@ -102,23 +103,66 @@ OWNER_CHECKS = (
 MODEL_QUESTIONS = 5
 
 
-def _owner_checks(car, ths):
-    """Questions from threads that name this model and a symptom, each quoting its title."""
+# Owner threads count only when they are about a car like the one on sale now.
+OWNER_MAX_AGE_DAYS = 3 * 365
+OWNER_MIN_YEAR = 2020          # a title naming an older model year is about an older generation
+# titles about audio, mods or finding a shop are not a fault in the car
+OWNER_SKIP = ("เครื่องเสียง", "เสียงเพลง", "ลำโพง", "ซับวูฟ", "แต่งรถ", "ทำช่วงล่าง", "อัปเกรด", "อยากเล่น", "ร้าน")
+# generation codes owners use for models sold before the current one
+OLD_GEN = {"accord": ("g8", "g9", "g10"), "civic": ("fd", "fb", "fc", "fk"), "cr-v": ("g3", "g4", "g5"),
+           "city": ("gm2", "gm6"), "jazz": ("ge", "gk")}
+
+
+def _owner_title_ok(title, when, today=None):
+    from datetime import date
+    import re
+    today = today or date.today()
+    if not when:
+        return False
+    try:
+        if (today - date.fromisoformat(when)).days > OWNER_MAX_AGE_DAYS:
+            return False
+    except ValueError:
+        return False
+    low = title.lower()
+    if any(w in low for w in OWNER_SKIP):
+        return False
+    words = set(re.findall(r"[a-z0-9-]+", low))
+    if any(m in words and words & set(codes) for m, codes in OLD_GEN.items()):
+        return False
+    for y in re.findall(r"(?<!\d)(19\d\d|20\d\d|25\d\d)(?!\d)", title):
+        y = int(y) - 543 if int(y) >= 2500 else int(y)
+        if y < OWNER_MIN_YEAR:
+            return False
+    return True
+
+
+def _owner_checks(car, ths, today=None):
+    """Questions from recent owner threads that name this model and a symptom, each linking its thread."""
     token = car["model"].split()[0].lower()
     if car["model"].split()[0] in GENERIC_FIRST or len(token) < 2:
         token = car["model"].lower()
-    out, seen = [], set()
+    hits = {}   # topic -> threads, newest first
     for t in sorted(ths, key=lambda t: t.get("date") or "", reverse=True):
         title = " ".join(t["title"].split())
         low = title.lower()
-        if token not in low or "problem" not in reviews.themes_of(title) and "noise" not in reviews.themes_of(title):
+        if token not in low or not _owner_title_ok(title, t.get("date"), today):
+            continue
+        th = reviews.themes_of(title)
+        if "problem" not in th and "noise" not in th:
             continue
         for words, topic, ask in OWNER_CHECKS:
-            if topic not in seen and any(w in low for w in words):
-                seen.add(topic)
-                short = title if len(title) <= 70 else title[:70] + "…"
-                out.append(_q(f"มีเจ้าของรถตั้งกระทู้{topic} {ask}", f"กระทู้ Pantip: “{short}”", "Pantip"))
+            if any(w in low for w in words):
+                hits.setdefault(topic, (ask, []))[1].append((title, t["id"]))
                 break
+    out = []
+    # topics more owners raised first; a single thread still counts but says so
+    for topic, (ask, items) in sorted(hits.items(), key=lambda kv: -len(kv[1][1])):
+        title, tid = items[0]
+        short = title if len(title) <= 70 else title[:70] + "…"
+        n = f"{len(items)} กระทู้ เช่น " if len(items) > 1 else ""
+        out.append(_q(f"มีเจ้าของรถตั้งกระทู้{topic} {ask}", f"จากเจ้าของรถบน Pantip: {n}“{short}”",
+                      "จากเจ้าของรถบน Pantip", "https://pantip.com/topic/" + tid))
     return out[:2]
 
 
@@ -268,7 +312,8 @@ def _topics(car, raw, budget=None):
                     "applies": True,
                     "facts": facts, "threads": _threads_box(ths, key),
                     "items": [q["text"] for q in qs], "sources": [q["why"] for q in qs],
-                    "must": [q["text"] for q in qs if q["must"]], "must_src": [q["must"] for q in qs if q["must"]]})
+                    "must": [q["text"] for q in qs if q["must"]], "must_src": [q["must"] for q in qs if q["must"]],
+                    "must_url": [q.get("url") for q in qs if q["must"]]})
     return out
 
 
