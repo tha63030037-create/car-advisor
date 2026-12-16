@@ -7,7 +7,7 @@ threads in that topic, and showroom questions that each name the research findin
 Rules only: no LLM, so nothing on the sheet can be invented.
 """
 from app.matching import car_by_id
-from app import reviews
+from app import owner_issues, reviews
 
 BAHT = lambda n: f"{int(n):,}"  # noqa: E731
 
@@ -16,7 +16,7 @@ FUEL_TH = {"ev": "ไฟฟ้า", "hybrid": "ไฮบริด", "petrol": "�
 
 # Topic shares: Pantip thread titles of 120 models (1,358 threads, fetched 7 Dec 2026), research doc 11 Dec 2026.
 TOPIC_META = {
-    "model":  ("1. ถามเฉพาะรุ่นนี้", None, "มาจากข้อมูลของรุ่นนี้: ค่าที่ยังไม่ยืนยัน ผลทดสอบชน และกระทู้เจ้าของรถบน Pantip ใน 3 ปีล่าสุด"),
+    "model":  ("1. ถามเฉพาะรุ่นนี้", None, "มาจากข้อมูลของรุ่นนี้: ค่าที่ยังไม่ยืนยัน ผลทดสอบชน และปัญหาที่เจ้าของรถเล่าใน Pantip (3 ปีล่าสุด)"),
     "trim":   ("2. เลือกรุ่นย่อย", 24.7, "Pantip 24.7% ของกระทู้ถามว่ารุ่นย่อยไหนคุ้ม และเทียบกับคู่แข่งรุ่นไหน"),
     "ev":     ("3. EV: แบต / ชาร์จ / ระยะทาง", 3.5, "Pantip 3.5% (แบต ชาร์จ วิ่งได้กี่ กม.) · เกณฑ์ประกันภัย EV 1 มิ.ย. 2567"),
     "after":  ("4. ปัญหาและการดูแลหลังซื้อ", 17.5, "Pantip 17.5% (เช็กระยะ ยาง อาการ ศูนย์) · J.D. Power IQS 2025: เจ้าของรถใหม่ 89% เจอปัญหา จอ/อินโฟเทนเมนต์มากสุด · สคบ. รับเรื่องร้องเรียน EV กว่า 1,300 เรื่อง"),
@@ -138,6 +138,24 @@ def _owner_title_ok(title, when, today=None):
 
 
 def _owner_checks(car, ths, today=None):
+    """Owner questions: recurring problems from Pantip comments first (2+ owners of this model family),
+    then recent thread titles that name this model and a symptom. Each links where owners said it."""
+    out = []
+    for i in owner_issues.for_family(owner_issues.family_key(*_base(car))):
+        out.append(_q(i["question"], f"จากเจ้าของรถบน Pantip: {i['owners']} คนเล่าเรื่อง{i['label']}ในคอมเมนต์",
+                      "จากเจ้าของรถบน Pantip", i["links"][0] if i["links"] else None))
+    if len(out) >= 2:
+        return out[:2]
+    covered = {_TOPIC_OF_ISSUE.get(i["key"]) for i in owner_issues.for_family(owner_issues.family_key(*_base(car)))}
+    return (out + [q for q in _title_checks(car, ths, today) if q["topic"] not in covered])[:2]
+
+
+# which title topic an owner issue already covers, so one problem is not asked twice
+_TOPIC_OF_ISSUE = {"aircon": "เรื่องแอร์", "brakes": "เรื่องระบบเบรก", "screen": "เรื่องกล้องหรือหน้าจอ",
+                   "noise": "เรื่องเสียงหรือช่วงล่าง", "battery12v": "เรื่องสตาร์ทไม่ติด", "ev_battery": "เรื่องแบตหรือการชาร์จ"}
+
+
+def _title_checks(car, ths, today=None):
     """Questions from recent owner threads that name this model and a symptom, each linking its thread."""
     token = car["model"].split()[0].lower()
     if car["model"].split()[0] in GENERIC_FIRST or len(token) < 2:
@@ -161,8 +179,9 @@ def _owner_checks(car, ths, today=None):
         title, tid = items[0]
         short = title if len(title) <= 70 else title[:70] + "…"
         n = f"{len(items)} กระทู้ เช่น " if len(items) > 1 else ""
-        out.append(_q(f"มีเจ้าของรถตั้งกระทู้{topic} {ask}", f"จากเจ้าของรถบน Pantip: {n}“{short}”",
-                      "จากเจ้าของรถบน Pantip", "https://pantip.com/topic/" + tid))
+        q = _q(f"มีเจ้าของรถตั้งกระทู้{topic} {ask}", f"จากเจ้าของรถบน Pantip: {n}“{short}”",
+               "จากเจ้าของรถบน Pantip", "https://pantip.com/topic/" + tid)
+        out.append({**q, "topic": topic})
     return out[:2]
 
 
