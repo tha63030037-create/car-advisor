@@ -17,7 +17,7 @@ from app import llm_cache
 from app import matching_config as match_cfg
 from app.chat import PERSONA, _call_llm, pick_provider
 from app.database import CARS
-from app.matching import CARS_V2, Criteria, annual_cost, recommend, safety_warning, score_specific_cars
+from app.matching import CARS_V2, Criteria, annual_cost, recommend, safety_warning, score_specific_cars, verified
 cfg = match_cfg
 
 EXPLAIN_PROMPT = PERSONA + """
@@ -700,10 +700,10 @@ def _unpersonalized_entry(car: Dict[str, Any]) -> Dict[str, Any]:
         "crash_tests": car.get("crash_tests", []),
         "asean_ncap_stars": car.get("asean_ncap_stars"),
         "length_mm": car.get("length_mm"),
-        "horsepower": car.get("horsepower"),
-        "economy": car.get("economy"),
+        "horsepower": verified(car, "horsepower", car.get("horsepower")),
+        "economy": verified(car, "consumption", car.get("economy")),
         "economy_unit": car.get("economy_unit"),
-        "warrantyYears": car.get("warrantyYears"),
+        "warrantyYears": verified(car, "warranty", car.get("warrantyYears")),
         "aftersales_registrations": cfg.BRAND_REGISTRATIONS_2569.get(car["brand"]),
     }
 

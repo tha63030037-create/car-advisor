@@ -27,6 +27,7 @@ import time
 from pydantic import BaseModel, Field
 
 from app import matching_config as cfg
+from app.matching import NOT_VERIFIED_TH, unverified_fields
 
 ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
 # OpenAI-compatible chat endpoints (Gemini and Groq both offer one)
@@ -94,6 +95,25 @@ STEP = {"money": "ข้อ 1/5 การเงิน", "budget": "ข้อ 1/5
 REQUIRED = {"usage", "budget", "fuel", "design"}
 BODY_FOR_LIFESTYLE = {"city": ["hatchback", "suv"], "kids": ["suv", "hatchback"], "offroad": ["suv", "ppv", "pickup"],
                       "people": ["mpv", "ppv"], "bulky": ["suv"], "long_trips": ["sedan", "suv"], "cargo": ["pickup"]}
+def _hp_txt(c):
+    return NOT_VERIFIED_TH + " (แรงม้า)" if "horsepower" in unverified_fields(c) else f"{c.get('horsepower', '?')} แรงม้า"
+
+
+def _cons_txt(c):
+    return NOT_VERIFIED_TH + " (อัตราสิ้นเปลือง)" if "consumption" in unverified_fields(c) else str(c.get("consumption"))
+
+
+def _airbags_txt(c):
+    return NOT_VERIFIED_TH if "airbags" in unverified_fields(c) else f"{c.get('airbags', '?')} ใบ"
+
+
+def _warranty_txt(c, with_km=False):
+    if "warranty" in unverified_fields(c):
+        return NOT_VERIFIED_TH
+    km = f"/{format(c.get('warrantyKm', 100000), ',')} กม." if with_km else ""
+    return f"{c.get('warrantyYears', '?')} ปี{km}"
+
+
 BODY_TH_CHAT = {"sedan": "เก๋ง", "hatchback": "แฮทช์แบ็ก", "suv": "SUV", "ppv": "PPV", "mpv": "รถตู้/MPV", "pickup": "กระบะ", "coupe": "คูเป้"}
 QUESTIONS = {
     "money": ("เริ่มจากเรื่องเงินก่อนนะครับ งบสำหรับราคารถประมาณเท่าไหร่ ถ้าเจอคันที่คุ้มกว่าเกินงบได้แค่ไหน และรายได้ต่อเดือนประมาณเท่าไรครับ "
@@ -739,7 +759,7 @@ def _followup_context(crit):
                 f"  อันดับ {r['rank']}: {r['name']} — {format(r['price'], ',')} บาท "
                 f"(เข้ากัน {round(r['score'])}% · {BODY_TH_CHAT.get(r['bodyType'], r['bodyType'])} · "
                 f"{cfg.FUEL_TH.get(r['fuelType'], r['fuelType'])} · {r['seats']} ที่นั่ง · "
-                f"{full.get('horsepower', '?')} แรงม้า · ประกัน {full.get('warrantyYears', '?')} ปี{ncap})"
+                f"{_hp_txt(full)} · ประกัน {_warranty_txt(full)}{ncap})"
             )
         if not rec["results"]:
             lines.append("  (ไม่มีรุ่นที่ผ่านเงื่อนไขทั้งหมดตอนนี้)")
@@ -757,7 +777,7 @@ def _followup_context(crit):
                 allowed_cars.append((c["name"], c["price"]))
                 lines.append(
                     f"  - {c['name']} — {format(c['price'], ',')} บาท "
-                    f"({BODY_TH_CHAT.get(c['bodyType'], c['bodyType'])} · {cfg.FUEL_TH.get(c['fuelType'], c['fuelType'])} · {c['horsepower']} แรงม้า)"
+                    f"({BODY_TH_CHAT.get(c['bodyType'], c['bodyType'])} · {cfg.FUEL_TH.get(c['fuelType'], c['fuelType'])} · {_hp_txt(c)})"
                 )
         elif rec.get("near_misses"):
             lines.append("รุ่นใกล้เคียงที่เพิ่งหลุดเกณฑ์ไปนิดเดียว:")
@@ -1247,8 +1267,8 @@ def _consult_car_context(messages, page_car_id=None):
             lines.append(
                 f"  - {c['name']}: ราคาเริ่มต้นทางการในไทย {format(c['price'], ',')} บาท · "
                 f"{BODY_TH_CHAT.get(c['bodyType'], c['bodyType'])}{doors} · {cfg.FUEL_TH.get(c['fuelType'], c['fuelType'])} · "
-                f"{c['horsepower']} แรงม้า{drivetrain}{trans} · {c['consumption']} · {c['seats']} ที่นั่ง{clearance} · "
-                f"ถุงลม {c['airbags']} ใบ · ประกัน {c['warrantyYears']} ปี/{format(c.get('warrantyKm', 100000), ',')} กม.{ncap}"
+                f"{_hp_txt(c)}{drivetrain}{trans} · {_cons_txt(c)} · {c['seats']} ที่นั่ง{clearance} · "
+                f"ถุงลม {_airbags_txt(c)} · ประกัน {_warranty_txt(c, with_km=True)}{ncap}"
                 f" · ลิงก์ดูสเปกใน KUI CAR: /car/{c['id']}{url_txt}"
             )
         return "\n".join(lines), allowed, picked
@@ -1839,8 +1859,8 @@ def consult_turn(req):
             ncap = f" · NCAP {c['crash_stars']} ดาว" if c.get("crash_stars") else ""
             lines.append(
                 f"• {c['name']}: ราคาทางการ {format(c['price'], ',')} บาท · "
-                f"{c['horsepower']} แรงม้า · {c['consumption']} · {c['seats']} ที่นั่ง · "
-                f"ถุงลม {c['airbags']} ใบ · ประกัน {c['warrantyYears']} ปี{ncap}"
+                f"{_hp_txt(c)} · {_cons_txt(c)} · {c['seats']} ที่นั่ง · "
+                f"ถุงลม {_airbags_txt(c)} · ประกัน {_warranty_txt(c)}{ncap}"
             )
         reply = (
             (NO_CHARGER_WARNING + "\n" if ca.no_charger(last_user) else "") +
