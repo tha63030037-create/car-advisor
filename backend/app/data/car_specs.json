@@ -1542,8 +1542,8 @@
     "maintenance_5y_thb": 42000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "Mazda Thailand 2026 official price (CX-3 Essential 2.0 PRIME)",
-    "collected_on": "2026-12-08",
+    "source": "Price 699,000 (checked 16 Dec 2026): headlightmag.com/?p=306390 (official price CX-3 Essential MY2025, 3 Jul 2025): 2.0 Prime 699,000 · Mazda Thailand 2026 official price (CX-3 Essential 2.0 PRIME) · Horsepower 156 verified 16 Dec 2026: headlightmag.com/?p=306390: 2.0 SKYACTIV-G 156 hp · Airbags 2 verified 16 Dec 2026: headlightmag.com/?p=306390: 2.0 Prime 'ถุงลมนิรภัย 2 ตำแหน่ง' (front only; 6 from Ultra Plus) · Warranty 3 yr / 100,000 km verified 16 Dec 2026: headlightmag.com/?p=306390: 'รับประกันคุณภาพตัวรถ 3 ปี หรือ 100,000 กิโลเมตร'",
+    "collected_on": "2026-12-16",
     "estimated": [
       "adas",
       "cargo_l",
@@ -1559,7 +1559,8 @@
       "rear_seat_fold_flat",
       "roof_rails",
       "year"
-    ]
+    ],
+    "price_thb_entry": 699000
   },
   {
     "id": 40,
@@ -1733,9 +1734,9 @@
     "maintenance_5y_thb": 55000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "Mazda Thailand 2026 official price (BT-50 starting MSRP)",
-    "collected_on": "2026-12-06",
-    "price_thb_entry": 992000,
+    "source": "Price 762,000 (checked 16 Dec 2026): 9carthai.com/mazda-price/ (updated 7 Oct 2026): BT-50 Freestyle Cab Hi-Racer 2.2 XS 6MT 762,000 · Mazda Thailand 2026 official price (BT-50 starting MSRP)",
+    "collected_on": "2026-12-16",
+    "price_thb_entry": 762000,
     "estimated": [
       "adas",
       "cargo_l",
@@ -2588,8 +2589,8 @@
     "maintenance_5y_thb": 42000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "Rule-based estimate v1 (body type, price tier, brand group) — needs verification",
-    "collected_on": "2026-12-08",
+    "source": "Price 825,000 (checked 16 Dec 2026): headlightmag.com/?p=329588 (official price XL7 MY2026): 1.5 GLX Hybrid list 825,000 (special price 799,000) · Rule-based estimate v1 (body type, price tier, brand group) — needs verification · Horsepower 105 verified 16 Dec 2026: headlightmag.com/?p=329588: 105 PS @ 6,000 rpm · Airbags 2 verified 16 Dec 2026: headlightmag.com/?p=329588: 'ถุงลมนิรภัยคู่หน้า 2 ตำแหน่ง'",
+    "collected_on": "2026-12-16",
     "estimated": [
       "adas",
       "cargo_l",
@@ -2605,7 +2606,8 @@
       "rear_seat_fold_flat",
       "roof_rails",
       "year"
-    ]
+    ],
+    "price_thb_entry": 825000
   },
   {
     "id": 66,
@@ -3160,8 +3162,8 @@
     "maintenance_5y_thb": 36000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "MG Thailand 2026 official price (NEW MG HS PHEV)",
-    "collected_on": "2026-12-08",
+    "source": "Price 1,299,000 (checked 16 Dec 2026): mgcars.com/th (official, read 16 Dec 2026): NEW MG HS PHEV from 1,299,000 · MG Thailand 2026 official price (NEW MG HS PHEV)",
+    "collected_on": "2026-12-16",
     "estimated": [
       "adas",
       "cargo_l",
@@ -3177,7 +3179,8 @@
       "rear_seat_fold_flat",
       "roof_rails",
       "year"
-    ]
+    ],
+    "price_thb_entry": 1299000
   },
   {
     "id": 80,
@@ -3207,8 +3210,8 @@
     "maintenance_5y_thb": 52000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "MG Thailand 2026 official price (MG Extender Double Cab) · isofix/doors checked 14 Dec 2026: ex-prod.mgcars.com/th/mg-models/new-mg-extender-dc/spec",
-    "collected_on": "2026-12-08",
+    "source": "Price 769,000 (checked 16 Dec 2026): mgcars.com/th (official, read 16 Dec 2026): NEW MG EXTENDER DC from 769,000; DC D GRAND MT 769,000 per 9carthai.com/mg-price (15 Dec 2026) · MG Thailand 2026 official price (MG Extender Double Cab) · isofix/doors checked 14 Dec 2026: ex-prod.mgcars.com/th/mg-models/new-mg-extender-dc/spec",
+    "collected_on": "2026-12-16",
     "estimated": [
       "adas",
       "cargo_l",
@@ -3222,7 +3225,8 @@
       "rear_seat_fold_flat",
       "roof_rails",
       "year"
-    ]
+    ],
+    "price_thb_entry": 769000
   },
   {
     "id": 81,
@@ -4061,9 +4065,9 @@
     "maintenance_5y_thb": 55000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "Ford Thailand 2026 official price (Ranger Double Cab XL+ 2.0L Turbo 10AT)",
-    "collected_on": "2026-12-06",
-    "price_thb_entry": 939000,
+    "source": "Price 889,000 (checked 16 Dec 2026): checkraka.com/car/ford/Ranger/1461847/ (Ranger Double Cab XL+ 2.0L Turbo HR 10AT, MY2026): 889,000, 170 hp · Ford Thailand 2026 official price (Ranger Double Cab XL+ 2.0L Turbo 10AT)",
+    "collected_on": "2026-12-16",
+    "price_thb_entry": 889000,
     "estimated": [
       "adas",
       "cargo_l",
@@ -4717,9 +4721,9 @@
     "maintenance_5y_thb": 13000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "MG Thailand 2026 official price (NEW MG MAXUS 7 X)",
-    "collected_on": "2026-12-06",
-    "price_thb_entry": 1399900,
+    "source": "Price 1,399,000 (checked 16 Dec 2026): mgcars.com/th (official, read 16 Dec 2026): NEW MG MAXUS 7 MY2027 from 1,399,000 · MG Thailand 2026 official price (NEW MG MAXUS 7 X)",
+    "collected_on": "2026-12-16",
+    "price_thb_entry": 1399000,
     "ev_range_km": 570,
     "estimated": [
       "adas",
@@ -5193,8 +5197,8 @@
     "maintenance_5y_thb": 14000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "New model added 25 Nov 2026. Price 1,529,000: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). · Specs: FWD 224 PS, 1,529,000 per Toyota Thailand site: paultan.org/2026/03/25/2026-toyota-bz4x-facelift-in-bangkok Not yet verified: airbags, consumption, warranty · EV range 600 km NEDC: headlightmag.com bZ4X FWD (1,529,000), read 3 Dec 2026 · Consumption calculated 12.2 kWh/100km = battery 73.1 kWh / official range 600 km NEDC (not a published consumption figure): headlightmag official price bZ4X minorchange 2025 (FWD), read 5 Dec 2026",
-    "collected_on": "2026-12-03",
+    "source": "New model added 25 Nov 2026. Price 1,529,000: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). · Specs: FWD 224 PS, 1,529,000 per Toyota Thailand site: paultan.org/2026/03/25/2026-toyota-bz4x-facelift-in-bangkok Not yet verified: consumption, warranty· EV range 600 km NEDC: headlightmag.com bZ4X FWD (1,529,000), read 3 Dec 2026 · Consumption calculated 12.2 kWh/100km = battery 73.1 kWh / official range 600 km NEDC (not a published consumption figure): headlightmag official price bZ4X minorchange 2025 (FWD), read 5 Dec 2026 · Horsepower 224 verified 16 Dec 2026: headlightmag.com/?p=322458: bZ4X FWD 1,529,000 '165 กิโลวัตต์ หรือ 224 แรงม้า (PS)' · Airbags 8 verified 16 Dec 2026: headlightmag.com/?p=322458 (official price bZ4X minorchange, 7 Nov 2025): 'ถุงลมนิรภัย 8 ตำแหน่ง'",
+    "collected_on": "2026-12-16",
     "price_thb_entry": 1529000,
     "ev_range_km": 600,
     "estimated": [
@@ -5242,8 +5246,8 @@
     "maintenance_5y_thb": 42000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "Specs verified 2026-12-08: toyota.co.th (Land Cruiser FJ 2.7L 2TR-FE 166 PS 4WD 215 mm clearance) · Price 1,289,000 (official): toyota.co.th/model/landcruiser_fj (checked 5 Dec 2026) · New model added 25 Nov 2026. Price 1,269,000 — made in Thailand, 2.7 petrol 4WD: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain 4WD: from Thai trim name \"2.7 petrol 4WD\" (checked 3 Dec 2026) · Consumption 9.4 km/l (ECO Sticker): car250.com/new-land-cruiser-fj-thai-2026.html (quotes ECO Sticker 9.4 km/l), read 5 Dec 2026; 2.7 6AT 4WD only trim",
-    "collected_on": "2026-12-08",
+    "source": "Specs verified 2026-12-08: toyota.co.th (Land Cruiser FJ 2.7L 2TR-FE 166 PS 4WD 215 mm clearance) · Price 1,289,000 (official): toyota.co.th/model/landcruiser_fj (checked 5 Dec 2026) · New model added 25 Nov 2026. Price 1,269,000 — made in Thailand, 2.7 petrol 4WD: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). Not yet verified: airbags, consumption, warranty· Drivetrain 4WD: from Thai trim name \"2.7 petrol 4WD\" (checked 3 Dec 2026) · Consumption 9.4 km/l (ECO Sticker): car250.com/new-land-cruiser-fj-thai-2026.html (quotes ECO Sticker 9.4 km/l), read 5 Dec 2026; 2.7 6AT 4WD only trim · Horsepower 166 verified 16 Dec 2026: headlightmag.com/?p=354851 (official price Land Cruiser FJ, 7 Sep 2026): 2.7 6AT 4WD 1,289,000, '166 แรงม้า (PS) ที่ 5,200 รอบ/นาที'",
+    "collected_on": "2026-12-16",
     "price_thb_entry": 1289000,
     "estimated": [
       "adas",
@@ -5288,8 +5292,8 @@
     "maintenance_5y_thb": 55000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "Price 895,000 — cheapest 4-door Travo is Double Cab Prerunner 2.8 Smart MT (767,000 is the Standard Cab, 2-3 seats): car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026) (checked 2 Dec 2026) · Earlier: New model added 25 Nov 2026. Price 767,000 — successor to Hilux Revo: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). Not yet verified: horsepower, airbags, consumption, warranty",
-    "collected_on": "2026-12-02",
+    "source": "Price 895,000 — cheapest 4-door Travo is Double Cab Prerunner 2.8 Smart MT (767,000 is the Standard Cab, 2-3 seats): car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026) (checked 2 Dec 2026) · Earlier: New model added 25 Nov 2026. Price 767,000 — successor to Hilux Revo: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). Not yet verified: consumption · Horsepower 204 verified 16 Dec 2026: headlightmag.com/?p=323076 (official price Hilux TRAVO Double Cab, 10 Nov 2025): Prerunner 2.8 Smart 6MT 895,000, 204 PS @ 3,400 rpm · Airbags 3 verified 16 Dec 2026: headlightmag.com/?p=323076: 'ถุงลมนิรภัย 3 ตำแหน่ง' (dual front + driver knee) · Warranty 3 yr / 100,000 km verified 16 Dec 2026: headlightmag.com/?p=323076: 'รับประกันคุณภาพตัวรถ 3 ปี หรือ 100,000 กิโลเมตร'",
+    "collected_on": "2026-12-16",
     "price_thb_entry": 895000,
     "estimated": [
       "adas",
@@ -5337,8 +5341,8 @@
     "maintenance_5y_thb": 14000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "New model added 25 Nov 2026. Price 1,199,000: 9carthai.com/honda-price/ (updated 1 Oct 2026; regular price, launch promo noted separately). Not yet verified: horsepower, airbags, consumption, warranty · EV range 500 km NEDC (Honda e:N1 Standard): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 · Consumption calculated 13.8 kWh/100km = battery 68.8 kWh / official range 500 km NEDC (not a published consumption figure): honda.co.th/en/en1/specification, read 5 Dec 2026",
-    "collected_on": "2026-11-25",
+    "source": "Price 1,199,000 (checked 16 Dec 2026): honda.co.th/en1 (official, read 16 Dec 2026): 'ราคาเริ่มต้น 1,199,000 บาท' · New model added 25 Nov 2026. Price 1,199,000: 9carthai.com/honda-price/ (updated 1 Oct 2026; regular price, launch promo noted separately). Not yet verified: airbags, consumption, warranty· EV range 500 km NEDC (Honda e:N1 Standard): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 · Consumption calculated 13.8 kWh/100km = battery 68.8 kWh / official range 500 km NEDC (not a published consumption figure): honda.co.th/en/en1/specification, read 5 Dec 2026 · Horsepower 204 verified 16 Dec 2026: honda.co.th/en1/specification (official): 150 kW (204 PS)",
+    "collected_on": "2026-12-16",
     "price_thb_entry": 1199000,
     "ev_range_km": 500,
     "estimated": [
@@ -5477,8 +5481,8 @@
     "maintenance_5y_thb": 38000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "New model added 25 Nov 2026. Price 899,000 — 24.4 km/l and 7-yr/150,000 km warranty: car250.com/price/new-mitsubishi: 9carthai.com/mitsubishi-price (19 Oct 2026). Not yet verified: horsepower, airbags · ASEAN NCAP 5★ (MITSUBISHI XFORCE (tested petrol; HEV shares the body)): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026)",
-    "collected_on": "2026-11-25",
+    "source": "New model added 25 Nov 2026. Price 899,000 — 24.4 km/l and 7-yr/150,000 km warranty: car250.com/price/new-mitsubishi: 9carthai.com/mitsubishi-price (19 Oct 2026).· ASEAN NCAP 5★ (MITSUBISHI XFORCE (tested petrol; HEV shares the body)): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026) · Horsepower 116 verified 16 Dec 2026: headlightmag.com/?p=362554 (official price XForce HEV MY2026, 25 Nov 2026): Ignite 899,000, 1.6 Hybrid 116 hp · Airbags 6 verified 16 Dec 2026: headlightmag.com/?p=362554: 'ถุงลมนิรภัย 6 ตำแหน่ง' · Warranty 5 yr / 100,000 km verified 16 Dec 2026: headlightmag.com/?p=362554: 'รับประกันคุณภาพตัวรถ Warranty 5 ปี หรือ 100,000 กิโลเมตร'",
+    "collected_on": "2026-12-16",
     "price_thb_entry": 899000,
     "asean_ncap_stars": 5,
     "estimated": [
@@ -5573,8 +5577,8 @@
     "maintenance_5y_thb": 42000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "New model added 25 Nov 2026. Price 689,000: 9carthai.com/suzuki-price/ (7 Jul 2026). Not yet verified: horsepower, airbags, consumption, warranty · ASEAN NCAP 5★ (SUZUKI FRONX): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026)",
-    "collected_on": "2026-11-25",
+    "source": "New model added 25 Nov 2026. Price 689,000: 9carthai.com/suzuki-price/ (7 Jul 2026). Not yet verified: consumption, warranty· ASEAN NCAP 5★ (SUZUKI FRONX): aseancap.org/x/results.php (official results list, pages 1–3, read 25 Nov 2026) · Horsepower 105 verified 16 Dec 2026: headlightmag.com/?p=317467 (official price Suzuki Fronx, 25 Sep 2025): GL 1.5 4AT 689,000, '105 แรงม้า (PS) ที่ 6,000 รอบ/นาที' · Airbags 6 verified 16 Dec 2026: headlightmag.com/?p=317467: GL 'ถุงลมนิรภัย SRS 6 ตำแหน่ง'",
+    "collected_on": "2026-12-16",
     "price_thb_entry": 689000,
     "asean_ncap_stars": 5,
     "estimated": [
@@ -5761,8 +5765,8 @@
     "maintenance_5y_thb": 13000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "New model added 25 Nov 2026. Price 429,900: car250.com/?p=292626 (BYD price table, updated 19 May 2026). Not yet verified: horsepower, airbags, consumption, warranty · Specs checked 26 Nov 2026 — Length 3,925, ground clearance 155, boot 230 L: en.thairath.co.th/news/auto/2922039 · EV range 305 km NEDC (ATTO 1 Standard): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 · Consumption calculated 10.0 kWh/100km = battery 30.08 kWh / official range 300 km NEDC (not a published consumption figure): https://www.headlightmag.com/2026-03-23-official-price-byd-atto1/, read 5 Dec 2026 · EV range corrected 305 -> 300 km NEDC to match the same trim",
-    "collected_on": "2026-11-26",
+    "source": "New model added 25 Nov 2026. Price 429,900: car250.com/?p=292626 (BYD price table, updated 19 May 2026). Not yet verified: airbags, consumption, warranty· Specs checked 26 Nov 2026 — Length 3,925, ground clearance 155, boot 230 L: en.thairath.co.th/news/auto/2922039 · EV range 305 km NEDC (ATTO 1 Standard): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 · Consumption calculated 10.0 kWh/100km = battery 30.08 kWh / official range 300 km NEDC (not a published consumption figure): https://www.headlightmag.com/2026-03-23-official-price-byd-atto1/, read 5 Dec 2026 · EV range corrected 305 -> 300 km NEDC to match the same trim · Horsepower 75 verified 16 Dec 2026: headlightmag.com/?p=335083 (official price BYD Atto 1, 23 Mar 2026): Dynamic 429,900, 'กำลังสูงสุด 75 แรงม้า (PS)'",
+    "collected_on": "2026-12-16",
     "price_thb_entry": 429900,
     "ev_range_km": 300,
     "estimated": [
@@ -5855,8 +5859,8 @@
     "maintenance_5y_thb": 36000,
     "year": 2026,
     "photo_is_ai_generated": true,
-    "source": "New model added 25 Nov 2026. Price 599,900 — plug-in hybrid: car250.com/?p=292626 (BYD price table, updated 19 May 2026). Not yet verified: horsepower, airbags, warranty",
-    "collected_on": "2026-12-08",
+    "source": "New model added 25 Nov 2026. Price 599,900 — plug-in hybrid: car250.com/?p=292626 (BYD price table, updated 19 May 2026). Not yet verified: warranty · Horsepower 218 verified 16 Dec 2026: headlightmag.com/?p=331181 (official price Seal 5 DM-i, 24 Feb 2026): '160 กิโลวัตต์ หรือ 218 แรงม้า (PS)' · Airbags 6 verified 16 Dec 2026: headlightmag.com/?p=331181: Standard 'ถุงลมนิรภัย 6 ตำแหน่ง'",
+    "collected_on": "2026-12-16",
     "price_thb_entry": 599900,
     "estimated": [
       "adas",
@@ -5903,8 +5907,8 @@
     "maintenance_5y_thb": 36000,
     "year": 2026,
     "photo_is_ai_generated": true,
-    "source": "Price 699,900 (Standard MSRP, official): reverautomotive.com/model/sealion5-dm-i/overview (checked 5 Dec 2026) · New model added 25 Nov 2026. Price 759,900 — plug-in hybrid: car250.com/?p=292626 (BYD price table, updated 19 May 2026). Not yet verified: horsepower, airbags, consumption, warranty · Electric consumption (plug-in hybrid rated on electricity, Thanaree 5 Dec 2026): calculated 16.4 kWh/100km = battery 13.08 kWh / official electric range 80 km NEDC (not a published figure): https://www.headlightmag.com/official-price-byd-sealion-5-dm-i-super-phev/, read 5 Dec 2026; Trim = Sealion 5 DM-i Standard 699,900 (sanook agrees: 13.08 kWh, ~80 km NEDC). Dynamic/Premium have 18.3 kWh/110 km NEDC; car250 Oct-2026 campaign prices Dynam",
-    "collected_on": "2026-12-05",
+    "source": "Price 699,900 (Standard MSRP, official): reverautomotive.com/model/sealion5-dm-i/overview (checked 5 Dec 2026) · New model added 25 Nov 2026. Price 759,900 — plug-in hybrid: car250.com/?p=292626 (BYD price table, updated 19 May 2026). Not yet verified: consumption, warranty· Electric consumption (plug-in hybrid rated on electricity, Thanaree 5 Dec 2026): calculated 16.4 kWh/100km = battery 13.08 kWh / official electric range 80 km NEDC (not a published figure): https://www.headlightmag.com/official-price-byd-sealion-5-dm-i-super-phev/, read 5 Dec 2026; Trim = Sealion 5 DM-i Standard 699,900 (sanook agrees: 13.08 kWh, ~80 km NEDC). Dynamic/Premium have 18.3 kWh/110 km NEDC; car250 Oct-2026 campaign prices Dynam · Horsepower 210 verified 16 Dec 2026: headlightmag.com/?p=333753 (official price BYD Sealion 5 DM-i, 12 Jul 2026): Standard 699,900, system '155 กิโลวัตต์ หรือ 210 แรงม้า (PS)' · Airbags 6 verified 16 Dec 2026: headlightmag.com/?p=333753: Standard 'ถุงลมนิรภัย 6 ตำแหน่ง'",
+    "collected_on": "2026-12-16",
     "price_thb_entry": 699900,
     "estimated": [
       "adas",
@@ -5951,8 +5955,8 @@
     "maintenance_5y_thb": 13000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "New model added 25 Nov 2026. Price 799,900: car250.com price/ราคา-byd (Seal 6 Standard 799,900, 6 Jul 2026). · Specs: Standard 46.08 kWh / 410 km NEDC (x0.75), regular 799,900: car250.com/new-byd-seal-6-th-2026-10.html; ACC, AEB, lane keep: reverautomotive.com/en/model/seal6/tech-spec Not yet verified: horsepower, airbags, warranty · Specs checked 2 Dec 2026 — CORRECTION: Seal 6 Standard (799,900) has NO AEB, lane keep or ACC (those start at Dynamic 899,900); rear sensors only, rear camera, ISOFIX, 60/40, RWD, 4,720 mm, 165 mm, 460 L (+65 L front): reverautomotive.com/en/model/seal6/tech-spec ; headlightmag.com/?p=348243 · EV range 410 km (Seal 6 Standard): checkraka.com/ev-car/, read 3 Dec 2026",
-    "collected_on": "2026-12-02",
+    "source": "New model added 25 Nov 2026. Price 799,900: car250.com price/ราคา-byd (Seal 6 Standard 799,900, 6 Jul 2026). · Specs: Standard 46.08 kWh / 410 km NEDC (x0.75), regular 799,900: car250.com/new-byd-seal-6-th-2026-10.html; ACC, AEB, lane keep: reverautomotive.com/en/model/seal6/tech-spec Not yet verified: warranty· Specs checked 2 Dec 2026 — CORRECTION: Seal 6 Standard (799,900) has NO AEB, lane keep or ACC (those start at Dynamic 899,900); rear sensors only, rear camera, ISOFIX, 60/40, RWD, 4,720 mm, 165 mm, 460 L (+65 L front): reverautomotive.com/en/model/seal6/tech-spec ; headlightmag.com/?p=348243 · EV range 410 km (Seal 6 Standard): checkraka.com/ev-car/, read 3 Dec 2026 · Horsepower 129 verified 16 Dec 2026: headlightmag.com/?p=348243 (official price BYD Seal 6, 13 Jul 2026): Seal 6 Standard 799,900, '95 กิโลวัตต์ หรือ 129 แรงม้า (PS)' (218 PS is the Premium 949,900) · Airbags 6 verified 16 Dec 2026: headlightmag.com/?p=348243: Standard 'ถุงลมนิรภัย 6 ตำแหน่ง'",
+    "collected_on": "2026-12-16",
     "price_thb_entry": 799900,
     "ev_range_km": 410,
     "estimated": [
@@ -6093,8 +6097,8 @@
     "maintenance_5y_thb": 13000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "Price verified 2026-12-07 (1,549,900 THB): mgcars.com/th/cars/mg-im5 (MG IM5 Premium Long Range live MSRP) · New model added 25 Nov 2026. Price 1,449,000 — 860 km NEDC, 100 kWh: car250.com/?p=70714 (MG price list, 10 Apr 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 860 km (MG IM5 PREMIUM LR): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 · Consumption calculated 11.6 kWh/100km = battery 100 kWh / official range 860 km NEDC (not a published consumption figure): headlightmag ?p=333751 (IM5 Premium LR RWD), read 5 Dec 2026",
-    "collected_on": "2026-12-08",
+    "source": "Price verified 2026-12-07 (1,549,900 THB): mgcars.com/th/cars/mg-im5 (MG IM5 Premium Long Range live MSRP) · New model added 25 Nov 2026. Price 1,449,000 — 860 km NEDC, 100 kWh: car250.com/?p=70714 (MG price list, 10 Apr 2026). Not yet verified: consumption, warranty· EV range 860 km (MG IM5 PREMIUM LR): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 · Consumption calculated 11.6 kWh/100km = battery 100 kWh / official range 860 km NEDC (not a published consumption figure): headlightmag ?p=333751 (IM5 Premium LR RWD), read 5 Dec 2026 · Horsepower 407 verified 16 Dec 2026: headlightmag.com/?p=333751 (official price MG IM5, 24 Mar 2026): Premium Long Range RWD 300 kW / 407 hp · Airbags 6 verified 16 Dec 2026: headlightmag.com/?p=333751: 'ถุงลมนิรภัย 6 ตำแหน่ง'",
+    "collected_on": "2026-12-16",
     "price_thb_entry": 1449000,
     "ev_range_km": 860,
     "estimated": [
@@ -6142,8 +6146,8 @@
     "maintenance_5y_thb": 13000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "Specs verified 2026-12-08: mgcars.com (MG URBAN ADAS L2 + 360 camera) · New model added 25 Nov 2026. Price 549,900: car250.com (MG URBAN 549,900–729,900, 4 Aug 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 435 km NEDC: car250.com/new-mg-urban-2026-20.html (entry 549,900; 435-530), read 3 Dec 2026 · Consumption calculated 9.8 kWh/100km = battery 42.8 kWh / official range 435 km NEDC (not a published consumption figure): motorist.co.th (URBAN Standard), read 5 Dec 2026 · Price 579,900 (URBAN Standard) confirmed on mgcars.com/th/cars/mg-urban, read 7 Dec 2026",
-    "collected_on": "2026-12-08",
+    "source": "Price 579,900 (checked 16 Dec 2026): mgcars.com/th (official, read 16 Dec 2026): MG URBAN from 579,900 · Specs verified 2026-12-08: mgcars.com (MG URBAN ADAS L2 + 360 camera) · New model added 25 Nov 2026. Price 549,900: car250.com (MG URBAN 549,900–729,900, 4 Aug 2026). Not yet verified: airbags, consumption· EV range 435 km NEDC: car250.com/new-mg-urban-2026-20.html (entry 549,900; 435-530), read 3 Dec 2026 · Consumption calculated 9.8 kWh/100km = battery 42.8 kWh / official range 435 km NEDC (not a published consumption figure): motorist.co.th (URBAN Standard), read 5 Dec 2026 · Price 579,900 (URBAN Standard) confirmed on mgcars.com/th/cars/mg-urban, read 7 Dec 2026 · Horsepower 150 verified 16 Dec 2026: STANDARD 150 hp (110 kW): mg-upload.sgp1.cdn.digitaloceanspaces.com/5aa12f8b44d329aab89da767c8836c01.pdf (MG URBAN brochure, linked from mgcars.com/th/cars/mg-urban, read 16 Dec 2026) · Warranty 4 yr / 120,000 km verified 16 Dec 2026: 'WARRANTY 4 YEARS / 120,000 KM': mg-upload.sgp1.cdn.digitaloceanspaces.com/5aa12f8b44d329aab89da767c8836c01.pdf (MG URBAN brochure, linked from mgcars.com/th/cars/mg-urban, read 16 Dec 2026)",
+    "collected_on": "2026-12-16",
     "price_thb_entry": 579900,
     "ev_range_km": 435,
     "estimated": [
@@ -8113,8 +8117,8 @@
     "maintenance_5y_thb": 14000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "New model added 2 Dec 2026. Price 1,491,000 — Double Cab 4TREX, dual motor: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). Not yet verified: horsepower, airbags, consumption, warranty · Drivetrain 4WD: from Thai trim name \"Double Cab 4TREX dual motor\" (checked 3 Dec 2026) · EV range 315 km NEDC: car250.com/toyota-hilux-travo-e-2026.html (1,491,000), read 3 Dec 2026 · Consumption calculated 18.8 kWh/100km = battery 59.2 kWh / official range 315 km NEDC (not a published consumption figure): autospinn Hilux Travo-e, read 5 Dec 2026",
-    "collected_on": "2026-12-03",
+    "source": "New model added 2 Dec 2026. Price 1,491,000 — Double Cab 4TREX, dual motor: car250.com/?p=446253 (Toyota all-model list, updated 29 Aug 2026). Not yet verified: consumption· Drivetrain 4WD: from Thai trim name \"Double Cab 4TREX dual motor\" (checked 3 Dec 2026) · EV range 315 km NEDC: car250.com/toyota-hilux-travo-e-2026.html (1,491,000), read 3 Dec 2026 · Consumption calculated 18.8 kWh/100km = battery 59.2 kWh / official range 315 km NEDC (not a published consumption figure): autospinn Hilux Travo-e, read 5 Dec 2026 · Horsepower 196 verified 16 Dec 2026: headlightmag.com/?p=323008 (official price Hilux TRAVO-e, 10 Nov 2025): 4TREX AWD 1,491,000, '144 กิโลวัตต์ หรือ 196 แรงม้า (PS)' · Airbags 7 verified 16 Dec 2026: headlightmag.com/?p=323008: 'ถุงลมนิรภัย 7 ตำแหน่ง' · Warranty 5 yr / 150,000 km verified 16 Dec 2026: headlightmag.com/?p=323008: 'รับประกันคุณภาพตัวรถ 5 ปี หรือ 150,000 กิโลเมตร' (HV battery 8 yr/160,000 km)",
+    "collected_on": "2026-12-16",
     "price_thb_entry": 1491000,
     "ev_range_km": 315,
     "estimated": [
@@ -8161,8 +8165,8 @@
     "maintenance_5y_thb": 38000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "New model added 2 Dec 2026. Price 1,780,000 — SPADA, 2.0 hybrid, CBU Japan: car250.com/honda-step-wgn-ehev-spada-th-2026.html (Step WGN e:HEV SPADA on sale in Thailand 1,780,000, 6 Feb 2026). Not yet verified: horsepower, airbags, consumption, warranty",
-    "collected_on": "2026-12-02",
+    "source": "Price 1,780,000 (checked 16 Dec 2026): honda.co.th/wrv model list (official, read 16 Dec 2026): STEP WGN e:HEV starting 1,780,000 · New model added 2 Dec 2026. Price 1,780,000 — SPADA, 2.0 hybrid, CBU Japan: car250.com/honda-step-wgn-ehev-spada-th-2026.html (Step WGN e:HEV SPADA on sale in Thailand 1,780,000, 6 Feb 2026). Not yet verified: horsepower, airbags, consumption, warranty",
+    "collected_on": "2026-12-16",
     "price_thb_entry": 1780000,
     "estimated": [
       "adas",
@@ -8307,8 +8311,8 @@
     "maintenance_5y_thb": 13000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "New model added 2 Dec 2026. Price 1,340,000: car250.com/price/new-mg (MG IM6 1,340,000-1,740,000, 23 Apr 2026); car250.com/mg-price-2026-01.html (MG5 1.5L 579,900). Not yet verified: horsepower, airbags, consumption, warranty · EV range 550 km (MG IM6 PREMIUM): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 · Consumption calculated 13.6 kWh/100km = battery 75 kWh / official range 550 km NEDC (not a published consumption figure): https://www.sanook.com/auto/95343/, read 5 Dec 2026 · Price 1,399,900 (IM6 Premium RWD regular): headlightmag.com/?p=313689, checked 7 Dec 2026",
-    "collected_on": "2026-12-08",
+    "source": "New model added 2 Dec 2026. Price 1,340,000: car250.com/price/new-mg (MG IM6 1,340,000-1,740,000, 23 Apr 2026); car250.com/mg-price-2026-01.html (MG5 1.5L 579,900). Not yet verified: consumption· EV range 550 km (MG IM6 PREMIUM): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 · Consumption calculated 13.6 kWh/100km = battery 75 kWh / official range 550 km NEDC (not a published consumption figure): https://www.sanook.com/auto/95343/, read 5 Dec 2026 · Price 1,399,900 (IM6 Premium RWD regular): headlightmag.com/?p=313689, checked 7 Dec 2026 · Horsepower 295 verified 16 Dec 2026: headlightmag.com/?p=313689 (official price MG IM6, 22 Aug 2025): Premium RWD 217 kW / 295 hp · Airbags 6 verified 16 Dec 2026: headlightmag.com/?p=313689: 'ถุงลมนิรภัย 6 ตำแหน่ง' · Warranty 5 yr / 160,000 km verified 16 Dec 2026: headlightmag.com/?p=313689: 'รับประกันคุณภาพรถยนต์ Warranty 5 ปี หรือ 160,000 กิโลเมตร'",
+    "collected_on": "2026-12-16",
     "price_thb_entry": 1399900,
     "ev_range_km": 550,
     "estimated": [
@@ -9033,9 +9037,9 @@
     "maintenance_5y_thb": 55000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "Price verified 2026-12-07 (888,000 THB): isuzu-tis.com (D-Max Hi-Lander 4-Door L MT MY2026) · New model added 2 Dec 2026. Price 885,000 — 4-Door 2.2 Ddi L M/T: checkraka.com/car/isuzu/d-max/: Spacecab 2.2 Ddi S M/T 668,000; Hi-Lander 4-Door 2.2 Ddi L M/T 885,000; D-MAX EV 4 Door 1,591,000 (MY2025-2026) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty",
-    "collected_on": "2026-12-08",
-    "price_thb_entry": 885000,
+    "source": "Price 888,000 (checked 16 Dec 2026): headlightmag.com/?p=359859 (official price D-Max Hi-Lander MY2027, 22 Oct 2026): 4-door Hi-Lander L 2.2 Turbo 6MT 888,000 · Price verified 2026-12-07 (888,000 THB): isuzu-tis.com (D-Max Hi-Lander 4-Door L MT MY2026) · New model added 2 Dec 2026. Price 885,000 — 4-Door 2.2 Ddi L M/T: checkraka.com/car/isuzu/d-max/: Spacecab 2.2 Ddi S M/T 668,000; Hi-Lander 4-Door 2.2 Ddi L M/T 885,000; D-MAX EV 4 Door 1,591,000 (MY2025-2026) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: consumption · Horsepower 163 verified 16 Dec 2026: headlightmag.com/?p=359859: 2.2 Turbo 'กำลังสูงสุด 163 แรงม้า' · Airbags 6 verified 16 Dec 2026: headlightmag.com/?p=359859: 'ถุงลมนิรภัย 6 ตำแหน่ง' · Warranty 3 yr / 100,000 km verified 16 Dec 2026: headlightmag.com/?p=359859: 'รับประกันตัวรถ Warranty นาน 3 ปี หรือ 100,000 กิโลเมตร'",
+    "collected_on": "2026-12-16",
+    "price_thb_entry": 888000,
     "estimated": [
       "adas",
       "cargo_l",
@@ -9082,8 +9086,8 @@
     "maintenance_5y_thb": 14000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "Specs verified 2026-12-08: isuzu-tis.com (Isuzu D-Max EV Full-Time 4WD Dual-Motor 190 PS) · New model added 2 Dec 2026. Price 1,591,000 — 4-door, 4WD: checkraka.com/car/isuzu/d-max/: Spacecab 2.2 Ddi S M/T 668,000; Hi-Lander 4-Door 2.2 Ddi L M/T 885,000; D-MAX EV 4 Door 1,591,000 (MY2025-2026) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 263 km (D-Max EV): zigwheels.co.th spec page, read 3 Dec 2026 · Consumption calculated 20.2 kWh/100km = battery 66.9 kWh / official range 331 km NEDC (not a published consumption figure): https://www.autospinn.com/2026/03/isuzu-d-max-ev-148311, read 5 Dec 2026 · EV range corrected 263 -> 331 km NEDC to match the same trim",
-    "collected_on": "2026-12-08",
+    "source": "Specs verified 2026-12-08: isuzu-tis.com (Isuzu D-Max EV Full-Time 4WD Dual-Motor 190 PS) · New model added 2 Dec 2026. Price 1,591,000 — 4-door, 4WD: checkraka.com/car/isuzu/d-max/: Spacecab 2.2 Ddi S M/T 668,000; Hi-Lander 4-Door 2.2 Ddi L M/T 885,000; D-MAX EV 4 Door 1,591,000 (MY2025-2026) (checkraka.com brand page, read 2 Dec 2026). Not yet verified: consumption, warranty· EV range 263 km (D-Max EV): zigwheels.co.th spec page, read 3 Dec 2026 · Consumption calculated 20.2 kWh/100km = battery 66.9 kWh / official range 331 km NEDC (not a published consumption figure): https://www.autospinn.com/2026/03/isuzu-d-max-ev-148311, read 5 Dec 2026 · EV range corrected 263 -> 331 km NEDC to match the same trim · Horsepower 190 verified 16 Dec 2026: headlightmag.com/?p=333850 (official price D-Max EV, 17 Mar 2026): AWD 1,591,000, '140 กิโลวัตต์ หรือ 190 แรงม้า' · Airbags 6 verified 16 Dec 2026: headlightmag.com/?p=333850: 'ถุงลมนิรภัย 6 ตำแหน่ง'",
+    "collected_on": "2026-12-16",
     "price_thb_entry": 1591000,
     "ev_range_km": 331,
     "estimated": [
@@ -9900,8 +9904,8 @@
     "maintenance_5y_thb": 14000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "New model added 2 Dec 2026. Price 1,429,000: checkraka.com/car/honda/: e:N2 1,429,000 (MY2026) (checkraka.com brand page, read 2 Dec 2026); car250.com/2569-2026-th-news-11-1.html (Honda Avancier hybrid 1,889,000, Thai launch 1 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · EV range 530 km (Honda e:N2): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 · Consumption calculated 13.0 kWh/100km = battery 68.8 kWh / official range 530 km NEDC (not a published consumption figure): https://www.headlightmag.com/?p=335123, read 5 Dec 2026",
-    "collected_on": "2026-12-02",
+    "source": "Price 1,429,000 (checked 16 Dec 2026): honda.co.th/en2 (official, read 16 Dec 2026): 'ราคาเริ่มต้น 1,429,000 บาท' · New model added 2 Dec 2026. Price 1,429,000: checkraka.com/car/honda/: e:N2 1,429,000 (MY2026) (checkraka.com brand page, read 2 Dec 2026); car250.com/2569-2026-th-news-11-1.html (Honda Avancier hybrid 1,889,000, Thai launch 1 Dec 2026). Not yet verified: airbags, consumption, warranty· EV range 530 km (Honda e:N2): car250.com/bev-phev-erev-th-new-2026-29.html, read 3 Dec 2026 · Consumption calculated 13.0 kWh/100km = battery 68.8 kWh / official range 530 km NEDC (not a published consumption figure): https://www.headlightmag.com/?p=335123, read 5 Dec 2026 · Horsepower 204 verified 16 Dec 2026: honda.co.th/en2/specification (official): 150 (204) PS",
+    "collected_on": "2026-12-16",
     "price_thb_entry": 1429000,
     "ev_range_km": 530,
     "estimated": [
@@ -9949,8 +9953,8 @@
     "maintenance_5y_thb": 38000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "New model added 2 Dec 2026. Price 1,889,000 — new-generation hybrid, launched 1 Dec 2026: checkraka.com/car/honda/: e:N2 1,429,000 (MY2026) (checkraka.com brand page, read 2 Dec 2026); car250.com/2569-2026-th-news-11-1.html (Honda Avancier hybrid 1,889,000, Thai launch 1 Dec 2026). Not yet verified: horsepower, airbags, consumption, warranty · Fuel consumption 21.7 km/l (UN R101, the ECO Sticker test): headlightmag.com/?p=362550 (Thai-spec Avancier Hybrid eAWD), checked 7 Dec 2026",
-    "collected_on": "2026-12-07",
+    "source": "Price 1,889,000 (checked 16 Dec 2026): honda.co.th/avancier (official, read 16 Dec 2026): RS 4WD 'ราคาเริ่มต้น 1,889,000 บาท' · New model added 2 Dec 2026. Price 1,889,000 — new-generation hybrid, launched 1 Dec 2026: checkraka.com/car/honda/: e:N2 1,429,000 (MY2026) (checkraka.com brand page, read 2 Dec 2026); car250.com/2569-2026-th-news-11-1.html (Honda Avancier hybrid 1,889,000, Thai launch 1 Dec 2026). Not yet verified: airbags, warranty· Fuel consumption 21.7 km/l (UN R101, the ECO Sticker test): headlightmag.com/?p=362550 (Thai-spec Avancier Hybrid eAWD), checked 7 Dec 2026 · Horsepower 212 verified 16 Dec 2026: honda.co.th/avancier/specification (official): system power 212 PS (engine 144 PS + motors) · Consumption 21.7 km/l verified 16 Dec 2026: honda.co.th/avancier (official): 'อัตราประหยัดน้ำมันสูงสุด 21.7 กม./ลิตร' (UN R101)",
+    "collected_on": "2026-12-16",
     "price_thb_entry": 1889000,
     "estimated": [
       "adas",
@@ -12108,8 +12112,8 @@
     "maintenance_5y_thb": 55000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "Price verified 2026-12-07 (752,000 THB): isuzu-tis.com (D-Max Cab4 2.2 Ddi MAXFORCE live MSRP) · New model added 2 Dec 2026. Price 749,000 — 2.2 S 6MT, low-ride double cab: headlightmag.com/official-price-isuzu-d-max-cab4-minorchange-2026/ (official price, 21 Oct 2025): D-Max Cab4 2.2 S 6MT 749,000 to Z 8AT 939,000; 2.2 Ddi 163 hp / 400 Nm; warranty 3 yr/100,000 km. Not yet verified: airbags, consumption",
-    "collected_on": "2026-12-07",
+    "source": "Price verified 2026-12-07 (752,000 THB): isuzu-tis.com (D-Max Cab4 2.2 Ddi MAXFORCE live MSRP) · New model added 2 Dec 2026. Price 749,000 — 2.2 S 6MT, low-ride double cab: headlightmag.com/official-price-isuzu-d-max-cab4-minorchange-2026/ (official price, 21 Oct 2025): D-Max Cab4 2.2 S 6MT 749,000 to Z 8AT 939,000; 2.2 Ddi 163 hp / 400 Nm; warranty 3 yr/100,000 km. Not yet verified: consumption · Airbags 2 verified 16 Dec 2026: headlightmag.com/?p=320408 (official price D-Max CAB4, 21 Oct 2025): 2.2 S 6MT 'ถุงลมนิรภัยคู่หน้า 2 ตำแหน่ง'",
+    "collected_on": "2026-12-16",
     "price_thb_entry": 749000,
     "estimated": [
       "adas",
