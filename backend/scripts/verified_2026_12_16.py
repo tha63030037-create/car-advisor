@@ -146,6 +146,13 @@ F[209] = {"price": (769000, "car250.com/omoda-4-ev-long-range-urban-23.html (2 D
           "warranty": (8, 200000, "car250.com/omoda-4-ev-long-range-urban-23.html: vehicle 'รับประกันคุณภาพรถยนต์ 8 ปี หรือ 200,000 กม.'")}
 F[251] = {"price": (2399000, "headlightmag.com/?p=361048 (official price XPENG G9L, 11 Nov 2026): G9L Ultra AWD 2,399,000, 430 kW / 585 PS, 'ถุงลมนิรภัย 10 ตำแหน่ง'")}
 C.append("210 BYD Shark 6 / 214 Deepal E07 / 253 Leapmotor C10: no Thai official-price page found in this pass; prices left as they were")
+F[130] = {"horsepower": (258, "headlightmag.com/?p=334948 (official price Mazda 6e, 23 Mar 2026, upd. 6 Oct 2026): '190 กิโลวัตต์ หรือ 258 แรงม้า (PS)'"),
+          "airbags": (9, "headlightmag.com/?p=334948: 'ถุงลมนิรภัย 9 ตำแหน่ง'"),
+          "warranty": (8, 160000, "headlightmag.com/?p=334948: 'รับประกันคุณภาพรถยนต์ 8 ปี หรือ 160,000 กิโลเมตร'")}
+F[131] = {"horsepower": (258, "headlightmag.com/?p=358042 (official price Mazda CX-6e, 7 Oct 2026): Premium 1,259,000, '190 กิโลวัตต์ หรือ 258 แรงม้า (PS)'"),
+          "airbags": (9, "headlightmag.com/?p=358042: Premium 'ถุงลมนิรภัย 9 ตำแหน่ง'")}
+C.append("131 Mazda CX-6e: vehicle warranty stated only as '8 ปี' with no km figure, so left unverified. App had 7 airbags; source 9")
+C.append("Mercedes-Benz (157-162, 218, 219, 243-245, 268, 269) and Lexus (174-181): no current Thai official price/spec source found in this pass (only 2022 Mercedes articles or non-Thai pages); left unverified")
 
 FINDINGS = F
 CONFLICTS = C
