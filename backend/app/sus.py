@@ -60,12 +60,15 @@ def answers_of(row) -> Optional[dict]:
     return {"sus": [int(v) for v in sus], "trust": cr.get("trust"), "understand": cr.get("understand")}
 
 
-def latest_per_session(rows):
-    """One answer per browser: the latest one counts (a re-submit replaces the earlier answer)."""
-    latest = {}
+def nth_per_device(rows) -> dict:
+    """{row id: 1, 2, 3...} = which submission this was from its browser (session_id).
+    Every submission counts as its own respondent (shared phones, group testing); this number and
+    the session_id column let the research data drop repeats later if needed."""
+    seen, nth = {}, {}
     for r in sorted(rows, key=lambda r: (r.created_at or 0, r.id or 0)):
-        latest[r.session_id] = r
-    return list(latest.values())
+        seen[r.session_id] = seen.get(r.session_id, 0) + 1
+        nth[r.id] = seen[r.session_id]
+    return nth
 
 
 def _mean(vals):
@@ -74,7 +77,7 @@ def _mean(vals):
 
 
 def summarize(rows):
-    rows = latest_per_session(rows)
+    nth = nth_per_device(rows)
     parsed = [(r, answers_of(r)) for r in rows]
     parsed = [(r, a) for r, a in parsed if a]
     scores = [sus_score(a["sus"]) for _, a in parsed]
@@ -83,6 +86,8 @@ def summarize(rows):
     return {
         "respondents": n,
         "total_submissions": len(rows),
+        "devices": len({r.session_id for r, _ in parsed}),
+        "repeat_submissions": sum(1 for r, _ in parsed if nth.get(r.id, 1) > 1),
         "sus_mean": mean,
         "sus_median": round(statistics.median(scores), 1) if n else None,
         "sus_sd": round(statistics.stdev(scores), 1) if n >= 2 else None,
@@ -148,13 +153,14 @@ def to_csv(rows) -> str:
     buf = io.StringIO()
     buf.write("﻿")  # Excel opens Thai text correctly with a BOM
     w = csv.writer(buf)
-    w.writerow(["id", "created_at_utc", "session_id"] + [f"q{i}" for i in range(1, 11)]
+    w.writerow(["id", "created_at_utc", "session_id", "nth_from_device"] + [f"q{i}" for i in range(1, 11)]
                + ["sus_score", "q11_trust", "q12_understand", "flow_used", "comment"])
+    nth = nth_per_device(rows)
     for r in sorted(rows, key=lambda r: (r.created_at or 0, r.id or 0)):
         a = answers_of(r)
         if not a:
             continue
         flow = flow_of(r)
-        w.writerow([r.id, r.created_at.strftime("%Y-%m-%d %H:%M:%S") if r.created_at else "", r.session_id]
+        w.writerow([r.id, r.created_at.strftime("%Y-%m-%d %H:%M:%S") if r.created_at else "", r.session_id, nth.get(r.id, 1)]
                    + a["sus"] + [sus_score(a["sus"]), a["trust"], a["understand"], flow, r.message or ""])
     return buf.getvalue()
