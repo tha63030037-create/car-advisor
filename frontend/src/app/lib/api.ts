@@ -33,6 +33,7 @@ export interface LifestyleDetail {
 
 export interface Result {
   id: number;
+  unverified?: string[];
   rank: number;
   name: string;
   brand: string;
@@ -96,7 +97,23 @@ export interface RecommendResponse {
   search_id?: number;
 }
 
+/** Spec values our data marks "Not yet verified": shown as this text, never as a number. */
+export const NOT_VERIFIED = "ยังไม่ยืนยัน";
+export const unv = (c: object | null | undefined, key: "horsepower" | "airbags" | "consumption" | "warranty") =>
+  !!(c as { unverified?: string[] } | null | undefined)?.unverified?.includes(key);
+
+/** The price-source line for display: drops our internal English notes ("New model added ...", "Not yet verified ..."). */
+export function priceSourceText(source?: string | null): string {
+  let s = (source || "").split(" · ")[0];
+  s = s.replace(/New model added[^.]*\.\s*/i, "");
+  s = s.replace(/\s*Not yet verified:[^.]*\.?/i, "");
+  s = s.replace(/^Price\s+[\d,]+\s*(\([^)]*\))?\s*(—[^:]*)?:\s*/, "ราคา: ");
+  return s.trim();
+}
+
 export interface CarSummary {
+  unverified?: string[];
+  price_source_ok?: boolean;
   id: number;
   name: string;
   brand: string;
@@ -206,7 +223,13 @@ export function apiBase() {
 }
 
 export async function getJSON<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${apiBase()}${path}`, init);
+  let res: Response;
+  try {
+    res = await fetch(`${apiBase()}${path}`, init);
+  } catch {
+    throw new Error("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง");
+  }
+  if (res.status === 429) throw new Error("ส่งคำขอถี่เกินไป กรุณารอสักครู่แล้วลองใหม่");
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }

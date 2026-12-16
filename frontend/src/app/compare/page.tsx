@@ -3,7 +3,7 @@
 import Link from "next/link";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { CarPhoto, crashLabel, Stars, useCatalogue } from "../components/Site";
-import { ADAS_TH, baht, BODY_TH, CarDetail, COMPARE_MAX, FUEL_TH, getJSON, loadLastCriteria, useCompare } from "../lib/api";
+import { ADAS_TH, NOT_VERIFIED, unv, baht, BODY_TH, CarDetail, COMPARE_MAX, FUEL_TH, getJSON, loadLastCriteria, useCompare } from "../lib/api";
 import { Answers, answersFromCriteria, matchRows, STATUS_ICON, STATUS_TH, electricOnly, ELECTRIC_ONLY_NOTE } from "../lib/trackback";
 
 type Row = {
@@ -64,10 +64,10 @@ const ROWS: GroupDef[] = [
       },
       {
         label: "อัตราสิ้นเปลือง",
-        get: (c) => (c.economy ? `${c.economy} ${c.economy_unit === "km/kWh" ? "กม./kWh" : "กม./ลิตร"}` : c.consumption),
+        get: (c) => (unv(c, "consumption") ? NOT_VERIFIED : c.economy ? `${c.economy} ${c.economy_unit === "km/kWh" ? "กม./kWh" : "กม./ลิตร"}` : c.consumption),
         est: "economy",
       },
-      { label: "รับประกันตัวรถ", get: (c) => `${c.warrantyYears} ปี`, best: "max", value: (c) => c.warrantyYears },
+      { label: "รับประกันตัวรถ", get: (c) => (unv(c, "warranty") ? NOT_VERIFIED : `${c.warrantyYears} ปี`), best: "max", value: (c) => (unv(c, "warranty") ? null : c.warrantyYears) },
       {
         label: "ยอดจดทะเบียนแบรนด์ในไทย (ปี 69)",
         get: (c) => (c.aftersales?.registrations ? `${baht(c.aftersales.registrations)} คัน` : null),
@@ -82,7 +82,7 @@ const ROWS: GroupDef[] = [
     icon: "🏎",
     group: "สมรรถนะและขนาดตัวรถ",
     rows: [
-      { label: "พละกำลังสูงสุด", get: (c) => `${c.horsepower} แรงม้า`, best: "max", value: (c) => c.horsepower, bar: true },
+      { label: "พละกำลังสูงสุด", get: (c) => (unv(c, "horsepower") ? NOT_VERIFIED : `${c.horsepower} แรงม้า`), best: "max", value: (c) => (unv(c, "horsepower") ? null : c.horsepower), bar: true },
       { label: "ความยาวตัวรถ", get: (c) => (c.length_mm ? `${baht(c.length_mm)} มม.` : null), value: (c) => c.length_mm, bar: true, est: "length_mm" },
       {
         label: "ความจุท้ายรถ",
@@ -133,14 +133,14 @@ const ROWS: GroupDef[] = [
           return list.map((t) => `${t.program}:${t.stars ?? t.rating ?? ""}:${t.year ?? ""}`).join("|");
         },
       },
-      { label: "ถุงลมนิรภัย", get: (c) => `${c.airbags} ใบ`, best: "max", value: (c) => c.airbags },
+      { label: "ถุงลมนิรภัย", get: (c) => (unv(c, "airbags") ? NOT_VERIFIED : `${c.airbags} ใบ`), best: "max", value: (c) => (unv(c, "airbags") ? null : c.airbags) },
       ...Object.entries(ADAS_TH).map(([k, label]): Row => ({
         label,
         get: (c) => {
           const v = c.adas?.[k];
           if (v === true) return <span className="adas-yes">✓ มี</span>;
           // an unverified estimate is not proof the car lacks it
-          if (v === false && c.estimated?.includes("adas")) return <span className="adas-no">ไม่มีข้อมูลยืนยัน</span>;
+          if (v === false && c.estimated?.includes("adas")) return <span className="adas-no">{NOT_VERIFIED}</span>;
           if (v === false) return <span className="adas-no">– ไม่มี</span>;
           return null;
         },
@@ -300,8 +300,9 @@ export default function Compare() {
         });
       }
     }
-    const byHp = [...list].sort((a, b) => b.horsepower - a.horsepower);
-    if (byHp[0].horsepower > byHp[byHp.length - 1].horsepower) {
+    const hpList = list.filter((c) => !unv(c, "horsepower"));
+    const byHp = [...hpList].sort((a, b) => b.horsepower - a.horsepower);
+    if (hpList.length === list.length && byHp[0].horsepower > byHp[byHp.length - 1].horsepower) {
       out.push({
         icon: "🏎",
         label: "พละกำลังแรงสุด",
@@ -312,7 +313,8 @@ export default function Compare() {
     const tested = list.filter((c) => c.crash_stars != null && c.crash_test?.program);
     const sameNcapProgram = tested.length === list.length && new Set(tested.map((c) => c.crash_test!.program)).size === 1;
     const byStars = [...tested].sort((a, b) => (b.crash_stars || 0) - (a.crash_stars || 0));
-    const byWarr = [...list].sort((a, b) => b.warrantyYears - a.warrantyYears);
+    const warrList = list.filter((c) => !unv(c, "warranty"));
+    const byWarr = [...warrList].sort((a, b) => b.warrantyYears - a.warrantyYears);
     if (sameNcapProgram && (byStars[0].crash_stars || 0) > (byStars[byStars.length - 1].crash_stars || 0)) {
       out.push({
         icon: "🛡",
@@ -320,7 +322,7 @@ export default function Compare() {
         winner: byStars[0].name,
         detail: `${byStars[0].crash_stars} ดาว (${crashLabel(byStars[0].crash_test)})`,
       });
-    } else if (byWarr[0].warrantyYears > byWarr[byWarr.length - 1].warrantyYears) {
+    } else if (warrList.length === list.length && byWarr[0].warrantyYears > byWarr[byWarr.length - 1].warrantyYears) {
       out.push({
         icon: "🛡",
         label: "รับประกันยาวสุด",
@@ -510,7 +512,7 @@ export default function Compare() {
                           <span>·</span>
                           <span>{c.seats} ที่นั่ง</span>
                           <span>·</span>
-                          <span>{c.horsepower} แรงม้า</span>
+                          <span>{unv(c, "horsepower") ? `แรงม้า${NOT_VERIFIED}` : `${c.horsepower} แรงม้า`}</span>
                         </div>
                         <div className="slot-acts">
                           <Link href={`/car/${c.id}`} className="slot-btn">รายละเอียด</Link>

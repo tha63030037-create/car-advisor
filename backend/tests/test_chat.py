@@ -52,3 +52,12 @@ def test_kids_count_is_not_seat_count():
     assert rules_extract("มีลูก 2 คน เลี้ยงหมา", {})["seats_min"] == 4
     assert rules_extract("บ้านมี 6 คน", {})["seats_min"] == 6
     assert rules_extract("อยากได้ 7 ที่นั่ง", {})["seats_min"] == 7
+
+
+def test_english_generic_words_do_not_name_cars():
+    from app.chat import ChatRequest, ChatMessage, _consult_car_context
+    def names(q):
+        return [c["name"] for c in _consult_car_context([ChatMessage(role="user", content=q)])[2]]
+    assert not any("City" in n for n in names("recommend an ev for city driving"))
+    assert not any("Urban" in n for n in names("urban electric car under 1 million"))
+    assert any(n.startswith("Honda City") for n in names("honda city price"))

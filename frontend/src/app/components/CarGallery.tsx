@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MODEL_SPECIFIC_COLORS } from "../carColors";
 import type { CarSummary } from "../lib/api";
 import { CarPhoto, PhotoCredit } from "./Site";
 
@@ -18,34 +17,25 @@ const ANGLE_ITEMS: { key: AngleKey; label: string }[] = [
 ];
 
 export function CarGallery({ car }: { car: CarSummary }) {
-  const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [selectedAngle, setSelectedAngle] = useState<AngleKey>("front34");
   const dialog = useRef<HTMLDialogElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
-  const colors = (MODEL_SPECIFIC_COLORS[car.name] ?? []).flatMap((color) =>
-    color.imageFile ? [{ ...color, file: color.imageFile }] : [],
-  );
-  const active = colors.find((color) => color.file === selectedColor);
+  // colour-swatch picker removed (16 Dec 2026, owner request): the photo is always the main image or an angle
   const angles = car.photo.angles;
   const hasAngles = Boolean(angles?.front34 && angles?.side && angles?.rear);
   const activeAngleLabel = ANGLE_ITEMS.find((a) => a.key === selectedAngle)?.label ?? "";
-  const photo = active
-    ? { file: active.file }
-    : hasAngles && angles
+  const photo = hasAngles && angles
       ? { file: angles[selectedAngle], credit: car.photo.credit }
       : car.photo;
-  const isStudioAngle = !active && hasAngles;
+  const isStudioAngle = hasAngles;
   const view = modelViews[car.id];
-  const label = active
-    ? `${car.name} · ตัวอย่างสี${active.thaiName}`
-    : isStudioAngle
+  const label = isStudioAngle
       ? `${car.name} · ${activeAngleLabel}`
       : view?.illustration || car.name;
 
   const activeAngleIndex = Math.max(0, ANGLE_ITEMS.findIndex((a) => a.key === selectedAngle));
   const stepAngle = useCallback((dir: -1 | 1) => {
-    setSelectedColor(null);
     setSelectedAngle((cur) => {
       const idx = ANGLE_ITEMS.findIndex((a) => a.key === cur);
       const next = (idx + dir + ANGLE_ITEMS.length) % ANGLE_ITEMS.length;
@@ -111,14 +101,14 @@ export function CarGallery({ car }: { car: CarSummary }) {
         {hasAngles && angles && (
           <div className="angle-strip" role="group" aria-label="เลือกมุมมองรถ 3 มุม">
             {ANGLE_ITEMS.map((item) => {
-              const pressed = !active && selectedAngle === item.key;
+              const pressed = selectedAngle === item.key;
               return (
                 <button
                   key={item.key}
                   type="button"
                   className="angle-thumb"
                   aria-pressed={pressed}
-                  onClick={() => { setSelectedColor(null); setSelectedAngle(item.key); }}
+                  onClick={() => setSelectedAngle(item.key)}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`/cars/${angles[item.key]}`} alt={`${car.name} ${item.label}`} loading="lazy" />
@@ -128,21 +118,9 @@ export function CarGallery({ car }: { car: CarSummary }) {
             })}
           </div>
         )}
-        {colors.length > 0 && (
-          <div className="swatches" role="group" aria-label="ภาพตัวอย่างสีรถ">
-            <button type="button" className="original" aria-pressed={!active} onClick={() => setSelectedColor(null)}>ภาพหลัก</button>
-            {colors.map((color) => (
-              <button type="button" key={color.file} className="swatch" aria-label={color.thaiName} aria-pressed={active?.file === color.file} title={color.thaiName} onClick={() => setSelectedColor(color.file)}>
-                <span style={{ backgroundColor: color.hex }} />
-              </button>
-            ))}
-          </div>
-        )}
         <div className="caption-row">
-          {!active && view?.illustration && <span className="muted small">{view.illustration}</span>}
-          {active
-            ? <span className="muted small">ภาพตัวอย่างสี{active.thaiName}</span>
-            : isStudioAngle
+          {view?.illustration && <span className="muted small">{view.illustration}</span>}
+          {isStudioAngle
               ? <span className="muted small">ภาพประกอบสร้างด้วย AI · {activeAngleLabel}</span>
               : <PhotoCredit credit={car.photo.credit} />}
           {view && <a href={view.url} target="_blank" rel="noreferrer" className="link">{view.label} <span aria-hidden>↗</span></a>}

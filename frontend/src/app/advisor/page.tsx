@@ -65,6 +65,7 @@ export default function Advisor() {
   const [data, setData] = useState<Resp | null>(null);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [retryN, setRetryN] = useState(0);
   const [explainData, setExplainData] = useState<ExplainResponse | null>(null);
   const [explainBusy, setExplainBusy] = useState(false);
   const [details, setDetails] = useState<Record<number, CarDetail>>({});
@@ -242,7 +243,7 @@ export default function Advisor() {
           .finally(() => { if (alive) setExplainBusy(false); });
       } catch (e) {
         if (!alive) return;
-        setErr("ตอนนี้จัดอันดับไม่ได้ (" + (e as Error).message + ") ลองเปลี่ยนเงื่อนไข หรือรีเฟรชหน้านี้");
+        setErr("ตอนนี้จัดอันดับไม่ได้ — " + ((e as Error).message.startsWith("HTTP") ? "ระบบขัดข้องชั่วคราว" : (e as Error).message));
         setExplainBusy(false);
       } finally {
         if (alive) setLoading(false);
@@ -282,7 +283,7 @@ export default function Advisor() {
       .finally(() => { if (alive) setAiCompareBusy(false); });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, flowCompareKey, criteria, hasBudget]);
+  }, [step, flowCompareKey, criteria, hasBudget, retryN]);
 
   const results = data?.results || [];
   const hasResults = step >= 2 && results.length > 0;
@@ -290,10 +291,14 @@ export default function Advisor() {
   useEffect(() => {
     if (!hasResults) return;
     try { if (window.localStorage.getItem(SURVEY_SEEN_KEY)) return; } catch { /* still prompt */ }
-    const t = setTimeout(() => {
+    let t: ReturnType<typeof setTimeout>;
+    const fire = () => {
+      // don't interrupt someone who is picking cars to compare: try again a bit later
+      if (document.querySelector(".cmp-tray")) { t = setTimeout(fire, 20000); return; }
       setSurveyOpen(true);
       try { window.localStorage.setItem(SURVEY_SEEN_KEY, new Date().toISOString()); } catch { /* ignore */ }
-    }, SURVEY_DELAY_MS);
+    };
+    t = setTimeout(fire, SURVEY_DELAY_MS);
     return () => clearTimeout(t);
   }, [hasResults]);
 
@@ -620,7 +625,7 @@ export default function Advisor() {
             </div>
           </div>
 
-          {err && <div className="alert">{err}</div>}
+          {err && <div className="alert">{err} <button type="button" className="btn" onClick={() => setRetryN((n) => n + 1)}>ลองอีกครั้ง</button></div>}
           {!data && !err && <div className="matching">กำลังคัดกรองและจัดอันดับจาก 263 รุ่นในไทย…</div>}
 
           {data && (
@@ -667,7 +672,7 @@ export default function Advisor() {
                     )}
                     {explainData.sources && explainData.sources.length > 0 && (
                       <details className="gsrc">
-                        <summary>แหล่งข้อมูลอ้างอิง · GraphRAG ({explainData.sources.length})</summary>
+                        <summary>แหล่งข้อมูลอ้างอิง ({explainData.sources.length})</summary>
                         <ol>
                           {explainData.sources.map((s) => (
                             <li key={s.id}>
@@ -1025,7 +1030,7 @@ export default function Advisor() {
                   </Link>
                 </div>
                 {aiCompareBusy && !aiCompare ? (
-                  <p className="aie-loading">น้องรูมกำลังวิเคราะห์จุดเด่น ข้อแลก และหลักฐาน GraphRAG…</p>
+                  <p className="aie-loading">น้องรูมกำลังวิเคราะห์จุดเด่น ข้อแลก และหลักฐานอ้างอิง…</p>
                 ) : aiCompare ? (
                   <>
                     {aiCompare.winner_reason && (
@@ -1048,7 +1053,7 @@ export default function Advisor() {
                     )}
                     {aiCompare.sources && aiCompare.sources.length > 0 && (
                       <details className="gsrc">
-                        <summary>แหล่งข้อมูลอ้างอิง · GraphRAG ({aiCompare.sources.length})</summary>
+                        <summary>แหล่งข้อมูลอ้างอิง ({aiCompare.sources.length})</summary>
                         <ol>
                           {aiCompare.sources.map((s) => (
                             <li key={s.id}>

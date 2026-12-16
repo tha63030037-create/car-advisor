@@ -8,7 +8,7 @@ import { CarGallery } from "../../components/CarGallery";
 import { FlowStepper } from "../../components/FlowStepper";
 import { CompareButton, crashLabel, Stars } from "../../components/Site";
 import {
-  ADAS_TH, baht, BODY_TH, CarDetail, CARDS, clearLastCriteria, CRIT_COLOR, formatMissingFeature, FUEL_TH, getJSON, loadLastCriteria, logResultClick, parseCredit, postJSON,
+  ADAS_TH, NOT_VERIFIED, priceSourceText, unv, baht, BODY_TH, CarDetail, CARDS, clearLastCriteria, CRIT_COLOR, formatMissingFeature, FUEL_TH, getJSON, loadLastCriteria, logResultClick, parseCredit, postJSON,
   RecommendResponse, Result,
 } from "../../lib/api";
 import { recommendationReason } from "../../lib/recommendationReason";
@@ -86,8 +86,8 @@ export default function CarPage({ params }: { params: { id: string } }) {
   const est = new Set(car.estimated || []);
   const E = ({ k }: { k: string }) => (est.has(k) ? <span className="est-mark" title="ค่าประมาณ ยังไม่ได้ยืนยันกับสเปกผู้ผลิต">ประมาณ</span> : null);
   const credit = parseCredit(car.photo.credit);
-  const priceSrc = (car.source || "").split(" · ")[0].replace(/^Price [\d,]+:\s*/, "ราคา: ");
-  const econ = car.economy ? `${car.economy} ${car.economy_unit === "km/kWh" ? "กม./kWh" : "กม./ลิตร"}` : car.consumption;
+  const priceSrc = priceSourceText(car.source);
+  const econ = unv(car, "consumption") ? NOT_VERIFIED : car.economy ? `${car.economy} ${car.economy_unit === "km/kWh" ? "กม./kWh" : "กม./ลิตร"}` : car.consumption;
   const adas = Object.entries(car.adas || {});
   const priceDate = thDate(car.collected_on);
   const bodyLabel = BODY_TH[car.bodyType] || car.bodyType;
@@ -197,7 +197,7 @@ export default function CarPage({ params }: { params: { id: string } }) {
           <h2 className="h2" id="overview-heading">ข้อมูลสำคัญก่อนเลือก</h2>
           <dl className="keys">
             <div><dt>อัตราสิ้นเปลือง</dt><dd className="num">{econ} <E k="economy" /></dd></div>
-            <div><dt>กำลัง</dt><dd className="num">{car.horsepower} แรงม้า</dd></div>
+            <div><dt>กำลัง</dt><dd className="num">{unv(car, "horsepower") ? NOT_VERIFIED : `${car.horsepower} แรงม้า`}</dd></div>
             <div><dt>ค่าใช้จ่ายต่อปี</dt><dd className="num">{car.annual_cost ? `~${baht(car.annual_cost.total)} บาท` : "ไม่มีข้อมูล"}{car.annual_cost && electricOnly(car.fuelType, car.economy_unit) && <small> ({ELECTRIC_ONLY_NOTE})</small>}</dd></div>
             <div><dt>ผลทดสอบชน{car.crash_test ? ` (${car.crash_test.program})` : ""}</dt><dd><Stars n={car.crash_stars} program={car.crash_test?.program} /></dd></div>
           </dl>
@@ -336,12 +336,13 @@ export default function CarPage({ params }: { params: { id: string } }) {
               </div>
             );
           })()}
-          <div className="cost-row"><span>ถุงลมนิรภัย</span><b className="num">{car.airbags} ใบ</b></div>
+          <div className="cost-row"><span>ถุงลมนิรภัย</span><b className="num">{unv(car, "airbags") ? NOT_VERIFIED : `${car.airbags} ใบ`}</b></div>
           <ul className="checks">
             {adas.map(([k, v]) => (
-              <li key={k} className={v ? "yes" : v === false ? "no" : "unk"}>
-                <span aria-hidden>{v ? "✓" : v === false ? "–" : "?"}</span>{ADAS_TH[k] || k}
-                <span className="sr-only">{v ? "มี" : v === false ? "ไม่มี" : "ไม่ทราบ"}</span>
+              <li key={k} className={v ? "yes" : v === false && !est.has("adas") ? "no" : "unk"}>
+                <span aria-hidden>{v ? "✓" : v === false && !est.has("adas") ? "–" : "?"}</span>{ADAS_TH[k] || k}
+                <span className="sr-only">{v ? "มี" : v === false && !est.has("adas") ? "ไม่มี" : NOT_VERIFIED}</span>
+                {v === false && est.has("adas") && <span className="muted small"> {NOT_VERIFIED}</span>}
               </li>
             ))}
           </ul>
@@ -370,7 +371,7 @@ export default function CarPage({ params }: { params: { id: string } }) {
             <div><dt>ความสูงใต้ท้องรถ</dt><dd className="num">{car.ground_clearance_mm ? `${car.ground_clearance_mm} มม.` : "ไม่มีข้อมูล"} <E k="ground_clearance_mm" /></dd></div>
             <div><dt>ระบบขับเคลื่อน</dt><dd>{car.drivetrain || "ไม่มีข้อมูล"} <E k="drivetrain" /></dd></div>
             <div><dt>เกียร์</dt><dd>{car.transmission === "auto" ? "อัตโนมัติ" : car.transmission === "manual" ? "ธรรมดา" : car.transmission || "ไม่มีข้อมูล"}</dd></div>
-            <div><dt>รับประกัน</dt><dd className="num">{car.warrantyYears} ปี{car.warrantyKm && car.warrantyKm < 999999 ? ` / ${baht(car.warrantyKm)} กม.` : " ไม่จำกัดระยะทาง"}</dd></div>
+            <div><dt>รับประกัน</dt><dd className="num">{unv(car, "warranty") ? NOT_VERIFIED : <>{car.warrantyYears} ปี{car.warrantyKm && car.warrantyKm < 999999 ? ` / ${baht(car.warrantyKm)} กม.` : " ไม่จำกัดระยะทาง"}</>}</dd></div>
           </dl>
           {car.features_has.length > 0 && <p className="small"><b>จุดเด่นที่มี</b> {car.features_has.join(" · ")}</p>}
           {car.features_missing.length > 0 && <p className="small muted"><b>ข้อจำกัดที่ควรรู้</b> {car.features_missing.map(formatMissingFeature).join(" · ")}</p>}
@@ -395,6 +396,9 @@ export default function CarPage({ params }: { params: { id: string } }) {
           </p>
         )}
         <p className="small">{priceSrc}</p>
+        {car.price_source_ok === false && (
+          <p className="small muted">⚠️ แหล่งอ้างอิงที่เรามีไม่ได้ระบุราคานี้ตรงตัว กรุณาตรวจสอบราคาปัจจุบันกับผู้จำหน่ายก่อนตัดสินใจ</p>
+        )}
         {est.size > 0 && (
           <p className="small muted">
             ค่าที่ยังเป็นการประมาณ ยังไม่ได้ยืนยันกับผู้ผลิต: {Array.from(est).map((k) => EST_TH[k] || k).join(", ")}

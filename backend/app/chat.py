@@ -27,6 +27,7 @@ import time
 from pydantic import BaseModel, Field
 
 from app import matching_config as cfg
+from app.matching import NOT_VERIFIED_TH, unverified_fields
 
 ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
 # OpenAI-compatible chat endpoints (Gemini and Groq both offer one)
@@ -94,6 +95,25 @@ STEP = {"money": "ข้อ 1/5 การเงิน", "budget": "ข้อ 1/5
 REQUIRED = {"usage", "budget", "fuel", "design"}
 BODY_FOR_LIFESTYLE = {"city": ["hatchback", "suv"], "kids": ["suv", "hatchback"], "offroad": ["suv", "ppv", "pickup"],
                       "people": ["mpv", "ppv"], "bulky": ["suv"], "long_trips": ["sedan", "suv"], "cargo": ["pickup"]}
+def _hp_txt(c):
+    return NOT_VERIFIED_TH + " (แรงม้า)" if "horsepower" in unverified_fields(c) else f"{c.get('horsepower', '?')} แรงม้า"
+
+
+def _cons_txt(c):
+    return NOT_VERIFIED_TH + " (อัตราสิ้นเปลือง)" if "consumption" in unverified_fields(c) else str(c.get("consumption"))
+
+
+def _airbags_txt(c):
+    return NOT_VERIFIED_TH if "airbags" in unverified_fields(c) else f"{c.get('airbags', '?')} ใบ"
+
+
+def _warranty_txt(c, with_km=False):
+    if "warranty" in unverified_fields(c):
+        return NOT_VERIFIED_TH
+    km = f"/{format(c.get('warrantyKm', 100000), ',')} กม." if with_km else ""
+    return f"{c.get('warrantyYears', '?')} ปี{km}"
+
+
 BODY_TH_CHAT = {"sedan": "เก๋ง", "hatchback": "แฮทช์แบ็ก", "suv": "SUV", "ppv": "PPV", "mpv": "รถตู้/MPV", "pickup": "กระบะ", "coupe": "คูเป้"}
 QUESTIONS = {
     "money": ("เริ่มจากเรื่องเงินก่อนนะครับ งบสำหรับราคารถประมาณเท่าไหร่ ถ้าเจอคันที่คุ้มกว่าเกินงบได้แค่ไหน และรายได้ต่อเดือนประมาณเท่าไรครับ "
@@ -739,7 +759,7 @@ def _followup_context(crit):
                 f"  อันดับ {r['rank']}: {r['name']} — {format(r['price'], ',')} บาท "
                 f"(เข้ากัน {round(r['score'])}% · {BODY_TH_CHAT.get(r['bodyType'], r['bodyType'])} · "
                 f"{cfg.FUEL_TH.get(r['fuelType'], r['fuelType'])} · {r['seats']} ที่นั่ง · "
-                f"{full.get('horsepower', '?')} แรงม้า · ประกัน {full.get('warrantyYears', '?')} ปี{ncap})"
+                f"{_hp_txt(full)} · ประกัน {_warranty_txt(full)}{ncap})"
             )
         if not rec["results"]:
             lines.append("  (ไม่มีรุ่นที่ผ่านเงื่อนไขทั้งหมดตอนนี้)")
@@ -757,7 +777,7 @@ def _followup_context(crit):
                 allowed_cars.append((c["name"], c["price"]))
                 lines.append(
                     f"  - {c['name']} — {format(c['price'], ',')} บาท "
-                    f"({BODY_TH_CHAT.get(c['bodyType'], c['bodyType'])} · {cfg.FUEL_TH.get(c['fuelType'], c['fuelType'])} · {c['horsepower']} แรงม้า)"
+                    f"({BODY_TH_CHAT.get(c['bodyType'], c['bodyType'])} · {cfg.FUEL_TH.get(c['fuelType'], c['fuelType'])} · {_hp_txt(c)})"
                 )
         elif rec.get("near_misses"):
             lines.append("รุ่นใกล้เคียงที่เพิ่งหลุดเกณฑ์ไปนิดเดียว:")
@@ -1129,6 +1149,8 @@ def _consult_car_context(messages, page_car_id=None):
                 brand = c.get("brand", "").lower().strip()
                 core = re.sub(r"\s+", " ", _SUFFIX_RE.sub("", model)).strip()
                 score = 0
+                if generic_english_use(low, (core or model).split()[0] if (core or model) else "", brand) and nm not in low:
+                    continue  # "city car" / "urban EV" are plain English, not Honda City / MG Urban
                 if nm in low:
                     score += 12
                 elif model and len(model) >= 2 and model not in _GENERIC_MODEL and not model.isdigit() and re.search(r"(?<![a-z0-9])" + re.escape(model) + r"(?![a-z0-9])", low):
@@ -1247,8 +1269,8 @@ def _consult_car_context(messages, page_car_id=None):
             lines.append(
                 f"  - {c['name']}: ราคาเริ่มต้นทางการในไทย {format(c['price'], ',')} บาท · "
                 f"{BODY_TH_CHAT.get(c['bodyType'], c['bodyType'])}{doors} · {cfg.FUEL_TH.get(c['fuelType'], c['fuelType'])} · "
-                f"{c['horsepower']} แรงม้า{drivetrain}{trans} · {c['consumption']} · {c['seats']} ที่นั่ง{clearance} · "
-                f"ถุงลม {c['airbags']} ใบ · ประกัน {c['warrantyYears']} ปี/{format(c.get('warrantyKm', 100000), ',')} กม.{ncap}"
+                f"{_hp_txt(c)}{drivetrain}{trans} · {_cons_txt(c)} · {c['seats']} ที่นั่ง{clearance} · "
+                f"ถุงลม {_airbags_txt(c)} · ประกัน {_warranty_txt(c, with_km=True)}{ncap}"
                 f" · ลิงก์ดูสเปกใน KUI CAR: /car/{c['id']}{url_txt}"
             )
         return "\n".join(lines), allowed, picked
@@ -1292,6 +1314,30 @@ def _car_links_for(picked_cars, limit=3):
 _LINK_GENERIC_MODEL = {"ev", "hev", "hybrid", "phev", "gt", "rs", "pro", "max", "plus", "mini", "s", "x", "e"}
 
 
+_EN_COMMON_MODELS = {"city", "urban", "convertible", "friday", "extender", "seal", "terra", "majesty", "carnival"}
+_EN_CTX = (r"car|cars|driving|drive|use|usage|traffic|commute|commuting|trips?|ev|evs|electric|suv|hatchback|sedan|"
+           r"size|sized|area|life|road|roads|streets?|runabout|vehicle|buggy|range|running|friendly|centre|center|"
+           r"for|in|the|a|an|best|good|small|compact|my|mostly|only|around|within|into|of|to|and|or|with|under")
+
+
+def generic_english_use(low, model, brand):
+    """True when an ordinary English word that is also a model name ('city car', 'urban EV', 'city driving')
+    is used as a plain word: the brand is not mentioned and the word sits next to everyday context words."""
+    if model not in _EN_COMMON_MODELS or (brand and re.search(r"(?<![a-z])" + re.escape(brand) + r"(?![a-z])", low)):
+        return False
+    for m in re.finditer(r"(?<![a-z0-9])" + re.escape(model) + r"(?![a-z0-9])", low):
+        before = re.findall(r"[a-z]+", low[:m.start()])[-1:]
+        after = re.findall(r"[a-z]+", low[m.end():])[:1]
+        # only the pure-English phrase patterns count; a lone 'city' next to Thai text or a price question still names the car
+        if (after and after[0] in {"car", "cars", "driving", "drive", "use", "traffic", "commute", "trips", "trip", "ev", "evs",
+                                   "electric", "suv", "hatchback", "sedan", "size", "sized", "area", "life", "roads", "road", "streets",
+                                   "runabout", "vehicle", "range", "running", "friendly", "centre", "center", "buggy"}) \
+                or (before and before[0] in {"the", "a", "an", "in", "for", "around", "within", "mostly", "small", "compact"} and not after):
+            continue
+        return False
+    return True
+
+
 def _car_named_in(car, text):
     """True when the car's full name, or its distinctive model name, appears in the text."""
     low = re.sub(r"[  ]+", " ", (text or "").lower())
@@ -1307,6 +1353,8 @@ def _car_named_in(car, text):
                      + r"(?![a-z0-9])(?!\s*(?:ที่|คน|แสน|ล้าน|ปี|ดาว|บาท|ประตู|กม|km))", b):
             return True
     if len(model) < 3 or model in _LINK_GENERIC_MODEL or model.isdigit():
+        return False
+    if generic_english_use(low, model, brand):
         return False
     return bool(re.search(r"(?<![a-z0-9])" + re.escape(model) + r"(?![a-z0-9])", low))
 
@@ -1389,7 +1437,8 @@ CAR_DOMAIN_RE = re.compile(
     r"ใบขับขี่|ทะเบียน|กระบะ|เก๋ง|แฮทช์|ซีดาน|suv|mpv|ppv|คูเป้|pantip|พันทิป|รีวิว|"
     r"เทียบ|เปรียบเทียบ|ทดลองขับ|ลุยน้ำ|ช่วงล่าง|แอร์|เบรก|เบรค|กล้อง|เซ็นเซอร์|ประตู|"
     r"isofix|คาร์ซีท|แคมป์|ต่างจังหวัด|ในเมือง|ลูกเล็ก|ครอบครัว|ขนของ|บรรทุก|หารถ|เลือกรถ|"
-    r"ซื้อรถ|แต่งรถ|แบรนด์|ยี่ห้อ",
+    r"ซื้อรถ|แต่งรถ|แบรนด์|ยี่ห้อ|"
+    r"\bcars?\b|\bvehicles?\b|electric|hybrid|sedan|hatchback|pickup|\bsuvs?\b|\bcar\s*price|budget|driving",
     re.I,
 )
 OFFTOPIC_EXPLICIT_RE = re.compile(
@@ -1839,8 +1888,8 @@ def consult_turn(req):
             ncap = f" · NCAP {c['crash_stars']} ดาว" if c.get("crash_stars") else ""
             lines.append(
                 f"• {c['name']}: ราคาทางการ {format(c['price'], ',')} บาท · "
-                f"{c['horsepower']} แรงม้า · {c['consumption']} · {c['seats']} ที่นั่ง · "
-                f"ถุงลม {c['airbags']} ใบ · ประกัน {c['warrantyYears']} ปี{ncap}"
+                f"{_hp_txt(c)} · {_cons_txt(c)} · {c['seats']} ที่นั่ง · "
+                f"ถุงลม {_airbags_txt(c)} · ประกัน {_warranty_txt(c)}{ncap}"
             )
         reply = (
             (NO_CHARGER_WARNING + "\n" if ca.no_charger(last_user) else "") +

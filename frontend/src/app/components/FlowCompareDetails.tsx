@@ -4,7 +4,7 @@ import { electricOnly, ELECTRIC_ONLY_NOTE } from "../lib/trackback";
 import React, { useEffect, useMemo, useState } from "react";
 import { crashLabel, Stars } from "./Site";
 import {
-  ADAS_TH, baht, BODY_TH, CarDetail, CarSummary, CompareExplainResponse,
+  ADAS_TH, NOT_VERIFIED, unv, baht, BODY_TH, CarDetail, CarSummary, CompareExplainResponse,
   formatMissingFeature, FUEL_TH, getJSON, Result,
 } from "../lib/api";
 
@@ -210,9 +210,9 @@ export function FlowCompareDetails({
         key: "hp",
         label: "พละกำลัง · เกียร์",
         best: "max",
-        numVal: (x) => x.base.horsepower,
-        diffVal: (x) => `${x.base.horsepower}|${x.d?.transmission ?? ""}`,
-        render: (x) => `${x.base.horsepower} แรงม้า${x.d?.transmission ? ` · ${x.d.transmission}` : ""}`,
+        numVal: (x) => (unv(x.base, "horsepower") ? null : x.base.horsepower),
+        diffVal: (x) => `${unv(x.base, "horsepower") ? "?" : x.base.horsepower}|${x.d?.transmission ?? ""}`,
+        render: (x) => `${unv(x.base, "horsepower") ? `แรงม้า${NOT_VERIFIED}` : `${x.base.horsepower} แรงม้า`}${x.d?.transmission ? ` · ${x.d.transmission}` : ""}`,
       },
     ];
 
@@ -243,9 +243,9 @@ export function FlowCompareDetails({
         key: "airbags",
         label: "ถุงลมนิรภัย",
         best: "max",
-        numVal: (x) => x.base.airbags,
-        diffVal: (x) => String(x.base.airbags),
-        render: (x) => `${x.base.airbags} ใบ`,
+        numVal: (x) => (unv(x.base, "airbags") ? null : x.base.airbags),
+        diffVal: (x) => (unv(x.base, "airbags") ? "?" : String(x.base.airbags)),
+        render: (x) => (unv(x.base, "airbags") ? NOT_VERIFIED : `${x.base.airbags} ใบ`),
       },
       ...Object.entries(ADAS_TH).map(([k, label]): SpecRow => ({
         key: `adas_${k}`,
@@ -260,7 +260,7 @@ export function FlowCompareDetails({
           const has = x.d.adas?.[k];
           const est = !!x.d.estimated?.includes("adas");
           // an unverified estimate is not proof the car lacks it
-          if (has == null || (!has && est)) return <span className="mut">ไม่มีข้อมูลยืนยัน</span>;
+          if (has == null || (!has && est)) return <span className="mut">{NOT_VERIFIED}</span>;
           return has ? <span className="fcmp-yes">✓ มี{est ? " (ค่าประมาณ)" : ""}</span> : <span className="fcmp-no">– ไม่มี</span>;
         },
       })),
@@ -271,9 +271,9 @@ export function FlowCompareDetails({
         key: "warranty",
         label: "รับประกันตัวรถ",
         best: "max",
-        numVal: (x) => x.base.warrantyYears,
-        diffVal: (x) => `${x.base.warrantyYears}|${x.base.warrantyKm ?? ""}`,
-        render: (x) => `${x.base.warrantyYears} ปี${x.base.warrantyKm && x.base.warrantyKm < 999999 ? ` / ${baht(x.base.warrantyKm)} กม.` : ""}`,
+        numVal: (x) => (unv(x.base, "warranty") ? null : x.base.warrantyYears),
+        diffVal: (x) => (unv(x.base, "warranty") ? "?" : `${x.base.warrantyYears}|${x.base.warrantyKm ?? ""}`),
+        render: (x) => unv(x.base, "warranty") ? NOT_VERIFIED : `${x.base.warrantyYears} ปี${x.base.warrantyKm && x.base.warrantyKm < 999999 ? ` / ${baht(x.base.warrantyKm)} กม.` : ""}`,
       },
       {
         key: "reg",

@@ -11,6 +11,7 @@ The engine is deterministic and has no AI in it: the same criteria always
 give the same ranking. The old fixed-weight engine (services.py) is kept
 untouched as the comparison baseline.
 """
+import re
 import json
 import os
 from typing import Any, Dict, List, Optional
@@ -619,6 +620,7 @@ def _score_car(car, c, weights, cost):
         "over_budget": over,
         "asean_ncap_stars": car.get("asean_ncap_stars"),
         "crash_stars": car.get("crash_stars"),
+        "unverified": unverified_fields(car),
         "crash_test": car.get("crash_test"),
         "crash_tests": car.get("crash_tests", []),
         "safety_warning": safety_warning(car),
@@ -728,12 +730,44 @@ def recommend(c, cars=None):
 FEATURE_TH = cfg.FEATURE_TH  # lifestyle features shown on the car page
 
 
+_UNVERIFIED_RE = re.compile(r"not yet verified:([^.·]*)", re.I)
+_UNVERIFIED_KEYS = {"horsepower": "horsepower", "airbags": "airbags", "consumption": "consumption",
+                    "warranty": "warranty"}
+
+
+def unverified_fields(car):
+    """Spec values our data lists as 'Not yet verified' (horsepower, airbags, consumption, warranty).
+    They are shown as "ยังไม่ยืนยัน" and never stated as fact in chat."""
+    m = _UNVERIFIED_RE.search(car.get("source") or "")
+    if not m:
+        return []
+    words = m.group(1).lower()
+    return [key for word, key in _UNVERIFIED_KEYS.items() if word in words]
+
+
+NOT_VERIFIED_TH = "ยังไม่ยืนยัน"
+
+
+def price_source_matches(car):
+    """False when no source note quotes the price we display (e.g. the note still cites an older price,
+    or only says 'official price' with no number). Such cars get a 'check with the dealer' flag."""
+    shown = "{:,}".format(int(car.get("price") or 0))
+    return any(shown in seg for seg in (car.get("source") or "").split(" · "))
+
+
+def verified(car, key, value):
+    """`value`, or None when our data says this spec is not yet verified (so nothing states it as fact)."""
+    return None if key in unverified_fields(car) else value
+
+
 def car_public(car, full=True):
     """One car for the catalogue / detail / compare screens (no scoring)."""
     base = {k: car.get(k) for k in ("id", "name", "brand", "model", "brand_group", "bodyType", "fuelType", "price",
                                      "seats", "horsepower", "airbags", "warrantyYears", "warrantyKm", "photo",
                                      "asean_ncap_stars", "crash_stars", "crash_test", "crash_tests",
                                      "photo_is_ai_generated", "official_url", "official_url_scope")}
+    base["unverified"] = unverified_fields(car)
+    base["price_source_ok"] = price_source_matches(car)
     if not full:
         return base
     feats = car["_features"]

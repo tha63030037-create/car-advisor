@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from typing import List, Optional
@@ -15,6 +15,7 @@ from app.chat import ChatRequest, ChatResponse, chat_turn
 from app.feedback_db import init_db, db_backend
 from app.search_log import log_search
 from app.feedback_router import router as feedback_router
+from app import ratelimit
 
 app = FastAPI(
     title="KUI CAR (คุยคาร์) — AI Car Advisor API",
@@ -256,32 +257,38 @@ def graph_retrieve(car_ids: str = "", needs: str = "", q: str = ""):
 
 
 @app.post("/api/chat", response_model=ChatResponse)
-def chat(req: ChatRequest):
+def chat(req: ChatRequest, request: Request):
     """
     AI sales-advisor chat (spec 5): turns what the user types into criteria and asks
     the next question. Never picks cars itself — the frontend sends the returned
     criteria to /api/v2/recommend. Uses the LLM when ANTHROPIC_API_KEY is set,
     otherwise a Thai keyword extractor, so the demo works without AI.
     """
+    ratelimit.check(request, "chat", 30, 60)
+    ratelimit.check(request, "chat-h", 300, 3600)
     return chat_turn(req)
 
 
 @app.post("/api/explain")
-def explain_endpoint(criteria: Criteria):
+def explain_endpoint(criteria: Criteria, request: Request):
     """
     Salesperson-style reasons for the top 3 (spec 5.4). The ranking is recomputed from
     the criteria, the LLM only sees those 3 cars' data, and its text is checked to name
     exactly those cars; otherwise a template from the same numbers is returned.
     """
+    ratelimit.check(request, "explain", 10, 60)
+    ratelimit.check(request, "explain-h", 100, 3600)
     return explain_top3(criteria)
 
 
 @app.post("/api/compare/explain")
-def explain_compare_endpoint(req: CompareExplainRequest):
+def explain_compare_endpoint(req: CompareExplainRequest, request: Request):
     """
     AI comparison verdict for 2-3 buyer-selected cars (optionally personalized with Criteria),
     backed by matching scores and GraphRAG [S#] evidence.
     """
+    ratelimit.check(request, "explain", 10, 60)
+    ratelimit.check(request, "explain-h", 100, 3600)
     try:
         return explain_compare(req)
     except ValueError as e:

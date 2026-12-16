@@ -41,6 +41,7 @@ RATE_LIMIT_PER_HOUR = 20
 
 @router.post("/feedback", response_model=FeedbackResponse)
 def submit_feedback(
+    request: Request,
     payload: FeedbackPayload = Body(..., discriminator="kind"),
     db: Session = Depends(get_db),
 ):
@@ -49,6 +50,11 @@ def submit_feedback(
     Submits user feedback (anonymous by default).
     Enforces a rate limit of max 20 submissions per session_id per hour.
     """
+    # 0. Per-IP limits (the per-session limit below is bypassable by rotating session_id)
+    from app import ratelimit
+    ratelimit.check(request, "feedback", 60, 3600)
+    if payload.kind == "sus":
+        ratelimit.check(request, "sus", 5, 3600)
     # 1. Check rate limit
     one_hour_ago = datetime.datetime.utcnow() - datetime.timedelta(hours=1)
     recent_count = (

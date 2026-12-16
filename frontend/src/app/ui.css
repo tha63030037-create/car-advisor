@@ -146,6 +146,13 @@ a.credit:hover { text-decoration: underline; }
 .tray-car button { background: none; border: 0; color: rgba(255, 255, 255, .72); font-size: 16px; cursor: pointer; width: 26px; height: 26px; }
 .tray .btn { min-height: 42px; background: linear-gradient(110deg, var(--kc-royal-purple, #171717), var(--kc-electric-violet, #333333)); color: #fff; border-radius: 13px; font-weight: 700; }
 .tray .btn:hover { filter: brightness(1.08); }
+@media (max-width: 640px) {
+  .tray { flex-wrap: wrap; gap: 8px; padding: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); border-radius: 16px; }
+  .tray-cars { flex: 1 1 100%; }
+  .tray-car { font-size: 12px; }
+  .tray .btn { flex: 1 1 100%; }
+}
+.sf-disclaimer { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.15); font-size: 12.5px; line-height: 1.6; opacity: .78; }
 .tray-empty { font-size: 13px; color: rgba(255, 255, 255, .72); }
 
 /* -------------------------------------------------------------- footer */
