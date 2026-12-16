@@ -723,7 +723,7 @@ export default function Advisor() {
                   />
                   <div className="rl-top">
                     <span>เลือกเทียบได้สูงสุด {COMPARE_MAX} คัน แล้วกด <b>“เทียบด้วย AI”</b> ด้านล่าง หรือกด <b>“✅ เลือกคันนี้”</b> ไปดูคู่มือโชว์รูมทันที</span>
-                    <button type="button" className="survey-pill" onClick={() => setSurveyOpen(true)}>🙏 ใช้ง่ายไหม? ช่วยบอกรูม 2 นาที</button>
+                    <button type="button" className="survey-pill" onClick={() => setSurveyOpen(true)}>📝 ทำแบบประเมิน 2 นาที</button>
                   </div>
 
                   {results.map((r) => {
@@ -1178,7 +1178,7 @@ export default function Advisor() {
               <p className="sv-note">เปิดในแท็บใหม่ ผลแนะนำรถในหน้านี้ยังอยู่ครบ</p>
             </div>
             <div className="sv-foot">
-              <Link className="sv-go" href="/feedback" target="_blank" rel="noopener" onClick={() => setSurveyOpen(false)}>ได้เลย ช่วยตอบ ↗</Link>
+              <Link className="sv-go" href="/feedback" target="_blank" rel="noopener" onClick={() => setSurveyOpen(false)}>เริ่มทำแบบประเมิน ↗</Link>
               <button type="button" onClick={() => setSurveyOpen(false)}>ไว้ทีหลัง</button>
             </div>
           </div>
