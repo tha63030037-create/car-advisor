@@ -138,11 +138,11 @@ class ResultClickModel(Base):
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False, index=True)
     session_id = Column(String(64), nullable=True, index=True)
-    source = Column(String(30), nullable=True)  # "form" | "chat" | "refine"
+    source = Column(String(30), nullable=True)  # "steps" | "quick" | "chat" | ... | "car_page" | "browse" (not ranked)
     search_id = Column(Integer, nullable=True, index=True)  # search_log.id of the ranking that was shown
     car_id = Column(Integer, nullable=False)
     car_name = Column(String(255), nullable=True)
-    rank = Column(Integer, nullable=False)
+    rank = Column(Integer, nullable=False)  # 0 = not from a ranking (source "browse")
     action = Column(String(30), nullable=False)  # detail | official | score | showroom | compare | chat_pick
     app_version = Column(String(30), default="1.0.0")
 

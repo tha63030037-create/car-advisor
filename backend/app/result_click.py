@@ -15,8 +15,26 @@ from app.feedback_db import SessionLocal, ResultClickModel
 
 # like / pass / ask / select = match-card & final selection buttons
 ALLOWED_ACTIONS = {"detail", "official", "score", "showroom", "compare", "chat_pick", "like", "pass", "ask", "select"}
-# quick = the 3 main questions, steps = guided advisor steps, compare = /compare page
-ALLOWED_SOURCES = {"form", "chat", "refine", "advisor", "quick", "steps", "compare"}
+# quick = the 3 main questions, steps = guided advisor steps, compare = /compare page,
+# car_page = "select" on /car/:id by someone who answered the questions this visit and this car is in their ranking,
+# browse = "select" on /car/:id by someone who came from the all-cars list without answering (no ranking at all)
+ALLOWED_SOURCES = {"form", "chat", "refine", "advisor", "quick", "steps", "compare", "car_page", "browse"}
+# Clicks that did not come from a ranking the visitor was shown: kept, but never counted in the rank numbers
+UNRANKED_SOURCES = {"browse"}
+
+
+def is_untagged_car_page_select(r) -> bool:
+    """
+    Rows written before the browse fix: the /car/:id button logged source "form", rank 1 (or the car's rank
+    when the visitor had answered) and no search_id, so a browse-only pick looked like a step-4 pick from the
+    results. The advisor always sends a search_id, so these rows can be told apart; until they are re-tagged
+    (see docs/sql/tag_browse_selects.sql) they are left out of the rank numbers.
+    """
+    return r.source == "form" and r.action == "select" and not r.search_id
+
+
+def is_ranked_click(r) -> bool:
+    return r.source not in UNRANKED_SOURCES and (r.rank or 0) >= 1 and not is_untagged_car_page_select(r)
 
 
 def _int(v, lo, hi):
@@ -39,9 +57,10 @@ def log_click(payload: dict) -> bool:
     if not isinstance(payload, dict):
         return False
     car_id = _int(payload.get("car_id"), 1, 100000)
-    rank = _int(payload.get("rank"), 1, 100)
     action = _str(payload.get("action"), 30)
     source = _str(payload.get("source"), 30)
+    # a browse click has no ranking behind it: stored as rank 0 ("not ranked") whatever the page sent
+    rank = 0 if source in UNRANKED_SOURCES else _int(payload.get("rank"), 1, 100)
     if car_id is None or rank is None or action not in ALLOWED_ACTIONS or source not in ALLOWED_SOURCES:
         return False
     try:
@@ -50,7 +69,7 @@ def log_click(payload: dict) -> bool:
             db.add(ResultClickModel(
                 session_id=_str(payload.get("session_id"), 64),
                 source=source,
-                search_id=_int(payload.get("search_id"), 1, 2_000_000_000),
+                search_id=None if source in UNRANKED_SOURCES else _int(payload.get("search_id"), 1, 2_000_000_000),
                 car_id=car_id,
                 car_name=_str(payload.get("car_name"), 255),
                 rank=rank,
@@ -89,12 +108,17 @@ def _pct(n, d):
 
 def summarize(rows):
     """
-    Two views for the report:
+    Two views for the report, counted only over clicks on a ranking the visitor was shown:
     - all clicks: share of clicks on rank 1 / top 3 / top 5
     - first click per ranking (per search_id, or per session when there is no search id):
       share whose first opened car was rank 1 / in the top 3 (the cleaner "did we rank right" number)
+    Picks made from the all-cars list without answering (source "browse") are reported on their own,
+    and old untagged /car/:id picks are counted but kept out of the rank numbers.
     """
-    rows = sorted(rows, key=lambda r: (r.created_at or 0, r.id or 0))
+    all_rows = sorted(rows, key=lambda r: (r.created_at or 0, r.id or 0))
+    rows = [r for r in all_rows if is_ranked_click(r)]
+    browse = [r for r in all_rows if r.source in UNRANKED_SOURCES]
+    untagged = [r for r in all_rows if is_untagged_car_page_select(r)]
     total = len(rows)
     ranks = [r.rank for r in rows]
     first = {}
@@ -113,8 +137,16 @@ def summarize(rows):
         "pct_first_click_top3": _pct(sum(1 for k in firsts if k <= 3), len(firsts)),
         "clicks_by_rank": {str(k): v for k, v in sorted(Counter(ranks).items())},
         "by_action": dict(Counter(r.action for r in rows).most_common()),
-        "by_source": dict(Counter(r.source for r in rows).most_common()),
+        "by_source": dict(Counter(r.source for r in all_rows).most_common()),
         "most_clicked_cars": dict(Counter(r.car_name for r in rows if r.car_name).most_common(10)),
+        "all_rows": len(all_rows),
+        "browse": {
+            "selects": sum(1 for r in browse if r.action == "select"),
+            "clicks": len(browse),
+            "unique_sessions": len({r.session_id for r in browse if r.session_id}),
+            "most_selected_cars": dict(Counter(r.car_name for r in browse if r.car_name and r.action == "select").most_common(10)),
+        },
+        "untagged_car_page_selects": len(untagged),
     }
 
 

@@ -9,7 +9,7 @@ import { FlowStepper } from "../../components/FlowStepper";
 import { CompareButton, crashLabel, Stars } from "../../components/Site";
 import {
   ADAS_TH, NOT_VERIFIED, priceSourceText, unv, baht, BODY_TH, CarDetail, CARDS, clearLastCriteria, CRIT_COLOR, formatMissingFeature, FUEL_TH, getJSON, loadLastCriteria, logResultClick, parseCredit, postJSON,
-  RecommendResponse, Result,
+  RecommendResponse, Result, selectClickFromCarPage,
 } from "../../lib/api";
 import { recommendationReason } from "../../lib/recommendationReason";
 
@@ -40,9 +40,13 @@ export default function CarPage({ params }: { params: { id: string } }) {
   const [fitState, setFitState] = useState<"none" | "loading" | "filtered" | "ok">("none");
   const [lastBudget, setLastBudget] = useState<number | null>(null);
   const [selected, setSelected] = useState(false);
+  // true only when the visitor answered the questions and the pick belongs to their ranking (step 4 of the flow);
+  // a pick from the all-cars list without answering is a different journey and is not shown as step 4
+  const [pickedFromRanking, setPickedFromRanking] = useState(false);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("selected") === "1") setSelected(true);
+    // ?selected=1 is only set by the advisor's "เลือกคันนี้" button, which already logged the click
+    if (new URLSearchParams(window.location.search).get("selected") === "1") { setSelected(true); setPickedFromRanking(true); }
   }, []);
 
   useEffect(() => {
@@ -95,20 +99,25 @@ export default function CarPage({ params }: { params: { id: string } }) {
 
   const selectThisCar = () => {
     if (!car) return;
-    logResultClick({ car_id: car.id, rank: fit?.r?.rank || 1, action: "select", source: "form", car_name: car.name });
+    const ranked = !!fit?.r;
+    logResultClick(selectClickFromCarPage(car, fit?.r?.rank));
+    setPickedFromRanking(ranked);
     setSelected(true);
     document.getElementById("prep")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
     <div className="wrap page cp">
-      {selected && <FlowStepper active={4} chatHref={`/chat?q=${encodeURIComponent(`เลือก ${car.name} แล้ว ไปโชว์รูมควรถามหรือเช็กอะไรเป็นพิเศษ?`)}`} />}
+      {selected && pickedFromRanking && <FlowStepper active={4} chatHref={`/chat?q=${encodeURIComponent(`เลือก ${car.name} แล้ว ไปโชว์รูมควรถามหรือเช็กอะไรเป็นพิเศษ?`)}`} />}
       {selected && (
         <section className="selected-banner no-print" aria-label="คันที่คุณเลือก">
           <div className="sb-copy">
-            <span className="sb-kicker">🎉 ขั้นตอนที่ 4 · คันที่คุณเลือก</span>
+            <span className="sb-kicker">{pickedFromRanking ? "🎉 ขั้นตอนที่ 4 · คันที่คุณเลือก" : "🎉 คันที่คุณเลือก"}</span>
             <strong>คุณเลือก {car.name} ({baht(car.price)} บาท) — พร้อมถือคู่มือไปโชว์รูมแล้ว!</strong>
             <p>ด้านล่างนี้รวมคำถามให้ติ๊กตอนถามเซลส์ การทดลองขับ คำถามคุยไฟแนนซ์ และเสียงผู้ใช้ Pantip ครบในหน้าเดียว</p>
+            {!pickedFromRanking && (
+              <p className="sb-note">ยังไม่ได้ตอบคำถาม? <Link href="/advisor" className="link">ตอบ 5 ข้อ</Link> เพื่อดูว่าคันนี้เข้ากับงบและการใช้งานของคุณแค่ไหน</p>
+            )}
           </div>
           <div className="sb-acts">
             <button type="button" className="btn btn-primary btn-s" onClick={() => { document.getElementById("prep")?.scrollIntoView({ behavior: "smooth" }); document.getElementById("prep-print")?.click(); }}>
