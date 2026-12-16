@@ -118,7 +118,7 @@ export default function CarPage({ params }: { params: { id: string } }) {
               💬 ถามน้องรูมเรื่องคันนี้
             </Link>
             <Link href="/feedback" className="btn btn-ghost btn-s">
-              📝 ประเมิน SUS 2 นาที
+              🙏 ใช้ง่ายไหม? ช่วยบอกรูม 2 นาที
             </Link>
           </div>
         </section>
