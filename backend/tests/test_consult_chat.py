@@ -323,3 +323,29 @@ def test_budget_is_the_users_number_no_margin():
     assert all(c["price"] <= 800000 for c in cs.browse(CARS_V2, f))
     assert "800,000" in cs.describe(f) and "840,000" not in cs.describe(f)
     assert "525,000" not in cs.describe(cs.parse_filters("โตโยต้า 7 ที่นั่ง งบ 5 แสน"))
+
+
+def test_this_one_in_a_comparison_means_the_car_just_discussed():
+    """17 Dec 2026: after talking about Mirage, 'Mazda2 Hatchback กับคนนี้เทียบกันสิ' matched Mazda2
+    Hatchback + Sedan, never looked back, and the bot said Mirage was not in the database."""
+    import app.chat as chat
+    msgs = [
+        chat.ChatMessage(role="user", content="Mitsubishi Mirageคันนี้"),
+        chat.ChatMessage(role="assistant", content="Mitsubishi Mirage มีราคาเริ่มต้นที่ 509,000 บาท มี 5 ประตู แฮทช์แบ็ก"),
+        chat.ChatMessage(role="user", content="Mazda2 Hatchback กับคนนี้เทียบกันสิ"),
+    ]
+    _, allowed, picked = chat._consult_car_context(msgs)
+    names = [c["name"] for c in picked]
+    assert "Mitsubishi Mirage" in names and "Mazda2 Hatchback" in names
+    assert ("Mitsubishi Mirage", 509000) in allowed
+
+
+def test_comparison_without_this_one_does_not_pull_old_cars():
+    import app.chat as chat
+    msgs = [
+        chat.ChatMessage(role="user", content="Mitsubishi Mirage"),
+        chat.ChatMessage(role="assistant", content="Mitsubishi Mirage ราคา 509,000 บาท"),
+        chat.ChatMessage(role="user", content="เทียบ Mazda2 Hatchback กับ Mazda2 Sedan"),
+    ]
+    _, _, picked = chat._consult_car_context(msgs)
+    assert "Mitsubishi Mirage" not in [c["name"] for c in picked]
