@@ -93,12 +93,6 @@ export default function FeedbackPage() {
     }
   };
 
-  // A shared phone (group testing) can collect another person's answers: start a blank form
-  const answerAgain = () => {
-    setAns({}); setFlow(null); setMessage(""); setConsent(false); setTried(false); setError(null); setDone(false);
-    window.scrollTo({ top: 0 });
-  };
-
   if (done) {
     return (
       <div className="wrap page sus">
@@ -110,7 +104,6 @@ export default function FeedbackPage() {
             <Link href="/advisor" className="btn btn-primary">กลับไปหารถต่อ</Link>
             <Link href="/" className="btn btn-ghost">หน้าแรก</Link>
           </div>
-          <button type="button" className="btn btn-ghost sus-again" onClick={answerAgain}>ให้คนอื่นตอบต่อในเครื่องนี้</button>
         </div>
       </div>
     );
