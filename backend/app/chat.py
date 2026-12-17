@@ -1225,7 +1225,10 @@ def _consult_car_context(messages, page_car_id=None):
         scored = _dedupe_exact(_search(user_msgs[-1]))
         distinct_cur = {x[2]["id"] for x in scored}
         comp_cue = bool(re.search(r"เทียบ|เปรียบเทียบ|น้อยกว่า|มากกว่า|ดีกว่า|ต่างกัน|กับ", user_msgs[-1]))
-        if not scored or (len(distinct_cur) == 1 and comp_cue):
+        # "Mazda2 กับคนนี้เทียบกันสิ": "this one" is the car just discussed, even when the typed name
+        # already matched two cars (Mazda2 Hatchback + Sedan)
+        deictic = bool(comp_cue and DEICTIC_RE.search(user_msgs[-1]))
+        if not scored or (comp_cue and (len(distinct_cur) == 1 or deictic)):
             # Walk backwards through recent conversation (user & assistant) to keep previously compared cars in play
             prev_scored = []
             for prev in reversed(messages[:-1][-6:]):
@@ -1234,7 +1237,7 @@ def _consult_car_context(messages, page_car_id=None):
                     if car["id"] not in distinct_cur:
                         prev_scored.append((max(1, sc - 1), sort_k, car))
                         distinct_cur.add(car["id"])
-                if prev_scored and (not scored or len(prev_scored) >= 2):
+                if prev_scored and (not scored or deictic or len(prev_scored) >= 2):
                     break
             scored = (scored + prev_scored[:2]) if scored else prev_scored
         picked = [x[2] for x in scored[:8]]
@@ -1287,6 +1290,8 @@ NO_CHARGER_NOTE = (
 NO_CHARGER_WARNING = "⚠️ คุณไม่มีที่ชาร์จ: รถ EV ต้องชาร์จเสมอ และ PHEV ถ้าไม่ชาร์จจะไม่ประหยัดตามที่ระบุครับ"
 
 NOMATCH_PREFIX = "ไม่พบรุ่นที่ตรงเงื่อนไข: ไม่มี "
+
+DEICTIC_RE = re.compile(r"คนนี้|คันนี้|ตัวนี้|อันนี้|รุ่นนี้|คันนั้น|ตัวนั้น|อันนั้น|รุ่นนั้น")
 
 THIS_CAR_RE = re.compile(r"คันนี้|รุ่นนี้|ตัวนี้|อันนี้|หน้านี้|this car")
 
