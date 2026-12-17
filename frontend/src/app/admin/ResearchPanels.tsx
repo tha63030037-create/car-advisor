@@ -9,6 +9,8 @@ import { apiBase } from "../lib/api";
 
 interface SusSummary {
   respondents: number;
+  devices?: number;
+  repeat_submissions?: number;
   sus_mean: number | null;
   sus_median: number | null;
   sus_sd: number | null;
@@ -314,7 +316,7 @@ export default function ResearchPanels({ apiKey, tick }: { apiKey: string; tick:
 
       {/* SUS */}
       <Section title="แบบสอบถาม SUS ในแอป (/feedback)"
-        note="คะแนน SUS 0–100 (Brooke 1996) · เกณฑ์อ่านผล: 68 = ค่าเฉลี่ยทั่วไป, 80.3+ = เกรด A, ต่ำกว่า 51 = เกรด F (Sauro 2011) · นับคำตอบล่าสุดต่อเครื่อง"
+        note="คะแนน SUS 0–100 (Brooke 1996) · เกณฑ์อ่านผล: 68 = ค่าเฉลี่ยทั่วไป, 80.3+ = เกรด A, ต่ำกว่า 51 = เกรด F (Sauro 2011) · นับทุกคำตอบที่ส่ง (เครื่องเดียวส่งได้หลายคน)"
         actions={<div style={{ display: "flex", gap: "8px" }}>{xlsBtn("/api/feedback/sus/xlsx")}{dlBtn("/api/feedback/sus")}</div>}>
         {!sus ? <Empty text="ยังโหลดไม่ได้" /> : sus.respondents === 0 ? <Empty text="ยังไม่มีผู้ตอบ" /> : (
           <>
@@ -327,6 +329,7 @@ export default function ResearchPanels({ apiKey, tick }: { apiKey: string; tick:
               <div style={card}>
                 <div style={label}>ผู้ตอบ</div>
                 <div style={big}>{sus.respondents}</div>
+                {sus.devices != null && <div style={sub}>จาก {sus.devices} เครื่อง{sus.repeat_submissions ? ` · ${sus.repeat_submissions} คำตอบมาจากเครื่องที่เคยส่งแล้ว` : ""}</div>}
                 <div style={sub}>มัธยฐาน {num(sus.sus_median)} · SD {num(sus.sus_sd)} · ต่ำสุด {num(sus.sus_min)} · สูงสุด {num(sus.sus_max)}{sus.respondents < 5 ? " · ผู้ตอบยังน้อย อย่าเพิ่งสรุป" : ""}</div>
               </div>
               <div style={card}>

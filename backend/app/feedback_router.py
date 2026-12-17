@@ -36,12 +36,12 @@ def _admin_key():
     if os.getenv("VERCEL"):
         return None
     return "car-advisor-admin-secret"
-RATE_LIMIT_PER_HOUR = 20
+RATE_LIMIT_PER_HOUR = 100  # all feedback kinds from one device; a shared phone passes between people
 
 
 FEEDBACK_PER_IP_HOUR = 600
-SUS_PER_IP_HOUR = 100       # about 3 class groups on one wifi, each answers once
-SUS_PER_SESSION_HOUR = 3    # one device answers once; a couple of retries are fine
+SUS_PER_IP_HOUR = 100       # about 3 class groups on one wifi
+SUS_PER_SESSION_HOUR = 30   # one shared phone can collect answers from many people; still stops a flood
 
 
 @router.post("/feedback", response_model=FeedbackResponse)
@@ -53,11 +53,12 @@ def submit_feedback(
 
     """
     Submits user feedback (anonymous by default).
-    Enforces a rate limit of max 20 submissions per session_id per hour.
+    Every submission is stored as its own row (one device can send many times, e.g. a shared phone);
+    rate limits only stop floods: RATE_LIMIT_PER_HOUR per session_id, plus per-IP/per-device caps.
     """
     # 0. Per-IP limits (the per-session limit below is bypassable by rotating session_id)
     from app import ratelimit
-    # Group tests share one wifi (one IP), so the per-IP ceilings fit a full classroom; the tight
+    # Group tests share one wifi (one IP), so the per-IP ceilings fit a full classroom; the
     # limit is per device (session_id), and the per-IP one still stops a script rotating ids.
     ratelimit.check(request, "feedback", FEEDBACK_PER_IP_HOUR, 3600)
     if payload.kind == "sus":

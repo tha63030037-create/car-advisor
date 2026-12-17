@@ -4,7 +4,7 @@ Excel report of the in-app SUS questionnaire for the admin page (⬇ Excel).
 
 Sheets, all with Thai headers:
   1. สรุป           headline numbers, how to read them, SUS by flow, the 5 ranking cards
-  2. คะแนนรายคน     one row per respondent (latest answer per browser): Q1-Q12, SUS, level, comment
+  2. คะแนนรายคน     one row per submission (every answer counts, also repeats from one browser): Q1-Q12, SUS, level, comment
   3. คะแนนรายข้อ     each question: how many picked 1-5, mean, and what a good answer looks like
   4. ความเห็น        free-text comments
   5. ข้อมูลดิบ       every submission, including answers later replaced by the same browser
@@ -88,15 +88,17 @@ def _scale_1_5(ws, rng, good_high=True):
 
 def _summary_sheet(ws, s, cards):
     _title(ws, "รายงานแบบสอบถามความพึงพอใจ KUI CAR (SUS)",
-           "คะแนน SUS 0–100 (Brooke 1996) · นับคำตอบล่าสุดต่อเครื่อง · เวลาเป็นเวลาไทย", 4)
+           "คะแนน SUS 0–100 (Brooke 1996) · นับทุกคำตอบที่ส่ง (เครื่องเดียวส่งได้หลายคน) · เวลาเป็นเวลาไทย", 4)
     _widths(ws, [34, 18, 18, 44])
     r = 4
     _header(ws, r, ["ตัวชี้วัด", "ค่า", "", "วิธีอ่าน"])
     ws.merge_cells(start_row=r, start_column=2, end_row=r, end_column=3)
     rows = [
-        ("จำนวนผู้ตอบ (คน)", s["respondents"], "0", "นับคำตอบล่าสุดของแต่ละเครื่อง"
+        ("จำนวนผู้ตอบ (คน)", s["respondents"], "0", "นับทุกคำตอบที่ส่ง รวมคำตอบหลายคนจากเครื่องเดียวกัน"
          + (" · ผู้ตอบยังน้อย อย่าเพิ่งสรุป" if 0 < s["respondents"] < 5 else "")),
-        ("จำนวนครั้งที่ส่งทั้งหมด", s["total_submissions"], "0", "รวมคำตอบที่ถูกส่งซ้ำแล้วแทนที่"),
+        ("จำนวนเครื่องที่ส่ง", s["devices"], "0", "นับจากรหัสเครื่อง (ไม่ซ้ำ)"),
+        ("คำตอบที่มาจากเครื่องที่เคยส่งแล้ว", s["repeat_submissions"], "0",
+         "ถ้าต้องการนับเครื่องละ 1 คำตอบ ให้กรองคอลัมน์ \"ครั้งที่ของเครื่องนี้\" = 1 ในแผ่น ข้อมูลดิบ"),
         ("คะแนน SUS เฉลี่ย", s["sus_mean"], "0.0", s["sus_band"] or "—"),
         ("มัธยฐาน", s["sus_median"], "0.0", ""),
         ("ส่วนเบี่ยงเบนมาตรฐาน (SD)", s["sus_sd"], "0.0", ""),
@@ -258,8 +260,8 @@ def _comments_sheet(ws, s):
 
 def _raw_sheet(ws, rows):
     _header(ws, 1, ["id", "วันที่ส่ง (เวลาไทย)", "รหัสเครื่อง"] + [f"ข้อ {i}" for i in range(1, 11)]
-            + ["คะแนน SUS", "ข้อ 11", "ข้อ 12", "วิธีที่ใช้", "ความเห็น", "นับในสรุป"])
-    counted = {r.id for r in sus.latest_per_session(rows)}
+            + ["คะแนน SUS", "ข้อ 11", "ข้อ 12", "วิธีที่ใช้", "ความเห็น", "ครั้งที่ของเครื่องนี้"])
+    nth = sus.nth_per_device(rows)
     r = 1
     for row in sorted(rows, key=lambda x: (x.created_at or 0, x.id or 0)):
         a = sus.answers_of(row)
@@ -269,7 +271,7 @@ def _raw_sheet(ws, rows):
         vals = ([row.id, sus._th_time(row.created_at) or "", row.session_id] + a["sus"]
                 + [sus.sus_score(a["sus"]), a["trust"], a["understand"],
                    sus.FLOW_TH.get(sus.flow_of(row), sus.flow_of(row)), row.message or "",
-                   "ใช่" if row.id in counted else "ไม่ (ถูกแทนด้วยคำตอบใหม่)"])
+                   nth.get(row.id, 1)])
         for c, v in enumerate(vals, 1):
             _cell(ws, r, c, v, LEFT if c in (3, 18) else CENTER)
     _widths(ws, [6, 17, 22] + [6] * 10 + [10, 7, 7, 12, 40, 22])

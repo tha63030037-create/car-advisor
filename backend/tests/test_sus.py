@@ -47,21 +47,25 @@ def test_sus_score_formula():
     assert band(80.3).startswith("ดีมาก") and band(68).startswith("ดี ") and band(50).startswith("ควรปรับปรุง")
 
 
-def test_sus_saved_and_summarised_latest_per_browser():
+def test_sus_every_submission_counts_even_from_one_device():
+    """16 Dec 2026: a shared phone passes between people, so a second answer from one device is a
+    new respondent, not a replacement. Each row keeps its session_id and nth_from_device for dedupe."""
     assert send("a", WORST).status_code == 200
     assert send("a", BEST, trust=5, understand=5, message="ใช้ง่ายดี", flow_used="chat").status_code == 200
     assert send("b", NEUTRAL, trust=3, understand=1, flow_used="manual").status_code == 200
     s = client.get("/api/feedback/sus/summary", headers=KEY).json()
-    assert s["respondents"] == 2
-    assert s["sus_mean"] == 75.0  # (100 + 50) / 2; a's first answer is replaced
-    assert s["sus_min"] == 50.0 and s["sus_max"] == 100.0
-    assert s["pct_at_or_above_68"] == 50.0
-    assert s["trust_mean"] == 4.0 and s["understand_mean"] == 3.0
-    assert s["item_means"][0]["mean"] == 4.0 and s["item_means"][1]["mean"] == 2.0
+    assert s["respondents"] == 3 and s["total_submissions"] == 3
+    assert s["devices"] == 2 and s["repeat_submissions"] == 1
+    assert s["sus_mean"] == 50.0  # (0 + 100 + 50) / 3: a's first answer still counts
+    assert s["sus_min"] == 0.0 and s["sus_max"] == 100.0
     assert s["by_flow_used"]["chat"] == {"n": 1, "sus_mean": 100.0}
     assert s["comments"][0]["message"] == "ใช้ง่ายดี"
+    assert len(s["respondents_table"]) == 3
     csv_text = client.get("/api/feedback/sus", headers=KEY).text
-    assert "sus_score" in csv_text and "100.0" in csv_text and csv_text.count("\n") == 4  # header + 3 rows
+    lines = csv_text.strip().splitlines()
+    assert "nth_from_device" in lines[0] and len(lines) == 4  # header + 3 rows
+    nth = {(l.split(",")[2], l.split(",")[3]) for l in lines[1:]}
+    assert nth == {("a", "1"), ("a", "2"), ("b", "1")}
 
 
 def test_sus_validation_and_admin_lock():
@@ -103,11 +107,13 @@ def test_sus_excel_report():
     assert wb.sheetnames == ["สรุป", "คะแนนรายคน", "คะแนนรายข้อ", "ความเห็น", "ข้อมูลดิบ"]
     per = wb["คะแนนรายคน"]
     assert per["A4"].value == "ลำดับ" and per["D4"].value == "ข้อ 1" and per["N4"].value == "คะแนน SUS"
-    assert per["N5"].value == 100.0 and per["N6"].value == 50.0  # latest answer per browser only
-    assert per["N7"].value.startswith("=AVERAGE(")
+    assert [per[f"N{i}"].value for i in (5, 6, 7)] == [0.0, 100.0, 50.0]  # every answer counts
+    assert per["N8"].value.startswith("=AVERAGE(")
     items = wb["คะแนนรายข้อ"]
     assert items["A5"].value == 1 and items["H5"].value == 1 and items["A16"].value == 12
     assert wb["ข้อมูลดิบ"].max_row == 4  # header + 3 submissions
+    raw = wb["ข้อมูลดิบ"]
+    assert raw["S1"].value == "ครั้งที่ของเครื่องนี้" and [raw[f"S{i}"].value for i in (2, 3, 4)] == [1, 2, 1]
     assert client.get("/api/feedback/sus/xlsx").status_code == 401
 
 
@@ -141,11 +147,21 @@ def test_group_on_shared_wifi_can_all_answer_sus():
     ratelimit._hits.clear()
 
 
-def test_one_device_cannot_flood_sus():
+def test_shared_phone_can_send_many_answers():
+    """One phone passed around a group: 30 answers in an hour all go through."""
     from app import ratelimit
     ratelimit._hits.clear()
-    codes = [send("same-device", NEUTRAL).status_code for _ in range(5)]
-    assert codes[:3] == [200, 200, 200] and codes[-1] == 429
+    for i in range(30):
+        assert send("shared-phone", NEUTRAL).status_code == 200, i
+    ratelimit._hits.clear()
+
+
+def test_one_device_cannot_flood_sus():
+    from app import ratelimit
+    from app.feedback_router import SUS_PER_SESSION_HOUR
+    ratelimit._hits.clear()
+    codes = [send("same-device", NEUTRAL).status_code for _ in range(SUS_PER_SESSION_HOUR + 1)]
+    assert set(codes[:-1]) == {200} and codes[-1] == 429
     ratelimit._hits.clear()
 
 

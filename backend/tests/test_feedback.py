@@ -118,11 +118,12 @@ def test_full_form_validation():
     assert res3.json()["status"] == "success"
 
 
-def test_rate_limiting_max_20_per_hour():
+def test_rate_limiting_per_session_per_hour():
+    from app.feedback_router import RATE_LIMIT_PER_HOUR
     session_id = "heavy-user-session-999"
 
-    # Submit 20 times (allowed)
-    for i in range(20):
+    # Submit up to the cap (allowed)
+    for i in range(RATE_LIMIT_PER_HOUR):
         res = client.post(
             "/api/feedback",
             json={
@@ -133,7 +134,7 @@ def test_rate_limiting_max_20_per_hour():
         )
         assert res.status_code == 200, f"Submission {i+1} failed"
 
-    # 21st submission should trigger 429 Too Many Requests
+    # one more should trigger 429 Too Many Requests
     res21 = client.post(
         "/api/feedback",
         json={

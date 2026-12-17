@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { submitSusFeedback } from "../lib/feedbackApi";
 import "./feedback.css";
 
@@ -28,7 +28,6 @@ const FLOWS = [
   { v: "both", t: "ลองทั้งสองแบบ" },
 ] as const;
 const TOTAL = SUS_ITEMS.length + OWN_ITEMS.length;
-const DONE_KEY = "kuicar:sus-done";
 
 type Answers = Record<string, number>;
 
@@ -60,11 +59,6 @@ export default function FeedbackPage() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
-  const [answeredBefore, setAnsweredBefore] = useState(false);
-
-  useEffect(() => {
-    try { setAnsweredBefore(!!localStorage.getItem(DONE_KEY)); } catch { /* private mode */ }
-  }, []);
 
   const keys = useMemo(() => [...SUS_ITEMS.map((_, i) => `sus_${i + 1}`), ...OWN_ITEMS.map((o) => o.key)], []);
   const answered = keys.filter((k) => ans[k]).length;
@@ -90,7 +84,6 @@ export default function FeedbackPage() {
         flow_used: flow,
         consent,
       });
-      try { localStorage.setItem(DONE_KEY, new Date().toISOString()); } catch { /* ignore */ }
       setDone(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
@@ -98,6 +91,12 @@ export default function FeedbackPage() {
     } finally {
       setSending(false);
     }
+  };
+
+  // A shared phone (group testing) can collect another person's answers: start a blank form
+  const answerAgain = () => {
+    setAns({}); setFlow(null); setMessage(""); setConsent(false); setTried(false); setError(null); setDone(false);
+    window.scrollTo({ top: 0 });
   };
 
   if (done) {
@@ -111,6 +110,7 @@ export default function FeedbackPage() {
             <Link href="/advisor" className="btn btn-primary">กลับไปหารถต่อ</Link>
             <Link href="/" className="btn btn-ghost">หน้าแรก</Link>
           </div>
+          <button type="button" className="btn btn-ghost sus-again" onClick={answerAgain}>ให้คนอื่นตอบต่อในเครื่องนี้</button>
         </div>
       </div>
     );
@@ -123,9 +123,6 @@ export default function FeedbackPage() {
         ขอบคุณที่แวะมาช่วยครับ มี 12 ข้อ ใช้เวลาราว 2 นาที ส่วนใหญ่แค่กดเลือก 1–5 ไม่มีถูกหรือผิด ตอบตามที่รู้สึกจริงได้เลย
         คำตอบช่วยให้เรารู้ว่า KUI CAR ต้องปรับตรงไหน และใช้ในงานค้นคว้าอิสระ หลักสูตร MADT สถาบันบัณฑิตพัฒนบริหารศาสตร์ (NIDA) เท่านั้น ไม่เก็บชื่อหรืออีเมล
       </p>
-      {answeredBefore && (
-        <p className="alert warn sus-note">เครื่องนี้เคยส่งแบบสอบถามแล้ว ถ้าส่งอีกครั้ง ระบบจะนับคำตอบล่าสุดแทนคำตอบเดิม</p>
-      )}
 
       <form onSubmit={submit} noValidate>
         <section className="panel sus-sec">
