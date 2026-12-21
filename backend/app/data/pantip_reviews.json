@@ -1,6 +1,6 @@
 {
  "source": "Pantip public tag pages (titles and links only)",
- "fetched": "2026-12-16",
+ "fetched": "2026-12-20",
  "cars": {
   "1": {
    "name": "Toyota Yaris Ativ",
@@ -9,11 +9,25 @@
    "exact_tag": true,
    "threads": [
     {
+     "id": "44310890",
+     "title": "ขับรถไปเที่ยวอำเภอเชียงดาวจากเชียงใหม่ ไม่เคยขับรถขึ้นเขา ยากมากไหมคะ",
+     "when": "17 ธ.ค.",
+     "date": "2026-12-17",
+     "comments": 6,
+     "tags": [
+      "เที่ยวเชียงใหม่",
+      "Toyota Yaris ATIV",
+      "อำเภอเชียงดาว",
+      "แผนการเดินทางและท่องเที่ยว",
+      "ภาคเหนือ"
+     ]
+    },
+    {
      "id": "44306725",
      "title": "ระหว่าง mazda 3 กับ ativ เลือกอะไรดีครับ",
      "when": "11 ธ.ค.",
      "date": "2026-12-11",
-     "comments": 12,
+     "comments": 13,
      "tags": [
       "Toyota",
       "Mazda",
@@ -27,7 +41,7 @@
      "title": "หมุนไมล์รถมือสอง ตอนนี้ยังไม่มีระบบบันทึกไมล์ เพื่อนๆ เช็คกันยังไงบ้างก่อนซื้อ",
      "when": "9 ธ.ค.",
      "date": "2026-12-09",
-     "comments": 3,
+     "comments": 4,
      "tags": [
       "รถมือสอง",
       "Toyota Yaris ATIV"
@@ -365,20 +379,6 @@
       "Toyota Yaris ATIV",
       "Toyota Yaris",
       "ใบขับขี่"
-     ]
-    },
-    {
-     "id": "43910264",
-     "title": "ซื้อรถโตโยต้ายาริส Yaris ATIV",
-     "when": "20 ธ.ค. 2568",
-     "date": "2025-12-20",
-     "comments": 5,
-     "tags": [
-      "Toyota",
-      "ศูนย์บริการรถยนต์",
-      "ซ่อมบำรุงรถยนต์",
-      "Toyota Yaris ATIV",
-      "โชว์รูมรถยนต์"
      ]
     }
    ]
@@ -1122,7 +1122,7 @@
      "title": "Yaris 2016 เลือกยางล้อ TOYO Cr1 กับ Hankook Prime4 อันไหนดีคะ",
      "when": "10 ธ.ค.",
      "date": "2026-12-10",
-     "comments": 6,
+     "comments": 7,
      "tags": [
       "Toyota",
       "รถยนต์",
@@ -3253,6 +3253,19 @@
    "exact_tag": true,
    "threads": [
     {
+     "id": "44312836",
+     "title": "Mitsubishi Pajero ใหม่เป็นรถระดับเดียวกับ Land Cruiser 250 จริง หรือเป็นเทคนิคทางการตลาดเฉยๆครับ",
+     "when": null,
+     "date": null,
+     "comments": 2,
+     "tags": [
+      "Toyota",
+      "Mitsubishi (รถยนต์)",
+      "Mitsubishi Pajero Sport",
+      "Toyota Fortuner"
+     ]
+    },
+    {
      "id": "44302930",
      "title": "Toyota Fortuner ใหม่กวาดยอดจอง 1,700 คันทั้งที่ยังไม่เปิดตัว ยังไม่มีใครเห็นหน้าตาหรือสเปค ทำได้ไงครับ",
      "when": "6 ธ.ค.",
@@ -3625,19 +3638,6 @@
      "tags": [
       "Toyota Fortuner",
       "Toyota"
-     ]
-    },
-    {
-     "id": "43614213",
-     "title": "สอบถามครับ รถ SUV Fortuner ปี 2007 3.0 4WD Auto",
-     "when": "10 ก.ค. 2568",
-     "date": "2025-07-10",
-     "comments": 3,
-     "tags": [
-      "Toyota",
-      "SUV",
-      "รถยนต์",
-      "Toyota Fortuner"
      ]
     }
    ]
@@ -13150,7 +13150,7 @@
      "title": "BYD Atto3 vs Jaecoo J5 เลือกคันไหน",
      "when": "4 ธ.ค.",
      "date": "2026-12-04",
-     "comments": 18,
+     "comments": 21,
      "tags": [
       "BYD ATTO3",
       "JAECOO (รถยนต์)",
@@ -17223,9 +17223,9 @@
     {
      "id": "44310164",
      "title": "ขายรถน้ำมันซื้อไฟฟ้าแบรนด์ไหนดี",
-     "when": null,
-     "date": null,
-     "comments": 16,
+     "when": "16 ธ.ค.",
+     "date": "2026-12-16",
+     "comments": 34,
      "tags": [
       "MG",
       "รถยนต์",
@@ -17754,6 +17754,19 @@
    "tag_url": "https://pantip.com/tag/Mitsubishi_%28%E0%B8%A3%E0%B8%96%E0%B8%A2%E0%B8%99%E0%B8%95%E0%B9%8C%29",
    "exact_tag": false,
    "threads": [
+    {
+     "id": "44312836",
+     "title": "Mitsubishi Pajero ใหม่เป็นรถระดับเดียวกับ Land Cruiser 250 จริง หรือเป็นเทคนิคทางการตลาดเฉยๆครับ",
+     "when": null,
+     "date": null,
+     "comments": 2,
+     "tags": [
+      "Toyota",
+      "Mitsubishi (รถยนต์)",
+      "Mitsubishi Pajero Sport",
+      "Toyota Fortuner"
+     ]
+    },
     {
      "id": "44281914",
      "title": "All NEW Mitsubishi PAJERO เริ่มส่งออกจากไทยไปญี่ปุ่น เตรียมส่งออกกว่า 100 ประเทศทั่วโลก ปี 2027",
