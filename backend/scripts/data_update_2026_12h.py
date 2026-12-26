@@ -35,7 +35,8 @@ FIX = {
     319: dict(spec=(["rear_ac_vents"], ZIG + "range-rover-velar/specifications (2.0 AWD Dynamic SE)"),
               length=ZIG + "range-rover-velar/specifications"),
     320: dict(range=(38.2, 118, "landrover.co.th/range-rover/27my/range-rover-sport/overview"),
-              airbags=ZIG + "range-rover-sport/specifications (" + SEEN + ")",
+              airbags=ZIG + "range-rover-sport/specifications (" + SEEN + "); same positions on the PHEV SE: "
+                              "euroncap.com/en/results/land-rover/range-rover-sport/47131",
               spec=(["adas", "ground_clearance_mm", "isofix", "rear_ac_vents", "rear_seat_fold_flat"],
                     ZIG + "range-rover-sport/specifications and landrover.co.th/showroom/range-rover-sport-2025-phev-p460e-petrol-"
                           "plug-in-hybrid-giola-green-116793 (Thai stock car)"),
