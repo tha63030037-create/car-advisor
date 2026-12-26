@@ -77,7 +77,7 @@ const DOMAIN_MAPPING = [
 export default function HowItWorks() {
   const { cars } = useCatalogue();
   const stats = useMemo(() => {
-    const total = cars?.length || 263;
+    const total = cars?.length || 303;
     const tested = cars?.filter((c) => Boolean(c.crash_test || (c.crash_tests && c.crash_tests.length > 0))) || [];
     const byProg = (name: string) => tested.filter((c) => c.crash_test?.program === name || c.crash_tests?.some((t) => t.program === name)).length;
     const evCount = cars?.filter((c) => c.fuelType === "ev").length || 97;

@@ -218,12 +218,14 @@ TOPIC_TH = {"usage": "ใช้รถทำอะไรเป็นหลัก"
 BRANDS = ["Toyota", "Honda", "Mazda", "Nissan", "Isuzu", "Mitsubishi", "Suzuki", "Subaru", "Hyundai",
           "Kia", "MG", "BYD", "GWM", "GAC", "Deepal", "Changan", "Zeekr", "XPENG", "Tesla",
           "Ford", "Volvo", "BMW", "Peugeot", "AVATR", "Hyptec", "Riddara",
-          "Geely", "Chery", "Omoda", "Jaecoo", "Denza", "Mercedes-Benz", "MINI", "Lexus", "Audi", "Porsche"]
+          "Geely", "Chery", "Omoda", "Jaecoo", "Denza", "Mercedes-Benz", "MINI", "Lexus", "Audi", "Porsche",
+          "Leapmotor", "Hongqi", "Voyah", "Land Rover"]
 BRAND_TH = {"โตโยต้า": "Toyota", "ฮอนด้า": "Honda", "มาสด้า": "Mazda", "นิสสัน": "Nissan", "อีซูซุ": "Isuzu",
             "มิตซู": "Mitsubishi", "ซูซูกิ": "Suzuki", "ซูบารุ": "Subaru", "ฮุนได": "Hyundai", "เกีย": "Kia",
-            "เอ็มจี": "MG", "บีวายดี": "BYD", "จีลี่": "Geely", "เบนซ์": "Mercedes-Benz", "benz": "Mercedes-Benz", "Benz": "Mercedes-Benz", "บีเอ็ม": "BMW", "มินิ": "MINI", "เล็กซัส": "Lexus", "อาวดี้": "Audi", "ปอร์เช่": "Porsche", "เชอรี่": "Chery", "โอโมดา": "Omoda", "ฟอร์ด": "Ford", "วอลโว่": "Volvo", "เทสล่า": "Tesla"}
+            "เอ็มจี": "MG", "บีวายดี": "BYD", "จีลี่": "Geely", "เบนซ์": "Mercedes-Benz", "benz": "Mercedes-Benz", "Benz": "Mercedes-Benz", "บีเอ็ม": "BMW", "มินิ": "MINI", "เล็กซัส": "Lexus", "อาวดี้": "Audi", "ปอร์เช่": "Porsche", "เชอรี่": "Chery", "โอโมดา": "Omoda", "ฟอร์ด": "Ford", "วอลโว่": "Volvo", "เทสล่า": "Tesla",
+            "แลนด์โรเวอร์": "Land Rover", "แลนโรเวอร์": "Land Rover", "เรนจ์โรเวอร์": "Land Rover", "ดีเฟนเดอร์": "Land Rover"}
 CHINESE = ["MG", "BYD", "GWM", "GAC", "Deepal", "Changan", "Zeekr", "XPENG", "AVATR", "Hyptec", "Riddara",
-           "Geely", "Chery", "Omoda", "Jaecoo", "Denza"]
+           "Geely", "Chery", "Omoda", "Jaecoo", "Denza", "Leapmotor", "Hongqi", "Voyah"]
 LIFESTYLE_WORDS = {
     "city": ["ในเมือง", "รถติด", "ไปทำงาน", "กรุงเทพ", "จอดยาก"],
     "long_trips": ["ต่างจังหวัด", "ทางไกล", "เดินทางไกล", "กลับบ้านต่างจังหวัด", "เที่ยว", "ตะเวน", "ทั่วไทย", "โรดทริป", "road trip"],
@@ -1137,8 +1139,8 @@ def _consult_car_context(messages, page_car_id=None):
         browse_filters, nomatch = {}, []
         unplugged = any(ca.no_charger(m) for m in user_msgs)
         pool = [c for c in CARS_V2 if c["fuelType"] != "ev"] if unplugged else CARS_V2
-        _SUFFIX_RE = re.compile(r"\b(?:e:hev|hev|hybrid|phev|dm-i|ev|turbo|4matic\+|awd|2wd|4wd)\b")
-        _GENERIC_MODEL = {"ev", "hev", "hybrid", "phev", "gt", "rs", "pro", "max", "plus", "mini", "s", "x", "e"}
+        _SUFFIX_RE = re.compile(r"\b(?:e:hev|hev|hybrid|phev|dm-i|ev|turbo|diesel|4matic\+|awd|2wd|4wd)\b")
+        _GENERIC_MODEL = {"ev", "hev", "hybrid", "phev", "gt", "rs", "pro", "max", "plus", "mini", "s", "x", "e", "#1", "#3", "#5"}
 
         def _search(text, allow_browse=True):
             low = cs.normalize(text)
@@ -1162,12 +1164,12 @@ def _consult_car_context(messages, page_car_id=None):
                         + r"(?![a-z0-9])(?!\s*(?:ที่|คน|แสน|ล้าน|ปี|ดาว|บาท|ประตู|กม|km))", low):
                     score += 10  # "มาสด้า 2" -> Mazda2 (model "2 Hatchback"), "mg 5" -> MG5
                 elif core and len(core.split()[0]) >= 4 and core.split()[0] not in _GENERIC_MODEL and not core.split()[0].isdigit() \
-                        and re.search(r"(?<![a-z0-9])" + re.escape(core.split()[0]) + r"(?![a-z0-9])", low):
+                        and re.search(r"(?<![a-z0-9])" + re.escape(core.split()[0]) + r"(?![a-z0-9])(?!\s+rover)", low):
                     score += 7  # "อินโนว่า" -> Innova Zenix, "hilux" -> every Hilux
                 elif any(len(re.sub(r"[\s\-]", "", m.group(0))) >= 4 and cs.is_our_model_code(m.group(0), [c])
                          for m in cs._CODE_RE.finditer(low)):
                     score += 9  # "benz c220" / "cla 250" -> C 220 d / CLA 250+ EV
-                elif brand and re.search(r"(?<![a-z])" + re.escape(brand) + r"(?![a-z])", low):
+                elif brand and re.search(cs.brand_pattern(brand), low):
                     # Brand mentioned: boost models whose distinctive token also appears
                     toks = [t for t in core.split() if len(t) >= 2 and t not in _GENERIC_MODEL]
                     if toks and any(re.search(r"(?<![a-z0-9])" + re.escape(t) + r"(?![a-z0-9])", low) for t in toks):
@@ -1316,10 +1318,10 @@ def _car_links_for(picked_cars, limit=3):
     return links
 
 
-_LINK_GENERIC_MODEL = {"ev", "hev", "hybrid", "phev", "gt", "rs", "pro", "max", "plus", "mini", "s", "x", "e"}
+_LINK_GENERIC_MODEL = {"ev", "hev", "hybrid", "phev", "gt", "rs", "pro", "max", "plus", "mini", "s", "x", "e", "#1", "#3", "#5"}
 
 
-_EN_COMMON_MODELS = {"city", "urban", "convertible", "friday", "extender", "seal", "terra", "majesty", "carnival"}
+_EN_COMMON_MODELS = {"city", "urban", "convertible", "friday", "extender", "seal", "terra", "majesty", "carnival", "dream"}
 _EN_CTX = (r"car|cars|driving|drive|use|usage|traffic|commute|commuting|trips?|ev|evs|electric|suv|hatchback|sedan|"
            r"size|sized|area|life|road|roads|streets?|runabout|vehicle|buggy|range|running|friendly|centre|center|"
            r"for|in|the|a|an|best|good|small|compact|my|mostly|only|around|within|into|of|to|and|or|with|under")
@@ -1328,7 +1330,7 @@ _EN_CTX = (r"car|cars|driving|drive|use|usage|traffic|commute|commuting|trips?|e
 def generic_english_use(low, model, brand):
     """True when an ordinary English word that is also a model name ('city car', 'urban EV', 'city driving')
     is used as a plain word: the brand is not mentioned and the word sits next to everyday context words."""
-    if model not in _EN_COMMON_MODELS or (brand and re.search(r"(?<![a-z])" + re.escape(brand) + r"(?![a-z])", low)):
+    if model not in _EN_COMMON_MODELS or (brand and re.search(cs.brand_pattern(brand), low)):
         return False
     for m in re.finditer(r"(?<![a-z0-9])" + re.escape(model) + r"(?![a-z0-9])", low):
         before = re.findall(r"[a-z]+", low[:m.start()])[-1:]
@@ -1506,7 +1508,7 @@ def _names_known_car(norm_text):
         return False
     for c in CARS_V2:
         b = (c.get("brand") or "").lower()
-        if len(b) >= 2 and re.search(r"(?<![a-z])" + re.escape(b) + r"(?![a-z])", norm_text):
+        if len(b) >= 2 and re.search(cs.brand_pattern(b), norm_text):
             return True
         if _car_named_in(c, norm_text):
             return True
@@ -1545,7 +1547,7 @@ def _consult_guardrail(last_user, picked_cars):
         return ChatResponse(
             reply=(
                 "เรื่องนี้รูมไม่มีข้อมูลและไม่ได้ถนัดเลยครับ 😅 "
-                "รูมเชี่ยวชาญเฉพาะเรื่องรถยนต์ใหม่ในไทย (263 รุ่น) สเปก ราคา ความปลอดภัย ค่าดูแล และเสียงผู้ใช้จริง "
+                "รูมเชี่ยวชาญเฉพาะเรื่องรถยนต์ใหม่ในไทย (303 รุ่น) สเปก ราคา ความปลอดภัย ค่าดูแล และเสียงผู้ใช้จริง "
                 "ถ้าอยากคุยหรือปรึกษาเรื่องรถ ทักถามได้เลยนะครับ!"
             ),
             criteria={},
@@ -1574,7 +1576,7 @@ def _consult_guardrail(last_user, picked_cars):
     if not in_scope:
         return ChatResponse(
             reply=(
-                "เรื่องนี้รูมไม่มีข้อมูลครับ 😅 รูมถนัดเฉพาะเรื่องรถยนต์ใหม่ในไทย 263 รุ่น "
+                "เรื่องนี้รูมไม่มีข้อมูลครับ 😅 รูมถนัดเฉพาะเรื่องรถยนต์ใหม่ในไทย 303 รุ่น "
                 "(สเปก ราคา ความปลอดภัย ค่าดูแล และเสียงผู้ใช้จริง) — "
                 "อยากปรึกษาเรื่องรถรุ่นไหนหรือแนวไหนถามรูมได้เลยนะครับ!"
             ),
@@ -1664,7 +1666,7 @@ def _outside_links(names):
         norm = cs.normalize(name)
         for c in CARS_V2:
             b = (c.get("brand") or "").lower()
-            if c.get("official_url") and len(b) >= 2 and re.search(r"(?<![a-z])" + re.escape(b) + r"(?![a-z])", norm):
+            if c.get("official_url") and len(b) >= 2 and re.search(cs.brand_pattern(b), norm):
                 u = urlparse(c["official_url"])
                 site = "%s://%s" % (u.scheme, u.netloc)
                 if not any(l["url"] == site for l in links):
@@ -1956,7 +1958,7 @@ def chat_turn(req):
 
     if not last_user and not req.messages:
         intro = (
-            "จัดไปเลยครับ! เดี๋ยวรูมช่วยคัดรถที่ใช่จาก 263 รุ่นในไทยให้ — ตอบสั้นๆ 5 คำถาม แล้วจัดน้ำหนัก 5 ด้านครับ"
+            "จัดไปเลยครับ! เดี๋ยวรูมช่วยคัดรถที่ใช่จาก 303 รุ่นในไทยให้ — ตอบสั้นๆ 5 คำถาม แล้วจัดน้ำหนัก 5 ด้านครับ"
             if req.intent == "recommend"
             else GREETING
         )

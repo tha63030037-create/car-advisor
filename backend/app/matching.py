@@ -26,6 +26,7 @@ DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "ca
 CRASH_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "crash_tests.json")
 DIM_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "car_dimensions.json")
 ANGLES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "car_angles.json")
+REAR_PHOTOS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "car_rear_photos.json")
 OFFICIAL_URLS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "official_urls.json")
 
 
@@ -151,6 +152,13 @@ def _load_cars():
                     "side": ang["angle3"],
                 }
                 car["photo"] = photo
+    if os.path.exists(REAR_PHOTOS_PATH):
+        with open(REAR_PHOTOS_PATH, encoding="utf-8") as f:
+            rear_map = json.load(f)
+        for car in merged:
+            rear = rear_map.get(str(car["id"]))
+            if rear and not car["photo"].get("angles"):
+                car["photo"] = dict(car["photo"], rear=rear)
     if os.path.exists(OFFICIAL_URLS_PATH):
         with open(OFFICIAL_URLS_PATH, encoding="utf-8") as f:
             urls_data = json.load(f)

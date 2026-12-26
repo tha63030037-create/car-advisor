@@ -49,8 +49,8 @@ const BROWSE_CARDS: { label: string; tag: string; href: string; img: string; alt
   { label: "ไม่เกิน 6 แสน", tag: "รถคันแรกคุ้มสุด", href: "/cars?maxPrice=600000", img: "/cars/home/card-2.png", alt: "BYD Dolphin" },
   { label: "ไม่เกิน 1 ล้าน", tag: "ช่วงราคาฮิต", href: "/cars?maxPrice=1000000", img: "/cars/home/card-3.png", alt: "Mitsubishi Xforce HEV" },
   { label: "ไม่เกิน 1.5 ล้าน", tag: "รุ่นพรีเมียม", href: "/cars?maxPrice=1500000", img: "/cars/home/card-4.png", alt: "Tesla Model 3" },
-  { label: "EV ไฟฟ้าล้วน", tag: "97 รุ่นครบระยะ", href: "/cars?fuel=ev", img: "/cars/home/card-5.png", alt: "Kia EV5" },
-  { label: "ดูครบ 263 รุ่น", tag: "ภาพสตูดิโอ 3 มุม", href: "/cars", img: "/cars/home/card-6.png", alt: "MINI Cooper SE ด้านท้าย", rear: true },
+  { label: "EV ไฟฟ้าล้วน", tag: "108 รุ่นครบระยะ", href: "/cars?fuel=ev", img: "/cars/home/card-5.png", alt: "Kia EV5" },
+  { label: "ดูครบ 303 รุ่น", tag: "ภาพสตูดิโอทุกคัน", href: "/cars", img: "/cars/home/card-6.png", alt: "MINI Cooper SE ด้านท้าย", rear: true },
 ];
 
 const COMPARE_SHORTCUTS: { label: string; href: string }[] = [
@@ -135,7 +135,7 @@ export default function Home() {
           <h1 id="home-title">
             เลือกรถที่ใช่
           </h1>
-          <p className="cw-hero2-sub">ตอบสั้นๆ 5 ข้อ ให้น้องรูมจับคู่จาก {cars ? cars.length : 263} รุ่นในไทย พร้อมเหตุผลของทุกคะแนน</p>
+          <p className="cw-hero2-sub">ตอบสั้นๆ 5 ข้อ ให้น้องรูมจับคู่จาก {cars ? cars.length : 303} รุ่นในไทย พร้อมเหตุผลของทุกคะแนน</p>
           <div className="cw-hero2-btns">
             <Link href="/advisor" className="cw-hero-primary">เริ่มหารถที่ใช่</Link>
             <Link href="/cars" className="cw-hero-ghost">ดูรถทั้งหมด</Link>
@@ -211,7 +211,7 @@ export default function Home() {
 
       <section className="wrap cw-trust" aria-label="ทำไมเชื่อถือได้">
         <ul>
-          <li><strong>263 รุ่น</strong><span>ที่ยังขายในไทย</span></li>
+          <li><strong>303 รุ่น</strong><span>ที่ยังขายในไทย</span></li>
           <li><strong>5 ปี</strong><span>ค่าใช้จ่ายรวมต่อคัน</span></li>
           <li><strong>3 มุม</strong><span>เทียบรถพร้อมกัน</span></li>
           <li><strong>ทุกคะแนน</strong><span>เห็นที่มาและเหตุผล</span></li>
@@ -244,7 +244,7 @@ export default function Home() {
             <h2 id="browse-deals-title" className="cw-h2">เลือกดูตามงบและสไตล์</h2>
             <p className="cw-section-sub">คัดหมวดยอดฮิตจากรถใหม่ที่ขายในไทย พร้อมภาพประกอบ 3 มุม (สร้างด้วย AI) และราคาอัปเดตล่าสุด</p>
           </div>
-          <Link href="/cars" className="link cw-browse-all">ดูรถทั้งหมด {cars ? cars.length : 263} รุ่น →</Link>
+          <Link href="/cars" className="link cw-browse-all">ดูรถทั้งหมด {cars ? cars.length : 303} รุ่น →</Link>
         </div>
         <div className="cw-cards6">
           {BROWSE_CARDS.map((card) => (
@@ -260,7 +260,7 @@ export default function Home() {
               </div>
               <div className="cw-card-foot">
                 <span className="cw-card-label">
-                  {card.label === "ดูครบ 263 รุ่น" && cars ? `ดูครบ ${cars.length} รุ่น` : card.label}
+                  {card.label === "ดูครบ 303 รุ่น" && cars ? `ดูครบ ${cars.length} รุ่น` : card.label}
                 </span>
                 <span className="cw-card-sub">{card.alt}</span>
               </div>
@@ -272,7 +272,7 @@ export default function Home() {
       {/* -------------------------------------------------- Live AI Persona Demo */}
       <section className="wrap block" aria-labelledby="demo-title">
         <h2 className="h2 big" id="demo-title">ลองดูว่าระบบ AI แนะนำรถยังไง</h2>
-        <p className="muted sub" id="try-q">เลือกโจทย์ตัวอย่างเพื่อดู 3 อันดับที่ระบบคำนวณจริงจากฐานข้อมูล {cars ? cars.length : 263} รุ่น</p>
+        <p className="muted sub" id="try-q">เลือกโจทย์ตัวอย่างเพื่อดู 3 อันดับที่ระบบคำนวณจริงจากฐานข้อมูล {cars ? cars.length : 303} รุ่น</p>
         <div className="personas" role="group" aria-labelledby="try-q">
           {PERSONAS.map((ps, k) => (
             <button
@@ -402,7 +402,7 @@ export default function Home() {
             <span className="cw-rb-kicker">✦ KUI CAR (คุยคาร์) · YOUR VIBE. YOUR RIDE. · ฟรี ไม่ต้องสมัครสมาชิก</span>
             <h2>เราไม่ได้แค่รู้เรื่องรถ แต่เราเข้าใจคุณ</h2>
             <p>
-              เพราะรถที่ดีที่สุดไม่จำเป็นต้องแพงที่สุด แต่คือรถที่เหมาะกับชีวิตคุณที่สุด — ลองคุยกับน้องรูม (VROOMI) เพื่อนซี้ AI ของ KUI CAR เพื่อจับคู่จากรถ {cars ? cars.length : 263} รุ่นในไทยพร้อมเหตุผลชัดเจนได้เลยครับ
+              เพราะรถที่ดีที่สุดไม่จำเป็นต้องแพงที่สุด แต่คือรถที่เหมาะกับชีวิตคุณที่สุด — ลองคุยกับน้องรูม (VROOMI) เพื่อนซี้ AI ของ KUI CAR เพื่อจับคู่จากรถ {cars ? cars.length : 303} รุ่นในไทยพร้อมเหตุผลชัดเจนได้เลยครับ
             </p>
             <div className="cw-rb-acts">
               <Link href="/chat" className="cw-cta-mint">💬 ถามน้องรูม AI (ตัวเสริม) →</Link>
@@ -431,7 +431,7 @@ export default function Home() {
 
       <section className="wrap block cw-faq" aria-labelledby="faq-title">
         <h2 className="cw-h2" id="faq-title">คำถามที่พบบ่อย</h2>
-        <details><summary>KUI CAR คืออะไร</summary><p>เว็บที่ปรึกษาเลือกรถของไทย ให้คุณตอบคำถามสั้นๆ แล้วจัดอันดับรถจากฐานข้อมูล {cars ? cars.length : 263} รุ่น พร้อมเหตุผลและที่มาของคะแนน (งานค้นคว้าอิสระ หลักสูตร MADT NIDA)</p></details>
+        <details><summary>KUI CAR คืออะไร</summary><p>เว็บที่ปรึกษาเลือกรถของไทย ให้คุณตอบคำถามสั้นๆ แล้วจัดอันดับรถจากฐานข้อมูล {cars ? cars.length : 303} รุ่น พร้อมเหตุผลและที่มาของคะแนน (งานค้นคว้าอิสระ หลักสูตร MADT NIDA)</p></details>
         <details><summary>ใช้งานฟรีไหม</summary><p>ฟรี ไม่ต้องสมัครสมาชิก</p></details>
         <details><summary>ราคาในเว็บเชื่อถือได้แค่ไหน</summary><p>เป็นราคาป้ายขายปกติที่บันทึกไว้เมื่อเดือนธันวาคม 2569 ราคาจริงอาจต่างกันตามโปรโมชันและตัวแทนจำหน่าย กรุณายืนยันกับโชว์รูมก่อนตัดสินใจ</p></details>
         <details><summary>AI ทำอะไร และไม่ทำอะไร</summary><p>AI อธิบายเหตุผลของอันดับและช่วยตอบคำถามเรื่องรถ ส่วนคะแนนคำนวณจากสเปกและข้อมูลจริงด้วยโค้ด อ่านรายละเอียดได้ที่ <Link href="/how-it-works" className="link">ระบบคิดยังไง</Link></p></details>

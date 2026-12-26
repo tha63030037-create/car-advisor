@@ -24,6 +24,11 @@ TH_ALIASES = {
     "ดีพอล": "deepal", "ฉางอัน": "changan", "จีดับบลิวเอ็ม": "gwm", "ฮาวาล": "haval", "โอร่า": "ora",
     "แทงค์": "tank", "ซีคเกอร์": "zeekr", "เอ็กซ์เผิง": "xpeng", "ลีปมอเตอร์": "leapmotor",
     "วูหลิง": "wuling", "เปอโยต์": "peugeot", "จี๊ป": "jeep", "เดนซ่า": "denza", "ไอออน": "aion",
+    "ลีพมอเตอร์": "leapmotor", "โลตัส": "lotus", "หงฉี": "hongqi", "หงชี": "hongqi", "โวย่า": "voyah", "สมาร์ท": "smart",
+    "แลนด์โรเวอร์": "land rover", "แลนโรเวอร์": "land rover", "แลนด์ โรเวอร์": "land rover",
+    "เรนจ์โรเวอร์ สปอร์ต": "range rover sport", "เรนจ์โรเวอร์สปอร์ต": "range rover sport",
+    "เรนจ์โรเวอร์": "range rover", "เรนจ์ โรเวอร์": "range rover", "เรนโรเวอร์": "range rover",
+    "ดีเฟนเดอร์": "defender", "เวลาร์": "velar",
     # models we do not have (old or not sold here), so questions about them are still about cars
     "วีออส": "vios", "แจ๊ส": "jazz", "แจ๊ซ": "jazz", "บริโอ้": "brio", "มาร์ช": "march", "ซิลฟี่": "sylphy",
     "เฟอร์รารี่": "ferrari", "ลัมโบ": "lamborghini", "เชฟโรเลต": "chevrolet", "เชฟโรเล็ต": "chevrolet", "เชฟ โคโลราโด": "chevrolet colorado",
@@ -51,6 +56,8 @@ TH_ALIASES = {
     "ซานตาเฟ": "santa fe", "คาร์นิวัล": "carnival", "โซเรนโต้": "sorento",
     "โมเดลวาย": "model y", "โมเดลทรี": "model 3", "โมเดล": "model",
     "เอ็กซ์เตนเดอร์": "extender", "ไซเบอร์สเตอร์": "cyberster", "ทิกโก้": "tiggo", "ฟอเรสเตอร์": "forester",
+    "พานาเมร่า": "panamera", "พานาเมรา": "panamera", "คาเยนน์": "cayenne", "คาเยน": "cayenne",
+    "แพนาเมร่า": "panamera", "เมกะแค็บ": "mega cab", "เมกาแค็บ": "mega cab", "คิงแค็บ": "king cab", "โอเพนแค็บ": "open cab",
     "ครอสเทรค": "crosstrek", "เอาท์แลนเดอร์": "outlander",
     # names the same car goes by in other markets
     "ซีกัลล์": "seagull", "ซีกัล": "seagull", "ซีกอล": "seagull", "เซิร์ฟ": "surf",
@@ -64,6 +71,19 @@ _NOT_AFTER = {"แจ๊ส": ("เพลง", "ดนตรี", "วง"), "�
 _ALIAS_KEYS = sorted(TH_ALIASES, key=len, reverse=True)
 
 
+# brand names that are also everyday words: "smart tv", "lotus's" (the supermarket). They count as the car brand
+# only next to one of its models or the word "รถ"
+_WORD_BRANDS = {
+    "smart": r"(?:(?<=รถ)|(?<=รถ )|(?<=ยี่ห้อ )|(?<=แบรนด์ ))smart(?![a-z'])(?!\s*(?:tv|phone|key|watch|cab|home))|(?<![a-z])smart(?=\s*#[135](?!\d))",
+    "lotus": r"(?:(?<=รถ)|(?<=รถ )|(?<=ยี่ห้อ )|(?<=แบรนด์ ))lotus(?![a-z'’])|(?<![a-z])lotus(?=\s+(?:emeya|eletre|emira|evija|elise|exige|evora)\b)",
+}
+
+
+def brand_pattern(brand):
+    """Regex text that finds `brand` (lower case) in a normalized message."""
+    return "(?:%s)" % _WORD_BRANDS.get(brand, r"(?<![a-z])" + re.escape(brand) + r"(?![a-z])")
+
+
 def normalize(text):
     """Lower-case text with Thai car names replaced by their English names (padded with spaces)."""
     t = re.sub(r"[   ]+", " ", (text or "")).lower()
@@ -75,6 +95,13 @@ def normalize(text):
     t = re.sub(r"\bcx\s?-?\s?(\d0?)\b", r"cx-\1", t)
     t = re.sub(r"\b(hr|cr|br|wr)\s?v\b", r"\1-v", t)
     t = re.sub(r"\bd\s?max\b", "d-max", t)
+    # Land Rover: "velar" -> "range rover velar"; Evoque / Discovery are not sold new here, so keep them apart from
+    # the Range Rover we have; "range rover มีรุ่นไหน" asks for the whole brand
+    t = re.sub(r"(?<!range rover )\bvelar\b", "range rover velar", t)
+    t = re.sub(r"(?:\b(?:land|range) rover\s+)*\bevoque\b", "land rover evoque", t)
+    t = re.sub(r"\brange rover(?=\s*(?:มี\s*)?(?:กี่\s*)?(?:รุ่นไหน|รุ่นอะไร|กี่รุ่น|รุ่นบ้าง|อะไรบ้าง))", "land rover", t)
+    t = re.sub(r"\b(defender\s*110)\s*(?:รุ่น|ตัว)?\s*ดีเซล", r"\1 diesel", t)
+    t = re.sub(r"\b(?:windows|microsoft)\s+defender\b", " ", t)
     t = re.sub(r"\bmu\s?x\b", "mu-x", t)
     # "mx5" / "miata" -> "mx-5" (we have the Mazda MX-5), bare "supra" -> "gr supra" (the old A80/MK4 stays outside)
     t = re.sub(r"\bmx\s?-?\s?5\b|\bmiata\b", "mx-5", t)
@@ -83,6 +110,11 @@ def normalize(text):
     # "gr 86" / "toyota 86" / "86 ดีไหม" -> the GR86 we have (gt86/ft86 and ae86 stay outside)
     t = re.sub(r"\bgr\s?-?\s?86\b|^\s*86\b", " gr86", t)
     t = re.sub(r"\btoyota\s+86\b", "toyota gr86", t)
+    # "smart 1" / "smart hashtag 1" -> the Smart #1 we have ("smart 5g" is not a car)
+    t = re.sub(r"\bsmart\s*(?:#|hashtag|แฮชแท็ก)?\s*([135])(?![\da-z])(?!\s*(?:ที่|คน|แสน|ล้าน|ปี|ดาว|บาท|ประตู|กม|km|นิ้ว|เครื่อง))", r"smart #\1", t)
+    t = re.sub(r"\btank\s*500\s*(?:รุ่น)?\s*ดีเซล", "tank 500 diesel", t)
+    t = re.sub(r"\brs\s?5\b(?!\s*(?:sportback|avant|coupe))", "rs 5 sportback", t)
+    t = re.sub(r"\bx5\s*50e\b", "x5 xdrive50e", t)
     # "benz" alone is our brand Mercedes-Benz
     t = re.sub(r"\bmercedes\s*-?\s*benz\b|\bmercedes\b|\bbenz\b", "mercedes-benz", t)
     for pat, repl in _SAME_CAR:
@@ -397,7 +429,7 @@ def outside_names(text, cars):
     for brand, group in by_brand.items():
         if len(brand) < 2:
             continue
-        for m in re.finditer(r"(?<![a-z])" + re.escape(brand) + r"(?![a-z])\s*([a-z0-9][a-z0-9\-\.:+]*(?:\s+[a-z0-9][a-z0-9\-\.:+]*)?)", norm):
+        for m in re.finditer(brand_pattern(brand) + r"\s*([a-z0-9][a-z0-9\-\.:+]*(?:\s+[a-z0-9][a-z0-9\-\.:+]*)?)", norm):
             words = m.group(1).split()
             if not words or words[0] in GENERIC_AFTER_BRAND:
                 continue
