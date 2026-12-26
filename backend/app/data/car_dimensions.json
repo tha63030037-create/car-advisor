@@ -223,7 +223,7 @@
     "239": 5072,
     "240": 4986,
     "241": 4815,
-    "242": 4758,
+    "242": 5018,
     "243": 5209,
     "244": 5140,
     "245": 5125,
@@ -304,7 +304,13 @@
     "313": 5220,
     "314": 5235,
     "312": 5265,
-    "315": 5370
+    "315": 5370,
+    "316": 4583,
+    "317": 5018,
+    "318": 5358,
+    "319": 4797,
+    "320": 4946,
+    "321": 5252
   },
   "verified": {
     "93": true,
@@ -398,7 +404,14 @@
     "313": "9carthai.com/new-nissan-navara-king-cab-price, read 26 Dec 2026",
     "314": "en.nissan.co.th/vehicles/new-vehicles/navara-single-cab/specifications.html, read 26 Dec 2026",
     "312": "autostation.com/cars/mitsubishi-triton-street-officially-launched-in-thailand/, read 26 Dec 2026",
-    "315": "ford.co.th Ranger XL+ Open Cab brochure 2024 (tc-ranger-brochure4p-ras-web-2024.pdf), read 26 Dec 2026"
+    "315": "ford.co.th Ranger XL+ Open Cab brochure 2024 (tc-ranger-brochure4p-ras-web-2024.pdf), read 26 Dec 2026",
+    "316": "landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data); equipment: landrover.co.th/showroom/defender-90-2026-d250-diesel-mild-hybrid-santorini-black-110878, read 26 Dec 2026",
+    "317": "landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data); ISOFIX: headlightmag.com/official-price-land-rover-defender-90-110/, read 26 Dec 2026",
+    "318": "landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data); seats, vents and folding: autoinfo.co.th/online/434839, read 26 Dec 2026",
+    "319": "pdfgen.config.rangerover.com/lr/en_xi/l560_k25/4cj1q/ (official configurator sheet, Velar P400e); equipment: landrover.co.th/showroom/range-rover-velar-2026-phev-p400e-petrol-plug-in-electric-hybrid-fuji-white-105787 and autospinn.com/2025/06/range-rover-velar-thailand-official-price-and-spec-143789, read 26 Dec 2026",
+    "320": "landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Range-Rover-Sport-TD-Insert-1L4612700000XIEN01P.pdf (official technical data), read 26 Dec 2026",
+    "321": "landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Range-Rover-TD-Insert-1L4602700000XIEN01P.pdf (official technical data), read 26 Dec 2026",
+    "242": "landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data), read 26 Dec 2026"
   },
   "sources": {
     "184": "pcauto.com/th specs page (Vellfire 2.5 HEV), read 3 Dec 2026",

@@ -219,10 +219,11 @@ BRANDS = ["Toyota", "Honda", "Mazda", "Nissan", "Isuzu", "Mitsubishi", "Suzuki",
           "Kia", "MG", "BYD", "GWM", "GAC", "Deepal", "Changan", "Zeekr", "XPENG", "Tesla",
           "Ford", "Volvo", "BMW", "Peugeot", "AVATR", "Hyptec", "Riddara",
           "Geely", "Chery", "Omoda", "Jaecoo", "Denza", "Mercedes-Benz", "MINI", "Lexus", "Audi", "Porsche",
-          "Leapmotor", "Hongqi", "Voyah"]
+          "Leapmotor", "Hongqi", "Voyah", "Land Rover"]
 BRAND_TH = {"โตโยต้า": "Toyota", "ฮอนด้า": "Honda", "มาสด้า": "Mazda", "นิสสัน": "Nissan", "อีซูซุ": "Isuzu",
             "มิตซู": "Mitsubishi", "ซูซูกิ": "Suzuki", "ซูบารุ": "Subaru", "ฮุนได": "Hyundai", "เกีย": "Kia",
-            "เอ็มจี": "MG", "บีวายดี": "BYD", "จีลี่": "Geely", "เบนซ์": "Mercedes-Benz", "benz": "Mercedes-Benz", "Benz": "Mercedes-Benz", "บีเอ็ม": "BMW", "มินิ": "MINI", "เล็กซัส": "Lexus", "อาวดี้": "Audi", "ปอร์เช่": "Porsche", "เชอรี่": "Chery", "โอโมดา": "Omoda", "ฟอร์ด": "Ford", "วอลโว่": "Volvo", "เทสล่า": "Tesla"}
+            "เอ็มจี": "MG", "บีวายดี": "BYD", "จีลี่": "Geely", "เบนซ์": "Mercedes-Benz", "benz": "Mercedes-Benz", "Benz": "Mercedes-Benz", "บีเอ็ม": "BMW", "มินิ": "MINI", "เล็กซัส": "Lexus", "อาวดี้": "Audi", "ปอร์เช่": "Porsche", "เชอรี่": "Chery", "โอโมดา": "Omoda", "ฟอร์ด": "Ford", "วอลโว่": "Volvo", "เทสล่า": "Tesla",
+            "แลนด์โรเวอร์": "Land Rover", "แลนโรเวอร์": "Land Rover", "เรนจ์โรเวอร์": "Land Rover", "ดีเฟนเดอร์": "Land Rover"}
 CHINESE = ["MG", "BYD", "GWM", "GAC", "Deepal", "Changan", "Zeekr", "XPENG", "AVATR", "Hyptec", "Riddara",
            "Geely", "Chery", "Omoda", "Jaecoo", "Denza", "Leapmotor", "Hongqi", "Voyah"]
 LIFESTYLE_WORDS = {
@@ -1138,7 +1139,7 @@ def _consult_car_context(messages, page_car_id=None):
         browse_filters, nomatch = {}, []
         unplugged = any(ca.no_charger(m) for m in user_msgs)
         pool = [c for c in CARS_V2 if c["fuelType"] != "ev"] if unplugged else CARS_V2
-        _SUFFIX_RE = re.compile(r"\b(?:e:hev|hev|hybrid|phev|dm-i|ev|turbo|4matic\+|awd|2wd|4wd)\b")
+        _SUFFIX_RE = re.compile(r"\b(?:e:hev|hev|hybrid|phev|dm-i|ev|turbo|diesel|4matic\+|awd|2wd|4wd)\b")
         _GENERIC_MODEL = {"ev", "hev", "hybrid", "phev", "gt", "rs", "pro", "max", "plus", "mini", "s", "x", "e", "#1", "#3", "#5"}
 
         def _search(text, allow_browse=True):
@@ -1163,7 +1164,7 @@ def _consult_car_context(messages, page_car_id=None):
                         + r"(?![a-z0-9])(?!\s*(?:ที่|คน|แสน|ล้าน|ปี|ดาว|บาท|ประตู|กม|km))", low):
                     score += 10  # "มาสด้า 2" -> Mazda2 (model "2 Hatchback"), "mg 5" -> MG5
                 elif core and len(core.split()[0]) >= 4 and core.split()[0] not in _GENERIC_MODEL and not core.split()[0].isdigit() \
-                        and re.search(r"(?<![a-z0-9])" + re.escape(core.split()[0]) + r"(?![a-z0-9])", low):
+                        and re.search(r"(?<![a-z0-9])" + re.escape(core.split()[0]) + r"(?![a-z0-9])(?!\s+rover)", low):
                     score += 7  # "อินโนว่า" -> Innova Zenix, "hilux" -> every Hilux
                 elif any(len(re.sub(r"[\s\-]", "", m.group(0))) >= 4 and cs.is_our_model_code(m.group(0), [c])
                          for m in cs._CODE_RE.finditer(low)):
@@ -1546,7 +1547,7 @@ def _consult_guardrail(last_user, picked_cars):
         return ChatResponse(
             reply=(
                 "เรื่องนี้รูมไม่มีข้อมูลและไม่ได้ถนัดเลยครับ 😅 "
-                "รูมเชี่ยวชาญเฉพาะเรื่องรถยนต์ใหม่ในไทย (297 รุ่น) สเปก ราคา ความปลอดภัย ค่าดูแล และเสียงผู้ใช้จริง "
+                "รูมเชี่ยวชาญเฉพาะเรื่องรถยนต์ใหม่ในไทย (303 รุ่น) สเปก ราคา ความปลอดภัย ค่าดูแล และเสียงผู้ใช้จริง "
                 "ถ้าอยากคุยหรือปรึกษาเรื่องรถ ทักถามได้เลยนะครับ!"
             ),
             criteria={},
@@ -1575,7 +1576,7 @@ def _consult_guardrail(last_user, picked_cars):
     if not in_scope:
         return ChatResponse(
             reply=(
-                "เรื่องนี้รูมไม่มีข้อมูลครับ 😅 รูมถนัดเฉพาะเรื่องรถยนต์ใหม่ในไทย 297 รุ่น "
+                "เรื่องนี้รูมไม่มีข้อมูลครับ 😅 รูมถนัดเฉพาะเรื่องรถยนต์ใหม่ในไทย 303 รุ่น "
                 "(สเปก ราคา ความปลอดภัย ค่าดูแล และเสียงผู้ใช้จริง) — "
                 "อยากปรึกษาเรื่องรถรุ่นไหนหรือแนวไหนถามรูมได้เลยนะครับ!"
             ),
@@ -1957,7 +1958,7 @@ def chat_turn(req):
 
     if not last_user and not req.messages:
         intro = (
-            "จัดไปเลยครับ! เดี๋ยวรูมช่วยคัดรถที่ใช่จาก 297 รุ่นในไทยให้ — ตอบสั้นๆ 5 คำถาม แล้วจัดน้ำหนัก 5 ด้านครับ"
+            "จัดไปเลยครับ! เดี๋ยวรูมช่วยคัดรถที่ใช่จาก 303 รุ่นในไทยให้ — ตอบสั้นๆ 5 คำถาม แล้วจัดน้ำหนัก 5 ด้านครับ"
             if req.intent == "recommend"
             else GREETING
         )

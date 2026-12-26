@@ -25,6 +25,10 @@ TH_ALIASES = {
     "แทงค์": "tank", "ซีคเกอร์": "zeekr", "เอ็กซ์เผิง": "xpeng", "ลีปมอเตอร์": "leapmotor",
     "วูหลิง": "wuling", "เปอโยต์": "peugeot", "จี๊ป": "jeep", "เดนซ่า": "denza", "ไอออน": "aion",
     "ลีพมอเตอร์": "leapmotor", "โลตัส": "lotus", "หงฉี": "hongqi", "หงชี": "hongqi", "โวย่า": "voyah", "สมาร์ท": "smart",
+    "แลนด์โรเวอร์": "land rover", "แลนโรเวอร์": "land rover", "แลนด์ โรเวอร์": "land rover",
+    "เรนจ์โรเวอร์ สปอร์ต": "range rover sport", "เรนจ์โรเวอร์สปอร์ต": "range rover sport",
+    "เรนจ์โรเวอร์": "range rover", "เรนจ์ โรเวอร์": "range rover", "เรนโรเวอร์": "range rover",
+    "ดีเฟนเดอร์": "defender", "เวลาร์": "velar",
     # models we do not have (old or not sold here), so questions about them are still about cars
     "วีออส": "vios", "แจ๊ส": "jazz", "แจ๊ซ": "jazz", "บริโอ้": "brio", "มาร์ช": "march", "ซิลฟี่": "sylphy",
     "เฟอร์รารี่": "ferrari", "ลัมโบ": "lamborghini", "เชฟโรเลต": "chevrolet", "เชฟโรเล็ต": "chevrolet", "เชฟ โคโลราโด": "chevrolet colorado",
@@ -91,6 +95,13 @@ def normalize(text):
     t = re.sub(r"\bcx\s?-?\s?(\d0?)\b", r"cx-\1", t)
     t = re.sub(r"\b(hr|cr|br|wr)\s?v\b", r"\1-v", t)
     t = re.sub(r"\bd\s?max\b", "d-max", t)
+    # Land Rover: "velar" -> "range rover velar"; Evoque / Discovery are not sold new here, so keep them apart from
+    # the Range Rover we have; "range rover มีรุ่นไหน" asks for the whole brand
+    t = re.sub(r"(?<!range rover )\bvelar\b", "range rover velar", t)
+    t = re.sub(r"(?:\b(?:land|range) rover\s+)*\bevoque\b", "land rover evoque", t)
+    t = re.sub(r"\brange rover(?=\s*(?:มี\s*)?(?:กี่\s*)?(?:รุ่นไหน|รุ่นอะไร|กี่รุ่น|รุ่นบ้าง|อะไรบ้าง))", "land rover", t)
+    t = re.sub(r"\b(defender\s*110)\s*(?:รุ่น|ตัว)?\s*ดีเซล", r"\1 diesel", t)
+    t = re.sub(r"\b(?:windows|microsoft)\s+defender\b", " ", t)
     t = re.sub(r"\bmu\s?x\b", "mu-x", t)
     # "mx5" / "miata" -> "mx-5" (we have the Mazda MX-5), bare "supra" -> "gr supra" (the old A80/MK4 stays outside)
     t = re.sub(r"\bmx\s?-?\s?5\b|\bmiata\b", "mx-5", t)

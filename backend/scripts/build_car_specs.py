@@ -38,14 +38,15 @@ MULTIWORD_BRANDS = ["GWM ORA", "GWM Haval", "GWM Tank", "GWM Poer", "MG Maxus", 
 BRAND_FIX = {
     "MG3": "MG", "MG4": "MG", "MG5": "MG",
     "Mazda2": "Mazda", "Mazda3": "Mazda",
+    "Land": "Land Rover",
 }
 BRAND_GROUP = {
     "Toyota": "japan", "Honda": "japan", "Mazda": "japan", "Nissan": "japan",
     "Isuzu": "japan", "Mitsubishi": "japan", "Suzuki": "japan", "Subaru": "japan",
     "Hyundai": "korea", "Kia": "korea",
     "Volvo": "euro", "BMW": "euro", "Peugeot": "euro", "Mercedes-Benz": "euro", "MINI": "euro",
-    "Audi": "euro", "Porsche": "euro", "Lexus": "japan",
-    "Tesla": "usa", "Ford": "usa",
+    "Audi": "euro", "Porsche": "euro", "Lexus": "japan", "Land Rover": "euro",
+    "Tesla": "usa", "Ford": "usa", "Jeep": "usa",
 }
 
 

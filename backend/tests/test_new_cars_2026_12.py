@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""26 Dec 2026: 34 cars added (ids 282-315). Two of the new brands are everyday words (Smart, Lotus), so the
+"""26 Dec 2026: 34 cars added (ids 282-315), then six Land Rovers (316-321). Two of the new brands are everyday words (Smart, Lotus), so the
 chat must find the cars without mistaking "smart tv" or the supermarket "Lotus's" for a car question."""
 import os
 import sys
@@ -76,12 +76,47 @@ def test_second_check_values_reach_the_catalogue():
     assert cars[290]["consumption"] == "14.0 km/l" and cars[290]["economy"] == 14.0
     assert cars[308]["adas"]["aeb"] is False and "adas" not in cars[308]["estimated"]
     still_open = {c["id"] for c in CARS_V2 if c["id"] >= 282 and "Not yet verified" in c["source"]}
-    assert still_open == {293, 294, 297, 304, 310, 312, 315}
+    assert still_open == {293, 294, 297, 310, 315, 318, 320, 321}
 
 
 def test_rear_photos_exist_and_carry_their_own_credit():
     rears = [c["photo"]["rear"] for c in CARS_V2 if c["photo"].get("rear")]
-    assert len(rears) == 24
+    assert len(rears) == 30
     for r in rears:
         assert os.path.exists(os.path.join(PHOTOS, r["file"])), r["file"]
         assert "Wikimedia Commons" in r["credit"] and "|https://commons.wikimedia.org/" in r["credit"]
+
+
+LAND_ROVERS = {242, 316, 317, 318, 319, 320, 321}
+
+
+def test_land_rover_line_up_matches_the_thai_price_sheet():
+    cars = {c["id"]: c for c in CARS_V2 if c["brand"] == "Land Rover"}
+    assert set(cars) == LAND_ROVERS
+    assert {c["price"] for c in cars.values()} == {6999000, 7499000, 7999000, 8999000, 4999000, 8499000, 13799000}
+    assert {c["brand_group"] for c in cars.values()} == {"euro"}
+    assert all(c["official_url"] == "https://www.landrover.co.th/" for c in cars.values())
+    # the 6,999,000 baht Defender is the plug-in hybrid
+    assert cars[242]["fuelType"] == "hybrid" and cars[242]["horsepower"] == 404 and cars[242]["consumption"] == "2.63 km/kWh"
+
+
+@pytest.mark.parametrize("q", ["land rover มีรุ่นไหน", "แลนด์โรเวอร์", "range rover มีรุ่นไหนบ้าง"])
+def test_land_rover_brand_question_lists_the_brand_only(q):
+    assert set(_cars(q)) == {c["name"] for c in CARS_V2 if c["id"] in LAND_ROVERS}
+
+
+@pytest.mark.parametrize("q,name", [
+    ("velar ราคา", "Land Rover Range Rover Velar"),
+    ("เรนจ์โรเวอร์ สปอร์ต", "Land Rover Range Rover Sport"),
+    ("defender 90", "Land Rover Defender 90"),
+    ("defender 110 ดีเซล", "Land Rover Defender 110 Diesel"),
+    ("ดีเฟนเดอร์ 130 กี่ที่นั่ง", "Land Rover Defender 130"),
+])
+def test_land_rover_models_are_found(q, name):
+    assert _cars(q)[0] == name
+
+
+def test_land_rover_words_do_not_catch_other_things():
+    assert _cars("land cruiser") == ["Toyota Land Cruiser FJ"]
+    assert _cars("windows defender คืออะไร") == []
+    assert "Land Rover Evoque" in chat.cs.outside_names("range rover evoque ราคา", CARS_V2)

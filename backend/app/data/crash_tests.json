@@ -776,7 +776,7 @@
    "stars": 5,
    "year": 2020,
    "url": "https://www.euroncap.com/en/results/land+rover/defender/41395",
-   "note": "Current L663 Defender. ANCAP also rated it (110 variants, excluding V8), but its stars and year were not checked. Thai petrol variant not confirmed."
+   "note": "Current L663 Defender. ANCAP also rated it (110 variants, excluding V8)."
   },
   "248": {
    "program": "ANCAP",
@@ -1337,6 +1337,41 @@
    "year": 2024,
    "url": "https://www.nhtsa.gov/ratings",
    "note": "Ford Mustang โฉม S650 ปี 2024-2025 ได้ NHTSA 5 ดาวทุกด้าน (โฉมเก่า Euro NCAP 2017 ได้ 3 ดาว)"
+  },
+  "316": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2020,
+   "url": "https://www.euroncap.com/en/results/land+rover/defender/41395",
+   "note": "Current L663 Defender (tested as Defender 110)."
+  },
+  "317": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2020,
+   "url": "https://www.euroncap.com/en/results/land+rover/defender/41395",
+   "note": "Current L663 Defender (tested as Defender 110)."
+  },
+  "319": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2017,
+   "url": "https://www.euroncap.com/en/results/land-rover/range-rover-velar/28393",
+   "note": "Rating applies to all Velars; tested in 2017."
+  },
+  "320": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2022,
+   "url": "https://cdn.euroncap.com/media/74720/euroncap-2022-land-rover-range-rover-sport-datasheet.pdf",
+   "note": null
+  },
+  "321": {
+   "program": "Euro NCAP",
+   "stars": 5,
+   "year": 2022,
+   "url": "https://www.euroncap.com/en/results/land-rover/range-rover/47130",
+   "note": "Covers the plug-in hybrid and the long wheelbase."
   }
  },
  "additional": {
