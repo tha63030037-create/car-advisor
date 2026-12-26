@@ -76,7 +76,7 @@ def test_second_check_values_reach_the_catalogue():
     assert cars[290]["consumption"] == "14.0 km/l" and cars[290]["economy"] == 14.0
     assert cars[308]["adas"]["aeb"] is False and "adas" not in cars[308]["estimated"]
     still_open = {c["id"] for c in CARS_V2 if c["id"] >= 282 and "Not yet verified" in c["source"]}
-    assert still_open == {293, 294, 297, 310, 315, 318, 320, 321}
+    assert still_open == {293, 294, 297, 310, 315}
 
 
 def test_rear_photos_exist_and_carry_their_own_credit():
@@ -97,7 +97,7 @@ def test_land_rover_line_up_matches_the_thai_price_sheet():
     assert {c["brand_group"] for c in cars.values()} == {"euro"}
     assert all(c["official_url"] == "https://www.landrover.co.th/" for c in cars.values())
     # the 6,999,000 baht Defender is the plug-in hybrid
-    assert cars[242]["fuelType"] == "hybrid" and cars[242]["horsepower"] == 404 and cars[242]["consumption"] == "2.63 km/kWh"
+    assert cars[242]["fuelType"] == "hybrid" and cars[242]["horsepower"] == 404 and cars[242]["consumption"] == "2.24 km/kWh"
 
 
 @pytest.mark.parametrize("q", ["land rover มีรุ่นไหน", "แลนด์โรเวอร์", "range rover มีรุ่นไหนบ้าง"])
@@ -120,3 +120,12 @@ def test_land_rover_words_do_not_catch_other_things():
     assert _cars("land cruiser") == ["Toyota Land Cruiser FJ"]
     assert _cars("windows defender คืออะไร") == []
     assert "Land Rover Evoque" in chat.cs.outside_names("range rover evoque ราคา", CARS_V2)
+
+
+def test_land_rover_values_come_from_thai_pages():
+    """data_update_2026_12h: the electric range is the one Thai pages give."""
+    cars = {c["id"]: c for c in CARS_V2}
+    assert [cars[i]["economy"] for i in (242, 320, 321)] == [2.24, 3.09, 3.04]
+    for i in LAND_ROVERS:
+        assert "Not yet verified" not in cars[i]["source"], cars[i]["name"]
+        assert "landrover.co.th" in cars[i]["source"] or "zigwheels.co.th" in cars[i]["source"]

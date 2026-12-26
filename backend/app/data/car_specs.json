@@ -10750,7 +10750,7 @@
     "brand": "Land Rover",
     "model": "Defender 110 PHEV",
     "brand_group": "euro",
-    "economy": 2.63,
+    "economy": 2.24,
     "economy_unit": "km/kWh",
     "doors": 5,
     "drivetrain": "AWD",
@@ -10773,7 +10773,7 @@
     "maintenance_5y_thb": 89000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "Specs verified 2026-12-08: landrover.co.th (Defender 110 228 mm standard coil / up to 291 mm air) · New model added 2 Dec 2026. Price 6,999,000 — 110 2.0 AWD X-Dynamic SE Plus: checkraka.com/car/land-rover/: Defender 110 2.0 AWD X-Dynamic SE Plus 6,999,000 (MY2026) (checkraka.com brand page, read 2 Dec 2026) · Drivetrain AWD: from Thai trim name \"110 2.0 AWD\" (checked 3 Dec 2026) · Third check 26 Dec 2026 · Horsepower 404 (plug-in hybrid): cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Airbags 6: headlightmag.com/official-price-land-rover-defender-90-110/ (front, side and curtain; Thai Defender 90 and 110), read 26 Dec 2026 · Consumption calculated 38.0 kWh/100km = battery 19.2 kWh / official range 50-51 km WLTP (not a published consumption figure): landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data), read 26 Dec 2026 · Specs cargo_l (786 l less 116 l for the battery), doors: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data), read 26 Dec 2026 · Specs isofix: headlightmag.com/official-price-land-rover-defender-90-110/, read 26 Dec 2026 · Warranty 3 yr / 100,000 km: landrover.co.th/ownership/warranty/standard-warranty and the price sheet, read 26 Dec 2026 · Length 5,018 mm with the rear spare wheel: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data), read 26 Dec 2026",
+    "source": "Specs verified 2026-12-08: landrover.co.th (Defender 110 228 mm standard coil / up to 291 mm air) · New model added 2 Dec 2026. Price 6,999,000 — 110 2.0 AWD X-Dynamic SE Plus: checkraka.com/car/land-rover/: Defender 110 2.0 AWD X-Dynamic SE Plus 6,999,000 (MY2026) (checkraka.com brand page, read 2 Dec 2026) · Drivetrain AWD: from Thai trim name \"110 2.0 AWD\" (checked 3 Dec 2026) · Third check 26 Dec 2026 · Horsepower 404 (plug-in hybrid): cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Airbags 6: headlightmag.com/official-price-land-rover-defender-90-110/ (front, side and curtain; Thai Defender 90 and 110), read 26 Dec 2026 · Specs cargo_l (786 l less 116 l for the battery), doors: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data), read 26 Dec 2026 · Specs isofix: headlightmag.com/official-price-land-rover-defender-90-110/, read 26 Dec 2026 · Warranty 3 yr / 100,000 km: landrover.co.th/ownership/warranty/standard-warranty and the price sheet, read 26 Dec 2026 · Thai-page check 26 Dec 2026 · Electric range 43 km WLTP: headlightmag.com/?p=172880 and autolifethailand.tv/official-price-land-rover-defender-110-trophy-edition-thailand/, read 26 Dec 2026 · Consumption calculated 44.7 kWh/100km = battery 19.2 kWh / official range 43 km WLTP (not a published consumption figure): https://headlightmag.com/?p=172880, read 26 Dec 2026 · Specs rear_ac_vents, rear_seat_fold_flat: zigwheels.co.th/en/new-cars/land-rover/defender-110/specifications (2.0 AWD SE Plus), read 26 Dec 2026 · Length: zigwheels.co.th/en/new-cars/land-rover/defender-110/specifications, read 26 Dec 2026 · The official technical data sheet is the one Land Rover Thailand links to: landrover.co.th/wltp/def, read 26 Dec 2026",
     "collected_on": "2026-12-08",
     "price_thb_entry": 6999000,
     "estimated": [
@@ -10782,8 +10782,6 @@
       "easy_entry",
       "has_cargo_bed",
       "maintenance_5y_thb",
-      "rear_ac_vents",
-      "rear_seat_fold_flat",
       "roof_rails",
       "year"
     ]
@@ -14040,7 +14038,7 @@
     "maintenance_5y_thb": 117000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "New model added 26 Dec 2026 · Price 7,499,000 — 3.0 AWD X-Dynamic SE Plus, 3 doors: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Horsepower 249: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Airbags 6: headlightmag.com/official-price-land-rover-defender-90-110/ (front, side and curtain; Thai Defender 90 and 110), read 26 Dec 2026 · Warranty 3 yr / 100,000 km: landrover.co.th/ownership/warranty/standard-warranty and the price sheet, read 26 Dec 2026 · Consumption 11.6 km/l: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data), WLTP 8.3-9.0 l/100km, middle value 8.65, read 26 Dec 2026 · Specs adas, cargo_l, doors, drivetrain, ground_clearance_mm, isofix, rear_seat_fold_flat: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data); equipment: landrover.co.th/showroom/defender-90-2026-d250-diesel-mild-hybrid-santorini-black-110878, read 26 Dec 2026 · Length 4,583 mm: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data); equipment: landrover.co.th/showroom/defender-90-2026-d250-diesel-mild-hybrid-santorini-black-110878, read 26 Dec 2026",
+    "source": "New model added 26 Dec 2026 · Price 7,499,000 — 3.0 AWD X-Dynamic SE Plus, 3 doors: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Horsepower 249: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Airbags 6: headlightmag.com/official-price-land-rover-defender-90-110/ (front, side and curtain; Thai Defender 90 and 110), read 26 Dec 2026 · Warranty 3 yr / 100,000 km: landrover.co.th/ownership/warranty/standard-warranty and the price sheet, read 26 Dec 2026 · Consumption 11.6 km/l: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data), WLTP 8.3-9.0 l/100km, middle value 8.65, read 26 Dec 2026 · Specs adas, cargo_l, doors, drivetrain, ground_clearance_mm, isofix, rear_seat_fold_flat: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data); equipment: landrover.co.th/showroom/defender-90-2026-d250-diesel-mild-hybrid-santorini-black-110878, read 26 Dec 2026 · Thai-page check 26 Dec 2026 · Length: zigwheels.co.th/en/new-cars/land-rover/defender-90, read 26 Dec 2026 · The official technical data sheet is the one Land Rover Thailand links to: landrover.co.th/wltp/def, read 26 Dec 2026",
     "collected_on": "2026-12-26",
     "price_thb_entry": 7499000,
     "estimated": [
@@ -14081,7 +14079,7 @@
     "maintenance_5y_thb": 117000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "New model added 26 Dec 2026 · Price 7,999,000 — 3.0 AWD X-Dynamic SE Plus, 5 doors: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Horsepower 249: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Airbags 6: headlightmag.com/official-price-land-rover-defender-90-110/ (front, side and curtain; Thai Defender 90 and 110), read 26 Dec 2026 · Warranty 3 yr / 100,000 km: landrover.co.th/ownership/warranty/standard-warranty and the price sheet, read 26 Dec 2026 · Consumption 11.4 km/l: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data), WLTP 8.5-9.1 l/100km, middle value 8.8, read 26 Dec 2026 · Specs cargo_l, doors, drivetrain, ground_clearance_mm, isofix: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data); ISOFIX: headlightmag.com/official-price-land-rover-defender-90-110/, read 26 Dec 2026 · Length 5,018 mm: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data); ISOFIX: headlightmag.com/official-price-land-rover-defender-90-110/, read 26 Dec 2026",
+    "source": "New model added 26 Dec 2026 · Price 7,999,000 — 3.0 AWD X-Dynamic SE Plus, 5 doors: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Horsepower 249: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Airbags 6: headlightmag.com/official-price-land-rover-defender-90-110/ (front, side and curtain; Thai Defender 90 and 110), read 26 Dec 2026 · Warranty 3 yr / 100,000 km: landrover.co.th/ownership/warranty/standard-warranty and the price sheet, read 26 Dec 2026 · Consumption 11.4 km/l: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data), WLTP 8.5-9.1 l/100km, middle value 8.8, read 26 Dec 2026 · Specs cargo_l, doors, drivetrain, ground_clearance_mm, isofix: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data); ISOFIX: headlightmag.com/official-price-land-rover-defender-90-110/, read 26 Dec 2026 · Thai-page check 26 Dec 2026 · Specs rear_seat_fold_flat: landrover.co.th/defender/27my/defender-110/overview, read 26 Dec 2026 · Length: headlightmag.com/official-price-land-rover-defender-90-110/, read 26 Dec 2026 · The official technical data sheet is the one Land Rover Thailand links to: landrover.co.th/wltp/def, read 26 Dec 2026",
     "collected_on": "2026-12-26",
     "price_thb_entry": 7999000,
     "estimated": [
@@ -14091,7 +14089,6 @@
       "has_cargo_bed",
       "maintenance_5y_thb",
       "rear_ac_vents",
-      "rear_seat_fold_flat",
       "roof_rails",
       "year"
     ]
@@ -14124,7 +14121,7 @@
     "maintenance_5y_thb": 117000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "New model added 26 Dec 2026. Not yet verified: airbags · Price 8,999,000 — 3.0 X-Dynamic SE Plus, long wheelbase: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Horsepower 350: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Warranty 3 yr / 100,000 km: landrover.co.th/ownership/warranty/standard-warranty and the price sheet, read 26 Dec 2026 · Consumption 11.1 km/l: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data), WLTP 8.7-9.3 l/100km, middle value 9.0, read 26 Dec 2026 · Specs cargo_l, doors, drivetrain, ground_clearance_mm, rear_ac_vents, rear_seat_fold_flat: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data); seats, vents and folding: autoinfo.co.th/online/434839, read 26 Dec 2026 · Length 5,358 mm: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data); seats, vents and folding: autoinfo.co.th/online/434839, read 26 Dec 2026",
+    "source": "New model added 26 Dec 2026 · Price 8,999,000 — 3.0 X-Dynamic SE Plus, long wheelbase: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Horsepower 350: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Warranty 3 yr / 100,000 km: landrover.co.th/ownership/warranty/standard-warranty and the price sheet, read 26 Dec 2026 · Consumption 11.1 km/l: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data), WLTP 8.7-9.3 l/100km, middle value 9.0, read 26 Dec 2026 · Specs cargo_l, doors, drivetrain, ground_clearance_mm, rear_ac_vents, rear_seat_fold_flat: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Defender-TD-Insert-1L6632600000XIEN01P.pdf (official technical data); seats, vents and folding: autoinfo.co.th/online/434839, read 26 Dec 2026 · Thai-page check 26 Dec 2026 · Airbags 6: zigwheels.co.th/en/new-cars/land-rover/defender-130 (front, side and curtain; counted from the airbag positions listed), read 26 Dec 2026 · Length: autolifethailand.tv/official-price-land-rover-defender-130-lwb/, read 26 Dec 2026 · The official technical data sheet is the one Land Rover Thailand links to: landrover.co.th/wltp/def, read 26 Dec 2026",
     "collected_on": "2026-12-26",
     "price_thb_entry": 8999000,
     "estimated": [
@@ -14166,7 +14163,7 @@
     "maintenance_5y_thb": 89000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "New model added 26 Dec 2026 · Price 4,999,000 — 2.0 AWD Dynamic SE Plus, plug-in hybrid: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Horsepower 404: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Airbags 6: autospinn.com/2025/06/range-rover-velar-thailand-official-price-and-spec-143789, read 26 Dec 2026 · Warranty 3 yr / 100,000 km: landrover.co.th/ownership/warranty/standard-warranty and the price sheet, read 26 Dec 2026 · Electric range 58 km WLTP: landrover.co.th/range-rover/range-rover-velar/overview, read 26 Dec 2026 · Consumption calculated 33.1 kWh/100km = battery 19.2 kWh / official range 58 km WLTP (not a published consumption figure): https://landrover.co.th/range-rover/range-rover-velar/overview, read 26 Dec 2026 · Specs adas, cargo_l, drivetrain, ground_clearance_mm, isofix, rear_seat_fold_flat: pdfgen.config.rangerover.com/lr/en_xi/l560_k25/4cj1q/ (official configurator sheet, Velar P400e); equipment: landrover.co.th/showroom/range-rover-velar-2026-phev-p400e-petrol-plug-in-electric-hybrid-fuji-white-105787 and autospinn.com/2025/06/range-rover-velar-thailand-official-price-and-spec-143789, read 26 Dec 2026 · Length 4,797 mm: pdfgen.config.rangerover.com/lr/en_xi/l560_k25/4cj1q/ (official configurator sheet, Velar P400e); equipment: landrover.co.th/showroom/range-rover-velar-2026-phev-p400e-petrol-plug-in-electric-hybrid-fuji-white-105787 and autospinn.com/2025/06/range-rover-velar-thailand-official-price-and-spec-143789, read 26 Dec 2026",
+    "source": "New model added 26 Dec 2026 · Price 4,999,000 — 2.0 AWD Dynamic SE Plus, plug-in hybrid: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Horsepower 404: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Airbags 6: autospinn.com/2025/06/range-rover-velar-thailand-official-price-and-spec-143789, read 26 Dec 2026 · Warranty 3 yr / 100,000 km: landrover.co.th/ownership/warranty/standard-warranty and the price sheet, read 26 Dec 2026 · Electric range 58 km WLTP: landrover.co.th/range-rover/range-rover-velar/overview, read 26 Dec 2026 · Consumption calculated 33.1 kWh/100km = battery 19.2 kWh / official range 58 km WLTP (not a published consumption figure): https://landrover.co.th/range-rover/range-rover-velar/overview, read 26 Dec 2026 · Specs adas, cargo_l, drivetrain, ground_clearance_mm, isofix, rear_seat_fold_flat: pdfgen.config.rangerover.com/lr/en_xi/l560_k25/4cj1q/ (official configurator sheet, Velar P400e); equipment: landrover.co.th/showroom/range-rover-velar-2026-phev-p400e-petrol-plug-in-electric-hybrid-fuji-white-105787 and autospinn.com/2025/06/range-rover-velar-thailand-official-price-and-spec-143789, read 26 Dec 2026 · Thai-page check 26 Dec 2026 · Specs rear_ac_vents: zigwheels.co.th/en/new-cars/land-rover/range-rover-velar/specifications (2.0 AWD Dynamic SE), read 26 Dec 2026 · Length: zigwheels.co.th/en/new-cars/land-rover/range-rover-velar/specifications, read 26 Dec 2026",
     "collected_on": "2026-12-26",
     "price_thb_entry": 4999000,
     "estimated": [
@@ -14175,7 +14172,6 @@
       "easy_entry",
       "has_cargo_bed",
       "maintenance_5y_thb",
-      "rear_ac_vents",
       "roof_rails",
       "year"
     ]
@@ -14208,20 +14204,15 @@
     "maintenance_5y_thb": 89000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "New model added 26 Dec 2026. Not yet verified: airbags · Price 8,499,000 — 3.0 AWD SE Plus, plug-in hybrid: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Horsepower 460: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Warranty 3 yr / 100,000 km: landrover.co.th/ownership/warranty/standard-warranty and the price sheet, read 26 Dec 2026 · Electric range 118 km WLTP: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Range-Rover-Sport-TD-Insert-1L4612700000XIEN01P.pdf (official technical data), read 26 Dec 2026 · Consumption calculated 32.4 kWh/100km = battery 38.2 kWh / official range 118 km WLTP (not a published consumption figure): https://landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Range-Rover-Sport-TD-Insert-1L4612700000XIEN01P.pdf (official technical data), read 26 Dec 2026 · Specs cargo_l, drivetrain: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Range-Rover-Sport-TD-Insert-1L4612700000XIEN01P.pdf (official technical data), read 26 Dec 2026 · Length 4,946 mm: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Range-Rover-Sport-TD-Insert-1L4612700000XIEN01P.pdf (official technical data), read 26 Dec 2026",
+    "source": "New model added 26 Dec 2026 · Price 8,499,000 — 3.0 AWD SE Plus, plug-in hybrid: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Horsepower 460: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Warranty 3 yr / 100,000 km: landrover.co.th/ownership/warranty/standard-warranty and the price sheet, read 26 Dec 2026 · Specs cargo_l, drivetrain: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Range-Rover-Sport-TD-Insert-1L4612700000XIEN01P.pdf (official technical data), read 26 Dec 2026 · Thai-page check 26 Dec 2026 · Electric range 118 km WLTP: landrover.co.th/range-rover/27my/range-rover-sport/overview, read 26 Dec 2026 · Consumption calculated 32.4 kWh/100km = battery 38.2 kWh / official range 118 km WLTP (not a published consumption figure): https://landrover.co.th/range-rover/27my/range-rover-sport/overview, read 26 Dec 2026 · Airbags 6: zigwheels.co.th/en/new-cars/land-rover/range-rover-sport/specifications (front, side and curtain; counted from the airbag positions listed), read 26 Dec 2026 · Specs adas, ground_clearance_mm, isofix, rear_ac_vents, rear_seat_fold_flat: zigwheels.co.th/en/new-cars/land-rover/range-rover-sport/specifications and landrover.co.th/showroom/range-rover-sport-2025-phev-p460e-petrol-plug-in-hybrid-giola-green-116793 (Thai stock car), read 26 Dec 2026 · Length: headlightmag.com/2023-05-03-range-rover-sport-thailand/, read 26 Dec 2026 · The official technical data sheet is the one Land Rover Thailand links to: landrover.co.th/wltp/rrs, read 26 Dec 2026",
     "collected_on": "2026-12-26",
     "price_thb_entry": 8499000,
     "estimated": [
-      "adas",
       "compact",
       "doors",
       "easy_entry",
-      "ground_clearance_mm",
       "has_cargo_bed",
-      "isofix",
       "maintenance_5y_thb",
-      "rear_ac_vents",
-      "rear_seat_fold_flat",
       "roof_rails",
       "year"
     ]
@@ -14231,7 +14222,7 @@
     "brand": "Land Rover",
     "model": "Range Rover",
     "brand_group": "euro",
-    "economy": 2.85,
+    "economy": 3.04,
     "economy_unit": "km/kWh",
     "doors": 5,
     "drivetrain": "AWD",
@@ -14254,18 +14245,15 @@
     "maintenance_5y_thb": 89000,
     "year": 2026,
     "photo_is_ai_generated": false,
-    "source": "New model added 26 Dec 2026. Not yet verified: airbags · Price 13,799,000 — 3.0 AWD Autobiography LWB Plus, plug-in hybrid: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Horsepower 460: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Warranty 3 yr / 100,000 km: landrover.co.th/ownership/warranty/standard-warranty and the price sheet, read 26 Dec 2026 · Electric range 109 km WLTP (middle of 102-116): landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Range-Rover-TD-Insert-1L4602700000XIEN01P.pdf (official technical data), read 26 Dec 2026 · Consumption calculated 35.0 kWh/100km = battery 38.2 kWh / official range 109 km WLTP (middle of 102-116) (not a published consumption figure): https://landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Range-Rover-TD-Insert-1L4602700000XIEN01P.pdf (official technical data), read 26 Dec 2026 · Specs cargo_l, drivetrain, ground_clearance_mm: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Range-Rover-TD-Insert-1L4602700000XIEN01P.pdf (official technical data), read 26 Dec 2026 · Length 5,252 mm: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Range-Rover-TD-Insert-1L4602700000XIEN01P.pdf (official technical data), read 26 Dec 2026",
+    "source": "New model added 26 Dec 2026 · Price 13,799,000 — 3.0 AWD Autobiography LWB Plus, plug-in hybrid: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Horsepower 460: cdn-jaguarlandrover.com/system/apio/th/TH_LandRover_PriceSheet.pdf (Land Rover Thailand price sheet, effective 1 Jan 2027), read 26 Dec 2026 · Warranty 3 yr / 100,000 km: landrover.co.th/ownership/warranty/standard-warranty and the price sheet, read 26 Dec 2026 · Specs cargo_l, drivetrain, ground_clearance_mm: landrover.com/content/dam/lrdx/pdfs/xi/wltp/Land-Rover-Range-Rover-TD-Insert-1L4602700000XIEN01P.pdf (official technical data), read 26 Dec 2026 · Thai-page check 26 Dec 2026 · Electric range 116 km WLTP: landrover.co.th/range-rover/27my/range-rover/overview, read 26 Dec 2026 · Consumption calculated 32.9 kWh/100km = battery 38.2 kWh / official range 116 km WLTP (not a published consumption figure): https://landrover.co.th/range-rover/27my/range-rover/overview, read 26 Dec 2026 · Airbags 6: zigwheels.co.th/en/new-cars/land-rover/range-rover/specifications (front, side and curtain; counted from the airbag positions listed); same positions: euroncap.com/en/results/land-rover/range-rover/47130, read 26 Dec 2026 · Specs adas, isofix, rear_ac_vents: landrover.co.th/showroom/undefined-range-rover-2024-phev-p460e-petrol-plug-in-hybrid-santprini-black-76305 (Thai stock car, Autobiography LWB); rear vents: zigwheels.co.th/en/new-cars/land-rover/range-rover/specifications, read 26 Dec 2026 · Length: autolifethailand.tv/official-price-all-new-range-rover-thailand/, read 26 Dec 2026 · The official technical data sheet is the one Land Rover Thailand links to: landrover.co.th/wltp/rr, read 26 Dec 2026",
     "collected_on": "2026-12-26",
     "price_thb_entry": 13799000,
     "estimated": [
-      "adas",
       "compact",
       "doors",
       "easy_entry",
       "has_cargo_bed",
-      "isofix",
       "maintenance_5y_thb",
-      "rear_ac_vents",
       "rear_seat_fold_flat",
       "roof_rails",
       "year"
