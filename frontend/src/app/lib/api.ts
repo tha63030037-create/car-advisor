@@ -11,7 +11,9 @@ export interface PhotoAngles {
   front34: string;
   side: string;
 }
-export interface Photo { file: string; credit?: string | null; angles?: PhotoAngles | null }
+/** Real rear photo, for cars that have no AI 3-angle set. `note` says when it shows another trim of the same body. */
+export interface RearPhoto { file: string; credit?: string | null; note?: string | null }
+export interface Photo { file: string; credit?: string | null; angles?: PhotoAngles | null; rear?: RearPhoto | null }
 
 export interface CrashTest {
   program: string;

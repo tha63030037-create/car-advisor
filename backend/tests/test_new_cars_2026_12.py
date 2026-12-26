@@ -66,3 +66,22 @@ def test_every_shown_car_has_its_photo_and_credit():
 def test_shown_cars_have_unique_ids_and_names():
     assert len({c["id"] for c in CARS_V2}) == len(CARS_V2)
     assert len({c["name"] for c in CARS_V2}) == len(CARS_V2)
+
+
+def test_second_check_values_reach_the_catalogue():
+    """data_update_2026_12f: checked values are used and are no longer listed as unverified."""
+    cars = {c["id"]: c for c in CARS_V2}
+    assert cars[313]["warrantyYears"] == cars[314]["warrantyYears"] == 3
+    assert cars[295]["drivetrain"] == cars[296]["drivetrain"] == "AWD"
+    assert cars[290]["consumption"] == "14.0 km/l" and cars[290]["economy"] == 14.0
+    assert cars[308]["adas"]["aeb"] is False and "adas" not in cars[308]["estimated"]
+    still_open = {c["id"] for c in CARS_V2 if c["id"] >= 282 and "Not yet verified" in c["source"]}
+    assert still_open == {293, 294, 297, 304, 310, 312, 315}
+
+
+def test_rear_photos_exist_and_carry_their_own_credit():
+    rears = [c["photo"]["rear"] for c in CARS_V2 if c["photo"].get("rear")]
+    assert len(rears) == 24
+    for r in rears:
+        assert os.path.exists(os.path.join(PHOTOS, r["file"])), r["file"]
+        assert "Wikimedia Commons" in r["credit"] and "|https://commons.wikimedia.org/" in r["credit"]

@@ -16,6 +16,12 @@ const ANGLE_ITEMS: { key: AngleKey; label: string }[] = [
   { key: "rear", label: "มุมด้านท้าย" },
 ];
 
+// Cars without the AI set can still have two real photos, each with its own credit.
+const REAL_ITEMS: { key: AngleKey; label: string }[] = [
+  { key: "front34", label: "ด้านหน้า" },
+  { key: "rear", label: "ด้านท้าย" },
+];
+
 export function CarGallery({ car }: { car: CarSummary }) {
   const [selectedAngle, setSelectedAngle] = useState<AngleKey>("front34");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -24,27 +30,30 @@ export function CarGallery({ car }: { car: CarSummary }) {
   // colour-swatch picker removed (16 Dec 2026, owner request): the photo is always the main image or an angle
   const angles = car.photo.angles;
   const hasAngles = Boolean(angles?.front34 && angles?.side && angles?.rear);
-  const activeAngleLabel = ANGLE_ITEMS.find((a) => a.key === selectedAngle)?.label ?? "";
+  const rear = hasAngles ? null : car.photo.rear;
+  const multi = hasAngles || Boolean(rear);
+  const items = hasAngles ? ANGLE_ITEMS : REAL_ITEMS;
+  const activeAngleLabel = items.find((a) => a.key === selectedAngle)?.label ?? "";
   const photo = hasAngles && angles
       ? { file: angles[selectedAngle], credit: car.photo.credit }
-      : car.photo;
+      : rear && selectedAngle === "rear" ? rear : car.photo;
   const isStudioAngle = hasAngles;
   const view = modelViews[car.id];
-  const label = isStudioAngle
+  const label = multi
       ? `${car.name} · ${activeAngleLabel}`
       : view?.illustration || car.name;
 
-  const activeAngleIndex = Math.max(0, ANGLE_ITEMS.findIndex((a) => a.key === selectedAngle));
+  const activeAngleIndex = Math.max(0, items.findIndex((a) => a.key === selectedAngle));
   const stepAngle = useCallback((dir: -1 | 1) => {
     setSelectedAngle((cur) => {
-      const idx = ANGLE_ITEMS.findIndex((a) => a.key === cur);
-      const next = (idx + dir + ANGLE_ITEMS.length) % ANGLE_ITEMS.length;
-      return ANGLE_ITEMS[next].key;
+      const idx = items.findIndex((a) => a.key === cur);
+      const next = (idx + dir + items.length) % items.length;
+      return items[next].key;
     });
-  }, []);
+  }, [items]);
 
   useEffect(() => {
-    if (!isStudioAngle) return;
+    if (!multi) return;
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
@@ -53,19 +62,19 @@ export function CarGallery({ car }: { car: CarSummary }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [isStudioAngle, stepAngle]);
+  }, [multi, stepAngle]);
 
   return (
     <figure className="gallery" id="photos">
       <div
         className={`stage-wrap${isStudioAngle ? " studio" : ""}`}
         onTouchStart={(e) => {
-          if (!isStudioAngle || e.touches.length !== 1) return;
+          if (!multi || e.touches.length !== 1) return;
           touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
           swiped.current = false;
         }}
         onTouchEnd={(e) => {
-          if (!isStudioAngle || !touchStart.current || e.changedTouches.length !== 1) return;
+          if (!multi || !touchStart.current || e.changedTouches.length !== 1) return;
           const dx = e.changedTouches[0].clientX - touchStart.current.x;
           const dy = e.changedTouches[0].clientY - touchStart.current.y;
           touchStart.current = null;
@@ -85,12 +94,12 @@ export function CarGallery({ car }: { car: CarSummary }) {
           aria-label="ขยายรูปรถ"
         >
           <CarPhoto key={photo.file} photo={photo} alt={label} priority />
-          {isStudioAngle && (
-            <span className="angle-badge num">{activeAngleIndex + 1}/{ANGLE_ITEMS.length} · {activeAngleLabel}</span>
+          {multi && (
+            <span className="angle-badge num">{activeAngleIndex + 1}/{items.length} · {activeAngleLabel}</span>
           )}
           <span className="zoom">ขยายรูป <span aria-hidden>↗</span></span>
         </button>
-        {isStudioAngle && (
+        {multi && (
           <>
             <button type="button" className="nav-arrow prev" aria-label="มุมก่อนหน้า" onClick={() => stepAngle(-1)}>‹</button>
             <button type="button" className="nav-arrow next" aria-label="มุมถัดไป" onClick={() => stepAngle(1)}>›</button>
@@ -98,9 +107,9 @@ export function CarGallery({ car }: { car: CarSummary }) {
         )}
       </div>
       <figcaption>
-        {hasAngles && angles && (
-          <div className="angle-strip" role="group" aria-label="เลือกมุมมองรถ 3 มุม">
-            {ANGLE_ITEMS.map((item) => {
+        {multi && (
+          <div className={`angle-strip${hasAngles ? "" : " two"}`} role="group" aria-label={`เลือกมุมมองรถ ${items.length} มุม`}>
+            {items.map((item) => {
               const pressed = selectedAngle === item.key;
               return (
                 <button
@@ -111,7 +120,7 @@ export function CarGallery({ car }: { car: CarSummary }) {
                   onClick={() => setSelectedAngle(item.key)}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/cars/${angles[item.key]}`} alt={`${car.name} ${item.label}`} loading="lazy" />
+                  <img src={`/cars/${angles ? angles[item.key] : item.key === "rear" && rear ? rear.file : car.photo.file}`} alt={`${car.name} ${item.label}`} loading="lazy" />
                   <span>{item.label}</span>
                 </button>
               );
@@ -122,7 +131,8 @@ export function CarGallery({ car }: { car: CarSummary }) {
           {view?.illustration && <span className="muted small">{view.illustration}</span>}
           {isStudioAngle
               ? <span className="muted small">ภาพประกอบสร้างด้วย AI · {activeAngleLabel}</span>
-              : <PhotoCredit credit={car.photo.credit} />}
+              : <PhotoCredit credit={photo.credit} />}
+          {rear?.note && selectedAngle === "rear" && <span className="muted small">{rear.note}</span>}
           {view && <a href={view.url} target="_blank" rel="noreferrer" className="link">{view.label} <span aria-hidden>↗</span></a>}
         </div>
       </figcaption>
@@ -133,7 +143,7 @@ export function CarGallery({ car }: { car: CarSummary }) {
           <div className="lightbox-head">
             <strong>{label}</strong>
             <div className="lightbox-acts">
-              {isStudioAngle && (
+              {multi && (
                 <>
                   <button type="button" className="btn btn-s btn-ghost" onClick={() => stepAngle(-1)}>‹ มุมก่อนหน้า</button>
                   <button type="button" className="btn btn-s btn-ghost" onClick={() => stepAngle(1)}>มุมถัดไป ›</button>
@@ -160,6 +170,7 @@ export function CarGallery({ car }: { car: CarSummary }) {
         .nav-arrow.prev { left: 10px; }
         .nav-arrow.next { right: 10px; }
         .angle-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+        .angle-strip.two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 420px; }
         .angle-thumb { display: grid; gap: 4px; padding: 6px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink-2); font: inherit; font-size: 12px; font-weight: 600; text-align: center; cursor: pointer; }
         .angle-thumb img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 8px; background: #E3E2DF; display: block; }
         .angle-thumb:hover { border-color: var(--accent); }
