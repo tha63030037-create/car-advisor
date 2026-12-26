@@ -67,7 +67,7 @@ export default function Cars() {
   return (
     <div className="wrap page cars">
       <h1 className="page-title">รถทั้งหมด</h1>
-      <p className="page-lede">รถ {cars ? cars.length : "–"} รุ่นที่ยังขายในไทย ราคาขายปกติของรุ่นเริ่มต้น กดที่รถเพื่อดูภาพ 3 มุม ค่าใช้จ่ายต่อปี ความปลอดภัย และคำถามที่ควรถามโชว์รูม (ภาพรถเป็นภาพประกอบสร้างด้วย AI)</p>
+      <p className="page-lede">รถ {cars ? cars.length : "–"} รุ่นที่ยังขายในไทย ราคาขายปกติของรุ่นเริ่มต้น กดที่รถเพื่อดูภาพ 3 มุม ค่าใช้จ่ายต่อปี ความปลอดภัย และคำถามที่ควรถามโชว์รูม (ภาพ 3 มุมเป็นภาพประกอบสร้างด้วย AI)</p>
 
       <div className="presets" role="group" aria-label="ตัวกรองด่วนยอดนิยม">
         <button type="button" className={`preset ${fuel === "ev" ? "on" : ""}`} aria-pressed={fuel === "ev"} onClick={() => setFuel(fuel === "ev" ? null : "ev")}><Icon name="bolt" size={18} /> EV ไฟฟ้าล้วน</button>

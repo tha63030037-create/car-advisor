@@ -21,7 +21,7 @@ export function SiteHeader() {
     <header className="sh">
       <div className="sh-bar">
         <div className="wrap sh-bar-in">
-          <span>ฟรี ไม่ต้องสมัครสมาชิก · ข้อมูลรถ 263 รุ่นที่ขายในไทย · เห็นที่มาของทุกคะแนน</span>
+          <span>ฟรี ไม่ต้องสมัครสมาชิก · ข้อมูลรถ 297 รุ่นที่ขายในไทย · เห็นที่มาของทุกคะแนน</span>
           <Link href="/how-it-works">ระบบคิดยังไง →</Link>
         </div>
       </div>
@@ -83,7 +83,7 @@ export function SiteFooter() {
             <h3>เริ่มใช้งาน</h3>
             <Link href="/advisor">ตอบ 5 ข้อ หาคันที่ใช่</Link>
             <Link href="/compare">เทียบรถ 3 มุมพร้อมกัน</Link>
-            <Link href="/cars">รถทั้งหมด 263 รุ่น</Link>
+            <Link href="/cars">รถทั้งหมด 297 รุ่น</Link>
             <Link href="/chat">💬 ถามน้องรูม AI (เต็มจอ)</Link>
           </div>
           <div>

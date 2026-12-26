@@ -541,7 +541,7 @@ export default function Advisor() {
         <section className="stage-1">
           <header className="s1-hero">
             <span className="s1-kicker">🎯 KUI CAR · ขั้นตอนที่ 1 จาก 4</span>
-            <h1>ตอบ 5 ข้อสั้นๆ เพื่อหารถที่ใช่จาก {cars ? cars.length : 263} รุ่น</h1>
+            <h1>ตอบ 5 ข้อสั้นๆ เพื่อหารถที่ใช่จาก {cars ? cars.length : 297} รุ่น</h1>
             <p>
               ระบบคำนวณคะแนนแบบโปร่งใสจากสเปกและงบจริง แล้วให้ AI อธิบายอันดับให้ — หากอยากคุยปรึกษาอิสระก่อน กด{" "}
               <Link href="/chat">💬 ถามน้องรูม AI (ตัวเสริม)</Link>
@@ -626,7 +626,7 @@ export default function Advisor() {
           </div>
 
           {err && <div className="alert">{err} <button type="button" className="btn" onClick={() => setRetryN((n) => n + 1)}>ลองอีกครั้ง</button></div>}
-          {!data && !err && <div className="matching">กำลังคัดกรองและจัดอันดับจาก 263 รุ่นในไทย…</div>}
+          {!data && !err && <div className="matching">กำลังคัดกรองและจัดอันดับจาก 297 รุ่นในไทย…</div>}
 
           {data && (
             <>

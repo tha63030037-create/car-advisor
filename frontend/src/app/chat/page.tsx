@@ -98,7 +98,7 @@ export default function ChatPage() {
           <img src="/mascot/room-avatar.png" alt="น้องรูม" className="ch-av" />
           <div className="ch-title">
             <b>คุยกับน้องรูม (VROOMI) · เพื่อนซี้คุยเรื่องรถ</b>
-            <span>{busy ? "กำลังค้นข้อมูลจาก 263 รุ่น…" : "คุยเล่น ปรึกษาเรื่องรถ เช็กราคา ผลชน และเสียง Pantip"}</span>
+            <span>{busy ? "กำลังค้นข้อมูลจาก 297 รุ่น…" : "คุยเล่น ปรึกษาเรื่องรถ เช็กราคา ผลชน และเสียง Pantip"}</span>
           </div>
           <div className="ch-acts">
             <Link href="/advisor" className="ch-main-btn">🎯 ตอบ 5 ข้อแนะนำรถ</Link>

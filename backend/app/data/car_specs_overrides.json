@@ -2012,5 +2012,596 @@
     "isofix": true,
     "doors": 4,
     "source": "Price 769,000 (checked 16 Dec 2026): mgcars.com/th (official, read 16 Dec 2026): NEW MG EXTENDER DC from 769,000; DC D GRAND MT 769,000 per 9carthai.com/mg-price (15 Dec 2026) · Price 769,000 (checked 16 Dec 2026): mgcars.com/th (official, read 16 Dec 2026): NEW MG EXTENDER DC from 769,000; DC D GRAND MT 769,000 per 9carthai.com/mg-price (15 Dec 2026) · Price 769,000 (checked 16 Dec 2026): mgcars.com/th (official, read 16 Dec 2026): NEW MG EXTENDER DC from 769,000; DC D GRAND MT 769,000 per 9carthai.com/mg-price (15 Dec 2026) · MG Thailand 2026 official price (MG Extender Double Cab) · isofix/doors checked 14 Dec 2026: ex-prod.mgcars.com/th/mg-models/new-mg-extender-dc/spec"
+  },
+  "282": {
+    "price_thb_entry": 499000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026 · Price 499,000 — Life/Style 39.8 kWh, launch price (regular 549,000): headlightmag.com/official-price-leapmotor-b03x/, read 26 Dec 2026 · Horsepower 177: headlightmag.com/official-price-leapmotor-b03x/, read 26 Dec 2026 · Airbags 7: headlightmag.com/official-price-leapmotor-b03x/, read 26 Dec 2026 · Warranty 8 yr / 150,000 km: headlightmag.com/official-price-leapmotor-b03x/, read 26 Dec 2026 · EV range 340 km NEDC: headlightmag.com/official-price-leapmotor-b03x/, read 26 Dec 2026 · Consumption calculated 11.7 kWh/100km = battery 39.8 kWh / official range 340 km NEDC (not a published consumption figure): https://headlightmag.com/official-price-leapmotor-b03x/, read 26 Dec 2026 · Specs adas, cargo_l, drivetrain, isofix, rear_seat_fold_flat, roof_rails: 9carthai.com/new-leapmotor-b03x-price/, read 26 Dec 2026 · Length 4,270 mm: 9carthai.com/new-leapmotor-b03x-price/, read 26 Dec 2026",
+    "drivetrain": "2WD",
+    "cargo_l": 407,
+    "isofix": true,
+    "roof_rails": true,
+    "rear_seat_fold_flat": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": false
+    },
+    "economy": 8.54,
+    "economy_unit": "km/kWh",
+    "ev_range_km": 340,
+    "estimated": []
+  },
+  "283": {
+    "price_thb_entry": 1449000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: airbags · Price 1,449,000 — Premium: headlightmag.com/official-price-smart-hashtag-1/, read 26 Dec 2026 · Horsepower 272: car250.com/smart1-2026-111.html, read 26 Dec 2026 · Warranty 4 yr / 100,000 km: headlightmag.com/official-price-smart-hashtag-1/, read 26 Dec 2026 · EV range 440 km WLTP: car250.com/smart1-2026-111.html, read 26 Dec 2026 · Consumption calculated 15.0 kWh/100km = battery 66 kWh / official range 440 km WLTP (not a published consumption figure): https://car250.com/smart1-2026-111.html, read 26 Dec 2026 · Specs cargo_l, drivetrain, ground_clearance_mm, rear_ac_vents, rear_seat_fold_flat, roof_rails: car250.com/smart1-2026-111.html, read 26 Dec 2026 · Length 4,270 mm: car250.com/smart1-2026-111.html, read 26 Dec 2026",
+    "drivetrain": "2WD",
+    "ground_clearance_mm": 182,
+    "cargo_l": 313,
+    "rear_ac_vents": true,
+    "roof_rails": true,
+    "rear_seat_fold_flat": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": true
+    },
+    "economy": 6.67,
+    "economy_unit": "km/kWh",
+    "ev_range_km": 440,
+    "estimated": [
+      "adas"
+    ]
+  },
+  "284": {
+    "price_thb_entry": 1549000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: airbags, warranty · Price 1,549,000 — Premium: autolifethailand.tv/official-price-smart-3-ev-bev-suv-coupe-thailand-thonburi-mercedes-benz/ (20 Oct 2026), read 26 Dec 2026 · Horsepower 272: car250.com/smart-3-premium-sport-coupe-suv.html, read 26 Dec 2026 · EV range 455 km WLTP: car250.com/smart-3-premium-sport-coupe-suv.html, read 26 Dec 2026 · Consumption calculated 14.5 kWh/100km = battery 66 kWh / official range 455 km WLTP (not a published consumption figure): https://car250.com/smart-3-premium-sport-coupe-suv.html, read 26 Dec 2026 · Specs adas, cargo_l, drivetrain, ground_clearance_mm, isofix, rear_ac_vents, rear_seat_fold_flat: car250.com/smart-3-premium-sport-coupe-suv.html (12 parking sensors: price page), read 26 Dec 2026 · Length 4,400 mm: car250.com/smart-3-premium-sport-coupe-suv.html (12 parking sensors: price page), read 26 Dec 2026",
+    "drivetrain": "2WD",
+    "ground_clearance_mm": 160,
+    "cargo_l": 370,
+    "rear_ac_vents": true,
+    "isofix": true,
+    "rear_seat_fold_flat": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": true
+    },
+    "economy": 6.89,
+    "economy_unit": "km/kWh",
+    "ev_range_km": 455,
+    "estimated": []
+  },
+  "285": {
+    "price_thb_entry": 1749000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: airbags, warranty · Price 1,749,000 — Premium: autolifethailand.tv/official-price-smart-5-ev-bev-suv-boxy-thailand-thonburi-mercedes-benz/, read 26 Dec 2026 · Horsepower 363: car250.com/smart-5-premium-suv.html, read 26 Dec 2026 · EV range 590 km WLTP: car250.com/smart-5-premium-suv.html, read 26 Dec 2026 · Consumption calculated 16.9 kWh/100km = battery 100 kWh / official range 590 km WLTP (not a published consumption figure): https://car250.com/smart-5-premium-suv.html, read 26 Dec 2026 · Specs adas, cargo_l, drivetrain, ground_clearance_mm, isofix, rear_ac_vents, rear_seat_fold_flat, roof_rails: car250.com/smart-5-premium-suv.html (12 parking sensors: price page), read 26 Dec 2026 · Length 4,695 mm: car250.com/smart-5-premium-suv.html (12 parking sensors: price page), read 26 Dec 2026",
+    "drivetrain": "2WD",
+    "ground_clearance_mm": 197,
+    "cargo_l": 630,
+    "rear_ac_vents": true,
+    "isofix": true,
+    "roof_rails": true,
+    "rear_seat_fold_flat": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": true
+    },
+    "economy": 5.9,
+    "economy_unit": "km/kWh",
+    "ev_range_km": 590,
+    "estimated": []
+  },
+  "286": {
+    "price_thb_entry": 1199000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026 · Price 1,199,000 — Long Range Plus: bangkokmotorhaus.com/news/new-cars/xpeng-l05-thailand-price-1199000/, read 26 Dec 2026 · Horsepower 249: headlightmag.com/official-price-xpeng-l05/, read 26 Dec 2026 · Airbags 7: headlightmag.com/official-price-xpeng-l05/, read 26 Dec 2026 · Warranty 5 yr / 120,000 km: bangkokmotorhaus.com/news/new-cars/xpeng-l05-thailand-price-1199000/, read 26 Dec 2026 · EV range 550 km NEDC: headlightmag.com/official-price-xpeng-l05/, read 26 Dec 2026 · Consumption calculated 12.9 kWh/100km = battery 71.1 kWh / official range 550 km NEDC (not a published consumption figure): https://headlightmag.com/official-price-xpeng-l05/, read 26 Dec 2026 · Specs cargo_l, drivetrain, ground_clearance_mm, isofix, rear_ac_vents, rear_seat_fold_flat: headlightmag.com/official-price-xpeng-l05/ (boot 702 L: price page), read 26 Dec 2026 · Length 4,870 mm: headlightmag.com/official-price-xpeng-l05/ (boot 702 L: price page), read 26 Dec 2026",
+    "drivetrain": "2WD",
+    "ground_clearance_mm": 148,
+    "cargo_l": 702,
+    "rear_ac_vents": true,
+    "isofix": true,
+    "rear_seat_fold_flat": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": true
+    },
+    "economy": 7.74,
+    "economy_unit": "km/kWh",
+    "ev_range_km": 550,
+    "estimated": [
+      "adas"
+    ]
+  },
+  "287": {
+    "price_thb_entry": 1199000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026 · Price 1,199,000 — 2.4 6AT 2WD: headlightmag.com/official-price-mitsubishi-pajero-sport-prime-my2026/ (25 Nov 2026), read 26 Dec 2026 · Horsepower 184: headlightmag.com/official-price-mitsubishi-pajero-sport-prime-my2026/, read 26 Dec 2026 · Airbags 7: headlightmag.com/official-price-mitsubishi-pajero-sport-prime-my2026/, read 26 Dec 2026 · Warranty 5 yr / 100,000 km: headlightmag.com/official-price-mitsubishi-pajero-sport-prime-my2026/, read 26 Dec 2026 · Consumption 15.2 km/l: mitsubishi-motors.co.th/en/cars/pajero-sport/models/prime, read 26 Dec 2026 · Specs drivetrain, isofix, rear_ac_vents, rear_seat_fold_flat, roof_rails: headlightmag.com/official-price-mitsubishi-pajero-sport-prime-my2026/, read 26 Dec 2026",
+    "drivetrain": "2WD",
+    "rear_ac_vents": true,
+    "isofix": true,
+    "roof_rails": true,
+    "rear_seat_fold_flat": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": false,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": true
+    },
+    "economy": 15.2,
+    "economy_unit": "km/l",
+    "estimated": [
+      "adas"
+    ]
+  },
+  "288": {
+    "price_thb_entry": 899000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026 · Price 899,000 — price given at Motor Expo 2026: pptvhd36.com/automotive/news/288133, read 26 Dec 2026 · Horsepower 214: autolifethailand.tv/official-price-hongqi-ehs4-suv-thailand/, read 26 Dec 2026 · Airbags 7: pptvhd36.com/automotive/news/288133, read 26 Dec 2026 · Warranty 5 yr / 150,000 km: pptvhd36.com/automotive/news/288133, read 26 Dec 2026 · EV range 570 km NEDC: pptvhd36.com/automotive/news/288133, read 26 Dec 2026 · Consumption calculated 12.1 kWh/100km = battery 68.7 kWh / official range 570 km NEDC (not a published consumption figure): https://pptvhd36.com/automotive/news/288133, read 26 Dec 2026 · Specs cargo_l, drivetrain, ground_clearance_mm, isofix, rear_ac_vents, rear_seat_fold_flat: autolifethailand.tv/official-price-hongqi-ehs4-suv-thailand/, read 26 Dec 2026 · Length 4,540 mm: autolifethailand.tv/official-price-hongqi-ehs4-suv-thailand/, read 26 Dec 2026",
+    "drivetrain": "2WD",
+    "ground_clearance_mm": 170,
+    "cargo_l": 460,
+    "rear_ac_vents": true,
+    "isofix": true,
+    "rear_seat_fold_flat": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": true
+    },
+    "economy": 8.3,
+    "economy_unit": "km/kWh",
+    "ev_range_km": 570,
+    "estimated": [
+      "adas"
+    ]
+  },
+  "289": {
+    "price_thb_entry": 2590000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: airbags, warranty · Price 2,590,000 — BEV Prime AWD: autolifethailand.tv/official-price-voyah-dream-mpv-ev-2026/, read 26 Dec 2026 · Horsepower 637: autolifethailand.tv/official-price-voyah-dream-mpv-ev-2026/, read 26 Dec 2026 · EV range 540 km NEDC: car250.com/voyah-dream-bev.html, read 26 Dec 2026 · Consumption calculated 18.2 kWh/100km = battery 98.1 kWh / official range 540 km NEDC (not a published consumption figure): https://car250.com/voyah-dream-bev.html, read 26 Dec 2026 · Specs drivetrain, ground_clearance_mm, isofix: car250.com/voyah-dream-bev.html, read 26 Dec 2026 · Length 5,325 mm: car250.com/voyah-dream-bev.html, read 26 Dec 2026",
+    "drivetrain": "AWD",
+    "ground_clearance_mm": 133,
+    "isofix": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": true
+    },
+    "economy": 5.5,
+    "economy_unit": "km/kWh",
+    "ev_range_km": 540,
+    "estimated": [
+      "adas"
+    ]
+  },
+  "290": {
+    "price_thb_entry": 1399000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: airbags, consumption · Price 1,399,000 — 2.4T PRO 2WD: car250.com/new-tank-500-3-0t-diesel-2026-08.html (21 Aug 2026), read 26 Dec 2026 · Horsepower 184: car250.com/gwm-tank-500-09.html, read 26 Dec 2026 · Warranty 5 yr / 150,000 km: car250.com/gwm-tank-500-09.html, read 26 Dec 2026 · Specs cargo_l, drivetrain, rear_ac_vents, roof_rails: car250.com/gwm-tank-500-09.html, read 26 Dec 2026 · Length 4,886 mm: car250.com/gwm-tank-500-09.html, read 26 Dec 2026",
+    "drivetrain": "2WD",
+    "cargo_l": 795,
+    "rear_ac_vents": true,
+    "roof_rails": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": true
+    },
+    "economy": 13.0,
+    "economy_unit": "km/l",
+    "estimated": [
+      "adas",
+      "economy"
+    ]
+  },
+  "291": {
+    "price_thb_entry": 1049000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026 · Price 1,049,000 — PHEV PRO, plug-in hybrid, regular price: 9carthai.com/haval-price/ (15 Jun 2026), read 26 Dec 2026 · Horsepower 326: car250.com/new-haval-h6-2025-th-111.html, read 26 Dec 2026 · Airbags 6: car250.com/new-haval-h6-2025-th-111.html, read 26 Dec 2026 · Warranty 5 yr / 150,000 km: car250.com/new-haval-h6-2025-th-111.html, read 26 Dec 2026 · Electric range 150 km NEDC: car250.com/new-haval-h6-2025-th-111.html, read 26 Dec 2026 · Consumption calculated 18.4 kWh/100km = battery 27.54 kWh / official range 150 km NEDC (not a published consumption figure): https://car250.com/new-haval-h6-2025-th-111.html, read 26 Dec 2026 · Specs ground_clearance_mm: car250.com/new-haval-h6-2025-th-111.html, read 26 Dec 2026 · Length 4,703 mm: car250.com/new-haval-h6-2025-th-111.html, read 26 Dec 2026",
+    "ground_clearance_mm": 170,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": true
+    },
+    "economy": 5.45,
+    "economy_unit": "km/kWh",
+    "estimated": [
+      "adas"
+    ]
+  },
+  "292": {
+    "price_thb_entry": 2499000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026 · Price 2,499,000 — Premium 7-seat, regular price: headlightmag.com/special-price-kia-carnival-hev-october-2026/, read 26 Dec 2026 · Horsepower 245: car250.com/kia-carnival-hev-hybrid-th.html, read 26 Dec 2026 · Airbags 8: headlightmag.com/special-price-kia-carnival-hev-october-2026/, read 26 Dec 2026 · Warranty 7 yr / 150,000 km: headlightmag.com/special-price-kia-carnival-hev-october-2026/, read 26 Dec 2026 · Consumption 15.9 km/l: car250.com/kia-carnival-hev-hybrid-th.html, read 26 Dec 2026 · Specs adas, ground_clearance_mm, isofix, rear_ac_vents, rear_seat_fold_flat, roof_rails: car250.com/kia-carnival-hev-hybrid-th.html, read 26 Dec 2026 · Length 5,155 mm: car250.com/kia-carnival-hev-hybrid-th.html, read 26 Dec 2026",
+    "ground_clearance_mm": 172,
+    "rear_ac_vents": true,
+    "isofix": true,
+    "roof_rails": true,
+    "rear_seat_fold_flat": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": true
+    },
+    "economy": 15.9,
+    "economy_unit": "km/l",
+    "estimated": []
+  },
+  "293": {
+    "price_thb_entry": 4890000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: airbags · Price 4,890,000 — 600: autolifethailand.tv/official-price-lotus-emeya-my26-ev-bev/, read 26 Dec 2026 · Horsepower 603: headlightmag.com/?p=310635, read 26 Dec 2026 · Warranty 5 yr / 160,000 km: autolifethailand.tv/official-price-lotus-emeya-my26-ev-bev/, read 26 Dec 2026 · EV range 610 km WLTP: autolifethailand.tv/official-price-lotus-emeya-my26-ev-bev/, read 26 Dec 2026 · Consumption calculated 16.7 kWh/100km = battery 102 kWh / official range 610 km WLTP (not a published consumption figure): https://autolifethailand.tv/official-price-lotus-emeya-my26-ev-bev/, read 26 Dec 2026 · Specs cargo_l, drivetrain, ground_clearance_mm: headlightmag.com/?p=310635, read 26 Dec 2026 · Length 5,139 mm: headlightmag.com/?p=310635, read 26 Dec 2026",
+    "drivetrain": "AWD",
+    "ground_clearance_mm": 141,
+    "cargo_l": 509,
+    "economy": 5.98,
+    "economy_unit": "km/kWh",
+    "ev_range_km": 610,
+    "estimated": []
+  },
+  "294": {
+    "price_thb_entry": 5290000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: airbags · Price 5,290,000 — 600: autolifethailand.tv/official-price-lotus-eletre-my26-ev-bev/, read 26 Dec 2026 · Horsepower 603: autoinfo.co.th/online/568841, read 26 Dec 2026 · Warranty 5 yr / 160,000 km: autolifethailand.tv/official-price-lotus-eletre-my26-ev-bev/, read 26 Dec 2026 · EV range 600 km WLTP: autolifethailand.tv/official-price-lotus-eletre-my26-ev-bev/, read 26 Dec 2026 · Consumption calculated 17.0 kWh/100km = battery 102 kWh / official range 600 km WLTP (not a published consumption figure): https://autolifethailand.tv/official-price-lotus-eletre-my26-ev-bev/, read 26 Dec 2026 · Specs cargo_l, drivetrain, rear_seat_fold_flat: autolifethailand.tv/official-price-lotus-eletre-my26-ev-bev/, read 26 Dec 2026 · Length 5,103 mm: autolifethailand.tv/official-price-lotus-eletre-my26-ev-bev/, read 26 Dec 2026",
+    "drivetrain": "AWD",
+    "cargo_l": 610,
+    "rear_seat_fold_flat": true,
+    "economy": 5.88,
+    "economy_unit": "km/kWh",
+    "ev_range_km": 600,
+    "estimated": []
+  },
+  "295": {
+    "price_thb_entry": 7590000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: airbags, warranty, consumption · Price 7,590,000 — plug-in hybrid: porsche.com/pap/_thailand_/models/cayenne/cayenne-models/cayenne-e-hybrid (official), read 26 Dec 2026 · Horsepower 470: porsche.com/pap/_thailand_/models/cayenne/cayenne-models/cayenne-e-hybrid, read 26 Dec 2026 · Specs cargo_l, rear_seat_fold_flat: porsche.com/pap/_thailand_/models/cayenne/cayenne-models/cayenne-e-hybrid, read 26 Dec 2026 · Length 4,930 mm: porsche.com/pap/_thailand_/models/cayenne/cayenne-models/cayenne-e-hybrid, read 26 Dec 2026",
+    "cargo_l": 545,
+    "rear_seat_fold_flat": true,
+    "economy": 3.3,
+    "economy_unit": "km/kWh",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "296": {
+    "price_thb_entry": 8790000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: airbags, warranty, consumption · Price 8,790,000 — plug-in hybrid: porsche.com/pap/_thailand_/models/panamera/panamera-models/panamera-4-e-hybrid/ (official), read 26 Dec 2026 · Horsepower 470: porsche.com/pap/_thailand_/models/panamera/panamera-models/panamera-4-e-hybrid/, read 26 Dec 2026 · Specs cargo_l: porsche.com/pap/_thailand_/models/panamera/panamera-models/panamera-4-e-hybrid/, read 26 Dec 2026 · Length 5,052 mm: porsche.com/pap/_thailand_/models/panamera/panamera-models/panamera-4-e-hybrid/, read 26 Dec 2026",
+    "cargo_l": 430,
+    "economy": 3.7,
+    "economy_unit": "km/kWh",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "297": {
+    "price_thb_entry": 3490000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: airbags · Price 3,490,000 — 4MATIC, built in Thailand: 9carthai.com/mercedes-benz-price/ (updated 10 Dec 2026), read 26 Dec 2026 · Horsepower 421: headlightmag.com/official-price-mercedes-benz-glc-electric/, read 26 Dec 2026 · Warranty 3 yr / unlimited km: autolifethailand.tv/official-price-mercedes-benz-glc-ev-suv-thailand/, read 26 Dec 2026 · EV range 616 km WLTP: headlightmag.com/official-price-mercedes-benz-glc-electric/, read 26 Dec 2026 · Consumption calculated 13.8 kWh/100km = battery 85 kWh / official range 616 km WLTP (not a published consumption figure): https://headlightmag.com/official-price-mercedes-benz-glc-electric/, read 26 Dec 2026 · Specs cargo_l, drivetrain, rear_ac_vents, rear_seat_fold_flat: autolifethailand.tv/official-price-mercedes-benz-glc-ev-suv-thailand/, read 26 Dec 2026 · Length 4,845 mm: autolifethailand.tv/official-price-mercedes-benz-glc-ev-suv-thailand/, read 26 Dec 2026",
+    "drivetrain": "AWD",
+    "cargo_l": 570,
+    "rear_ac_vents": true,
+    "rear_seat_fold_flat": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": true
+    },
+    "economy": 7.25,
+    "economy_unit": "km/kWh",
+    "ev_range_km": 616,
+    "estimated": [
+      "adas"
+    ]
+  },
+  "298": {
+    "price_thb_entry": 2890000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: warranty · Price 2,890,000 — plug-in hybrid, regular price: 9carthai.com/mercedes-benz-price/ (updated 10 Dec 2026), read 26 Dec 2026 · Horsepower 313: autolifethailand.tv/official-discount-price-mercedes-benz-c-350-e-plug-in-hybrid-motor-expo-2026/, read 26 Dec 2026 · Airbags 9: autolifethailand.tv/official-discount-price-mercedes-benz-c-350-e-plug-in-hybrid-motor-expo-2026/, read 26 Dec 2026 · Electric range 100 km WLTP: autolifethailand.tv/official-discount-price-mercedes-benz-c-350-e-plug-in-hybrid-motor-expo-2026/, read 26 Dec 2026 · Consumption calculated 25.4 kWh/100km = battery 25.4 kWh / official range 100 km WLTP (not a published consumption figure): https://autolifethailand.tv/official-discount-price-mercedes-benz-c-350-e-plug-in-hybrid-motor-expo-2026/, read 26 Dec 2026 · Specs cargo_l, drivetrain: autolifethailand.tv/official-discount-price-mercedes-benz-c-350-e-plug-in-hybrid-motor-expo-2026/, read 26 Dec 2026 · Length 4,793 mm: autolifethailand.tv/official-discount-price-mercedes-benz-c-350-e-plug-in-hybrid-motor-expo-2026/, read 26 Dec 2026",
+    "drivetrain": "2WD",
+    "cargo_l": 315,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": false
+    },
+    "economy": 3.94,
+    "economy_unit": "km/kWh",
+    "estimated": [
+      "adas"
+    ]
+  },
+  "299": {
+    "price_thb_entry": 3650000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026 · Price 3,650,000 — Exclusive, plug-in hybrid: 9carthai.com/mercedes-benz-price/ (updated 10 Dec 2026), read 26 Dec 2026 · Horsepower 313: headlightmag.com/2024-03-26-official-price-mercedes-benz-e-class-214/, read 26 Dec 2026 · Airbags 9: headlightmag.com/2024-03-26-official-price-mercedes-benz-e-class-214/, read 26 Dec 2026 · Warranty 3 yr / unlimited km: headlightmag.com/2024-03-26-official-price-mercedes-benz-e-class-214/, read 26 Dec 2026 · Electric range 115 km WLTP: autolifethailand.tv/official-price-mercedes-benz-e350e-exclusive/, read 26 Dec 2026 · Consumption calculated 22.1 kWh/100km = battery 25.4 kWh / official range 115 km WLTP (not a published consumption figure): https://autolifethailand.tv/official-price-mercedes-benz-e350e-exclusive/, read 26 Dec 2026 · Specs adas, cargo_l, drivetrain: headlightmag.com/2024-03-26-official-price-mercedes-benz-e-class-214/, read 26 Dec 2026 · Length 4,950 mm: headlightmag.com/2024-03-26-official-price-mercedes-benz-e-class-214/, read 26 Dec 2026",
+    "drivetrain": "2WD",
+    "cargo_l": 370,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": true
+    },
+    "economy": 4.53,
+    "economy_unit": "km/kWh",
+    "estimated": []
+  },
+  "300": {
+    "price_thb_entry": 3690000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: warranty · Price 3,690,000 — 4MATIC, plug-in hybrid: 9carthai.com/mercedes-benz-price/ (updated 10 Dec 2026), read 26 Dec 2026 · Horsepower 313: autolifethailand.tv/official-price-mercedes-benz-glc-350-e-4matic-x254/, read 26 Dec 2026 · Airbags 9: autolifethailand.tv/official-price-mercedes-benz-glc-350-e-4matic-x254/, read 26 Dec 2026 · Electric range 120 km WLTP: autolifethailand.tv/official-price-mercedes-benz-glc-350-e-4matic-x254/, read 26 Dec 2026 · Consumption calculated 26.0 kWh/100km = battery 31.2 kWh / official range 120 km WLTP (not a published consumption figure): https://autolifethailand.tv/official-price-mercedes-benz-glc-350-e-4matic-x254/, read 26 Dec 2026 · Specs cargo_l, drivetrain, ground_clearance_mm, rear_seat_fold_flat: autolifethailand.tv/official-price-mercedes-benz-glc-350-e-4matic-x254/, read 26 Dec 2026 · Length 4,716 mm: autolifethailand.tv/official-price-mercedes-benz-glc-350-e-4matic-x254/, read 26 Dec 2026",
+    "drivetrain": "AWD",
+    "ground_clearance_mm": 145,
+    "cargo_l": 470,
+    "rear_seat_fold_flat": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": true
+    },
+    "economy": 3.85,
+    "economy_unit": "km/kWh",
+    "estimated": [
+      "adas"
+    ]
+  },
+  "301": {
+    "price_thb_entry": 2879000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: airbags, consumption · Price 2,879,000 — M Sport, plug-in hybrid: bmw.co.th/en/topics/price-list.html (official suggested retail price without BSI, valid to 31 Dec 2026), read 26 Dec 2026 · Horsepower 292: bmw.co.th/content/dam/bmw/marketTH/common/Brochure/2025/3-20250625-01_EN.pdf.asset.1763550156076.pdf, read 26 Dec 2026 · Warranty 3 yr / unlimited km: bmw.co.th/en/topics/price-list.html (official suggested retail price without BSI, valid to 31 Dec 2026), read 26 Dec 2026 · Specs cargo_l, drivetrain, isofix: bmw.co.th/content/dam/bmw/marketTH/common/Brochure/2025/3-20250625-01_EN.pdf.asset.1763550156076.pdf, read 26 Dec 2026 · Length 4,713 mm: bmw.co.th/content/dam/bmw/marketTH/common/Brochure/2025/3-20250625-01_EN.pdf.asset.1763550156076.pdf, read 26 Dec 2026",
+    "drivetrain": "2WD",
+    "cargo_l": 375,
+    "isofix": true,
+    "economy": 4.5,
+    "economy_unit": "km/kWh",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "302": {
+    "price_thb_entry": 3879000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: airbags · Price 3,879,000 — xDrive: bmw.co.th/en/topics/price-list.html (official suggested retail price without BSI, valid to 31 Dec 2026), read 26 Dec 2026 · Horsepower 387: bmw.co.th/content/dam/bmw/marketTH/common/Brochure/2025/3-20250625-01_EN.pdf.asset.1763550156076.pdf, read 26 Dec 2026 · Warranty 3 yr / unlimited km: bmw.co.th/en/topics/price-list.html (official suggested retail price without BSI, valid to 31 Dec 2026), read 26 Dec 2026 · Consumption 13.3 km/l: bmw.co.th/content/dam/bmw/marketTH/common/Brochure/2025/3-20250625-01_EN.pdf.asset.1763550156076.pdf, read 26 Dec 2026 · Specs cargo_l, drivetrain, isofix: bmw.co.th/content/dam/bmw/marketTH/common/Brochure/2025/3-20250625-01_EN.pdf.asset.1763550156076.pdf, read 26 Dec 2026 · Length 4,714 mm: bmw.co.th/content/dam/bmw/marketTH/common/Brochure/2025/3-20250625-01_EN.pdf.asset.1763550156076.pdf, read 26 Dec 2026",
+    "drivetrain": "AWD",
+    "cargo_l": 480,
+    "isofix": true,
+    "economy": 13.3,
+    "economy_unit": "km/l",
+    "estimated": []
+  },
+  "303": {
+    "price_thb_entry": 3609000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: consumption · Price 3,609,000 — M Sport: bmw.co.th/en/topics/price-list.html (official suggested retail price without BSI, valid to 31 Dec 2026), read 26 Dec 2026 · Horsepower 197: headlightmag.com/2024-02-27-official-price-bmw-520d-m-sport-g60/, read 26 Dec 2026 · Airbags 7: headlightmag.com/2024-02-27-official-price-bmw-520d-m-sport-g60/, read 26 Dec 2026 · Warranty 3 yr / unlimited km: bmw.co.th/en/topics/price-list.html (official suggested retail price without BSI, valid to 31 Dec 2026), read 26 Dec 2026 · Specs cargo_l, drivetrain: headlightmag.com/2024-02-27-official-price-bmw-520d-m-sport-g60/, read 26 Dec 2026 · Length 5,060 mm: headlightmag.com/2024-02-27-official-price-bmw-520d-m-sport-g60/, read 26 Dec 2026",
+    "drivetrain": "2WD",
+    "cargo_l": 520,
+    "economy": 18.0,
+    "economy_unit": "km/l",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "304": {
+    "price_thb_entry": 4379000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: airbags · Price 4,379,000 — M Sport: bmw.co.th/en/topics/price-list.html (official suggested retail price without BSI, valid to 31 Dec 2026), read 26 Dec 2026 · Horsepower 258: bmw.co.th/content/dam/bmw/marketTH/common/Brochure/2024/4-20241113-02_EN.pdf.asset.1739511118774.pdf, read 26 Dec 2026 · Warranty 3 yr / unlimited km: bmw.co.th/en/topics/price-list.html (official suggested retail price without BSI, valid to 31 Dec 2026), read 26 Dec 2026 · Consumption 16.1 km/l: bmw.co.th/content/dam/bmw/marketTH/common/Brochure/2024/4-20241113-02_EN.pdf.asset.1739511118774.pdf, read 26 Dec 2026 · Specs cargo_l: bmw.co.th/content/dam/bmw/marketTH/common/Brochure/2024/4-20241113-02_EN.pdf.asset.1739511118774.pdf, read 26 Dec 2026 · Length 4,768 mm: bmw.co.th/content/dam/bmw/marketTH/common/Brochure/2024/4-20241113-02_EN.pdf.asset.1739511118774.pdf, read 26 Dec 2026",
+    "cargo_l": 300,
+    "economy": 16.1,
+    "economy_unit": "km/l",
+    "estimated": []
+  },
+  "305": {
+    "price_thb_entry": 4809000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: airbags, consumption · Price 4,809,000 — M Sport, plug-in hybrid (G05): bmw.co.th/en/topics/price-list.html (official suggested retail price without BSI, valid to 31 Dec 2026), read 26 Dec 2026 · Horsepower 489: headlightmag.com/?p=232581, read 26 Dec 2026 · Warranty 3 yr / unlimited km: bmw.co.th/en/topics/price-list.html (official suggested retail price without BSI, valid to 31 Dec 2026), read 26 Dec 2026 · Specs cargo_l, drivetrain, rear_seat_fold_flat: headlightmag.com/?p=232581, read 26 Dec 2026 · Length 4,935 mm: headlightmag.com/?p=232581, read 26 Dec 2026",
+    "drivetrain": "AWD",
+    "cargo_l": 500,
+    "rear_seat_fold_flat": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": true
+    },
+    "economy": 3.3,
+    "economy_unit": "km/kWh",
+    "estimated": [
+      "adas",
+      "economy"
+    ]
+  },
+  "306": {
+    "price_thb_entry": 6099000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026 · Price 6,099,000 — quattro: emea-dam.audi.com/adobe/assets/urn:aaid:aem:2e39fcb4-a135-4a27-ac83-c26c4fbb4195/original/as/Audi-Pricelist.pdf (Audi Thailand price list, effective 16 Jun 2026), read 26 Dec 2026 · Horsepower 551: emea-dam.audi.com/adobe/assets/urn:aaid:aem:2e39fcb4-a135-4a27-ac83-c26c4fbb4195/original/as/Audi-Pricelist.pdf (Audi Thailand price list, effective 16 Jun 2026), read 26 Dec 2026 · Airbags 7: autolifethailand.tv/official-price-audi-s6-sportback-e-tron-ev-bev-thailand, read 26 Dec 2026 · Warranty 5 yr / 150,000 km: emea-dam.audi.com/adobe/assets/urn:aaid:aem:2e39fcb4-a135-4a27-ac83-c26c4fbb4195/original/as/Audi-Pricelist.pdf (Audi Thailand price list, effective 16 Jun 2026), read 26 Dec 2026 · EV range 675 km WLTP: autolifethailand.tv/official-price-audi-s6-sportback-e-tron-ev-bev-thailand, read 26 Dec 2026 · Consumption calculated 14.8 kWh/100km = battery 100 kWh / official range 675 km WLTP (not a published consumption figure): https://autolifethailand.tv/official-price-audi-s6-sportback-e-tron-ev-bev-thailand, read 26 Dec 2026 · Specs cargo_l, drivetrain, isofix, rear_seat_fold_flat: autolifethailand.tv/official-price-audi-s6-sportback-e-tron-ev-bev-thailand, read 26 Dec 2026 · Length 4,928 mm: autolifethailand.tv/official-price-audi-s6-sportback-e-tron-ev-bev-thailand, read 26 Dec 2026",
+    "drivetrain": "AWD",
+    "cargo_l": 502,
+    "isofix": true,
+    "rear_seat_fold_flat": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": true
+    },
+    "economy": 6.75,
+    "economy_unit": "km/kWh",
+    "ev_range_km": 675,
+    "estimated": [
+      "adas"
+    ]
+  },
+  "307": {
+    "price_thb_entry": 2599000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: airbags · Price 2,599,000 — S line Tech Plus: emea-dam.audi.com/adobe/assets/urn:aaid:aem:2e39fcb4-a135-4a27-ac83-c26c4fbb4195/original/as/Audi-Pricelist.pdf (Audi Thailand price list, effective 16 Jun 2026), read 26 Dec 2026 · Horsepower 150: emea-dam.audi.com/adobe/assets/urn:aaid:aem:2e39fcb4-a135-4a27-ac83-c26c4fbb4195/original/as/Audi-Pricelist.pdf (Audi Thailand price list, effective 16 Jun 2026), read 26 Dec 2026 · Warranty 5 yr / 150,000 km: emea-dam.audi.com/adobe/assets/urn:aaid:aem:2e39fcb4-a135-4a27-ac83-c26c4fbb4195/original/as/Audi-Pricelist.pdf (Audi Thailand price list, effective 16 Jun 2026), read 26 Dec 2026 · Consumption 18.2 km/l: checkraka.com/car/audi/Q3/1461761/, read 26 Dec 2026 · Specs isofix, roof_rails: checkraka.com/car/audi/Q3/1461761/, read 26 Dec 2026",
+    "isofix": true,
+    "roof_rails": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": false,
+      "parking_sensors": true,
+      "camera_360": false
+    },
+    "economy": 18.2,
+    "economy_unit": "km/l",
+    "estimated": [
+      "adas"
+    ]
+  },
+  "308": {
+    "price_thb_entry": 4999000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: airbags · Price 4,999,000 — 55 TFSI e quattro S line, plug-in hybrid: emea-dam.audi.com/adobe/assets/urn:aaid:aem:2e39fcb4-a135-4a27-ac83-c26c4fbb4195/original/as/Audi-Pricelist.pdf (Audi Thailand price list, effective 16 Jun 2026), read 26 Dec 2026 · Horsepower 367: emea-dam.audi.com/adobe/assets/urn:aaid:aem:2e39fcb4-a135-4a27-ac83-c26c4fbb4195/original/as/Audi-Pricelist.pdf (Audi Thailand price list, effective 16 Jun 2026), read 26 Dec 2026 · Warranty 5 yr / 150,000 km: emea-dam.audi.com/adobe/assets/urn:aaid:aem:2e39fcb4-a135-4a27-ac83-c26c4fbb4195/original/as/Audi-Pricelist.pdf (Audi Thailand price list, effective 16 Jun 2026), read 26 Dec 2026 · Electric range 69 km WLTP: emea-dam.audi.com/adobe/assets/urn:aaid:aem:b385e9c4-e3fc-447a-9cad-c29be2d52e23/original/as/A7-Sportback.pdf, read 26 Dec 2026 · Consumption calculated 25.9 kWh/100km = battery 17.9 kWh / official range 69 km WLTP (not a published consumption figure): https://emea-dam.audi.com/adobe/assets/urn:aaid:aem:b385e9c4-e3fc-447a-9cad-c29be2d52e23/original/as/A7-Sportback.pdf, read 26 Dec 2026 · Specs cargo_l, drivetrain, isofix: emea-dam.audi.com/adobe/assets/urn:aaid:aem:b385e9c4-e3fc-447a-9cad-c29be2d52e23/original/as/A7-Sportback.pdf, read 26 Dec 2026",
+    "drivetrain": "AWD",
+    "cargo_l": 380,
+    "isofix": true,
+    "economy": 3.85,
+    "economy_unit": "km/kWh",
+    "estimated": []
+  },
+  "309": {
+    "price_thb_entry": 3799000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: airbags, consumption · Price 3,799,000 — 40 TFSI S line: emea-dam.audi.com/adobe/assets/urn:aaid:aem:2e39fcb4-a135-4a27-ac83-c26c4fbb4195/original/as/Audi-Pricelist.pdf (Audi Thailand price list, effective 16 Jun 2026), read 26 Dec 2026 · Horsepower 190: emea-dam.audi.com/adobe/assets/urn:aaid:aem:2e39fcb4-a135-4a27-ac83-c26c4fbb4195/original/as/Audi-Pricelist.pdf (Audi Thailand price list, effective 16 Jun 2026), read 26 Dec 2026 · Warranty 5 yr / 150,000 km: emea-dam.audi.com/adobe/assets/urn:aaid:aem:2e39fcb4-a135-4a27-ac83-c26c4fbb4195/original/as/Audi-Pricelist.pdf (Audi Thailand price list, effective 16 Jun 2026), read 26 Dec 2026 · Specs cargo_l, drivetrain: zigwheels.co.th/en/new-cars/audi/a6-sedan/40-tfsi-s-line, read 26 Dec 2026 · Length 4,939 mm: zigwheels.co.th/en/new-cars/audi/a6-sedan/40-tfsi-s-line, read 26 Dec 2026",
+    "drivetrain": "2WD",
+    "cargo_l": 530,
+    "economy": 15.0,
+    "economy_unit": "km/l",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "310": {
+    "price_thb_entry": 6799000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: airbags · Price 6,799,000 — quattro, plug-in hybrid: emea-dam.audi.com/adobe/assets/urn:aaid:aem:2e39fcb4-a135-4a27-ac83-c26c4fbb4195/original/as/Audi-Pricelist.pdf (Audi Thailand price list, effective 16 Jun 2026), read 26 Dec 2026 · Horsepower 639: emea-dam.audi.com/adobe/assets/urn:aaid:aem:2e39fcb4-a135-4a27-ac83-c26c4fbb4195/original/as/Audi-Pricelist.pdf (Audi Thailand price list, effective 16 Jun 2026), read 26 Dec 2026 · Warranty 5 yr / 150,000 km: emea-dam.audi.com/adobe/assets/urn:aaid:aem:2e39fcb4-a135-4a27-ac83-c26c4fbb4195/original/as/Audi-Pricelist.pdf (Audi Thailand price list, effective 16 Jun 2026), read 26 Dec 2026 · Electric range 87 km WLTP: headlightmag.com/official-price-audi-and-rs-5-sportback-rs-5-avant/, read 26 Dec 2026 · Consumption calculated 29.8 kWh/100km = battery 25.9 kWh / official range 87 km WLTP (not a published consumption figure): https://headlightmag.com/official-price-audi-and-rs-5-sportback-rs-5-avant/, read 26 Dec 2026 · Specs cargo_l, drivetrain, rear_seat_fold_flat: headlightmag.com/official-price-audi-and-rs-5-sportback-rs-5-avant/, read 26 Dec 2026 · Length 4,896 mm: headlightmag.com/official-price-audi-and-rs-5-sportback-rs-5-avant/, read 26 Dec 2026",
+    "drivetrain": "AWD",
+    "cargo_l": 331,
+    "rear_seat_fold_flat": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": true
+    },
+    "economy": 3.36,
+    "economy_unit": "km/kWh",
+    "estimated": [
+      "adas"
+    ]
+  },
+  "311": {
+    "price_thb_entry": 3890000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026 · Price 3,890,000 — Grand Luxury: autolifethailand.tv/official-price-lexus-es350e-bev-es350h-hybrid-thailand/, read 26 Dec 2026 · Horsepower 247: autolifethailand.tv/official-price-lexus-es350e-bev-es350h-hybrid-thailand/, read 26 Dec 2026 · Airbags 8: autolifethailand.tv/official-price-lexus-es350e-bev-es350h-hybrid-thailand/, read 26 Dec 2026 · Warranty 5 yr / unlimited km: autolifethailand.tv/official-price-lexus-es350e-bev-es350h-hybrid-thailand/, read 26 Dec 2026 · Consumption 22.7 km/l: autolifethailand.tv/official-price-lexus-es350e-bev-es350h-hybrid-thailand/ (22.72 km/l), read 26 Dec 2026 · Specs cargo_l, drivetrain, ground_clearance_mm, isofix: autolifethailand.tv/official-price-lexus-es350e-bev-es350h-hybrid-thailand/, read 26 Dec 2026 · Length 5,140 mm: autolifethailand.tv/official-price-lexus-es350e-bev-es350h-hybrid-thailand/, read 26 Dec 2026",
+    "drivetrain": "2WD",
+    "ground_clearance_mm": 138,
+    "cargo_l": 493,
+    "isofix": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": true,
+      "adaptive_cruise": true,
+      "parking_sensors": true,
+      "camera_360": true
+    },
+    "economy": 22.7,
+    "economy_unit": "km/l",
+    "estimated": [
+      "adas"
+    ]
+  },
+  "312": {
+    "price_thb_entry": 649000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: airbags, consumption · Price 649,000 — STREET 2.4 6MT, low-ride: headlightmag.com/official-price-mitsubishi-triton-street-my2026/, read 26 Dec 2026 · Horsepower 150: headlightmag.com/official-price-mitsubishi-triton-street-my2026/, read 26 Dec 2026 · Warranty 5 yr / 100,000 km: headlightmag.com/official-price-mitsubishi-triton-street-my2026/, read 26 Dec 2026 · Specs drivetrain, isofix: headlightmag.com/official-price-mitsubishi-triton-street-my2026/, read 26 Dec 2026",
+    "drivetrain": "2WD",
+    "isofix": true,
+    "adas": {
+      "aeb": true,
+      "lane_assist": false,
+      "adaptive_cruise": false,
+      "parking_sensors": false,
+      "camera_360": false
+    },
+    "economy": 16.0,
+    "economy_unit": "km/l",
+    "estimated": [
+      "adas",
+      "economy"
+    ]
+  },
+  "313": {
+    "price_thb_entry": 667000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: warranty, consumption · Price 667,000 — SL 6MT: 9carthai.com/new-nissan-navara-king-cab-price (2 Jun 2026), read 26 Dec 2026 · Horsepower 160: 9carthai.com/new-nissan-navara-king-cab-price, read 26 Dec 2026 · Airbags 2: 9carthai.com/new-nissan-navara-king-cab-price, read 26 Dec 2026 · Specs ground_clearance_mm: 9carthai.com/new-nissan-navara-king-cab-price, read 26 Dec 2026 · Length 5,220 mm: 9carthai.com/new-nissan-navara-king-cab-price, read 26 Dec 2026",
+    "ground_clearance_mm": 205,
+    "economy": 14.0,
+    "economy_unit": "km/l",
+    "estimated": [
+      "economy"
+    ]
+  },
+  "314": {
+    "price_thb_entry": 606000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: warranty · Price 606,000 — SL 6MT 2WD: 9carthai.com/new-nissan-navara-single-cab-price/ (2 Jun 2026), read 26 Dec 2026 · Horsepower 160: en.nissan.co.th/vehicles/new-vehicles/navara-single-cab/specifications.html, read 26 Dec 2026 · Airbags 2: en.nissan.co.th/vehicles/new-vehicles/navara-single-cab/specifications.html, read 26 Dec 2026 · Consumption 13.9 km/l: en.nissan.co.th/vehicles/new-vehicles/navara-single-cab/specifications.html, read 26 Dec 2026 · Specs doors, drivetrain, ground_clearance_mm: en.nissan.co.th/vehicles/new-vehicles/navara-single-cab/specifications.html, read 26 Dec 2026 · Length 5,235 mm: en.nissan.co.th/vehicles/new-vehicles/navara-single-cab/specifications.html, read 26 Dec 2026",
+    "drivetrain": "2WD",
+    "ground_clearance_mm": 205,
+    "doors": 2,
+    "economy": 13.9,
+    "economy_unit": "km/l",
+    "estimated": []
+  },
+  "315": {
+    "price_thb_entry": 779000,
+    "collected_on": "2026-12-26",
+    "source": "New model added 26 Dec 2026. Not yet verified: warranty, consumption · Price 779,000 — XL+ 2.0L Turbo HR 10AT: checkraka.com/car/ford/Ranger/1461846/ (MY2026), read 26 Dec 2026 · Horsepower 170: checkraka.com/car/ford/Ranger/1461846/, read 26 Dec 2026 · Airbags 2: 9carthai.com/new-ford-ranger-open-cab-price, read 26 Dec 2026 · Specs doors: checkraka.com/car/ford/Ranger/1461846/, read 26 Dec 2026",
+    "doors": 2,
+    "economy": 14.0,
+    "economy_unit": "km/l",
+    "estimated": [
+      "economy"
+    ]
   }
 }
