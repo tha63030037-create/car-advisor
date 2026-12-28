@@ -1,6 +1,6 @@
 {
  "source": "Pantip public comments of recent threads; counts and links only, no text or names",
- "fetched": "2026-12-21",
+ "fetched": "2026-12-28",
  "min_owners": 2,
  "families": {
   "BMW|X1": {
@@ -157,7 +157,8 @@
    "cars": [
     99,
     100,
-    213
+    213,
+    315
    ],
    "threads_read": 12,
    "issues": {
@@ -480,31 +481,12 @@
    "cars": [
     41
    ],
-   "threads_read": 12,
+   "threads_read": 11,
    "issues": {
     "service": {
-     "owners": 2,
-     "links": [
-      "https://pantip.com/topic/42623632#comment2",
-      "https://pantip.com/topic/42426268#comment4"
-     ]
-    },
-    "aircon": {
      "owners": 1,
      "links": [
-      "https://pantip.com/topic/42426268#comment4"
-     ]
-    },
-    "brakes": {
-     "owners": 1,
-     "links": [
-      "https://pantip.com/topic/42426268#comment4"
-     ]
-    },
-    "rust_paint": {
-     "owners": 1,
-     "links": [
-      "https://pantip.com/topic/42426268#comment4"
+      "https://pantip.com/topic/42623632#comment2"
      ]
     }
    }
@@ -612,7 +594,9 @@
   },
   "Nissan|Navara": {
    "cars": [
-    49
+    49,
+    313,
+    314
    ],
    "threads_read": 12,
    "issues": {
@@ -824,6 +808,19 @@
    ],
    "threads_read": 12,
    "issues": {
+    "screen": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44313638#comment6"
+     ]
+    },
+    "rust_paint": {
+     "owners": 1,
+     "links": [
+      "https://pantip.com/topic/44313638#comment6",
+      "https://pantip.com/topic/44305367#comment3"
+     ]
+    },
     "ev_battery": {
      "owners": 1,
      "links": [
@@ -831,12 +828,6 @@
      ]
     },
     "service": {
-     "owners": 1,
-     "links": [
-      "https://pantip.com/topic/44305367#comment3"
-     ]
-    },
-    "rust_paint": {
      "owners": 1,
      "links": [
       "https://pantip.com/topic/44305367#comment3"

@@ -1,6 +1,6 @@
 {
  "source": "Pantip public tag pages (titles and links only)",
- "fetched": "2026-12-20",
+ "fetched": "2026-12-28",
  "cars": {
   "1": {
    "name": "Toyota Yaris Ativ",
@@ -1118,6 +1118,33 @@
    "exact_tag": true,
    "threads": [
     {
+     "id": "44313638",
+     "title": "รถประมูล ปี 2026 เสี่ยงโดนน้ำท่วมมากไหม",
+     "when": "21 ธ.ค.",
+     "date": "2026-12-21",
+     "comments": 7,
+     "tags": [
+      "รถมือสอง",
+      "รถยนต์",
+      "Toyota Yaris",
+      "ดูแลรักษารถยนต์",
+      "ศูนย์บริการรถยนต์"
+     ]
+    },
+    {
+     "id": "44313457",
+     "title": "อยากติดฟิมล์รถยนต์กระจกหน้า ช่วยแนะนำด้วยครับ",
+     "when": "21 ธ.ค.",
+     "date": "2026-12-21",
+     "comments": 11,
+     "tags": [
+      "ฟิล์มรถยนต์",
+      "Toyota Yaris",
+      "ดูแลรักษารถยนต์",
+      "ศูนย์บริการรถยนต์"
+     ]
+    },
+    {
      "id": "44305910",
      "title": "Yaris 2016 เลือกยางล้อ TOYO Cr1 กับ Hankook Prime4 อันไหนดีคะ",
      "when": "10 ธ.ค.",
@@ -1470,32 +1497,6 @@
       "Toyota Yaris ATIV",
       "Toyota Yaris",
       "ใบขับขี่"
-     ]
-    },
-    {
-     "id": "43900871",
-     "title": "รถมือสอง หรือรถมือหนึ่ง? 2568",
-     "when": "14 ธ.ค. 2568",
-     "date": "2025-12-14",
-     "comments": 25,
-     "tags": [
-      "Toyota",
-      "รถยนต์",
-      "รถมือสอง",
-      "Toyota Yaris"
-     ]
-    },
-    {
-     "id": "43882629",
-     "title": "สินเชื่อสบายใจ เค้าแจ้งว่าต้องต่อประกัน ประกันต้องคุ้มครอง 250,000 บาทขึ้นไป หมายถึงคุเมครองอะไรคะ",
-     "when": "3 ธ.ค. 2568",
-     "date": "2025-12-03",
-     "comments": 3,
-     "tags": [
-      "สินเชื่อรถยนต์",
-      "รีไฟแนนซ์",
-      "Toyota",
-      "Toyota Yaris"
      ]
     }
    ]
@@ -3255,9 +3256,9 @@
     {
      "id": "44312836",
      "title": "Mitsubishi Pajero ใหม่เป็นรถระดับเดียวกับ Land Cruiser 250 จริง หรือเป็นเทคนิคทางการตลาดเฉยๆครับ",
-     "when": null,
-     "date": null,
-     "comments": 2,
+     "when": "20 ธ.ค.",
+     "date": "2026-12-20",
+     "comments": 11,
      "tags": [
       "Toyota",
       "Mitsubishi (รถยนต์)",
@@ -15838,19 +15839,6 @@
       "KIA",
       "รถมือสอง"
      ]
-    },
-    {
-     "id": "40357944",
-     "title": "Kia carnival 2021 ตัวท๊อป หรือ ตัวรอง หรือ ตัวเก่าปี 2020 ดีครับ?",
-     "when": "1 ธ.ค. 2563",
-     "date": "2020-12-01",
-     "comments": 5,
-     "tags": [
-      "KIA",
-      "รถยนต์",
-      "KIA Grand Carnival",
-      "งานแสดงรถยนต์"
-     ]
     }
    ]
   },
@@ -17225,7 +17213,7 @@
      "title": "ขายรถน้ำมันซื้อไฟฟ้าแบรนด์ไหนดี",
      "when": "16 ธ.ค.",
      "date": "2026-12-16",
-     "comments": 34,
+     "comments": 39,
      "tags": [
       "MG",
       "รถยนต์",
@@ -17757,9 +17745,9 @@
     {
      "id": "44312836",
      "title": "Mitsubishi Pajero ใหม่เป็นรถระดับเดียวกับ Land Cruiser 250 จริง หรือเป็นเทคนิคทางการตลาดเฉยๆครับ",
-     "when": null,
-     "date": null,
-     "comments": 2,
+     "when": "20 ธ.ค.",
+     "date": "2026-12-20",
+     "comments": 11,
      "tags": [
       "Toyota",
       "Mitsubishi (รถยนต์)",
@@ -20487,26 +20475,6 @@
     }
    ]
   },
-  "242": {
-   "name": "Land Rover Defender",
-   "tag": "Land Rover",
-   "tag_url": "https://pantip.com/tag/Land_Rover",
-   "exact_tag": false,
-   "threads": [
-    {
-     "id": "42542504",
-     "title": "ทำไม Land Rover Defender จึงเลิกทำรถทรงเหลี่ยม  ๆ แบบเดิม",
-     "when": "26 ก.พ. 2567",
-     "date": "2024-02-26",
-     "comments": 10,
-     "tags": [
-      "Land Rover",
-      "รถยนต์",
-      "SUV"
-     ]
-    }
-   ]
-  },
   "248": {
    "name": "MG VS HEV",
    "tag": "MG",
@@ -21614,6 +21582,318 @@
       "รถยนต์",
       "ประกันวินาศภัย",
       "รถมือสอง"
+     ]
+    }
+   ]
+  },
+  "51": {
+   "name": "BYD M6",
+   "tag": "BYD (รถยนต์)",
+   "tag_url": "https://pantip.com/tag/BYD_%28%E0%B8%A3%E0%B8%96%E0%B8%A2%E0%B8%99%E0%B8%95%E0%B9%8C%29",
+   "exact_tag": false,
+   "threads": [
+    {
+     "id": "44313922",
+     "title": "BYD M6",
+     "when": "22 ธ.ค.",
+     "date": "2026-12-22",
+     "comments": 1,
+     "tags": [
+      "BYD (รถยนต์)"
+     ]
+    }
+   ]
+  },
+  "292": {
+   "name": "Kia Carnival HEV",
+   "tag": "KIA",
+   "tag_url": "https://pantip.com/tag/KIA",
+   "exact_tag": false,
+   "threads": [
+    {
+     "id": "43332733",
+     "title": "Kia Carnival SXL 7ที่นั่ง",
+     "when": "21 มี.ค. 2568",
+     "date": "2025-03-21",
+     "comments": 9,
+     "tags": [
+      "Mazda",
+      "สังคมผู้สูงอายุ",
+      "KIA",
+      "รถยนต์",
+      "KIA Grand Carnival"
+     ]
+    },
+    {
+     "id": "43199193",
+     "title": "สนใจอยากจะออกรถมือสอง Kia carnival ตัวปี 2015 -2018  ขอคำแนะนำก่อนตัดสินใจครับ",
+     "when": "13 ม.ค. 2568",
+     "date": "2025-01-13",
+     "comments": 5,
+     "tags": [
+      "รถมือสอง",
+      "KIA Grand Carnival",
+      "KIA",
+      "ซ่อมบำรุงรถยนต์",
+      "อู่ซ่อมรถ"
+     ]
+    },
+    {
+     "id": "43179556",
+     "title": "เพื่อนๆพอมีใครทราบบ้างมั๊ยว่าไฟแจ้งเตือนรถ kia grand carnivalเป็นเพราะสาเหตุอะไรหรือมีควรระมัดระวังบ้างมั๊ย",
+     "when": "3 ม.ค. 2568",
+     "date": "2025-01-03",
+     "comments": 6,
+     "tags": [
+      "ซ่อมบำรุงรถยนต์",
+      "KIA",
+      "KIA Grand Carnival"
+     ]
+    },
+    {
+     "id": "43107151",
+     "title": "สนใจอยากจะออกรถมือสอง Kia carnival ตัวปี 2015 -2018  ขอคำแนะนำก่อนตัดสินใจครับ",
+     "when": "26 พ.ย. 2567",
+     "date": "2024-11-26",
+     "comments": 2,
+     "tags": [
+      "รถมือสอง",
+      "KIA Grand Carnival",
+      "KIA",
+      "ซ่อมบำรุงรถยนต์",
+      "อู่ซ่อมรถ"
+     ]
+    },
+    {
+     "id": "41379804",
+     "title": "สอบถามคนที่เคยใช้ kia carnival เครื่อง 2.9 ครับ กินน้ำมันดุกว่า 2.2 มากมั้ย",
+     "when": "18 เม.ย. 2565",
+     "date": "2022-04-18",
+     "comments": 1,
+     "tags": [
+      "MPV",
+      "รถยนต์",
+      "KIA",
+      "KIA Grand Carnival"
+     ]
+    },
+    {
+     "id": "41309505",
+     "title": "ขอสอบถามรถ Kia Carnival อ่ะไหล่เเพงมั้ย ซ่อมเเพงมั้ย",
+     "when": "10 มี.ค. 2565",
+     "date": "2022-03-10",
+     "comments": 3,
+     "tags": [
+      "รถยนต์",
+      "อู่ซ่อมรถ",
+      "KIA",
+      "รถมือสอง",
+      "KIA Grand Carnival"
+     ]
+    },
+    {
+     "id": "41062951",
+     "title": "Kia Grand carnival 2021 VS Toyota Alphard 2019 HYBRID",
+     "when": "25 ต.ค. 2564",
+     "date": "2021-10-25",
+     "comments": 14,
+     "tags": [
+      "Toyota Alphard",
+      "KIA Grand Carnival",
+      "รถยนต์",
+      "KIA",
+      "Toyota"
+     ]
+    },
+    {
+     "id": "40711860",
+     "title": "รถแบบ MPV คล้ายๆ Kia Grand Carnival มีกี่ยี่ห้อ กี่รุ่นบ้างครับ",
+     "when": "16 พ.ค. 2564",
+     "date": "2021-05-16",
+     "comments": 7,
+     "tags": [
+      "MPV",
+      "รถยนต์",
+      "KIA Grand Carnival",
+      "KIA",
+      "รถมือสอง"
+     ]
+    }
+   ]
+  },
+  "295": {
+   "name": "Porsche Cayenne E-Hybrid",
+   "tag": "Porsche Cayenne",
+   "tag_url": "https://pantip.com/tag/Porsche_Cayenne",
+   "exact_tag": false,
+   "threads": [
+    {
+     "id": "43421998",
+     "title": "ขอความเห็นเกี่ยวกับรถสองรุ่น bmw x5 50e และ porsche cayenne e hybrid หน่อยครับ",
+     "when": "26 เม.ย. 2568",
+     "date": "2025-04-26",
+     "comments": 3,
+     "tags": [
+      "SUV",
+      "BMW X5",
+      "Porsche Cayenne"
+     ]
+    },
+    {
+     "id": "41980175",
+     "title": "รบกวนเพื่อนๆ ที่ใช้ Porsche Cayenne E-Hybrid เรื่อง Function การใช้งาน หน่อยครับ",
+     "when": "23 เม.ย. 2566",
+     "date": "2023-04-23",
+     "comments": 6,
+     "tags": [
+      "ศูนย์บริการรถยนต์",
+      "Porsche Cayenne",
+      "ดูแลรักษารถยนต์",
+      "ซ่อมบำรุงรถยนต์",
+      "Porsche"
+     ]
+    },
+    {
+     "id": "41667447",
+     "title": "ขออนุญาตสอบถามราคา Porsche Cayenne e-hybrid coupe 2022 หน่อยค่ะ",
+     "when": "5 ต.ค. 2565",
+     "date": "2022-10-05",
+     "comments": 3,
+     "tags": [
+      "Porsche Cayenne",
+      "รถยนต์",
+      "รถยนต์ไฮบริด"
+     ]
+    },
+    {
+     "id": "40722360",
+     "title": "cayenne e-hybrid vs cayenne e-hybrid coupe",
+     "when": "20 พ.ค. 2564",
+     "date": "2021-05-20",
+     "comments": 1,
+     "tags": [
+      "Porsche Cayenne",
+      "SUV",
+      "รถยนต์",
+      "รถยนต์ไฮบริด",
+      "Super Car"
+     ]
+    }
+   ]
+  },
+  "299": {
+   "name": "Mercedes-Benz E 350 e",
+   "tag": "Mercedes-Benz",
+   "tag_url": "https://pantip.com/tag/Mercedes-Benz",
+   "exact_tag": false,
+   "threads": [
+    {
+     "id": "43793073",
+     "title": "BENZ   E220 D   VS   E350 e   เอาคันไหนดี เหตุผล?",
+     "when": "18 ต.ค. 2568",
+     "date": "2025-10-18",
+     "comments": 15,
+     "tags": [
+      "รถยนต์",
+      "Mercedes-Benz",
+      "การเงิน"
+     ]
+    }
+   ]
+  },
+  "301": {
+   "name": "BMW 330e",
+   "tag": "BMW (รถยนต์)",
+   "tag_url": "https://pantip.com/tag/BMW_%28%E0%B8%A3%E0%B8%96%E0%B8%A2%E0%B8%99%E0%B8%95%E0%B9%8C%29",
+   "exact_tag": false,
+   "threads": [
+    {
+     "id": "44238902",
+     "title": "BMW 330e M Sport น่าสนใจไหมครับ",
+     "when": "25 ก.ย.",
+     "date": "2026-09-25",
+     "comments": 5,
+     "tags": [
+      "รถยนต์",
+      "BMW (รถยนต์)"
+     ]
+    }
+   ]
+  },
+  "303": {
+   "name": "BMW 520d",
+   "tag": "BMW (รถยนต์)",
+   "tag_url": "https://pantip.com/tag/BMW_%28%E0%B8%A3%E0%B8%96%E0%B8%A2%E0%B8%99%E0%B8%95%E0%B9%8C%29",
+   "exact_tag": false,
+   "threads": [
+    {
+     "id": "44291368",
+     "title": "ปัจจุบันในปี 2026 BMW e60 520 D ยังน่าใช้อยู่ไหมครับ",
+     "when": "21 พ.ย.",
+     "date": "2026-11-21",
+     "comments": 14,
+     "tags": [
+      "รถยนต์",
+      "ดูแลรักษารถยนต์",
+      "ซ่อมบำรุงรถยนต์",
+      "BMW (รถยนต์)",
+      "BMW 5 Series Sedan"
+     ]
+    },
+    {
+     "id": "44078103",
+     "title": "Bm f10 520d ผ่าผงท่อแคทออกเสียงจะต่างจากเดิมมั้ย",
+     "when": "5 พ.ค.",
+     "date": "2026-05-05",
+     "comments": 9,
+     "tags": [
+      "ซ่อมบำรุงรถยนต์",
+      "รถยนต์",
+      "BMW (รถยนต์)",
+      "BMW 3 Series Coupé",
+      "อู่ซ่อมรถ"
+     ]
+    }
+   ]
+  },
+  "308": {
+   "name": "Audi A7 Sportback",
+   "tag": "Audi A7 Sportback",
+   "tag_url": "https://pantip.com/tag/Audi_A7_Sportback",
+   "exact_tag": true,
+   "threads": [
+    {
+     "id": "41409679",
+     "title": "Spotify ขึ้นกรอบแปลกๆตรงเนื้อเพลง?",
+     "when": "4 พ.ค. 2565",
+     "date": "2022-05-04",
+     "comments": 2,
+     "tags": [
+      "เพลง",
+      "Spotify",
+      "Audi A7 Sportback"
+     ]
+    }
+   ]
+  },
+  "321": {
+   "name": "Land Rover Range Rover",
+   "tag": "Land Rover",
+   "tag_url": "https://pantip.com/tag/Land_Rover",
+   "exact_tag": false,
+   "threads": [
+    {
+     "id": "42328542",
+     "title": "วิดีโอ Gameplay Forza Horizon 4 Land Rover Range Rover",
+     "when": "7 พ.ย. 2566",
+     "date": "2023-11-07",
+     "comments": 0,
+     "tags": [
+      "Land Rover",
+      "Land Rover New Range Rover",
+      "Game Console",
+      "YouTube",
+      "Virtual YouTuber (VTuber)"
      ]
     }
    ]
